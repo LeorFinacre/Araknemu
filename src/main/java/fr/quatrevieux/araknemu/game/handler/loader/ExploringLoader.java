@@ -66,6 +66,10 @@ import fr.quatrevieux.araknemu.game.handler.object.DropObject;
 import fr.quatrevieux.araknemu.game.handler.party.DeclinePartyInvitation;
 import fr.quatrevieux.araknemu.game.handler.party.InviteInParty;
 import fr.quatrevieux.araknemu.game.handler.party.JoinParty;
+import fr.quatrevieux.araknemu.game.handler.waypoint.CloseZaap;
+import fr.quatrevieux.araknemu.game.handler.waypoint.CloseZaapi;
+import fr.quatrevieux.araknemu.game.handler.waypoint.TravelByZaap;
+import fr.quatrevieux.araknemu.game.handler.waypoint.TravelByZaapi;
 import fr.quatrevieux.araknemu.game.party.PartyService;
 import fr.quatrevieux.araknemu.game.player.PlayerService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
@@ -104,6 +108,10 @@ public final class ExploringLoader implements Loader {
             new GoToGeolocation(container.get(GeolocationService.class)),
             new CreateGuild(),
             new CancelGuildCreation(),
+            new TravelByZaap(),
+            new CloseZaap(),
+            new TravelByZaapi(),
+            new CloseZaapi(),
             new InviteInGuild(
                 container.get(PlayerService.class),
                 new GuildInvitationHandler(container.get(GuildService.class))

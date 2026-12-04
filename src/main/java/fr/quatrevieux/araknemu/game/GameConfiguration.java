@@ -306,6 +306,14 @@ public final class GameConfiguration {
         public @NonNegative int maxContacts() {
             return pool.nonNegativeInteger("player.contacts.max", 50);
         }
+
+        /**
+         * If true, all the zaaps are known by all the players, without having to discover them
+         * By default false
+         */
+        public boolean allZaapsKnown() {
+            return pool.bool("player.allZaapsKnown", false);
+        }
     }
 
     public final class ChatConfiguration {

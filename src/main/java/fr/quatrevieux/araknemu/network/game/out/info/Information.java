@@ -108,6 +108,13 @@ public final class Information extends AbstractInformationMessage {
     }
 
     /**
+     * A new zaap has been memorized by the player
+     */
+    public static Information newZaap() {
+        return new Information(24);
+    }
+
+    /**
      * Kamas have been earned
      *
      * @param kamas The earned kamas

@@ -61,6 +61,11 @@ public final class UseInteractiveObject implements BlockingAction {
             return;
         }
 
+        // The effect of an instant skill is already performed : no action to wait for
+        if (skill.instant()) {
+            return;
+        }
+
         queue.setPending(this);
         object.map().send(new GameActionResponse(this));
     }

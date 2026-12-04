@@ -83,6 +83,11 @@ class InformationTest {
     }
 
     @Test
+    void newZaap() {
+        assertEquals("Im024;", Information.newZaap().toString());
+    }
+
+    @Test
     void kamasEarnedAndLost() {
         assertEquals("Im045;1000", Information.kamasEarned(1000).toString());
         assertEquals("Im046;2", Information.kamasLost(2).toString());

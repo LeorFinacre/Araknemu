@@ -27,11 +27,13 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.ActionType;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.DrawWater;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.Skill;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.network.game.out.game.action.GameActionResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.concurrent.Executors;
@@ -117,6 +119,23 @@ class UseInteractiveObjectTest extends GameBaseCase {
         assertTrue(player.interactions().busy());
         assertFalse(object.available());
         requestStack.assertLast("GA1;501;" + player.id() + ";267,1500,4");
+    }
+
+    @Test
+    void startInstantSkill() {
+        Skill instantSkill = Mockito.mock(Skill.class);
+        Mockito.when(instantSkill.instant()).thenReturn(true);
+        Mockito.when(instantSkill.start(player, object)).thenReturn(true);
+
+        player.changeCell(281);
+        requestStack.clear();
+
+        player.interactions().push(new UseInteractiveObject(player, object, instantSkill));
+
+        Mockito.verify(instantSkill).start(player, object);
+        assertFalse(player.interactions().busy());
+        assertTrue(object.available());
+        requestStack.assertEmpty();
     }
 
     @Test

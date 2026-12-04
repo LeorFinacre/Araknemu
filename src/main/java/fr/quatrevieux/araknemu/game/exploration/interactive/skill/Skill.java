@@ -57,4 +57,13 @@ public interface Skill {
      * @param object The used object
      */
     public void cancel(ExplorationPlayer player, InteractiveObject object);
+
+    /**
+     * Check if the skill is performed instantly, without action duration
+     * An instant skill performs its effect on {@link Skill#start(ExplorationPlayer, InteractiveObject)} (e.g. open a dialog),
+     * so no game action is sent to the map, and the end and cancel methods are never called
+     */
+    public default boolean instant() {
+        return false;
+    }
 }
