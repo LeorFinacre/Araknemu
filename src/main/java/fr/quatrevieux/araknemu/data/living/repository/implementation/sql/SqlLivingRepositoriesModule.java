@@ -31,10 +31,14 @@ import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BanishmentRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BankItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.ConnectionLogRepository;
+import fr.quatrevieux.araknemu.data.living.repository.guild.GuildMemberRepository;
+import fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerSpellRepository;
 import fr.quatrevieux.araknemu.data.living.transformer.ChannelsTransformer;
+import fr.quatrevieux.araknemu.data.living.transformer.GuildEmblemTransformer;
+import fr.quatrevieux.araknemu.data.living.transformer.GuildSpellsTransformer;
 import fr.quatrevieux.araknemu.data.living.transformer.InstantTransformer;
 import fr.quatrevieux.araknemu.data.living.transformer.IpAddressTransformer;
 import fr.quatrevieux.araknemu.data.living.transformer.PermissionsTransformer;
@@ -94,6 +98,20 @@ public final class SqlLivingRepositoriesModule implements ContainerModule {
         );
 
         configurator.persist(
+            GuildRepository.class,
+            container -> new SqlGuildRepository(
+                executor,
+                container.get(GuildEmblemTransformer.class),
+                container.get(GuildSpellsTransformer.class)
+            )
+        );
+
+        configurator.persist(
+            GuildMemberRepository.class,
+            container -> new SqlGuildMemberRepository(executor)
+        );
+
+        configurator.persist(
             BankItemRepository.class,
             container -> new SqlBankItemRepository(
                 executor,
@@ -139,6 +157,16 @@ public final class SqlLivingRepositoriesModule implements ContainerModule {
         configurator.persist(
             ChannelsTransformer.class,
             container -> new ChannelsTransformer()
+        );
+
+        configurator.persist(
+            GuildEmblemTransformer.class,
+            container -> new GuildEmblemTransformer()
+        );
+
+        configurator.persist(
+            GuildSpellsTransformer.class,
+            container -> new GuildSpellsTransformer()
         );
 
         configurator.persist(
