@@ -190,6 +190,24 @@ public final class GameGuild implements Sender {
     }
 
     /**
+     * Experience given by a member to the guild (e.g. on fight end)
+     * The member given experience is updated
+     *
+     * @param member The member who gives the experience
+     * @param experience Experience to give
+     *
+     * @throws GuildException When the member is not in the guild
+     */
+    public synchronized void giveExperience(GameGuildMember member, @NonNegative long experience) {
+        checkMember(member);
+
+        member.entity().setGivenExperience(member.givenExperience() + experience);
+        service.save(member);
+
+        addExperience(experience);
+    }
+
+    /**
      * Boost a tax collector characteristic
      *
      * @param member The member who performs the boost

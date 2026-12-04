@@ -40,6 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GameGuildTest extends GameBaseCase {
@@ -395,5 +396,25 @@ class GameGuildTest extends GameBaseCase {
         guild.send("hello");
 
         requestStack.assertLast("hello");
+    }
+
+    @Test
+    void giveExperience() throws Exception {
+        guild.giveExperience(boss, 15000);
+        guild.giveExperience(boss, 1000);
+
+        assertEquals(16000, guild.experience());
+        assertEquals(4, guild.level());
+        assertEquals(16000, boss.givenExperience());
+        assertEquals(16000, container.get(GuildMemberRepository.class).byGuild(guild.id()).iterator().next().givenExperience());
+    }
+
+    @Test
+    void giveExperienceNotAMember() throws Exception {
+        GameGuild other = service.create(makeSimpleGamePlayer(5), "Other", new GuildEmblem(5, 6, 7, 8));
+
+        assertThrows(GuildException.class, () -> other.giveExperience(boss, 1000));
+        assertEquals(0, other.experience());
+        assertEquals(0, boss.givenExperience());
     }
 }
