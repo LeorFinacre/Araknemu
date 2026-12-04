@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.game.handler.guild;
 
 import fr.quatrevieux.araknemu.game.guild.GameGuild;
 import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.GameTaxCollector;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorAttack;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
 import fr.quatrevieux.araknemu.game.handler.AbstractPlayingPacketHandler;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
@@ -33,6 +35,10 @@ import fr.quatrevieux.araknemu.network.game.out.guild.GuildTaxCollectors;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildTaxCollectorsNotAvailable;
 import fr.quatrevieux.araknemu.network.game.out.guild.NoGuildHouses;
 import fr.quatrevieux.araknemu.network.game.out.guild.NoGuildMountParks;
+import fr.quatrevieux.araknemu.network.game.out.guild.TaxCollectorAttackers;
+import fr.quatrevieux.araknemu.network.game.out.guild.TaxCollectorDefenders;
+
+import java.util.Collection;
 
 /**
  * Send information of a guild panel tab
@@ -69,7 +75,7 @@ public final class SendGuildInformation extends AbstractPlayingPacketHandler<Gui
                 break;
 
             case TAX_COLLECTORS:
-                player.send(guild.valid() ? new GuildTaxCollectors(taxCollectorService.byGuild(guild)) : new GuildTaxCollectorsNotAvailable());
+                sendTaxCollectors(player, guild);
                 break;
 
             case MOUNT_PARKS:
@@ -82,6 +88,31 @@ public final class SendGuildInformation extends AbstractPlayingPacketHandler<Gui
 
             default:
                 // Leave tax collectors panel: nothing to do
+        }
+    }
+
+    private void sendTaxCollectors(GamePlayer player, GameGuild guild) {
+        if (!guild.valid()) {
+            player.send(new GuildTaxCollectorsNotAvailable());
+            return;
+        }
+
+        final Collection<GameTaxCollector> taxCollectors = taxCollectorService.byGuild(guild);
+
+        player.send(new GuildTaxCollectors(taxCollectors));
+
+        for (GameTaxCollector taxCollector : taxCollectors) {
+            final TaxCollectorAttack attack = taxCollector.attack();
+
+            if (attack == null) {
+                continue;
+            }
+
+            player.send(TaxCollectorAttackers.add(taxCollector, attack.attackers()));
+
+            if (!attack.defenders().isEmpty()) {
+                player.send(TaxCollectorDefenders.add(taxCollector, attack.defenders()));
+            }
         }
     }
 

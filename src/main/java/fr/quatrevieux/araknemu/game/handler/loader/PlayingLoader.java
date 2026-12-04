@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.core.di.ContainerException;
 import fr.quatrevieux.araknemu.core.network.parser.PacketHandler;
 import fr.quatrevieux.araknemu.game.chat.ChatService;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationService;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorAttackService;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
 import fr.quatrevieux.araknemu.game.handler.EnsureFightingOrSpectator;
 import fr.quatrevieux.araknemu.game.handler.EnsureInactiveFight;
@@ -39,6 +40,8 @@ import fr.quatrevieux.araknemu.game.handler.guild.BoostGuildSpell;
 import fr.quatrevieux.araknemu.game.handler.guild.ChangeGuildMember;
 import fr.quatrevieux.araknemu.game.handler.guild.KickGuildMember;
 import fr.quatrevieux.araknemu.game.handler.guild.SendGuildInformation;
+import fr.quatrevieux.araknemu.game.handler.guild.JoinTaxCollectorDefense;
+import fr.quatrevieux.araknemu.game.handler.guild.LeaveTaxCollectorDefense;
 import fr.quatrevieux.araknemu.game.handler.object.MoveObject;
 import fr.quatrevieux.araknemu.game.handler.object.RemoveObject;
 import fr.quatrevieux.araknemu.game.handler.spell.MoveSpell;
@@ -72,6 +75,8 @@ public final class PlayingLoader implements Loader {
             new ChangeGuildMember(),
             new BoostGuildCharacteristic(container.get(TaxCollectorService.class)),
             new BoostGuildSpell(container.get(TaxCollectorService.class)),
+            new JoinTaxCollectorDefense(container.get(TaxCollectorService.class), container.get(TaxCollectorAttackService.class)),
+            new LeaveTaxCollectorDefense(container.get(TaxCollectorService.class), container.get(TaxCollectorAttackService.class)),
         };
     }
 }

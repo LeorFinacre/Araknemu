@@ -237,6 +237,7 @@ import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorAttackService
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorExchangeFactory;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorRewardProvider;
+import fr.quatrevieux.araknemu.game.listener.guild.SendTaxCollectorAttackNotifications;
 import fr.quatrevieux.araknemu.game.handler.chat.SpamCheckAttachment;
 import fr.quatrevieux.araknemu.game.handler.loader.AdminLoader;
 import fr.quatrevieux.araknemu.game.handler.loader.AggregateLoader;
@@ -357,6 +358,7 @@ public final class GameModule implements ContainerModule {
                     container.get(AccountService.class),
                     container.get(GuildService.class),
                     container.get(TaxCollectorService.class),
+                    new SendTaxCollectorAttackNotifications(container.get(ExplorationMapService.class)),
                     container.get(ShutdownService.class),
                     container.get(GameBanIpSynchronizer.class),
                     container.get(SavingService.class)

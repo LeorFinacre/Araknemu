@@ -76,6 +76,8 @@ import fr.quatrevieux.araknemu.network.game.in.guild.KickGuildMemberRequest;
 import fr.quatrevieux.araknemu.network.game.in.guild.LeaveGuildCreation;
 import fr.quatrevieux.araknemu.network.game.in.guild.RefuseGuildInvitation;
 import fr.quatrevieux.araknemu.network.game.in.guild.RemoveTaxCollectorRequest;
+import fr.quatrevieux.araknemu.network.game.in.guild.JoinTaxCollectorDefenseRequest;
+import fr.quatrevieux.araknemu.network.game.in.guild.LeaveTaxCollectorDefenseRequest;
 import fr.quatrevieux.araknemu.network.game.in.info.ScreenInfo;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectDeleteRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectMoveRequest;
@@ -155,6 +157,8 @@ public final class GameParserLoader implements ParserLoader {
             new LeaveGuildCreation.Parser(),
             new HireTaxCollectorRequest.Parser(),
             new RemoveTaxCollectorRequest.Parser(),
+            new JoinTaxCollectorDefenseRequest.Parser(),
+            new LeaveTaxCollectorDefenseRequest.Parser(),
             new RefuseGuildInvitation.Parser()
         );
     }

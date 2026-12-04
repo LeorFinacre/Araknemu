@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.game.out.guild;
 
 import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.GameTaxCollector;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorAttack;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -70,6 +72,7 @@ public final class GuildTaxCollectors {
 
     private static String format(GameTaxCollector taxCollector) {
         final GameGuildMember hirer = taxCollector.guild().member(taxCollector.hirerId());
+        final TaxCollectorAttack attack = taxCollector.attack();
 
         return Integer.toString(taxCollector.taxCollectorId(), 36) + ";" +
             taxCollector.firstName() + "," +
@@ -80,10 +83,18 @@ public final class GuildTaxCollectors {
             "-1," + // Last collect date
             "-1;" + // Next collect date
             Integer.toString(taxCollector.position().map(), 36) + ";" +
-            "0;" + // State: 0 = collecting, 1 = in fight preparation, 2 = in fight
-            "0;" + // Current fight timer
-            FIGHT_TIMER + ";" +
-            MAX_DEFENDERS
+            state(attack) + ";" + // State: 0 = collecting, 1 = in fight preparation, 2 = in fight
+            (attack != null ? attack.remainingTime().toMillis() : 0) + ";" + // Current fight timer
+            (attack != null ? attack.preparation().toMillis() : FIGHT_TIMER) + ";" +
+            (attack != null ? attack.maxDefenders() : MAX_DEFENDERS)
         ;
+    }
+
+    private static int state(@Nullable TaxCollectorAttack attack) {
+        if (attack == null) {
+            return 0;
+        }
+
+        return attack.started() ? 2 : 1;
     }
 }
