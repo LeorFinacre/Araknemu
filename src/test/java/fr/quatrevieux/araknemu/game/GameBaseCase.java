@@ -48,6 +48,7 @@ import fr.quatrevieux.araknemu.data.constant.Characteristic;
 import fr.quatrevieux.araknemu.data.living.entity.BanIp;
 import fr.quatrevieux.araknemu.data.living.entity.account.Account;
 import fr.quatrevieux.araknemu.data.living.entity.account.AccountBank;
+import fr.quatrevieux.araknemu.data.living.entity.account.AccountContact;
 import fr.quatrevieux.araknemu.data.living.entity.account.Banishment;
 import fr.quatrevieux.araknemu.data.living.entity.account.BankItem;
 import fr.quatrevieux.araknemu.data.living.entity.account.ConnectionLog;
@@ -56,6 +57,7 @@ import fr.quatrevieux.araknemu.data.living.entity.player.PlayerItem;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerSpell;
 import fr.quatrevieux.araknemu.data.living.repository.BanIpRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountBankRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BanishmentRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BankItemRepository;
@@ -312,6 +314,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(MonsterRewardData.class, MonsterRewardRepository.class)
             .declare(MonsterRewardItem.class, MonsterRewardItemRepository.class)
             .declare(AccountBank.class, AccountBankRepository.class)
+            .declare(AccountContact.class, AccountContactRepository.class)
             .declare(BankItem.class, BankItemRepository.class)
             .declare(NpcExchange.class, NpcExchangeRepository.class)
             .declare(Area.class, AreaRepository.class)
