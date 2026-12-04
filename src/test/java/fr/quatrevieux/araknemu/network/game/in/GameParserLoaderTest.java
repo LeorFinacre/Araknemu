@@ -72,6 +72,7 @@ import fr.quatrevieux.araknemu.network.game.in.game.action.GameActionAcknowledge
 import fr.quatrevieux.araknemu.network.game.in.game.action.GameActionCancel;
 import fr.quatrevieux.araknemu.network.game.in.game.action.GameActionRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectDeleteRequest;
+import fr.quatrevieux.araknemu.network.game.in.object.ObjectDropRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectMoveRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectUseRequest;
 import fr.quatrevieux.araknemu.network.game.in.spell.SpellMove;
@@ -111,6 +112,7 @@ class GameParserLoaderTest {
         assertContainsInstance(ObjectMoveRequest.Parser.class, parsers);
         assertContainsInstance(AskBoost.Parser.class, parsers);
         assertContainsInstance(ObjectDeleteRequest.Parser.class, parsers);
+        assertContainsInstance(ObjectDropRequest.Parser.class, parsers);
         assertContainsInstance(ObjectUseRequest.Parser.class, parsers);
         assertContainsInstance(SpellMove.Parser.class, parsers);
         assertContainsInstance(SpellUpgrade.Parser.class, parsers);

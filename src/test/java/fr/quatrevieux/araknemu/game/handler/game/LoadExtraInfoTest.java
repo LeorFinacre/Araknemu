@@ -37,6 +37,10 @@ import fr.quatrevieux.araknemu.network.game.out.fight.exploration.FightsCount;
 import fr.quatrevieux.araknemu.network.game.out.fight.exploration.ShowFight;
 import fr.quatrevieux.araknemu.network.game.out.game.AddSprites;
 import fr.quatrevieux.araknemu.network.game.out.game.MapReady;
+import fr.quatrevieux.araknemu.game.exploration.ground.GroundItem;
+import fr.quatrevieux.araknemu.game.exploration.ground.GroundItemService;
+import fr.quatrevieux.araknemu.game.item.ItemService;
+import fr.quatrevieux.araknemu.network.game.out.game.GroundItems;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -51,7 +55,7 @@ class LoadExtraInfoTest extends FightBaseCase {
     public void setUp() throws Exception {
         super.setUp();
 
-        handler = new LoadExtraInfo(container.get(FightService.class));
+        handler = new LoadExtraInfo(container.get(FightService.class), container.get(GroundItemService.class));
         dataSet.pushMaps().pushSubAreas().pushAreas();
         login();
         explorationPlayer();
@@ -68,6 +72,26 @@ class LoadExtraInfoTest extends FightBaseCase {
             new AddSprites(
                 player.map().sprites()
             ),
+            new FightsCount(0),
+            new MapReady()
+        );
+    }
+
+    @Test
+    void handleWithGroundItems() throws Exception {
+        ExplorationPlayer player = explorationPlayer();
+        dataSet.pushItemTemplates();
+        player.inventory().add(container.get(ItemService.class).create(40), 10);
+        GroundItem item = container.get(GroundItemService.class).drop(player, player.inventory().iterator().next().id(), 3);
+        requestStack.clear();
+
+        handler.handle(session, new AskExtraInfo());
+
+        requestStack.assertAll(
+            new AddSprites(
+                player.map().sprites()
+            ),
+            GroundItems.add(item),
             new FightsCount(0),
             new MapReady()
         );
