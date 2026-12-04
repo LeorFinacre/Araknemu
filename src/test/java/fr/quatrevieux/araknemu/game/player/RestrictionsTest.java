@@ -59,7 +59,7 @@ class RestrictionsTest extends GameBaseCase {
         assertTrue(restrictions.canExchange());
         assertFalse(restrictions.canAttack());
         assertTrue(restrictions.canChat());
-        assertFalse(restrictions.canBeMerchant());
+        assertTrue(restrictions.canBeMerchant());
         assertTrue(restrictions.canUseObject());
         assertTrue(restrictions.canInteractCollector());
         assertTrue(restrictions.canUseIO());
@@ -69,7 +69,7 @@ class RestrictionsTest extends GameBaseCase {
         assertFalse(restrictions.canAttackMonsterWhenMutant());
         assertTrue(restrictions.canInteractWithPrism());
 
-        assertEquals(8192 | 32, restrictions.toInt());
+        assertEquals(8192, restrictions.toInt());
     }
 
     @Test

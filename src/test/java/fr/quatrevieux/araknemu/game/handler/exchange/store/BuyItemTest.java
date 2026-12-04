@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeFactory;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeType;
 import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
+import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.network.game.in.exchange.store.BuyRequest;
 import fr.quatrevieux.araknemu.network.game.out.exchange.store.ItemBought;
 import org.junit.jupiter.api.BeforeEach;
@@ -79,5 +80,23 @@ class BuyItemTest extends GameBaseCase {
             player,
             container.get(NpcService.class).get(10001)
         ));
+    }
+
+    @Test
+    void buyToMerchant() throws Exception {
+        ExplorationPlayer seller = makeOtherExplorationPlayer();
+        seller.changeMap(player.map(), 123);
+        seller.inventory().addKamas(100);
+        container.get(fr.quatrevieux.araknemu.game.player.store.PlayerStoreService.class).load(seller.id()).add(container.get(ItemService.class).create(40), 2, 10);
+
+        fr.quatrevieux.araknemu.game.exploration.merchant.MerchantService service = container.get(fr.quatrevieux.araknemu.game.exploration.merchant.MerchantService.class);
+        service.start(seller);
+        player.interactions().start(new fr.quatrevieux.araknemu.game.exploration.interaction.exchange.store.MerchantStoreDialog(player, service.get(seller.id())));
+        requestStack.clear();
+
+        handlePacket(new BuyRequest(1, 1));
+
+        requestStack.assertLast(ItemBought.success());
+        assertEquals(1, service.get(seller.id()).store().get(1).quantity());
     }
 }

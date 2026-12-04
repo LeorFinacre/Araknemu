@@ -83,6 +83,12 @@ class InformationTest {
     }
 
     @Test
+    void kamasEarnedAndLost() {
+        assertEquals("Im045;1000", Information.kamasEarned(1000).toString());
+        assertEquals("Im046;2", Information.kamasLost(2).toString());
+    }
+
+    @Test
     void bankTaxPayed() {
         assertEquals(
             "Im020;42",

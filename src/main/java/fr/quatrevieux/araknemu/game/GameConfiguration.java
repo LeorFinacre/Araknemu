@@ -423,6 +423,22 @@ public final class GameConfiguration {
         public Duration droppedItemLifetime() {
             return pool.duration("economy.droppedItem.lifetime", Duration.ofMinutes(10));
         }
+
+        /**
+         * Rate of the total price of the store items payed to start the merchant mode
+         * Default: 0.001 (0.1%)
+         */
+        public double merchantTaxRate() {
+            return pool.decimal("economy.merchant.taxRate", 0.001d);
+        }
+
+        /**
+         * Maximum number of merchants on a single map
+         * Default: 5
+         */
+        public @Positive int maxMerchantsPerMap() {
+            return pool.positiveInteger("economy.merchant.maxPerMap", 5);
+        }
     }
 
     public final class GuildConfiguration {

@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.core.network.exception.ErrorPacket;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeFactory;
+import fr.quatrevieux.araknemu.game.player.store.PlayerStoreService;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeType;
 import fr.quatrevieux.araknemu.game.exploration.interaction.Interaction;
 import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.npc.StoreDialog;
@@ -58,7 +59,7 @@ class AskExchangeTest extends GameBaseCase {
 
         other.changeMap(player.map(), 123);
 
-        handler = new AskExchange(container.get(ExchangeFactory.class));
+        handler = new AskExchange(container.get(ExchangeFactory.class), container.get(PlayerStoreService.class));
     }
 
     @Test
@@ -116,5 +117,28 @@ class AskExchangeTest extends GameBaseCase {
 
         assertInstanceOf(InitiatorExchangeRequestDialog.class, player.interactions().get(Interaction.class));
         assertInstanceOf(TargetExchangeRequestDialog.class, other.interactions().get(Interaction.class));
+    }
+
+    @Test
+    void organizeStore() throws Exception {
+        handler.handle(session, new ExchangeRequest(ExchangeType.PLAYER_STORE_SELL, null, null));
+
+        requestStack.assertOne(new ExchangeCreated(ExchangeType.PLAYER_STORE_SELL));
+        assertInstanceOf(fr.quatrevieux.araknemu.game.exploration.interaction.exchange.store.OrganizeStoreDialog.class, player.interactions().get(Interaction.class));
+    }
+
+    @Test
+    void successWithMerchant() throws Exception {
+        dataSet.pushItemTemplates();
+        container.get(PlayerStoreService.class).load(other.id()).add(container.get(fr.quatrevieux.araknemu.game.item.ItemService.class).create(40), 2, 10);
+        other.inventory().addKamas(100);
+        container.get(fr.quatrevieux.araknemu.game.exploration.merchant.MerchantService.class).start(other);
+
+        fr.quatrevieux.araknemu.game.exploration.merchant.GameMerchant merchant = container.get(fr.quatrevieux.araknemu.game.exploration.merchant.MerchantService.class).get(other.id());
+
+        handler.handle(session, new ExchangeRequest(ExchangeType.PLAYER_STORE_BUY, merchant.id(), null));
+
+        requestStack.assertOne(new ExchangeCreated(ExchangeType.PLAYER_STORE_BUY, merchant));
+        assertInstanceOf(fr.quatrevieux.araknemu.game.exploration.interaction.exchange.store.MerchantStoreDialog.class, player.interactions().get(Interaction.class));
     }
 }

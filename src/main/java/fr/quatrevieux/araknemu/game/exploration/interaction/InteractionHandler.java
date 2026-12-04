@@ -40,6 +40,13 @@ public final class InteractionHandler {
     }
 
     /**
+     * Check if the current interaction is an instance of the given type
+     */
+    public boolean is(Class<? extends Interaction> interaction) {
+        return interaction.isInstance(current);
+    }
+
+    /**
      * Check if the player is busy
      */
     public boolean busy() {

@@ -273,7 +273,7 @@ class GamePlayerTest extends GameBaseCase {
     @Test
     void restrictionsDefaults() {
         assertTrue(player.restrictions().canMoveAllDirections());
-        assertFalse(player.restrictions().canBeMerchant());
+        assertTrue(player.restrictions().canBeMerchant());
         assertTrue(player.restrictions().canExchange());
     }
 

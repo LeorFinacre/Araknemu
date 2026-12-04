@@ -34,6 +34,8 @@ import fr.quatrevieux.araknemu.network.game.in.exchange.movement.ItemsMovement;
 import fr.quatrevieux.araknemu.network.game.in.exchange.movement.KamasMovement;
 import fr.quatrevieux.araknemu.network.game.in.exchange.store.BuyRequest;
 import fr.quatrevieux.araknemu.network.game.in.exchange.store.SellRequest;
+import fr.quatrevieux.araknemu.network.game.in.exchange.store.AskMerchantMode;
+import fr.quatrevieux.araknemu.network.game.in.exchange.store.StartMerchantMode;
 import fr.quatrevieux.araknemu.network.game.in.fight.AskFightDetails;
 import fr.quatrevieux.araknemu.network.game.in.fight.ListFightsRequest;
 import fr.quatrevieux.araknemu.network.game.in.game.AskExtraInfo;
@@ -76,6 +78,8 @@ class ExploringLoaderTest extends LoaderTestCase {
         assertHandlePacket(ExchangeReady.class, handlers);
         assertHandlePacket(BuyRequest.class, handlers);
         assertHandlePacket(SellRequest.class, handlers);
+        assertHandlePacket(AskMerchantMode.class, handlers);
+        assertHandlePacket(StartMerchantMode.class, handlers);
         assertHandlePacket(AdminMove.class, handlers);
         assertHandlePacket(PartyInvitationRequest.class, handlers);
         assertHandlePacket(AcceptPartyInvitation.class, handlers);

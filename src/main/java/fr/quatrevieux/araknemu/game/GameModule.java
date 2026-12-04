@@ -238,6 +238,11 @@ import fr.quatrevieux.araknemu.game.fight.type.TaxCollectorType;
 import fr.quatrevieux.araknemu.game.fight.type.PvmType;
 import fr.quatrevieux.araknemu.game.guild.GuildService;
 import fr.quatrevieux.araknemu.game.exploration.ground.GroundItemService;
+import fr.quatrevieux.araknemu.game.exploration.exchange.merchant.MerchantExchangeFactory;
+import fr.quatrevieux.araknemu.game.exploration.merchant.MerchantService;
+import fr.quatrevieux.araknemu.game.player.store.PlayerStoreService;
+import fr.quatrevieux.araknemu.data.living.repository.player.MerchantRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.PlayerStoreItemRepository;
 import fr.quatrevieux.araknemu.game.party.PartyMemberLocator;
 import fr.quatrevieux.araknemu.game.party.PartyService;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorAttackService;
@@ -369,6 +374,7 @@ public final class GameModule implements ContainerModule {
                     container.get(TaxCollectorService.class),
                     container.get(PartyService.class),
                     container.get(GroundItemService.class),
+                    container.get(MerchantService.class),
                     new SendTaxCollectorAttackNotifications(container.get(ExplorationMapService.class)),
                     container.get(ShutdownService.class),
                     container.get(GameBanIpSynchronizer.class),
@@ -711,6 +717,23 @@ public final class GameModule implements ContainerModule {
             container -> new PlayerExperienceService(
                 container.get(PlayerExperienceRepository.class),
                 container.get(GameConfiguration.class).player()
+            )
+        );
+
+        configurator.persist(
+            PlayerStoreService.class,
+            container -> new PlayerStoreService(
+                container.get(PlayerStoreItemRepository.class),
+                container.get(ItemService.class)
+            )
+        );
+
+        configurator.persist(
+            MerchantService.class,
+            container -> new MerchantService(
+                container.get(MerchantRepository.class),
+                container.get(PlayerStoreService.class),
+                container.get(GameConfiguration.class)
             )
         );
 
@@ -1264,7 +1287,8 @@ public final class GameModule implements ContainerModule {
         configurator.persist(ExchangeFactory.class, container -> new DefaultExchangeFactory(
             new PlayerExchangeFactories(),
             new NpcExchangeFactories(),
-            new TaxCollectorExchangeFactory(container.get(TaxCollectorService.class))
+            new TaxCollectorExchangeFactory(container.get(TaxCollectorService.class)),
+            new MerchantExchangeFactory()
         ));
 
         configurator.persist(ShutdownService.class, container -> new ShutdownService(

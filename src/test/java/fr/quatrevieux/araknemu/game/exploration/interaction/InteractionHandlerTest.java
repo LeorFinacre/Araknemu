@@ -57,6 +57,19 @@ class InteractionHandlerTest extends TestCase {
     }
 
     @Test
+    void is() {
+        assertFalse(handler.is(Interaction.class));
+
+        Interaction interaction = Mockito.mock(Interaction.class);
+        Mockito.when(interaction.start()).thenReturn(interaction);
+
+        handler.start(interaction);
+
+        assertTrue(handler.is(Interaction.class));
+        assertFalse(handler.is(fr.quatrevieux.araknemu.game.exploration.interaction.exchange.store.OrganizeStoreDialog.class));
+    }
+
+    @Test
     void busyOneBlockingAction() throws Exception {
         assertFalse(handler.busy());
 

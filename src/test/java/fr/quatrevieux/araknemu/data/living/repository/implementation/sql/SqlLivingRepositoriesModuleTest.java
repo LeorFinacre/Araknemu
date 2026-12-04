@@ -53,6 +53,8 @@ class SqlLivingRepositoriesModuleTest extends RealmBaseCase {
         assertInstanceOf(SqlAccountContactRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.account.AccountContactRepository.class));
         assertInstanceOf(SqlAccountContactSettingsRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.account.AccountContactSettingsRepository.class));
         assertInstanceOf(SqlBankItemRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.account.BankItemRepository.class));
+        assertInstanceOf(SqlPlayerStoreItemRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.player.PlayerStoreItemRepository.class));
+        assertInstanceOf(SqlMerchantRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.player.MerchantRepository.class));
         assertInstanceOf(SqlConnectionLogRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.account.ConnectionLogRepository.class));
         assertInstanceOf(SqlBanishmentRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.account.BanishmentRepository.class));
         assertInstanceOf(SqlBanIpRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.BanIpRepository.class));

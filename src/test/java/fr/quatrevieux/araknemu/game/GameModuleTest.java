@@ -154,6 +154,8 @@ class GameModuleTest extends FightBaseCase {
         assertInstanceOf(fr.quatrevieux.araknemu.game.party.PartyService.class, container.get(fr.quatrevieux.araknemu.game.party.PartyService.class));
         assertInstanceOf(fr.quatrevieux.araknemu.game.party.PartyMemberLocator.class, container.get(fr.quatrevieux.araknemu.game.party.PartyMemberLocator.class));
         assertInstanceOf(fr.quatrevieux.araknemu.game.exploration.ground.GroundItemService.class, container.get(fr.quatrevieux.araknemu.game.exploration.ground.GroundItemService.class));
+        assertInstanceOf(fr.quatrevieux.araknemu.game.player.store.PlayerStoreService.class, container.get(fr.quatrevieux.araknemu.game.player.store.PlayerStoreService.class));
+        assertInstanceOf(fr.quatrevieux.araknemu.game.exploration.merchant.MerchantService.class, container.get(fr.quatrevieux.araknemu.game.exploration.merchant.MerchantService.class));
         assertInstanceOf(FightService.class, container.get(FightService.class));
         assertInstanceOf(CellLoaderAggregate.class, container.get(CellLoader.class));
         assertInstanceOf(MapTriggerService.class, container.get(MapTriggerService.class));

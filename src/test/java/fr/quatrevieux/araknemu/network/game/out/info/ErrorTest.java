@@ -147,4 +147,11 @@ class ErrorTest {
         assertEquals("Im1168;1", Error.taxCollectorAlreadyOnMap().toString());
         assertEquals("Im113;", Error.cantPlaceTaxCollectorOnMap().toString());
     }
+
+    @Test
+    void merchantErrors() {
+        assertEquals("Im123;", Error.merchantStoreEmpty().toString());
+        assertEquals("Im125;5", Error.tooManyMerchantsOnMap(5).toString());
+        assertEquals("Im176;", Error.cantPayMerchantTax().toString());
+    }
 }

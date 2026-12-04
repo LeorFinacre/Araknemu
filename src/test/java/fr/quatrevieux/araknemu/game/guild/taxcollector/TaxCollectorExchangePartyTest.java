@@ -29,6 +29,7 @@ import fr.quatrevieux.araknemu.data.value.GuildEmblem;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeFactory;
+import fr.quatrevieux.araknemu.game.player.store.PlayerStoreService;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeType;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
@@ -132,7 +133,7 @@ class TaxCollectorExchangePartyTest extends GameBaseCase {
 
     @Test
     void askExchangeHandler() throws Exception {
-        new AskExchange(container.get(ExchangeFactory.class)).handle(session, new ExchangeRequest(ExchangeType.COLLECTOR, taxCollector.id(), null));
+        new AskExchange(container.get(ExchangeFactory.class), container.get(PlayerStoreService.class)).handle(session, new ExchangeRequest(ExchangeType.COLLECTOR, taxCollector.id(), null));
 
         requestStack.assertOne(new ExchangeCreated(ExchangeType.COLLECTOR, taxCollector));
         assertTrue(taxCollector.harvested());

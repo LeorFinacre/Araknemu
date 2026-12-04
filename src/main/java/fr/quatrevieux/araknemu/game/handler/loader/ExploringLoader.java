@@ -24,7 +24,12 @@ import fr.quatrevieux.araknemu.core.di.ContainerException;
 import fr.quatrevieux.araknemu.core.network.parser.PacketHandler;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeFactory;
 import fr.quatrevieux.araknemu.game.exploration.interaction.guild.GuildInvitationHandler;
+import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.exploration.ground.GroundItemService;
+import fr.quatrevieux.araknemu.game.exploration.merchant.MerchantService;
+import fr.quatrevieux.araknemu.game.handler.exchange.store.EnableMerchantMode;
+import fr.quatrevieux.araknemu.game.handler.exchange.store.SendMerchantModeTax;
+import fr.quatrevieux.araknemu.game.player.store.PlayerStoreService;
 import fr.quatrevieux.araknemu.game.exploration.interaction.party.PartyInvitationHandler;
 import fr.quatrevieux.araknemu.game.exploration.map.GeolocationService;
 import fr.quatrevieux.araknemu.game.fight.FightService;
@@ -78,13 +83,15 @@ public final class ExploringLoader implements Loader {
             new StartDialog(),
             new StopDialog(),
             new PerformResponseAction(),
-            new AskExchange(container.get(ExchangeFactory.class)),
+            new AskExchange(container.get(ExchangeFactory.class), container.get(PlayerStoreService.class)),
             new LeaveExchange(),
             new StartExchange(),
             new SetExchangeKamas(),
             new SetExchangeItems(),
             new AcceptExchange(),
             new BuyItem(),
+            new SendMerchantModeTax(container.get(MerchantService.class), container.get(GameConfiguration.class).economy()),
+            new EnableMerchantMode(container.get(MerchantService.class)),
             new SellItem(),
             new GoToGeolocation(container.get(GeolocationService.class)),
             new CreateGuild(),

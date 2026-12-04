@@ -224,6 +224,29 @@ public final class Error extends AbstractInformationMessage {
         return forCode(13);
     }
 
+    /**
+     * Cannot start the merchant mode with an empty store
+     */
+    public static Error merchantStoreEmpty() {
+        return forCode(23);
+    }
+
+    /**
+     * The maximum number of merchants on the map is reached
+     *
+     * @param max The maximum number of merchants
+     */
+    public static Error tooManyMerchantsOnMap(int max) {
+        return new Error(25, max);
+    }
+
+    /**
+     * Not enough kamas to pay the merchant mode tax
+     */
+    public static Error cantPayMerchantTax() {
+        return forCode(76);
+    }
+
     private static Error forCode(int code) {
         return simpleErrorsByCode.computeIfAbsent(code, Error::new);
     }
