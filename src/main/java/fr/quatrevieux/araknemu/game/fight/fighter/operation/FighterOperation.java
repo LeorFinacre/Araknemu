@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.game.fight.fighter.invocation.InvocationFighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.invocation.StaticInvocationFighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.monster.MonsterFighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
+import fr.quatrevieux.araknemu.game.fight.fighter.taxcollector.TaxCollectorFighter;
 
 /**
  * Operation to apply on a fighter creature
@@ -65,6 +66,13 @@ public interface FighterOperation {
      * Apply the operation to a DoubleFighter
      */
     public default void onDouble(DoubleFighter fighter) {
+        onGenericFighter(fighter);
+    }
+
+    /**
+     * Apply the operation to a TaxCollectorFighter
+     */
+    public default void onTaxCollector(TaxCollectorFighter fighter) {
         onGenericFighter(fighter);
     }
 

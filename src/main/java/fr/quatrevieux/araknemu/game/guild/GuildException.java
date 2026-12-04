@@ -56,5 +56,8 @@ public final class GuildException extends RuntimeException {
         TAX_COLLECTOR_ALREADY_ON_MAP,
         TAX_COLLECTOR_NOT_ALLOWED_ON_MAP,
         TAX_COLLECTOR_BUSY,
+        CANNOT_ATTACK_OWN_TAX_COLLECTOR,
+        TAX_COLLECTOR_NOT_ATTACKED,
+        TOO_MANY_DEFENDERS,
     }
 }

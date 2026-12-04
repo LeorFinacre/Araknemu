@@ -454,6 +454,39 @@ public final class GameConfiguration {
         public @Positive int taxCollectorRewardDivider() {
             return pool.positiveInteger("guild.taxCollector.rewardDivider", 10);
         }
+
+        /**
+         * Duration of the preparation of a tax collector attack
+         * During this delay, the guild members can register as defenders, and the attackers can join the fight
+         * Default: 45 seconds
+         */
+        public Duration taxCollectorAttackPreparation() {
+            return pool.duration("guild.taxCollector.attackPreparation", Duration.ofSeconds(45));
+        }
+
+        /**
+         * Placement time of the defenders of a tax collector, after their arrival in the fight
+         * Default: 10 seconds
+         */
+        public Duration taxCollectorDefendersPlacement() {
+            return pool.duration("guild.taxCollector.defendersPlacement", Duration.ofSeconds(10));
+        }
+
+        /**
+         * Maximum number of defenders of a tax collector
+         * Default: 7
+         */
+        public @Positive int taxCollectorMaxDefenders() {
+            return pool.positiveInteger("guild.taxCollector.maxDefenders", 7);
+        }
+
+        /**
+         * Maximum number of defenders of a tax collector placed on an indoor map (i.e. dungeon)
+         * Default: 2
+         */
+        public @Positive int taxCollectorMaxIndoorDefenders() {
+            return pool.positiveInteger("guild.taxCollector.maxIndoorDefenders", 2);
+        }
     }
 
     public final class FightConfiguration {

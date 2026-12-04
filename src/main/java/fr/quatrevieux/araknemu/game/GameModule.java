@@ -108,6 +108,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.action.ActionFactory
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.ExplorationActionRegistry;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.challenge.ChallengeActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.fight.FightActionsFactories;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.fight.TaxCollectorActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.MoveFactory;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopOnTrigger;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.ValidateOverweight;
@@ -185,6 +186,7 @@ import fr.quatrevieux.araknemu.game.fight.ai.simulation.effect.StealLifeSimulato
 import fr.quatrevieux.araknemu.game.fight.ai.simulation.effect.SwitchPositionOnAttackSimulator;
 import fr.quatrevieux.araknemu.game.fight.builder.ChallengeBuilderFactory;
 import fr.quatrevieux.araknemu.game.fight.builder.PvmBuilderFactory;
+import fr.quatrevieux.araknemu.game.fight.builder.TaxCollectorBuilderFactory;
 import fr.quatrevieux.araknemu.game.fight.castable.closeCombat.CloseCombatValidator;
 import fr.quatrevieux.araknemu.game.fight.castable.effect.Element;
 import fr.quatrevieux.araknemu.game.fight.castable.spell.SpellConstraintsValidator;
@@ -196,6 +198,7 @@ import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.ReturnToSave
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.SetDead;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.SynchronizeLife;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.PvmRewardsGenerator;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.taxcollector.TaxCollectorRewardsGenerator;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmEndFightActionProvider;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmGuildXpProvider;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmItemDropProvider;
@@ -227,8 +230,10 @@ import fr.quatrevieux.araknemu.game.fight.turn.action.move.validators.TackleVali
 import fr.quatrevieux.araknemu.game.fight.turn.action.util.BaseCriticalityStrategy;
 import fr.quatrevieux.araknemu.game.fight.turn.action.util.CriticalityStrategy;
 import fr.quatrevieux.araknemu.game.fight.type.ChallengeType;
+import fr.quatrevieux.araknemu.game.fight.type.TaxCollectorType;
 import fr.quatrevieux.araknemu.game.fight.type.PvmType;
 import fr.quatrevieux.araknemu.game.guild.GuildService;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorAttackService;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorExchangeFactory;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorRewardProvider;
@@ -279,6 +284,7 @@ import java.net.MalformedURLException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 
 /**
  * Module for game service
@@ -547,7 +553,8 @@ public final class GameModule implements ContainerModule {
                     container.get(FightService.class),
                     container.get(FighterFactory.class),
                     container.get(SpectatorFactory.class)
-                )
+                ),
+                new TaxCollectorActionsFactories(container.get(TaxCollectorAttackService.class))
             )
         );
 
@@ -738,6 +745,11 @@ public final class GameModule implements ContainerModule {
                     new PvmBuilderFactory(
                         container.get(FighterFactory.class),
                         container.get(PvmType.class)
+                    ),
+                    new TaxCollectorBuilderFactory(
+                        container.get(FighterFactory.class),
+                        container.get(SpellService.class),
+                        container.get(TaxCollectorType.class)
                     )
                 ),
                 Arrays.asList(
@@ -971,6 +983,33 @@ public final class GameModule implements ContainerModule {
                     )
                 ),
                 container.get(GameConfiguration.class).fight()
+            )
+        );
+
+        configurator.persist(
+            TaxCollectorType.class,
+            container -> new TaxCollectorType(
+                new TaxCollectorRewardsGenerator(
+                    Arrays.asList(new SynchronizeLife(), new AddKamas(), new AddGuildExperience()),
+                    Arrays.asList(new SetDead(), new ReturnToSavePosition()),
+                    Collections.singletonList(new SynchronizeLife()),
+                    Collections.singletonList(new SynchronizeLife()),
+                    container.get(Logger.class)
+                ),
+                container.get(GameConfiguration.class).fight(),
+                container.get(GameConfiguration.class).guild()
+            )
+        );
+
+        configurator.persist(
+            TaxCollectorAttackService.class,
+            container -> new TaxCollectorAttackService(
+                container.get(TaxCollectorService.class),
+                container.get(FightService.class),
+                container.get(FighterFactory.class),
+                container.get(fr.quatrevieux.araknemu.core.event.Dispatcher.class),
+                container.get(GameConfiguration.class).guild(),
+                container.get(Logger.class)
             )
         );
 

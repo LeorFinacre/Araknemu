@@ -52,6 +52,7 @@ public final class GameTaxCollector implements ExplorationCreature {
     private @Nullable ExplorationMap map;
     private @NonNegative int cell;
     private boolean harvested = false;
+    private @Nullable TaxCollectorAttack attack = null;
 
     @SuppressWarnings({"assignment", "argument"})
     public GameTaxCollector(TaxCollector entity, GameGuild guild, Collection<TaxCollectorEntry> items) {
@@ -217,6 +218,15 @@ public final class GameTaxCollector implements ExplorationCreature {
     }
 
     /**
+     * Get the current attack of the tax collector
+     *
+     * @return The attack, or null if the tax collector is not attacked
+     */
+    public @Nullable TaxCollectorAttack attack() {
+        return attack;
+    }
+
+    /**
      * Move the tax collector on its map
      *
      * @param path The path to follow
@@ -305,5 +315,9 @@ public final class GameTaxCollector implements ExplorationCreature {
 
     void setHarvested(boolean harvested) {
         this.harvested = harvested;
+    }
+
+    void setAttack(@Nullable TaxCollectorAttack attack) {
+        this.attack = attack;
     }
 }

@@ -56,6 +56,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -176,7 +178,7 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
                 public void on(MapLoaded event) {
                     final GameTaxCollector taxCollector = taxCollectorsByMap.get(event.map().id());
 
-                    if (taxCollector != null) {
+                    if (taxCollector != null && taxCollector.attack() == null) {
                         taxCollector.join(event.map());
                     }
                 }
@@ -348,6 +350,10 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
             throw new GuildException(GuildException.Reason.NOT_ENOUGH_RIGHTS);
         }
 
+        if (busy(taxCollector)) {
+            throw new GuildException(GuildException.Reason.TAX_COLLECTOR_BUSY);
+        }
+
         startRest(taxCollector);
         delete(taxCollector);
     }
@@ -406,8 +412,8 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
      * @param items The collected items, with their quantity
      */
     public synchronized void collect(GameTaxCollector taxCollector, @NonNegative long experience, @NonNegative long kamas, Map<Item, Integer> items) {
-        if (taxCollectors.get(taxCollector.taxCollectorId()) != taxCollector || taxCollector.harvested()) {
-            return; // The tax collector has been removed, or is being harvested
+        if (taxCollectors.get(taxCollector.taxCollectorId()) != taxCollector || busy(taxCollector)) {
+            return; // The tax collector has been removed, or is being harvested or attacked
         }
 
         final TaxCollector entity = taxCollector.entity();
@@ -461,7 +467,7 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
             throw new GuildException(GuildException.Reason.NOT_ENOUGH_RIGHTS);
         }
 
-        if (taxCollectors.get(taxCollector.taxCollectorId()) != taxCollector || taxCollector.harvested()) {
+        if (taxCollectors.get(taxCollector.taxCollectorId()) != taxCollector || busy(taxCollector)) {
             throw new GuildException(GuildException.Reason.TAX_COLLECTOR_BUSY);
         }
     }
@@ -557,6 +563,73 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
     }
 
     /**
+     * Start the attack of the tax collector: the tax collector is removed from its map during the fight
+     *
+     * @param taxCollector The attacked tax collector
+     * @param attack The attack
+     *
+     * @throws GuildException When the tax collector is not available (removed, harvested or already attacked)
+     */
+    public synchronized void startAttack(GameTaxCollector taxCollector, TaxCollectorAttack attack) {
+        if (taxCollectors.get(taxCollector.taxCollectorId()) != taxCollector || busy(taxCollector)) {
+            throw new GuildException(GuildException.Reason.TAX_COLLECTOR_BUSY);
+        }
+
+        taxCollector.setAttack(attack);
+        taxCollector.leave();
+    }
+
+    /**
+     * The tax collector survives the attack: it is placed again on its map
+     *
+     * @param taxCollector The attacked tax collector
+     */
+    public synchronized void stopAttack(GameTaxCollector taxCollector) {
+        taxCollector.setAttack(null);
+
+        if (taxCollectors.get(taxCollector.taxCollectorId()) != taxCollector) {
+            return;
+        }
+
+        try {
+            taxCollector.join(mapService.load(taxCollector.position().map()));
+        } catch (EntityNotFoundException e) {
+            // The map do not exist anymore: ignore
+        }
+    }
+
+    /**
+     * The tax collector is defeated: it is removed, and its loot is returned to be shared between the attackers
+     * The rest delay is started on the sub area
+     *
+     * @param taxCollector The defeated tax collector
+     *
+     * @return The loot of the tax collector. Empty if the tax collector is already removed
+     */
+    public synchronized TaxCollectorLoot defeat(GameTaxCollector taxCollector) {
+        if (taxCollectors.get(taxCollector.taxCollectorId()) != taxCollector) {
+            return new TaxCollectorLoot(Collections.emptyMap(), 0, 0);
+        }
+
+        final Map<Item, @Positive Integer> items = new LinkedHashMap<>();
+
+        for (TaxCollectorEntry entry : taxCollector.items()) {
+            final int quantity = entry.quantity();
+
+            if (quantity > 0) {
+                items.merge(entry.item(), quantity, (a, b) -> a + b);
+            }
+        }
+
+        final TaxCollectorLoot loot = new TaxCollectorLoot(items, taxCollector.kamas(), taxCollector.experience());
+
+        startRest(taxCollector);
+        delete(taxCollector);
+
+        return loot;
+    }
+
+    /**
      * Start the rest delay of the guild on the sub area of the tax collector
      * Must be called when the tax collector is removed or lost
      */
@@ -575,6 +648,14 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
             .computeIfAbsent(taxCollector.guild().id(), id -> new ConcurrentHashMap<>())
             .put(map.subArea().id(), Instant.now())
         ;
+    }
+
+    /**
+     * Check if the tax collector is busy (i.e. harvested or attacked)
+     * A busy tax collector do not collect loot, and cannot be harvested, removed or attacked
+     */
+    private static boolean busy(GameTaxCollector taxCollector) {
+        return taxCollector.harvested() || taxCollector.attack() != null;
     }
 
     private synchronized void delete(GameTaxCollector taxCollector) {

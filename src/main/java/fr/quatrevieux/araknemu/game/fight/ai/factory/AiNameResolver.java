@@ -23,6 +23,7 @@ import fr.quatrevieux.araknemu.game.fight.fighter.PlayableFighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.invocation.InvocationFighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.monster.MonsterFighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.operation.FighterOperation;
+import fr.quatrevieux.araknemu.game.fight.fighter.taxcollector.TaxCollectorFighter;
 import fr.quatrevieux.araknemu.game.monster.Monster;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
@@ -32,6 +33,11 @@ import java.util.function.Function;
  * Extract the AI name from the fighter, by calling {@link Monster#ai()}
  */
 public final class AiNameResolver implements Function<PlayableFighter, @Nullable String> {
+    /**
+     * The AI used by tax collectors
+     */
+    public static final String TAX_COLLECTOR_AI = "AGGRESSIVE";
+
     @Override
     public @Nullable String apply(PlayableFighter playableFighter) {
         return playableFighter.apply(new FighterOperation() {
@@ -45,6 +51,11 @@ public final class AiNameResolver implements Function<PlayableFighter, @Nullable
             @Override
             public void onInvocation(InvocationFighter fighter) {
                 name = fighter.monster().ai();
+            }
+
+            @Override
+            public void onTaxCollector(TaxCollectorFighter fighter) {
+                name = TAX_COLLECTOR_AI;
             }
         }).name;
     }

@@ -480,4 +480,74 @@ class TaxCollectorServiceTest extends GameBaseCase {
         guild.addExperience(15000);
         assertEquals(1040, TaxCollectorService.hireCost(guild));
     }
+
+    @Test
+    void startAndStopAttack() {
+        createGuild();
+        GameTaxCollector taxCollector = service.hire(player);
+        TaxCollectorAttack attack = new TaxCollectorAttack(taxCollector, Instant.now(), Duration.ofSeconds(45), 7);
+
+        service.startAttack(taxCollector, attack);
+
+        assertSame(attack, taxCollector.attack());
+        assertNull(taxCollector.map());
+        assertFalse(player.map().creatures().contains(taxCollector));
+        assertGuildError(GuildException.Reason.TAX_COLLECTOR_BUSY, () -> service.startAttack(taxCollector, attack));
+
+        service.stopAttack(taxCollector);
+
+        assertNull(taxCollector.attack());
+        assertSame(player.map(), taxCollector.map());
+        assertTrue(player.map().creatures().contains(taxCollector));
+    }
+
+    @Test
+    void startAttackOnHarvestedTaxCollector() {
+        GameGuild guild = createGuild();
+        GameTaxCollector taxCollector = service.hire(player);
+
+        service.startHarvest(guild.member(player.id()), taxCollector);
+
+        assertGuildError(GuildException.Reason.TAX_COLLECTOR_BUSY, () -> service.startAttack(taxCollector, new TaxCollectorAttack(taxCollector, Instant.now(), Duration.ofSeconds(45), 7)));
+        assertNull(taxCollector.attack());
+    }
+
+    @Test
+    void defeat() throws Exception {
+        dataSet.pushItemTemplates();
+        GameGuild guild = createGuild();
+        GameTaxCollector taxCollector = service.hire(player);
+        Item item = container.get(ItemService.class).create(284);
+
+        service.collect(taxCollector, 150, 200, Collections.singletonMap(item, 5));
+        service.startAttack(taxCollector, new TaxCollectorAttack(taxCollector, Instant.now(), Duration.ofSeconds(45), 7));
+
+        TaxCollectorLoot loot = service.defeat(taxCollector);
+
+        assertEquals(150, loot.experience());
+        assertEquals(200, loot.kamas());
+        assertEquals(5, loot.items().get(taxCollector.items().get(0).item()));
+        assertNull(service.get(taxCollector.taxCollectorId()));
+        assertNull(service.byMap(10340));
+        assertFalse(container.get(TaxCollectorRepository.class).has(new TaxCollector(taxCollector.taxCollectorId())));
+        assertTrue(container.get(TaxCollectorItemRepository.class).byTaxCollector(new TaxCollector(taxCollector.taxCollectorId())).isEmpty());
+        assertTrue(service.remainingRestTime(guild, player.map()).toMillis() > 0);
+
+        TaxCollectorLoot empty = service.defeat(taxCollector);
+        assertEquals(0, empty.kamas());
+        assertTrue(empty.items().isEmpty());
+    }
+
+    @Test
+    void stopAttackOnRemovedTaxCollector() {
+        createGuild();
+        GameTaxCollector taxCollector = service.hire(player);
+
+        service.startAttack(taxCollector, new TaxCollectorAttack(taxCollector, Instant.now(), Duration.ofSeconds(45), 7));
+        service.defeat(taxCollector);
+        service.stopAttack(taxCollector);
+
+        assertNull(taxCollector.attack());
+        assertNull(taxCollector.map());
+    }
 }
