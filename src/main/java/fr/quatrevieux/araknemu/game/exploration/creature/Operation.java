@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.game.exploration.creature;
 
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.npc.GameNpc;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.GameTaxCollector;
 import fr.quatrevieux.araknemu.game.monster.group.MonsterGroup;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
@@ -56,6 +57,10 @@ public interface Operation<R> {
     /**
      * Generic operation to apply to all creatures
      */
+    public default @Nullable R onTaxCollector(GameTaxCollector taxCollector) {
+        return onCreature(taxCollector);
+    }
+
     public default @Nullable R onCreature(ExplorationCreature creature) {
         return null;
     }

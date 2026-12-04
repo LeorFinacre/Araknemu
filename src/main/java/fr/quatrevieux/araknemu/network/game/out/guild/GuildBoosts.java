@@ -53,7 +53,7 @@ public final class GuildBoosts {
             guild.characteristic(GuildBoost.WISDOM) + "|" +
             maxTaxCollectors + "|" +
             guild.boostPoints() + "|" +
-            (1000 + 10 * guild.level()) + "|" +
+            guild.taxCollectorHireCost() + "|" +
             guild.spells().entrySet().stream().map(GuildBoosts::formatSpell).collect(Collectors.joining("|"))
         ;
     }

@@ -426,6 +426,15 @@ public final class GameConfiguration {
         public @Positive int nameMaxLength() {
             return pool.positiveInteger("guild.name.maxLength", 30);
         }
+
+        /**
+         * Minimal number of members for a valid guild
+         * A valid guild can access to boosts, tax collectors, mount parks and houses
+         * The default value is 10
+         */
+        public @Positive int validMembers() {
+            return pool.positiveInteger("guild.validMembers", 10);
+        }
     }
 
     public final class FightConfiguration {

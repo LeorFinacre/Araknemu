@@ -51,6 +51,7 @@ import fr.quatrevieux.araknemu.data.living.repository.account.BankItemRepository
 import fr.quatrevieux.araknemu.data.living.repository.account.ConnectionLogRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildMemberRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository;
+import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerSpellRepository;
@@ -227,6 +228,7 @@ import fr.quatrevieux.araknemu.game.fight.turn.action.util.CriticalityStrategy;
 import fr.quatrevieux.araknemu.game.fight.type.ChallengeType;
 import fr.quatrevieux.araknemu.game.fight.type.PvmType;
 import fr.quatrevieux.araknemu.game.guild.GuildService;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
 import fr.quatrevieux.araknemu.game.handler.chat.SpamCheckAttachment;
 import fr.quatrevieux.araknemu.game.handler.loader.AdminLoader;
 import fr.quatrevieux.araknemu.game.handler.loader.AggregateLoader;
@@ -321,6 +323,7 @@ public final class GameModule implements ContainerModule {
                     container.get(PlayerRaceService.class),
                     container.get(PlayerExperienceService.class),
                     container.get(GuildService.class),
+                    container.get(TaxCollectorService.class),
 
                     container.get(GameBanIpSynchronizer.class),
                     container.get(SavingService.class)
@@ -344,6 +347,7 @@ public final class GameModule implements ContainerModule {
                     container.get(PlayerService.class),
                     container.get(AccountService.class),
                     container.get(GuildService.class),
+                    container.get(TaxCollectorService.class),
                     container.get(ShutdownService.class),
                     container.get(GameBanIpSynchronizer.class),
                     container.get(SavingService.class)
@@ -468,6 +472,16 @@ public final class GameModule implements ContainerModule {
                 container.get(ExplorationMapService.class),
                 container.get(GameConfiguration.class).player(),
                 container.get(fr.quatrevieux.araknemu.core.event.Dispatcher.class)
+            )
+        );
+
+        configurator.persist(
+            TaxCollectorService.class,
+            container -> new TaxCollectorService(
+                container.get(TaxCollectorRepository.class),
+                container.get(GuildService.class),
+                container.get(ExplorationMapService.class),
+                container.get(GameConfiguration.class)
             )
         );
 
@@ -663,7 +677,8 @@ public final class GameModule implements ContainerModule {
                 container.get(GuildMemberRepository.class),
                 container.get(PlayerRepository.class),
                 container.get(PlayerExperienceService.class),
-                container.get(GameConfiguration.class)
+                container.get(GameConfiguration.class),
+                container.get(fr.quatrevieux.araknemu.core.event.Dispatcher.class)
             )
         );
 

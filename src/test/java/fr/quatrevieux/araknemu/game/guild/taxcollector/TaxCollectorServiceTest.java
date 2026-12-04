@@ -1,0 +1,293 @@
+/*
+ * This file is part of Araknemu.
+ *
+ * Araknemu is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Araknemu is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with Araknemu.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * Copyright (c) 2017-2026 Leor Finacre
+ */
+
+package fr.quatrevieux.araknemu.game.guild.taxcollector;
+
+import fr.arakne.utils.maps.constant.Direction;
+import fr.quatrevieux.araknemu.core.event.ListenerAggregate;
+import fr.quatrevieux.araknemu.data.living.entity.guild.Guild;
+import fr.quatrevieux.araknemu.data.living.entity.guild.GuildMember;
+import fr.quatrevieux.araknemu.data.living.entity.guild.TaxCollector;
+import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorRepository;
+import fr.quatrevieux.araknemu.data.value.GuildEmblem;
+import fr.quatrevieux.araknemu.data.value.Position;
+import fr.quatrevieux.araknemu.game.GameBaseCase;
+import fr.quatrevieux.araknemu.game.GameConfiguration;
+import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
+import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
+import fr.quatrevieux.araknemu.game.exploration.map.event.MapLoaded;
+import fr.quatrevieux.araknemu.game.guild.GameGuild;
+import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
+import fr.quatrevieux.araknemu.game.guild.GuildBoost;
+import fr.quatrevieux.araknemu.game.guild.GuildException;
+import fr.quatrevieux.araknemu.game.guild.GuildRight;
+import fr.quatrevieux.araknemu.game.guild.GuildService;
+import fr.quatrevieux.araknemu.game.guild.event.GuildDeleted;
+import fr.quatrevieux.araknemu.game.player.experience.PlayerExperienceService;
+import org.apache.logging.log4j.Logger;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.time.Instant;
+import java.util.Collections;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class TaxCollectorServiceTest extends GameBaseCase {
+    private TaxCollectorService service;
+    private GuildService guildService;
+    private ExplorationMapService mapService;
+    private ExplorationPlayer player;
+
+    @Override
+    @BeforeEach
+    public void setUp() throws Exception {
+        super.setUp();
+
+        dataSet.pushExperience();
+        dataSet
+            .use(Guild.class)
+            .use(GuildMember.class)
+            .use(TaxCollector.class)
+        ;
+
+        container.get(PlayerExperienceService.class).init(container.get(Logger.class));
+        guildService = container.get(GuildService.class);
+        guildService.init(container.get(Logger.class));
+        mapService = container.get(ExplorationMapService.class);
+        service = container.get(TaxCollectorService.class);
+        service.init(container.get(Logger.class));
+
+        setConfigValue("guild.validMembers", "1");
+
+        player = explorationPlayer();
+        player.changeMap(mapService.load(10340), 123);
+        player.inventory().addKamas(5000);
+    }
+
+    private static void assertGuildError(GuildException.Reason reason, Runnable action) {
+        assertEquals(reason, assertThrows(GuildException.class, action::run).reason());
+    }
+
+    private GameGuild createGuild() {
+        return guildService.create(player.player(), "My Guild", new GuildEmblem(1, 2, 3, 4));
+    }
+
+    @Test
+    void hire() {
+        GameGuild guild = createGuild();
+        long kamas = player.inventory().kamas();
+
+        GameTaxCollector taxCollector = service.hire(player);
+
+        assertSame(guild, taxCollector.guild());
+        assertEquals(new Position(10340, 123), taxCollector.position());
+        assertEquals(Direction.SOUTH_WEST, taxCollector.orientation());
+        assertEquals(player.id(), taxCollector.hirerId());
+        assertTrue(taxCollector.firstName() >= 1 && taxCollector.firstName() <= TaxCollectorService.FIRST_NAMES_COUNT);
+        assertTrue(taxCollector.lastName() >= 1 && taxCollector.lastName() <= TaxCollectorService.LAST_NAMES_COUNT);
+        assertTrue(Instant.now().getEpochSecond() - taxCollector.hireDate().getEpochSecond() < 5);
+
+        assertEquals(kamas - 1010, player.inventory().kamas());
+        assertSame(player.map(), taxCollector.map());
+        assertSame(taxCollector, player.map().creature(taxCollector.id()));
+
+        assertSame(taxCollector, service.get(taxCollector.taxCollectorId()));
+        assertSame(taxCollector, service.byMap(10340));
+        assertEquals(Collections.singletonList(taxCollector), service.byGuild(guild));
+        assertEquals(1, service.count(guild));
+        assertTrue(container.get(TaxCollectorRepository.class).has(new TaxCollector(taxCollector.taxCollectorId())));
+    }
+
+    @Test
+    void hireWithoutGuild() {
+        assertGuildError(GuildException.Reason.NOT_A_MEMBER, () -> service.hire(player));
+    }
+
+    @Test
+    void hireNotEnoughRights() throws Exception {
+        GameGuild guild = createGuild();
+        ExplorationPlayer other = makeOtherExplorationPlayer();
+        guild.join(other.player());
+        other.changeMap(mapService.load(10340), 150);
+        other.inventory().addKamas(5000);
+
+        assertGuildError(GuildException.Reason.NOT_ENOUGH_RIGHTS, () -> service.hire(other));
+
+        guild.changeMember(guild.member(player.id()), guild.member(other.id()), 3, 0, GuildRight.HIRE_TAX_COLLECTOR.value());
+        assertEquals(10340, service.hire(other).position().map());
+    }
+
+    @Test
+    void hireInvalidGuild() {
+        createGuild();
+        setConfigValue("guild.validMembers", "10");
+
+        assertGuildError(GuildException.Reason.NOT_ENOUGH_MEMBERS, () -> service.hire(player));
+    }
+
+    @Test
+    void hireLimitReached() throws Exception {
+        GameGuild guild = createGuild();
+        service.hire(player);
+        player.changeMap(mapService.load(10342), 200);
+
+        assertGuildError(GuildException.Reason.TAX_COLLECTOR_LIMIT_REACHED, () -> service.hire(player));
+
+        guild.addExperience(guildService.experienceForLevel(3));
+        guild.boost(guild.member(player.id()), GuildBoost.TAX_COLLECTORS);
+
+        assertEquals(10342, service.hire(player).position().map());
+        assertEquals(2, service.count(guild));
+    }
+
+    @Test
+    void hireAlreadyOnMap() throws Exception {
+        createGuild();
+        service.hire(player);
+
+        ExplorationPlayer other = makeOtherExplorationPlayer();
+        guildService.create(other.player(), "Other Guild", new GuildEmblem(5, 6, 7, 8));
+        other.changeMap(mapService.load(10340), 150);
+        other.inventory().addKamas(5000);
+
+        assertGuildError(GuildException.Reason.TAX_COLLECTOR_ALREADY_ON_MAP, () -> service.hire(other));
+    }
+
+    @Test
+    void hireOnMapWithoutFightPlaces() throws Exception {
+        createGuild();
+        player.changeMap(mapService.load(10540), 200);
+
+        assertGuildError(GuildException.Reason.TAX_COLLECTOR_NOT_ALLOWED_ON_MAP, () -> service.hire(player));
+    }
+
+    @Test
+    void hireNotEnoughKamas() {
+        createGuild();
+        player.inventory().removeKamas(player.inventory().kamas() - 1000);
+
+        assertGuildError(GuildException.Reason.NOT_ENOUGH_KAMAS, () -> service.hire(player));
+        assertEquals(1000, player.inventory().kamas());
+        assertNull(service.byMap(10340));
+    }
+
+    @Test
+    void remove() {
+        GameGuild guild = createGuild();
+        GameTaxCollector taxCollector = service.hire(player);
+        ExplorationMap map = player.map();
+
+        service.remove(guild.member(player.id()), taxCollector);
+
+        assertNull(service.get(taxCollector.taxCollectorId()));
+        assertNull(service.byMap(10340));
+        assertEquals(0, service.count(guild));
+        assertFalse(map.has(taxCollector.id()));
+        assertNull(taxCollector.map());
+        assertFalse(container.get(TaxCollectorRepository.class).has(new TaxCollector(taxCollector.taxCollectorId())));
+    }
+
+    @Test
+    void removeFromOtherGuild() throws Exception {
+        createGuild();
+        GameTaxCollector taxCollector = service.hire(player);
+
+        ExplorationPlayer other = makeOtherExplorationPlayer();
+        GameGuild otherGuild = guildService.create(other.player(), "Other Guild", new GuildEmblem(5, 6, 7, 8));
+
+        assertGuildError(GuildException.Reason.NOT_A_MEMBER, () -> service.remove(otherGuild.member(other.id()), taxCollector));
+        assertSame(taxCollector, service.byMap(10340));
+    }
+
+    @Test
+    void removeNotEnoughRights() throws Exception {
+        GameGuild guild = createGuild();
+        GameTaxCollector taxCollector = service.hire(player);
+        GameGuildMember member = guild.join(makeOtherPlayer());
+
+        assertGuildError(GuildException.Reason.NOT_ENOUGH_RIGHTS, () -> service.remove(member, taxCollector));
+        assertSame(taxCollector, service.byMap(10340));
+    }
+
+    @Test
+    void guildDeletedShouldRemoveTaxCollectors() {
+        GameGuild guild = createGuild();
+        GameTaxCollector taxCollector = service.hire(player);
+        ExplorationMap map = player.map();
+
+        guild.leave(guild.member(player.id()));
+
+        assertNull(service.byMap(10340));
+        assertFalse(map.has(taxCollector.id()));
+        assertFalse(container.get(TaxCollectorRepository.class).has(new TaxCollector(taxCollector.taxCollectorId())));
+    }
+
+    @Test
+    void init() {
+        int serverId = container.get(GameConfiguration.class).id();
+        GameGuild guild = createGuild();
+        TaxCollector entity = dataSet.push(new TaxCollector(-1, serverId, guild.id(), new Position(10342, 200), Direction.EAST, 3, 4, player.id(), Instant.parse("2026-12-04T10:15:30Z")));
+        TaxCollector orphan = dataSet.push(new TaxCollector(-1, serverId, 404, new Position(10340, 200), Direction.EAST, 3, 4, player.id(), Instant.parse("2026-12-04T10:15:30Z")));
+        TaxCollector otherServer = dataSet.push(new TaxCollector(-1, serverId + 1, guild.id(), new Position(10300, 200), Direction.EAST, 3, 4, player.id(), Instant.parse("2026-12-04T10:15:30Z")));
+
+        service.init(container.get(Logger.class));
+
+        GameTaxCollector taxCollector = service.get(entity.id());
+
+        assertSame(guild, taxCollector.guild());
+        assertSame(taxCollector, service.byMap(10342));
+        assertSame(mapService.load(10342), taxCollector.map());
+        assertSame(taxCollector, mapService.load(10342).creature(taxCollector.id()));
+
+        assertNull(service.get(orphan.id()));
+        assertFalse(container.get(TaxCollectorRepository.class).has(orphan));
+        assertNull(service.get(otherServer.id()));
+    }
+
+    @Test
+    void mapLoadedShouldAddTaxCollector() {
+        createGuild();
+        GameTaxCollector taxCollector = service.hire(player);
+        ExplorationMap map = player.map();
+
+        taxCollector.leave();
+        assertFalse(map.has(taxCollector.id()));
+
+        container.get(ListenerAggregate.class).dispatch(new MapLoaded(map));
+
+        assertSame(taxCollector, map.creature(taxCollector.id()));
+    }
+
+    @Test
+    void guildDeletedEvent() {
+        GameGuild guild = createGuild();
+        GameTaxCollector taxCollector = service.hire(player);
+
+        container.get(ListenerAggregate.class).dispatch(new GuildDeleted(guild));
+
+        assertNull(service.get(taxCollector.taxCollectorId()));
+    }
+}

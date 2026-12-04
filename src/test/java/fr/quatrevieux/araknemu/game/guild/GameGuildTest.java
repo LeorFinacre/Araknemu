@@ -19,12 +19,14 @@
 
 package fr.quatrevieux.araknemu.game.guild;
 
+import fr.quatrevieux.araknemu.core.event.ListenerAggregate;
 import fr.quatrevieux.araknemu.data.living.entity.guild.Guild;
 import fr.quatrevieux.araknemu.data.living.entity.guild.GuildMember;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildMemberRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository;
 import fr.quatrevieux.araknemu.data.value.GuildEmblem;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
+import fr.quatrevieux.araknemu.game.guild.event.GuildDeleted;
 import fr.quatrevieux.araknemu.game.guild.event.GuildJoined;
 import fr.quatrevieux.araknemu.game.guild.event.GuildLeft;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
@@ -267,6 +269,35 @@ class GameGuildTest extends GameBaseCase {
 
         assertNull(guild.member(5));
         assertTrue(left.get().isVoluntary());
+    }
+
+    @Test
+    void lastMemberLeaveShouldDispatchGuildDeleted() {
+        AtomicReference<GuildDeleted> deleted = new AtomicReference<>();
+        container.get(ListenerAggregate.class).add(GuildDeleted.class, deleted::set);
+
+        guild.leave(boss);
+
+        assertSame(guild, deleted.get().guild());
+    }
+
+    @Test
+    void valid() throws Exception {
+        assertFalse(guild.valid());
+
+        setConfigValue("guild.validMembers", "2");
+        assertFalse(guild.valid());
+
+        recruit(5);
+        assertTrue(guild.valid());
+    }
+
+    @Test
+    void taxCollectorHireCost() {
+        assertEquals(1010, guild.taxCollectorHireCost());
+
+        guild.addExperience(15000);
+        assertEquals(1040, guild.taxCollectorHireCost());
     }
 
     @Test

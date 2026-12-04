@@ -86,6 +86,7 @@ class GameConfigurationTest extends GameBaseCase {
         assertEquals("[A-Z][a-z]+([ -][A-Za-z][a-z]+)*", configuration.guild().nameRegex());
         assertEquals(3, configuration.guild().nameMinLength());
         assertEquals(30, configuration.guild().nameMaxLength());
+        assertEquals(10, configuration.guild().validMembers());
     }
 
     @Test

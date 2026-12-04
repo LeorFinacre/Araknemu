@@ -28,11 +28,6 @@ import fr.quatrevieux.araknemu.game.guild.GameGuild;
  * The next level experience is -1 if the guild has reached the maximum level
  */
 public final class GuildGeneralInformation {
-    /**
-     * Minimal number of members for a valid guild
-     */
-    public static final int VALID_GUILD_MEMBERS = 10;
-
     private final GameGuild guild;
 
     public GuildGeneralInformation(GameGuild guild) {
@@ -42,7 +37,7 @@ public final class GuildGeneralInformation {
     @Override
     public String toString() {
         return "gIG" +
-            (guild.members().size() >= VALID_GUILD_MEMBERS ? "1" : "0") + "|" +
+            (guild.valid() ? "1" : "0") + "|" +
             guild.level() + "|" +
             guild.currentLevelExperience() + "|" +
             guild.experience() + "|" +

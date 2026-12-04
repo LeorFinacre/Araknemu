@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.guild;
 
 import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
+import fr.quatrevieux.araknemu.core.event.Dispatcher;
 import fr.quatrevieux.araknemu.core.event.EventsSubscriber;
 import fr.quatrevieux.araknemu.core.event.Listener;
 import fr.quatrevieux.araknemu.data.living.entity.guild.Guild;
@@ -31,6 +32,7 @@ import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
 import fr.quatrevieux.araknemu.data.value.GuildEmblem;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.PreloadableService;
+import fr.quatrevieux.araknemu.game.guild.event.GuildDeleted;
 import fr.quatrevieux.araknemu.game.guild.event.GuildJoined;
 import fr.quatrevieux.araknemu.game.guild.event.GuildLeft;
 import fr.quatrevieux.araknemu.game.listener.guild.DetachGuildMember;
@@ -44,6 +46,7 @@ import fr.quatrevieux.araknemu.game.player.event.PlayerLoaded;
 import fr.quatrevieux.araknemu.game.player.experience.PlayerExperienceService;
 import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.checkerframework.checker.index.qual.Positive;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.Collection;
@@ -73,16 +76,18 @@ public final class GuildService implements PreloadableService, EventsSubscriber 
     private final PlayerRepository playerRepository;
     private final PlayerExperienceService experienceService;
     private final GameConfiguration configuration;
+    private final Dispatcher dispatcher;
 
     private final Map<Integer, GameGuild> guilds = new ConcurrentHashMap<>();
     private final Map<Integer, GameGuild> guildsByPlayer = new ConcurrentHashMap<>();
 
-    public GuildService(GuildRepository guildRepository, GuildMemberRepository memberRepository, PlayerRepository playerRepository, PlayerExperienceService experienceService, GameConfiguration configuration) {
+    public GuildService(GuildRepository guildRepository, GuildMemberRepository memberRepository, PlayerRepository playerRepository, PlayerExperienceService experienceService, GameConfiguration configuration, Dispatcher dispatcher) {
         this.guildRepository = guildRepository;
         this.memberRepository = memberRepository;
         this.playerRepository = playerRepository;
         this.experienceService = experienceService;
         this.configuration = configuration;
+        this.dispatcher = dispatcher;
     }
 
     @Override
@@ -356,6 +361,14 @@ public final class GuildService implements PreloadableService, EventsSubscriber 
     synchronized void delete(GameGuild guild) {
         guilds.remove(guild.id());
         guildRepository.delete(guild.entity());
+        dispatcher.dispatch(new GuildDeleted(guild));
+    }
+
+    /**
+     * Get the minimal number of members for a valid guild
+     */
+    @Positive int validMembers() {
+        return configuration.guild().validMembers();
     }
 
     /**

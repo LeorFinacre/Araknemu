@@ -50,5 +50,10 @@ public final class GuildException extends RuntimeException {
         BOOST_LIMIT_REACHED,
         INVALID_SPELL,
         INVALID_VALUE,
+        NOT_ENOUGH_MEMBERS,
+        NOT_ENOUGH_KAMAS,
+        TAX_COLLECTOR_LIMIT_REACHED,
+        TAX_COLLECTOR_ALREADY_ON_MAP,
+        TAX_COLLECTOR_NOT_ALLOWED_ON_MAP,
     }
 }

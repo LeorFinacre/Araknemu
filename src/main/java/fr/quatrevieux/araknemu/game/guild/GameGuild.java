@@ -61,6 +61,16 @@ public final class GameGuild implements Sender {
      */
     public static final int MAX_EXPERIENCE_PERCENT = 90;
 
+    /**
+     * Base cost, in kamas, for hiring a tax collector
+     */
+    public static final int TAX_COLLECTOR_BASE_COST = 1000;
+
+    /**
+     * Additional cost, in kamas, for hiring a tax collector per guild level
+     */
+    public static final int TAX_COLLECTOR_COST_PER_LEVEL = 10;
+
     private final Guild entity;
     private final GuildService service;
     private final Map<Integer, GameGuildMember> members = new ConcurrentHashMap<>();
@@ -132,6 +142,23 @@ public final class GameGuild implements Sender {
     /**
      * Get all guild members
      */
+    /**
+     * Check if the guild has enough members to be valid
+     * A valid guild can hire tax collectors, and access to boosts, mount parks and houses
+     *
+     * @see fr.quatrevieux.araknemu.game.GameConfiguration.GuildConfiguration#validMembers()
+     */
+    public boolean valid() {
+        return members.size() >= service.validMembers();
+    }
+
+    /**
+     * Get the cost, in kamas, for hiring a tax collector
+     */
+    public @Positive int taxCollectorHireCost() {
+        return TAX_COLLECTOR_BASE_COST + TAX_COLLECTOR_COST_PER_LEVEL * level();
+    }
+
     public Collection<GameGuildMember> members() {
         return Collections.unmodifiableCollection(members.values());
     }
