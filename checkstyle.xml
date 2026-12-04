@@ -274,7 +274,7 @@
 
     <!-- Ignore entity classes -->
     <module name="SuppressionSingleFilter">
-        <property name="checks" value="ParameterNumberCheck" />
+        <property name="checks" value="(ParameterNumberCheck|MethodCountCheck)" />
         <property name="files" value="data.*entity" />
     </module>
 

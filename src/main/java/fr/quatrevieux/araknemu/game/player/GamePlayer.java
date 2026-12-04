@@ -31,6 +31,7 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
 import fr.quatrevieux.araknemu.game.fight.spectator.Spectator;
 import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
+import fr.quatrevieux.araknemu.game.player.emote.EmoteBook;
 import fr.quatrevieux.araknemu.game.player.experience.GamePlayerExperience;
 import fr.quatrevieux.araknemu.game.player.inventory.LoadedInventory;
 import fr.quatrevieux.araknemu.game.player.inventory.PlayerInventory;
@@ -60,6 +61,7 @@ public final class GamePlayer implements PlayerSessionScope {
     private final PlayerData data;
     private final Restrictions restrictions;
     private final ContactList contacts;
+    private final EmoteBook emotes;
 
     private final ListenerAggregate dispatcher = new DefaultListenerAggregate();
 
@@ -75,6 +77,7 @@ public final class GamePlayer implements PlayerSessionScope {
         this.service = service;
         this.channels = new ChannelSet(entity.channels(), dispatcher);
         this.inventory = inventory.attach(this);
+        this.emotes = new EmoteBook(dispatcher, entity);
         this.data = new PlayerData(dispatcher, this, entity, spells, experience);
         this.spriteInfo = new GamePlayerSpriteInfo(entity, this.inventory);
         this.restrictions = new Restrictions(session);
@@ -319,6 +322,14 @@ public final class GamePlayer implements PlayerSessionScope {
     @Pure
     public Restrictions restrictions() {
         return restrictions;
+    }
+
+    /**
+     * Get the emotes known by the player
+     */
+    @Pure
+    public EmoteBook emotes() {
+        return emotes;
     }
 
     /**

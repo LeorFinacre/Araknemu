@@ -23,6 +23,7 @@ import fr.arakne.utils.maps.constant.Direction;
 import fr.arakne.utils.value.Colors;
 import fr.arakne.utils.value.constant.Gender;
 import fr.arakne.utils.value.constant.Race;
+import fr.quatrevieux.araknemu.data.constant.Emote;
 import fr.quatrevieux.araknemu.data.value.GuildEmblem;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.guild.GameGuild;
@@ -129,6 +130,8 @@ public final class PlayerSprite implements Sprite {
         final int restrictions = exploration.restrictions().toInt();
         final GameGuildMember guildMember = exploration.player().guildMember();
         final String guild = guildMember != null ? guildPart(guildMember.guild()) : ";";
+        final Emote emote = exploration.emote();
+        final String emotePart = emote != null ? Integer.toString(emote.id()) : "";
         final String lastResult = constantPart;
 
         int newHash = 17 * id;
@@ -142,6 +145,7 @@ public final class PlayerSprite implements Sprite {
         newHash = 31 * newHash + accessories.hashCode();
         newHash = 31 * newHash + restrictions;
         newHash = 31 * newHash + guild.hashCode();
+        newHash = 31 * newHash + emotePart.hashCode();
 
         if (lastResult != null && newHash == constPartHash) {
             return lastResult;
@@ -159,7 +163,8 @@ public final class PlayerSprite implements Sprite {
             colors.toHexString(";") + ";" +
             accessories + ";" +
             ";" + // @todo aura
-            ";;" + // @todo emote; emote timer
+            emotePart + ";" + // Static emote
+            ";" + // @todo emote timer
             guild + ";" +
             Integer.toString(restrictions, 36) + ";"
         // @todo mount

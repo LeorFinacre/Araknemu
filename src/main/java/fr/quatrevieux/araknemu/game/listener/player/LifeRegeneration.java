@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.game.listener.player;
 import fr.quatrevieux.araknemu.core.event.EventsSubscriber;
 import fr.quatrevieux.araknemu.core.event.Listener;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
+import fr.quatrevieux.araknemu.game.exploration.event.EmoteChanged;
 import fr.quatrevieux.araknemu.game.exploration.event.StartExploration;
 import fr.quatrevieux.araknemu.game.exploration.event.StopExploration;
 import fr.quatrevieux.araknemu.network.game.out.info.StartLifeTimer;
@@ -31,6 +32,11 @@ import fr.quatrevieux.araknemu.network.game.out.info.StopLifeTimer;
  * This class handles a Player life regeneration
  */
 public final class LifeRegeneration implements EventsSubscriber {
+    /**
+     * The life regeneration is twice faster while the player is sitting
+     */
+    private static final int SITTING_REGENERATION_FACTOR = 2;
+
     private final GameConfiguration.PlayerConfiguration configuration;
 
     public LifeRegeneration(GameConfiguration.PlayerConfiguration configuration) {
@@ -57,6 +63,18 @@ public final class LifeRegeneration implements EventsSubscriber {
                 }
             },
 
+            new Listener<EmoteChanged>() {
+                @Override
+                public void on(EmoteChanged event) {
+                    onEmoteChanged(event);
+                }
+
+                @Override
+                public Class<EmoteChanged> event() {
+                    return EmoteChanged.class;
+                }
+            },
+
             new Listener<StopExploration>() {
                 @Override
                 public void on(StopExploration event) {
@@ -70,5 +88,26 @@ public final class LifeRegeneration implements EventsSubscriber {
                 }
             },
         };
+    }
+
+    /**
+     * Change the regeneration speed when the player starts or stops sitting
+     */
+    private void onEmoteChanged(EmoteChanged event) {
+        if (!event.emote().boostsLifeRegeneration()) {
+            return;
+        }
+
+        final int baseRate = configuration.baseLifeRegeneration();
+
+        if (baseRate <= 0) {
+            return;
+        }
+
+        // The rate is the interval in milliseconds between two regenerated life points : divide it to regenerate faster
+        final int rate = event.active() ? Math.max(baseRate / SITTING_REGENERATION_FACTOR, 1) : baseRate;
+
+        event.player().player().properties().life().startLifeRegeneration(rate);
+        event.player().send(new StartLifeTimer(rate));
     }
 }
