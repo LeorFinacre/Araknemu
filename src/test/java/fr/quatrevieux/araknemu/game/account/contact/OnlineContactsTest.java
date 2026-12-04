@@ -19,15 +19,21 @@
 
 package fr.quatrevieux.araknemu.game.account.contact;
 
+import fr.quatrevieux.araknemu.core.event.DefaultListenerAggregate;
+import fr.quatrevieux.araknemu.core.event.ListenerAggregate;
 import fr.quatrevieux.araknemu.data.constant.ContactType;
 import fr.quatrevieux.araknemu.data.living.entity.account.AccountContact;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
+import fr.quatrevieux.araknemu.game.listener.player.contact.NotifyFriendsOnConnect;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.PlayerService;
+import fr.quatrevieux.araknemu.game.player.event.PlayerLoaded;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -102,6 +108,34 @@ class OnlineContactsTest extends GameBaseCase {
         other.contacts().add(ContactType.ENEMY, player.account().id(), "bob");
 
         assertFalse(onlineContacts.status(player, entry).detailed());
+    }
+
+    @Test
+    void friendsToNotify() throws ContactException {
+        assertEquals(0, onlineContacts.friendsToNotify(player).count());
+
+        other.contacts().add(ContactType.FRIEND, player.account().id(), "bob");
+        assertEquals(Collections.singletonList(other), onlineContacts.friendsToNotify(player).collect(Collectors.toList()));
+
+        other.contacts().setNotifyOnConnect(false);
+        assertEquals(0, onlineContacts.friendsToNotify(player).count());
+    }
+
+    @Test
+    void friendsToNotifyShouldIgnoreEnemies() throws ContactException {
+        other.contacts().add(ContactType.ENEMY, player.account().id(), "bob");
+
+        assertEquals(0, onlineContacts.friendsToNotify(player).count());
+    }
+
+    @Test
+    void playerLoadedListener() throws Exception {
+        ListenerAggregate dispatcher = new DefaultListenerAggregate();
+        dispatcher.register(onlineContacts);
+
+        dispatcher.dispatch(new PlayerLoaded(player));
+
+        assertTrue(player.dispatcher().has(NotifyFriendsOnConnect.class));
     }
 
     @Test

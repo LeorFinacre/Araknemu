@@ -23,6 +23,7 @@ import fr.quatrevieux.araknemu.data.constant.ContactType;
 import fr.quatrevieux.araknemu.data.living.entity.account.AccountContact;
 import fr.quatrevieux.araknemu.game.account.contact.event.ContactAdded;
 import fr.quatrevieux.araknemu.game.account.contact.event.ContactRemoved;
+import fr.quatrevieux.araknemu.game.account.contact.event.NotifyOnConnectChanged;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -188,6 +189,45 @@ class ContactListTest {
         list.add(ContactType.ENEMY, 10, "Bob");
 
         assertTrue(list.has(ContactType.ENEMY, 10));
+    }
+
+    @Test
+    void notifyOnConnectEnabledByDefault() {
+        assertTrue(list.notifyOnConnect());
+        assertFalse(new ContactList(events::add, 1, 2, 3, Collections.emptyList(), false).notifyOnConnect());
+    }
+
+    @Test
+    void setNotifyOnConnect() {
+        events.clear();
+
+        list.setNotifyOnConnect(false);
+
+        assertFalse(list.notifyOnConnect());
+        assertEquals(1, events.size());
+        assertInstanceOf(NotifyOnConnectChanged.class, events.get(0));
+
+        NotifyOnConnectChanged event = (NotifyOnConnectChanged) events.get(0);
+
+        assertFalse(event.enabled());
+        assertEquals(1, event.settings().accountId());
+        assertEquals(2, event.settings().serverId());
+
+        list.setNotifyOnConnect(true);
+
+        assertTrue(list.notifyOnConnect());
+        assertEquals(2, events.size());
+        assertTrue(((NotifyOnConnectChanged) events.get(1)).enabled());
+    }
+
+    @Test
+    void setNotifyOnConnectWithoutChangeShouldNotDispatchEvent() {
+        events.clear();
+
+        list.setNotifyOnConnect(true);
+
+        assertTrue(list.notifyOnConnect());
+        assertTrue(events.isEmpty());
     }
 
     private void assertReason(ContactException.Reason reason, ThrowingAction action) {

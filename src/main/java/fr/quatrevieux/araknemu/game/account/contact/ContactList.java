@@ -22,8 +22,10 @@ package fr.quatrevieux.araknemu.game.account.contact;
 import fr.quatrevieux.araknemu.core.event.Dispatcher;
 import fr.quatrevieux.araknemu.data.constant.ContactType;
 import fr.quatrevieux.araknemu.data.living.entity.account.AccountContact;
+import fr.quatrevieux.araknemu.data.living.entity.account.AccountContactSettings;
 import fr.quatrevieux.araknemu.game.account.contact.event.ContactAdded;
 import fr.quatrevieux.araknemu.game.account.contact.event.ContactRemoved;
+import fr.quatrevieux.araknemu.game.account.contact.event.NotifyOnConnectChanged;
 import org.checkerframework.checker.index.qual.NonNegative;
 
 import java.util.Collection;
@@ -47,6 +49,7 @@ public final class ContactList implements Dispatcher {
     private final int accountId;
     private final int serverId;
     private final @NonNegative int maxSize;
+    private boolean notifyOnConnect;
 
     /**
      * Entries indexed by the contact account id, in insertion order
@@ -59,16 +62,53 @@ public final class ContactList implements Dispatcher {
      * @param serverId The current game server id
      * @param maxSize Maximum number of contacts per type
      * @param entries Already stored entries
+     * @param notifyOnConnect Does the owner should be notified when a friend connects ?
      */
-    public ContactList(Dispatcher dispatcher, int accountId, int serverId, @NonNegative int maxSize, Collection<ContactEntry> entries) {
+    public ContactList(Dispatcher dispatcher, int accountId, int serverId, @NonNegative int maxSize, Collection<ContactEntry> entries, boolean notifyOnConnect) {
         this.dispatcher = dispatcher;
         this.accountId = accountId;
         this.serverId = serverId;
         this.maxSize = maxSize;
+        this.notifyOnConnect = notifyOnConnect;
 
         for (ContactEntry entry : entries) {
             this.entries.put(entry.accountId(), entry);
         }
+    }
+
+    /**
+     * Create the contact list with friend connection notification enabled
+     *
+     * @param dispatcher Dispatcher used to notify changes
+     * @param accountId The owner account id
+     * @param serverId The current game server id
+     * @param maxSize Maximum number of contacts per type
+     * @param entries Already stored entries
+     */
+    public ContactList(Dispatcher dispatcher, int accountId, int serverId, @NonNegative int maxSize, Collection<ContactEntry> entries) {
+        this(dispatcher, accountId, serverId, maxSize, entries, true);
+    }
+
+    /**
+     * Does the owner should be notified when one of its friends connects ?
+     */
+    public boolean notifyOnConnect() {
+        return notifyOnConnect;
+    }
+
+    /**
+     * Enable or disable the friend connection notification
+     * The {@link NotifyOnConnectChanged} event is dispatched only if the value has changed
+     *
+     * @param notifyOnConnect true to enable the notification
+     */
+    public void setNotifyOnConnect(boolean notifyOnConnect) {
+        if (this.notifyOnConnect == notifyOnConnect) {
+            return;
+        }
+
+        this.notifyOnConnect = notifyOnConnect;
+        dispatch(new NotifyOnConnectChanged(new AccountContactSettings(accountId, serverId, notifyOnConnect)));
     }
 
     @Override

@@ -46,6 +46,7 @@ import fr.quatrevieux.araknemu.data.living.constraint.player.PlayerConstraints;
 import fr.quatrevieux.araknemu.data.living.repository.BanIpRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountBankRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactSettingsRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BanishmentRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BankItemRepository;
@@ -332,6 +333,7 @@ public final class GameModule implements ContainerModule {
                     container.get(InventoryService.class),
                     container.get(SpellBookService.class),
                     container.get(ContactService.class),
+                    container.get(OnlineContacts.class),
                     container.get(PlayerExperienceService.class),
                     container.get(FightService.class),
                     container.get(ExplorationService.class),
@@ -464,6 +466,7 @@ public final class GameModule implements ContainerModule {
             ContactService.class,
             container -> new ContactService(
                 container.get(AccountContactRepository.class),
+                container.get(AccountContactSettingsRepository.class),
                 container.get(AccountRepository.class),
                 container.get(GameConfiguration.class).player()
             )

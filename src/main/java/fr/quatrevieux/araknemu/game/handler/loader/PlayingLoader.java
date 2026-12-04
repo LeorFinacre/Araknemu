@@ -34,6 +34,7 @@ import fr.quatrevieux.araknemu.game.handler.chat.SpamCheckAttachment;
 import fr.quatrevieux.araknemu.game.handler.contact.AddContact;
 import fr.quatrevieux.araknemu.game.handler.contact.RemoveContact;
 import fr.quatrevieux.araknemu.game.handler.contact.SendContactList;
+import fr.quatrevieux.araknemu.game.handler.contact.SetNotifyOnConnect;
 import fr.quatrevieux.araknemu.game.handler.fight.LeaveFight;
 import fr.quatrevieux.araknemu.game.handler.fight.LeaveSpectatorFight;
 import fr.quatrevieux.araknemu.game.handler.game.CreateGame;
@@ -68,6 +69,7 @@ public final class PlayingLoader implements Loader {
             new SendContactList(container.get(OnlineContacts.class)),
             new AddContact(container.get(OnlineContacts.class)),
             new RemoveContact(container.get(OnlineContacts.class)),
+            new SetNotifyOnConnect(),
         };
     }
 }

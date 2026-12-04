@@ -19,17 +19,22 @@
 
 package fr.quatrevieux.araknemu.game.account.contact;
 
+import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
 import fr.quatrevieux.araknemu.core.event.Dispatcher;
 import fr.quatrevieux.araknemu.core.event.EventsSubscriber;
 import fr.quatrevieux.araknemu.core.event.Listener;
 import fr.quatrevieux.araknemu.data.living.entity.account.Account;
 import fr.quatrevieux.araknemu.data.living.entity.account.AccountContact;
+import fr.quatrevieux.araknemu.data.living.entity.account.AccountContactSettings;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactSettingsRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
 import fr.quatrevieux.araknemu.game.listener.player.contact.DeleteContact;
 import fr.quatrevieux.araknemu.game.listener.player.contact.SaveContact;
+import fr.quatrevieux.araknemu.game.listener.player.contact.SaveContactSettings;
+import fr.quatrevieux.araknemu.game.listener.player.contact.SendNotifyOnConnectState;
 import fr.quatrevieux.araknemu.game.player.event.PlayerLoaded;
 
 import java.util.ArrayList;
@@ -43,11 +48,13 @@ import java.util.Map;
  */
 public final class ContactService implements EventsSubscriber {
     private final AccountContactRepository repository;
+    private final AccountContactSettingsRepository settingsRepository;
     private final AccountRepository accountRepository;
     private final GameConfiguration.PlayerConfiguration configuration;
 
-    public ContactService(AccountContactRepository repository, AccountRepository accountRepository, GameConfiguration.PlayerConfiguration configuration) {
+    public ContactService(AccountContactRepository repository, AccountContactSettingsRepository settingsRepository, AccountRepository accountRepository, GameConfiguration.PlayerConfiguration configuration) {
         this.repository = repository;
+        this.settingsRepository = settingsRepository;
         this.accountRepository = accountRepository;
         this.configuration = configuration;
     }
@@ -60,6 +67,8 @@ public final class ContactService implements EventsSubscriber {
                 public void on(PlayerLoaded event) {
                     event.player().dispatcher().add(new SaveContact(repository));
                     event.player().dispatcher().add(new DeleteContact(repository));
+                    event.player().dispatcher().add(new SaveContactSettings(settingsRepository));
+                    event.player().dispatcher().add(new SendNotifyOnConnectState(event.player()));
                 }
 
                 @Override
@@ -94,7 +103,19 @@ public final class ContactService implements EventsSubscriber {
             }
         }
 
-        return new ContactList(dispatcher, account.id(), account.serverId(), configuration.maxContacts(), entries);
+        return new ContactList(dispatcher, account.id(), account.serverId(), configuration.maxContacts(), entries, loadNotifyOnConnect(account));
+    }
+
+    /**
+     * Load the friend connection notification setting
+     * The notification is enabled by default
+     */
+    private boolean loadNotifyOnConnect(GameAccount account) {
+        try {
+            return settingsRepository.get(new AccountContactSettings(account.id(), account.serverId())).notifyOnConnect();
+        } catch (EntityNotFoundException e) {
+            return true;
+        }
     }
 
     /**

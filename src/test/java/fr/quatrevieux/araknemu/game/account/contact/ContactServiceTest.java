@@ -24,13 +24,17 @@ import fr.quatrevieux.araknemu.core.event.ListenerAggregate;
 import fr.quatrevieux.araknemu.data.constant.ContactType;
 import fr.quatrevieux.araknemu.data.living.entity.account.Account;
 import fr.quatrevieux.araknemu.data.living.entity.account.AccountContact;
+import fr.quatrevieux.araknemu.data.living.entity.account.AccountContactSettings;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactSettingsRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
 import fr.quatrevieux.araknemu.game.listener.player.contact.DeleteContact;
 import fr.quatrevieux.araknemu.game.listener.player.contact.SaveContact;
+import fr.quatrevieux.araknemu.game.listener.player.contact.SaveContactSettings;
+import fr.quatrevieux.araknemu.game.listener.player.contact.SendNotifyOnConnectState;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.event.PlayerLoaded;
 import org.junit.jupiter.api.BeforeEach;
@@ -54,12 +58,13 @@ class ContactServiceTest extends GameBaseCase {
 
         dataSet
             .use(Account.class)
-            .use(AccountContact.class)
+            .use(AccountContact.class, AccountContactSettings.class)
         ;
 
         repository = container.get(AccountContactRepository.class);
         service = new ContactService(
             repository,
+            container.get(AccountContactSettingsRepository.class),
             container.get(AccountRepository.class),
             container.get(GameConfiguration.class).player()
         );
@@ -80,6 +85,8 @@ class ContactServiceTest extends GameBaseCase {
 
         assertTrue(player.dispatcher().has(SaveContact.class));
         assertTrue(player.dispatcher().has(DeleteContact.class));
+        assertTrue(player.dispatcher().has(SaveContactSettings.class));
+        assertTrue(player.dispatcher().has(SendNotifyOnConnectState.class));
     }
 
     @Test
@@ -153,5 +160,33 @@ class ContactServiceTest extends GameBaseCase {
 
         player.contacts().remove(ContactType.FRIEND, "Alice");
         assertFalse(repository.has(expected));
+    }
+
+    @Test
+    void loadNotifyOnConnectDefaultValue() {
+        assertTrue(service.load(session, session.account()).notifyOnConnect());
+    }
+
+    @Test
+    void loadNotifyOnConnectStoredValue() {
+        GameAccount account = session.account();
+
+        dataSet.push(new AccountContactSettings(account.id(), account.serverId(), false));
+        dataSet.push(new AccountContactSettings(account.id(), account.serverId() + 1, true)); // Other server
+
+        assertFalse(service.load(session, account).notifyOnConnect());
+    }
+
+    @Test
+    void functionalSetNotifyOnConnectShouldBePersisted() throws Exception {
+        GamePlayer player = gamePlayer(true);
+        AccountContactSettingsRepository settingsRepository = container.get(AccountContactSettingsRepository.class);
+        AccountContactSettings key = new AccountContactSettings(player.account().id(), player.account().serverId());
+
+        player.contacts().setNotifyOnConnect(false);
+        assertFalse(settingsRepository.get(key).notifyOnConnect());
+
+        player.contacts().setNotifyOnConnect(true);
+        assertTrue(settingsRepository.get(key).notifyOnConnect());
     }
 }

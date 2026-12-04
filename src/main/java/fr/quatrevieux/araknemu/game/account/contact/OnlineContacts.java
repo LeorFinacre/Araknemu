@@ -19,23 +19,46 @@
 
 package fr.quatrevieux.araknemu.game.account.contact;
 
+import fr.quatrevieux.araknemu.core.event.EventsSubscriber;
+import fr.quatrevieux.araknemu.core.event.Listener;
 import fr.quatrevieux.araknemu.data.constant.ContactType;
+import fr.quatrevieux.araknemu.game.listener.player.contact.NotifyFriendsOnConnect;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.PlayerService;
+import fr.quatrevieux.araknemu.game.player.event.PlayerLoaded;
 
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
- * Resolve the online state of contacts, and find online players to add or remove from a contact list
+ * Resolve the online state of contacts, find online players to add or remove from a contact list,
+ * and notify friends when a player joins the game
  */
-public final class OnlineContacts {
+public final class OnlineContacts implements EventsSubscriber {
     private final PlayerService playerService;
 
     public OnlineContacts(PlayerService playerService) {
         this.playerService = playerService;
+    }
+
+    @Override
+    public Listener[] listeners() {
+        return new Listener[] {
+            new Listener<PlayerLoaded>() {
+                @Override
+                public void on(PlayerLoaded event) {
+                    event.player().dispatcher().add(new NotifyFriendsOnConnect(event.player(), OnlineContacts.this));
+                }
+
+                @Override
+                public Class<PlayerLoaded> event() {
+                    return PlayerLoaded.class;
+                }
+            },
+        };
     }
 
     /**
@@ -84,6 +107,22 @@ public final class OnlineContacts {
             entry,
             contact,
             contact.contacts().has(ContactType.FRIEND, owner.account().id())
+        );
+    }
+
+    /**
+     * Get online players who should be notified when the given player joins the game
+     * i.e. players who have the player as friend, and with the notification enabled
+     *
+     * @param player The joining player
+     */
+    public Stream<GamePlayer> friendsToNotify(GamePlayer player) {
+        final int accountId = player.account().id();
+
+        return playerService.filter(other ->
+            other != player
+            && other.contacts().notifyOnConnect()
+            && other.contacts().has(ContactType.FRIEND, accountId)
         );
     }
 

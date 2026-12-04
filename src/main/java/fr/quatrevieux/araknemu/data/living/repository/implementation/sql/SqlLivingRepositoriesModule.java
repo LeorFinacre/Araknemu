@@ -28,6 +28,7 @@ import fr.quatrevieux.araknemu.core.di.ContainerModule;
 import fr.quatrevieux.araknemu.data.living.repository.BanIpRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountBankRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactSettingsRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BanishmentRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BankItemRepository;
@@ -97,6 +98,11 @@ public final class SqlLivingRepositoriesModule implements ContainerModule {
         configurator.persist(
             AccountContactRepository.class,
             container -> new SqlAccountContactRepository(executor)
+        );
+
+        configurator.persist(
+            AccountContactSettingsRepository.class,
+            container -> new SqlAccountContactSettingsRepository(executor)
         );
 
         configurator.persist(
