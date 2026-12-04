@@ -1,0 +1,87 @@
+/*
+ * This file is part of Araknemu.
+ *
+ * Araknemu is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Araknemu is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with Araknemu.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * Copyright (c) 2017-2026 Leor Finacre
+ */
+
+package fr.quatrevieux.araknemu.game.guild;
+
+import fr.arakne.utils.value.constant.Gender;
+import fr.arakne.utils.value.constant.Race;
+import fr.quatrevieux.araknemu.data.living.entity.guild.GuildMember;
+import fr.quatrevieux.araknemu.game.GameBaseCase;
+import fr.quatrevieux.araknemu.game.player.GamePlayer;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class GameGuildMemberTest extends GameBaseCase {
+    @Test
+    void offline() {
+        GameGuildMember member = new GameGuildMember(new GuildMember(5, 1, 3, GuildRight.INVITE.value(), 10, 150), "Robert", Race.ENIRIPSA, Gender.FEMALE, 12);
+
+        assertEquals(5, member.id());
+        assertEquals("Robert", member.name());
+        assertEquals(12, member.level());
+        assertEquals(71, member.gfxId());
+        assertEquals(3, member.rank());
+        assertEquals(GuildRight.INVITE.value(), member.rights());
+        assertEquals(10, member.experiencePercent());
+        assertEquals(150, member.givenExperience());
+        assertFalse(member.isBoss());
+        assertTrue(member.can(GuildRight.INVITE));
+        assertFalse(member.can(GuildRight.BAN));
+        assertFalse(member.isOnline());
+        assertNull(member.player());
+
+        member.send("hello");
+    }
+
+    @Test
+    void bossHasAllRights() {
+        GameGuildMember member = new GameGuildMember(new GuildMember(5, 1, 1, GuildRight.BOSS.value(), 0, 0), "Robert", Race.ENIRIPSA, Gender.FEMALE, 12);
+
+        assertTrue(member.isBoss());
+
+        for (GuildRight right : GuildRight.values()) {
+            assertTrue(member.can(right));
+        }
+    }
+
+    @Test
+    void attachAndDetach() throws Exception {
+        GamePlayer player = gamePlayer();
+        GameGuildMember member = new GameGuildMember(new GuildMember(player.id(), 1, 0, 0, 0, 0), "Bob", Race.FECA, Gender.MALE, 12);
+
+        member.attach(player);
+
+        assertTrue(member.isOnline());
+        assertSame(player, member.player());
+        assertEquals(50, member.level());
+
+        member.send("hello");
+        requestStack.assertLast("hello");
+
+        member.detach();
+
+        assertFalse(member.isOnline());
+        assertEquals(50, member.level());
+    }
+}

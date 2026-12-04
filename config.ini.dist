@@ -166,6 +166,15 @@ id = ${GAME_SERVER_ID:-1}
 ; > By default true
 ;player.restoreLifeOnLevelUp = true
 
+; Guild
+; -----
+; > The guild name regex
+;guild.name.regex = [A-Z][a-z]+([ -][A-Za-z][a-z]+)*
+; > Minimal length of guild name
+;guild.name.minLength = 3
+; > Maximal length of guild name
+;guild.name.maxLength = 30
+
 ; Chat
 ; ----
 ; > Get the waiting time in seconds for global channel flood

@@ -165,6 +165,13 @@ public final class GameConfiguration {
     }
 
     /**
+     * Get the configuration for the guild system
+     */
+    public GuildConfiguration guild() {
+        return new GuildConfiguration();
+    }
+
+    /**
      * Get player configuration
      */
     public PlayerConfiguration player() {
@@ -392,6 +399,32 @@ public final class GameConfiguration {
          */
         public double bankCostPerEntry() {
             return pool.decimal("economy.bank.costPerEntry", 1);
+        }
+    }
+
+    public final class GuildConfiguration {
+        /**
+         * The guild name regex
+         * Default value : [A-Z][a-z]+([ -][A-Za-z][a-z]+)*
+         */
+        public String nameRegex() {
+            return pool.string("guild.name.regex", "[A-Z][a-z]+([ -][A-Za-z][a-z]+)*");
+        }
+
+        /**
+         * Minimal length of guild name
+         * Default value : 3
+         */
+        public @Positive int nameMinLength() {
+            return pool.positiveInteger("guild.name.minLength", 3);
+        }
+
+        /**
+         * Maximal length of guild name
+         * Default value : 30
+         */
+        public @Positive int nameMaxLength() {
+            return pool.positiveInteger("guild.name.maxLength", 30);
         }
     }
 
