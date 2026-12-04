@@ -46,6 +46,7 @@ import fr.quatrevieux.araknemu.game.item.Item;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.item.effect.ItemEffect;
 import fr.quatrevieux.araknemu.game.player.inventory.PlayerInventory;
+import fr.quatrevieux.araknemu.util.Asserter;
 import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.index.qual.Positive;
@@ -405,8 +406,8 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
      * @param items The collected items, with their quantity
      */
     public synchronized void collect(GameTaxCollector taxCollector, @NonNegative long experience, @NonNegative long kamas, Map<Item, Integer> items) {
-        if (taxCollectors.get(taxCollector.taxCollectorId()) != taxCollector) {
-            return; // The tax collector has been removed
+        if (taxCollectors.get(taxCollector.taxCollectorId()) != taxCollector || taxCollector.harvested()) {
+            return; // The tax collector has been removed, or is being harvested
         }
 
         final TaxCollector entity = taxCollector.entity();
@@ -441,6 +442,118 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
 
             taxCollector.addEntry(new TaxCollectorEntry(itemEntity, item));
         }
+    }
+
+    /**
+     * Check if the guild member can harvest the tax collector
+     *
+     * @param member The guild member who wants to harvest
+     * @param taxCollector The tax collector to harvest
+     *
+     * @throws GuildException When the member is not allowed to harvest, or the tax collector is not available
+     */
+    public void checkHarvest(GameGuildMember member, GameTaxCollector taxCollector) {
+        if (member.guild() != taxCollector.guild()) {
+            throw new GuildException(GuildException.Reason.NOT_A_MEMBER);
+        }
+
+        if (!member.can(GuildRight.COLLECT)) {
+            throw new GuildException(GuildException.Reason.NOT_ENOUGH_RIGHTS);
+        }
+
+        if (taxCollectors.get(taxCollector.taxCollectorId()) != taxCollector || taxCollector.harvested()) {
+            throw new GuildException(GuildException.Reason.TAX_COLLECTOR_BUSY);
+        }
+    }
+
+    /**
+     * Start harvesting the tax collector
+     * Only one member can harvest a tax collector at the same time
+     *
+     * @param member The guild member who harvests
+     * @param taxCollector The tax collector to harvest
+     *
+     * @throws GuildException When the member is not allowed to harvest, or the tax collector is not available
+     */
+    public synchronized void startHarvest(GameGuildMember member, GameTaxCollector taxCollector) {
+        checkHarvest(member, taxCollector);
+        taxCollector.setHarvested(true);
+    }
+
+    /**
+     * Take an item from the tax collector inventory
+     *
+     * @param taxCollector The harvested tax collector
+     * @param entry The item entry to take
+     * @param quantity The requested quantity
+     *
+     * @return The actually taken quantity
+     */
+    public synchronized @NonNegative int takeItem(GameTaxCollector taxCollector, TaxCollectorEntry entry, @Positive int quantity) {
+        final int taken = Math.min(entry.quantity(), quantity);
+
+        if (taken <= 0) {
+            return 0;
+        }
+
+        entry.remove(taken);
+
+        if (entry.quantity() == 0) {
+            itemRepository.delete(entry.entity());
+            taxCollector.removeEntry(entry);
+        } else {
+            itemRepository.update(entry.entity());
+        }
+
+        return taken;
+    }
+
+    /**
+     * Take kamas from the tax collector
+     *
+     * @param taxCollector The harvested tax collector
+     * @param quantity The requested quantity
+     *
+     * @return The actually taken quantity
+     */
+    public synchronized @NonNegative long takeKamas(GameTaxCollector taxCollector, @Positive long quantity) {
+        final TaxCollector entity = taxCollector.entity();
+        final long taken = Math.min(entity.kamas(), quantity);
+
+        if (taken <= 0) {
+            return 0;
+        }
+
+        entity.setKamas(Asserter.castNonNegative(entity.kamas() - taken));
+        repository.save(entity);
+
+        return taken;
+    }
+
+    /**
+     * Terminate the harvest: the collected experience is given to the guild,
+     * and the tax collector is removed (remaining items are lost)
+     * The rest delay is started on the sub area
+     *
+     * @param taxCollector The harvested tax collector
+     *
+     * @return The experience given to the guild, or -1 if the tax collector is already removed
+     */
+    public synchronized long finishHarvest(GameTaxCollector taxCollector) {
+        if (taxCollectors.get(taxCollector.taxCollectorId()) != taxCollector) {
+            return -1;
+        }
+
+        final long experience = taxCollector.experience();
+
+        if (experience > 0) {
+            taxCollector.guild().addExperience(experience);
+        }
+
+        startRest(taxCollector);
+        delete(taxCollector);
+
+        return experience;
     }
 
     /**

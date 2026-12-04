@@ -22,6 +22,8 @@ package fr.quatrevieux.araknemu.network.game.out.guild;
 import fr.quatrevieux.araknemu.data.value.Geolocation;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.GameTaxCollector;
 
+import java.util.Map;
+
 /**
  * Message displayed on the guild chat about a tax collector
  *
@@ -34,8 +36,10 @@ public final class TaxCollectorMessage {
     private final GameTaxCollector taxCollector;
     private final Geolocation geolocation;
     private final String playerName;
+    private final String extra;
 
-    private TaxCollectorMessage(char type, GameTaxCollector taxCollector, Geolocation geolocation, String playerName) {
+    private TaxCollectorMessage(char type, GameTaxCollector taxCollector, Geolocation geolocation, String playerName, String extra) {
+        this.extra = extra;
         this.type = type;
         this.taxCollector = taxCollector;
         this.geolocation = geolocation;
@@ -49,7 +53,8 @@ public final class TaxCollectorMessage {
             taxCollector.position().map() + "|" +
             geolocation.x() + "|" +
             geolocation.y() + "|" +
-            playerName
+            playerName +
+            extra
         ;
     }
 
@@ -61,7 +66,7 @@ public final class TaxCollectorMessage {
      * @param hirerName The name of the player who has hired the tax collector
      */
     public static TaxCollectorMessage hired(GameTaxCollector taxCollector, Geolocation geolocation, String hirerName) {
-        return new TaxCollectorMessage('S', taxCollector, geolocation, hirerName);
+        return new TaxCollectorMessage('S', taxCollector, geolocation, hirerName, "");
     }
 
     /**
@@ -72,6 +77,26 @@ public final class TaxCollectorMessage {
      * @param removerName The name of the player who has removed the tax collector
      */
     public static TaxCollectorMessage removed(GameTaxCollector taxCollector, Geolocation geolocation, String removerName) {
-        return new TaxCollectorMessage('R', taxCollector, geolocation, removerName);
+        return new TaxCollectorMessage('R', taxCollector, geolocation, removerName, "");
+    }
+
+    /**
+     * The tax collector has been harvested
+     * Format of extra data: |experience;itemTemplateId,quantity;itemTemplateId,quantity
+     *
+     * @param taxCollector The harvested tax collector
+     * @param geolocation The tax collector map coordinates
+     * @param harvesterName The name of the player who harvested
+     * @param experience The experience given to the guild
+     * @param items The items taken by the harvester, indexed by item template id
+     */
+    public static TaxCollectorMessage harvested(GameTaxCollector taxCollector, Geolocation geolocation, String harvesterName, long experience, Map<Integer, Integer> items) {
+        final StringBuilder extra = new StringBuilder("|").append(experience);
+
+        for (Map.Entry<Integer, Integer> item : items.entrySet()) {
+            extra.append(';').append(item.getKey()).append(',').append(item.getValue());
+        }
+
+        return new TaxCollectorMessage('G', taxCollector, geolocation, harvesterName, extra.toString());
     }
 }

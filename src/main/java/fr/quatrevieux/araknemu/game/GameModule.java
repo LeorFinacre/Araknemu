@@ -230,6 +230,7 @@ import fr.quatrevieux.araknemu.game.fight.type.ChallengeType;
 import fr.quatrevieux.araknemu.game.fight.type.PvmType;
 import fr.quatrevieux.araknemu.game.guild.GuildService;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorExchangeFactory;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorRewardProvider;
 import fr.quatrevieux.araknemu.game.handler.chat.SpamCheckAttachment;
 import fr.quatrevieux.araknemu.game.handler.loader.AdminLoader;
@@ -1171,7 +1172,8 @@ public final class GameModule implements ContainerModule {
 
         configurator.persist(ExchangeFactory.class, container -> new DefaultExchangeFactory(
             new PlayerExchangeFactories(),
-            new NpcExchangeFactories()
+            new NpcExchangeFactories(),
+            new TaxCollectorExchangeFactory(container.get(TaxCollectorService.class))
         ));
 
         configurator.persist(ShutdownService.class, container -> new ShutdownService(

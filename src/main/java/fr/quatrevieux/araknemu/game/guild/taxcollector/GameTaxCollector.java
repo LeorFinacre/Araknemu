@@ -51,6 +51,7 @@ public final class GameTaxCollector implements ExplorationCreature {
 
     private @Nullable ExplorationMap map;
     private @NonNegative int cell;
+    private boolean harvested = false;
 
     @SuppressWarnings({"assignment", "argument"})
     public GameTaxCollector(TaxCollector entity, GameGuild guild, Collection<TaxCollectorEntry> items) {
@@ -194,6 +195,28 @@ public final class GameTaxCollector implements ExplorationCreature {
     }
 
     /**
+     * Get a collected item by its entry id
+     *
+     * @return The entry, or null if not found
+     */
+    public @Nullable TaxCollectorEntry item(int entryId) {
+        for (TaxCollectorEntry entry : items) {
+            if (entry.id() == entryId) {
+                return entry;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Check if a guild member is harvesting the tax collector
+     */
+    public boolean harvested() {
+        return harvested;
+    }
+
+    /**
      * Move the tax collector on its map
      *
      * @param path The path to follow
@@ -274,5 +297,13 @@ public final class GameTaxCollector implements ExplorationCreature {
 
     void addEntry(TaxCollectorEntry entry) {
         items.add(entry);
+    }
+
+    void removeEntry(TaxCollectorEntry entry) {
+        items.remove(entry);
+    }
+
+    void setHarvested(boolean harvested) {
+        this.harvested = harvested;
     }
 }

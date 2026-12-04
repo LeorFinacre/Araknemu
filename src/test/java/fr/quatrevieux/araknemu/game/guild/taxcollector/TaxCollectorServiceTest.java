@@ -452,6 +452,27 @@ class TaxCollectorServiceTest extends GameBaseCase {
     }
 
     @Test
+    void finishHarvest() {
+        GameGuild guild = createGuild();
+        GameTaxCollector taxCollector = service.hire(player);
+        service.collect(taxCollector, 300, 0, Collections.emptyMap());
+        long guildXp = guild.experience();
+
+        service.startHarvest(guild.member(player.id()), taxCollector);
+
+        assertTrue(taxCollector.harvested());
+        assertGuildError(GuildException.Reason.TAX_COLLECTOR_BUSY, () -> service.startHarvest(guild.member(player.id()), taxCollector));
+
+        assertEquals(300, service.finishHarvest(taxCollector));
+        assertEquals(guildXp + 300, guild.experience());
+        assertNull(service.get(taxCollector.taxCollectorId()));
+        assertThrows(TaxCollectorRestingException.class, () -> service.hire(player));
+
+        assertEquals(-1, service.finishHarvest(taxCollector));
+        assertEquals(guildXp + 300, guild.experience());
+    }
+
+    @Test
     void hireCost() {
         GameGuild guild = createGuild();
         assertEquals(1010, TaxCollectorService.hireCost(guild));

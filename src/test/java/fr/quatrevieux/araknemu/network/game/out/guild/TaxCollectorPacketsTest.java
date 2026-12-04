@@ -37,6 +37,8 @@ import org.junit.jupiter.api.Test;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -88,6 +90,12 @@ class TaxCollectorPacketsTest extends GameBaseCase {
     void taxCollectorMessage() {
         assertEquals("gTS12,45|10340|-4|3|Bob", TaxCollectorMessage.hired(taxCollector(50, 10340, player.id()), new Geolocation(-4, 3), "Bob").toString());
         assertEquals("gTR12,45|10340|-4|3|Robert", TaxCollectorMessage.removed(taxCollector(50, 10340, player.id()), new Geolocation(-4, 3), "Robert").toString());
+        assertEquals("gTG12,45|10340|-4|3|Bob|1500", TaxCollectorMessage.harvested(taxCollector(50, 10340, player.id()), new Geolocation(-4, 3), "Bob", 1500, Collections.emptyMap()).toString());
+
+        Map<Integer, Integer> items = new LinkedHashMap<>();
+        items.put(284, 3);
+        items.put(2411, 1);
+        assertEquals("gTG12,45|10340|-4|3|Bob|1500;284,3;2411,1", TaxCollectorMessage.harvested(taxCollector(50, 10340, player.id()), new Geolocation(-4, 3), "Bob", 1500, items).toString());
     }
 
     @Test
