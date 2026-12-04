@@ -83,6 +83,8 @@ class SqlTaxCollectorRepositoryTest extends DatabaseTestCase {
         assertEquals(45, loaded.lastName());
         assertEquals(7, loaded.hirerId());
         assertEquals(Instant.parse("2026-12-04T10:15:30Z"), loaded.hireDate());
+        assertEquals(0, loaded.experience());
+        assertEquals(0, loaded.kamas());
     }
 
     @Test
@@ -101,6 +103,21 @@ class SqlTaxCollectorRepositoryTest extends DatabaseTestCase {
 
         assertFalse(repository.has(taxCollector));
         assertThrows(EntityNotFoundException.class, () -> repository.delete(taxCollector));
+    }
+
+    @Test
+    void save() {
+        TaxCollector taxCollector = repository.add(taxCollector(1, 10340));
+
+        taxCollector.setExperience(1500);
+        taxCollector.setKamas(250);
+        repository.save(taxCollector);
+
+        TaxCollector loaded = repository.get(new TaxCollector(taxCollector.id()));
+
+        assertEquals(1500, loaded.experience());
+        assertEquals(250, loaded.kamas());
+        assertThrows(EntityNotFoundException.class, () -> repository.save(new TaxCollector(404)));
     }
 
     @Test

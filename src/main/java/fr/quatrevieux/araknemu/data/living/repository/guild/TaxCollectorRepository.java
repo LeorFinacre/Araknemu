@@ -34,4 +34,13 @@ public interface TaxCollectorRepository extends MutableRepository<TaxCollector> 
      * @param serverId The game server id
      */
     public Collection<TaxCollector> byServer(int serverId);
+
+    /**
+     * Save the collected experience and kamas
+     *
+     * @param taxCollector The tax collector to save
+     *
+     * @throws fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException When the tax collector is not found
+     */
+    public void save(TaxCollector taxCollector);
 }

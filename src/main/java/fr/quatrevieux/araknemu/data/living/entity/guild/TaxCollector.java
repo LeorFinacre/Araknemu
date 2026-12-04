@@ -38,6 +38,8 @@ public final class TaxCollector {
     private final @NonNegative int lastName;
     private final int hirerId;
     private final Instant hireDate;
+    private @NonNegative long experience;
+    private @NonNegative long kamas;
 
     /**
      * @param id The tax collector id
@@ -49,8 +51,10 @@ public final class TaxCollector {
      * @param lastName The last name id, as defined in client lang file
      * @param hirerId The character id who has hired the tax collector
      * @param hireDate The hire date
+     * @param experience The collected experience, given to the guild on harvest
+     * @param kamas The collected kamas
      */
-    public TaxCollector(int id, int serverId, int guildId, Position position, Direction orientation, @NonNegative int firstName, @NonNegative int lastName, int hirerId, Instant hireDate) {
+    public TaxCollector(int id, int serverId, int guildId, Position position, Direction orientation, @NonNegative int firstName, @NonNegative int lastName, int hirerId, Instant hireDate, @NonNegative long experience, @NonNegative long kamas) {
         this.id = id;
         this.serverId = serverId;
         this.guildId = guildId;
@@ -60,6 +64,17 @@ public final class TaxCollector {
         this.lastName = lastName;
         this.hirerId = hirerId;
         this.hireDate = hireDate;
+        this.experience = experience;
+        this.kamas = kamas;
+    }
+
+    /**
+     * Create a new tax collector, without collected experience and kamas
+     *
+     * @see TaxCollector#TaxCollector(int, int, int, Position, Direction, int, int, int, Instant, long, long)
+     */
+    public TaxCollector(int id, int serverId, int guildId, Position position, Direction orientation, @NonNegative int firstName, @NonNegative int lastName, int hirerId, Instant hireDate) {
+        this(id, serverId, guildId, position, orientation, firstName, lastName, hirerId, hireDate, 0, 0);
     }
 
     /**
@@ -107,6 +122,22 @@ public final class TaxCollector {
         return hireDate;
     }
 
+    public @NonNegative long experience() {
+        return experience;
+    }
+
+    public void setExperience(@NonNegative long experience) {
+        this.experience = experience;
+    }
+
+    public @NonNegative long kamas() {
+        return kamas;
+    }
+
+    public void setKamas(@NonNegative long kamas) {
+        this.kamas = kamas;
+    }
+
     /**
      * Get a copy of the entity with a new id
      * Used by the repository after insertion
@@ -114,6 +145,6 @@ public final class TaxCollector {
      * @param newId The generated id
      */
     public TaxCollector withId(int newId) {
-        return new TaxCollector(newId, serverId, guildId, position, orientation, firstName, lastName, hirerId, hireDate);
+        return new TaxCollector(newId, serverId, guildId, position, orientation, firstName, lastName, hirerId, hireDate, experience, kamas);
     }
 }

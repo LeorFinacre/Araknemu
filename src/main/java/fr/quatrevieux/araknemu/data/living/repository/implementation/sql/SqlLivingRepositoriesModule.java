@@ -33,6 +33,7 @@ import fr.quatrevieux.araknemu.data.living.repository.account.BankItemRepository
 import fr.quatrevieux.araknemu.data.living.repository.account.ConnectionLogRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildMemberRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository;
+import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
@@ -117,6 +118,14 @@ public final class SqlLivingRepositoriesModule implements ContainerModule {
             container -> new SqlTaxCollectorRepository(
                 executor,
                 container.get(InstantTransformer.class)
+            )
+        );
+
+        configurator.persist(
+            TaxCollectorItemRepository.class,
+            container -> new SqlTaxCollectorItemRepository(
+                executor,
+                container.get(ItemEffectsTransformer.class)
             )
         );
 

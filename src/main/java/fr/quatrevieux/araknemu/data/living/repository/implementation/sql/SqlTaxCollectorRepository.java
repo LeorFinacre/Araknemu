@@ -63,7 +63,9 @@ final class SqlTaxCollectorRepository implements TaxCollectorRepository {
                     "FIRST_NAME INTEGER," +
                     "LAST_NAME INTEGER," +
                     "HIRER_ID INTEGER," +
-                    "HIRE_DATE TEXT" +
+                    "HIRE_DATE TEXT," +
+                    "EXPERIENCE BIGINT," +
+                    "KAMAS BIGINT" +
                 ")"
             );
             executor.query("CREATE INDEX IDX_TAX_COLLECTOR_SERVER ON TAX_COLLECTOR (SERVER_ID)");
@@ -85,8 +87,8 @@ final class SqlTaxCollectorRepository implements TaxCollectorRepository {
     public TaxCollector add(TaxCollector entity) throws RepositoryException {
         return utils.update(
             "INSERT INTO TAX_COLLECTOR " +
-                "(SERVER_ID, GUILD_ID, MAP_ID, CELL_ID, ORIENTATION, FIRST_NAME, LAST_NAME, HIRER_ID, HIRE_DATE) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "(SERVER_ID, GUILD_ID, MAP_ID, CELL_ID, ORIENTATION, FIRST_NAME, LAST_NAME, HIRER_ID, HIRE_DATE, EXPERIENCE, KAMAS) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             stmt -> {
                 stmt.setInt(1, entity.serverId());
                 stmt.setInt(2, entity.guildId());
@@ -97,6 +99,8 @@ final class SqlTaxCollectorRepository implements TaxCollectorRepository {
                 stmt.setInt(7, entity.lastName());
                 stmt.setInt(8, entity.hirerId());
                 stmt.setString(9, instantTransformer.serialize(entity.hireDate()));
+                stmt.setLong(10, entity.experience());
+                stmt.setLong(11, entity.kamas());
             },
             entity
         );
@@ -133,6 +137,22 @@ final class SqlTaxCollectorRepository implements TaxCollectorRepository {
         );
     }
 
+    @Override
+    public void save(TaxCollector taxCollector) {
+        final int rows = utils.update(
+            "UPDATE TAX_COLLECTOR SET EXPERIENCE = ?, KAMAS = ? WHERE TAX_COLLECTOR_ID = ?",
+            stmt -> {
+                stmt.setLong(1, taxCollector.experience());
+                stmt.setLong(2, taxCollector.kamas());
+                stmt.setInt(3, taxCollector.id());
+            }
+        );
+
+        if (rows != 1) {
+            throw new EntityNotFoundException();
+        }
+    }
+
     private class Loader implements RepositoryUtils.Loader<TaxCollector> {
         private final Direction[] directions = Direction.values();
 
@@ -147,7 +167,9 @@ final class SqlTaxCollectorRepository implements TaxCollectorRepository {
                 record.getNonNegativeInt("FIRST_NAME"),
                 record.getNonNegativeInt("LAST_NAME"),
                 record.getInt("HIRER_ID"),
-                record.unserialize("HIRE_DATE", instantTransformer)
+                record.unserialize("HIRE_DATE", instantTransformer),
+                record.getNonNegativeLong("EXPERIENCE"),
+                record.getNonNegativeLong("KAMAS")
             );
         }
 
