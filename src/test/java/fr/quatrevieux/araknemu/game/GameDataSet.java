@@ -970,7 +970,7 @@ public class GameDataSet extends TestingDataSet {
     }
 
     public GameDataSet pushMonsterTemplates() throws SQLException, ContainerException {
-        if (repository(MonsterTemplate.class).has(new MonsterTemplate(31, null, 0, null, null, null))) {
+        if (repository(MonsterTemplate.class).has(new MonsterTemplate(31, null, 0, null, null, null, 0))) {
             return this;
         }
 
@@ -996,7 +996,7 @@ public class GameDataSet extends TestingDataSet {
     }
 
     public GameDataSet pushMonsterTemplateInvocations() throws SQLException, ContainerException {
-        if (repository(MonsterTemplate.class).has(new MonsterTemplate(115, null, 0, null, null, null))) {
+        if (repository(MonsterTemplate.class).has(new MonsterTemplate(115, null, 0, null, null, null, 0))) {
             return this;
         }
 
@@ -1055,7 +1055,7 @@ public class GameDataSet extends TestingDataSet {
     }
 
     public GameDataSet pushMonsterTemplateWithoutRewards() throws SQLException, ContainerException {
-        if (repository(MonsterTemplate.class).has(new MonsterTemplate(400, null, 0, null, null, null))) {
+        if (repository(MonsterTemplate.class).has(new MonsterTemplate(400, null, 0, null, null, null, 0))) {
             return this;
         }
 
@@ -1100,6 +1100,16 @@ public class GameDataSet extends TestingDataSet {
         pushRewardItem(new MonsterRewardItem(36, 2416, 2, 100, 1));
         pushRewardItem(new MonsterRewardItem(36, 2422, 1, 300, 1));
         pushRewardItem(new MonsterRewardItem(36, 2428, 1, 400, 1));
+
+        return this;
+    }
+
+    /**
+     * Change the aggression distance of a monster template
+     * Must be called before loading the monster template
+     */
+    public GameDataSet setMonsterAggressionDistance(int monsterId, int distance) throws SQLException {
+        connection.query("UPDATE MONSTER_TEMPLATE SET AGGRESSION_DISTANCE = " + distance + " WHERE MONSTER_ID = " + monsterId);
 
         return this;
     }

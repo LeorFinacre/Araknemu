@@ -56,6 +56,7 @@ import fr.quatrevieux.araknemu.game.admin.global.GlobalContext;
 import fr.quatrevieux.araknemu.game.admin.global.Help;
 import fr.quatrevieux.araknemu.game.admin.player.AddGuildXp;
 import fr.quatrevieux.araknemu.game.admin.player.AddXp;
+import fr.quatrevieux.araknemu.game.admin.player.Aggression;
 import fr.quatrevieux.araknemu.game.admin.player.GetItem;
 import fr.quatrevieux.araknemu.game.admin.player.LearnEmote;
 import fr.quatrevieux.araknemu.game.admin.player.LearnSpell;
@@ -83,6 +84,7 @@ import fr.quatrevieux.araknemu.game.exploration.map.GeolocationService;
 import fr.quatrevieux.araknemu.game.fight.FightService;
 import fr.quatrevieux.araknemu.game.guild.GuildService;
 import fr.quatrevieux.araknemu.game.item.ItemService;
+import fr.quatrevieux.araknemu.game.monster.aggression.MonsterAggressionService;
 import fr.quatrevieux.araknemu.game.monster.environment.MonsterEnvironmentService;
 import fr.quatrevieux.araknemu.game.monster.group.MonsterGroupFactory;
 import fr.quatrevieux.araknemu.game.player.PlayerService;
@@ -203,6 +205,7 @@ public final class AdminModule implements ContainerModule {
                         add(new LearnSpell(context.player(), container.get(SpellService.class)));
                         add(new Spawn(context.player(), container.get(FightService.class), container.get(MonsterEnvironmentService.class), container.get(MonsterGroupFactory.class)));
                         add(new LearnEmote(context.player()));
+                        add(new Aggression(context.player(), container.get(MonsterAggressionService.class)));
                     }
                 }),
                 ctx -> container.with(ctx.player()),

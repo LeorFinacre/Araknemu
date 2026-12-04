@@ -31,6 +31,7 @@ import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.monster.Monster;
 import fr.quatrevieux.araknemu.game.monster.environment.LivingMonsterGroupPosition;
 import fr.quatrevieux.araknemu.game.world.creature.Sprite;
+import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.List;
@@ -97,6 +98,20 @@ public final class MonsterGroup implements ExplorationCreature {
     /**
      * Get the group position handler
      */
+    /**
+     * The distance, in cells, from which the group attacks the players
+     * This is the highest aggression distance of its monsters, so 0 means that the group is not aggressive
+     */
+    public @NonNegative int aggressionDistance() {
+        int distance = 0;
+
+        for (Monster monster : monsters) {
+            distance = Math.max(distance, monster.aggressionDistance());
+        }
+
+        return distance;
+    }
+
     public LivingMonsterGroupPosition handler() {
         return handler;
     }

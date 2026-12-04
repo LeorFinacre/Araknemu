@@ -82,6 +82,14 @@ public final class Monster {
     }
 
     /**
+     * The distance, in cells, from which the monster attacks the players
+     * A value of 0 means that the monster is not aggressive
+     */
+    public @NonNegative int aggressionDistance() {
+        return template.aggressionDistance();
+    }
+
+    /**
      * Colors of the sprite
      */
     public Colors colors() {
