@@ -113,6 +113,7 @@ class GameConfigurationTest extends GameBaseCase {
     void economy() {
         assertEquals(0.1, configuration.economy().npcSellPriceMultiplier());
         assertEquals(1, configuration.economy().bankCostPerEntry());
+        assertEquals(Duration.ofMinutes(10), configuration.economy().droppedItemLifetime());
     }
 
     @Test

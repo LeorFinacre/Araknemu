@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.core.di.ContainerException;
 import fr.quatrevieux.araknemu.core.network.parser.PacketHandler;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeFactory;
 import fr.quatrevieux.araknemu.game.exploration.interaction.guild.GuildInvitationHandler;
+import fr.quatrevieux.araknemu.game.exploration.ground.GroundItemService;
 import fr.quatrevieux.araknemu.game.exploration.interaction.party.PartyInvitationHandler;
 import fr.quatrevieux.araknemu.game.exploration.map.GeolocationService;
 import fr.quatrevieux.araknemu.game.fight.FightService;
@@ -53,6 +54,7 @@ import fr.quatrevieux.araknemu.game.handler.guild.HireTaxCollector;
 import fr.quatrevieux.araknemu.game.handler.guild.InviteInGuild;
 import fr.quatrevieux.araknemu.game.handler.guild.JoinGuild;
 import fr.quatrevieux.araknemu.game.handler.guild.RemoveTaxCollector;
+import fr.quatrevieux.araknemu.game.handler.object.DropObject;
 import fr.quatrevieux.araknemu.game.handler.party.DeclinePartyInvitation;
 import fr.quatrevieux.araknemu.game.handler.party.InviteInParty;
 import fr.quatrevieux.araknemu.game.handler.party.JoinParty;
@@ -68,7 +70,7 @@ public final class ExploringLoader implements Loader {
     @SuppressWarnings("unchecked")
     public PacketHandler<GameSession, ?>[] load(Container container) throws ContainerException {
         return new PacketHandler[] {
-            new LoadExtraInfo(container.get(FightService.class)),
+            new LoadExtraInfo(container.get(FightService.class), container.get(GroundItemService.class)),
             new CancelGameAction(),
             new ListFights(container.get(FightService.class)),
             new ShowFightDetails(container.get(FightService.class)),
@@ -101,6 +103,7 @@ public final class ExploringLoader implements Loader {
             ),
             new JoinParty(),
             new DeclinePartyInvitation(),
+            new DropObject(container.get(GroundItemService.class)),
         };
     }
 }

@@ -38,6 +38,7 @@ import fr.quatrevieux.araknemu.network.game.in.fight.AskFightDetails;
 import fr.quatrevieux.araknemu.network.game.in.fight.ListFightsRequest;
 import fr.quatrevieux.araknemu.network.game.in.game.AskExtraInfo;
 import fr.quatrevieux.araknemu.network.game.in.game.action.GameActionCancel;
+import fr.quatrevieux.araknemu.network.game.in.object.ObjectDropRequest;
 import fr.quatrevieux.araknemu.network.game.in.party.AcceptPartyInvitation;
 import fr.quatrevieux.araknemu.network.game.in.party.PartyInvitationRequest;
 import fr.quatrevieux.araknemu.network.game.in.party.RefusePartyInvitation;
@@ -79,5 +80,6 @@ class ExploringLoaderTest extends LoaderTestCase {
         assertHandlePacket(PartyInvitationRequest.class, handlers);
         assertHandlePacket(AcceptPartyInvitation.class, handlers);
         assertHandlePacket(RefusePartyInvitation.class, handlers);
+        assertHandlePacket(ObjectDropRequest.class, handlers);
     }
 }

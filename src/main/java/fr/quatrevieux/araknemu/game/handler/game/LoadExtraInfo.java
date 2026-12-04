@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.game.handler.game;
 
 import fr.quatrevieux.araknemu.core.network.exception.CloseImmediately;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.game.exploration.ground.GroundItem;
+import fr.quatrevieux.araknemu.game.exploration.ground.GroundItemService;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.FightService;
@@ -35,6 +37,7 @@ import fr.quatrevieux.araknemu.network.game.out.fight.exploration.AddTeamFighter
 import fr.quatrevieux.araknemu.network.game.out.fight.exploration.FightsCount;
 import fr.quatrevieux.araknemu.network.game.out.fight.exploration.ShowFight;
 import fr.quatrevieux.araknemu.network.game.out.game.AddSprites;
+import fr.quatrevieux.araknemu.network.game.out.game.GroundItems;
 import fr.quatrevieux.araknemu.network.game.out.game.MapReady;
 
 import java.util.Collection;
@@ -46,9 +49,11 @@ import java.util.Collection;
  */
 public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtraInfo> {
     private final FightService fightService;
+    private final GroundItemService groundItemService;
 
-    public LoadExtraInfo(FightService fightService) {
+    public LoadExtraInfo(FightService fightService, GroundItemService groundItemService) {
         this.fightService = fightService;
+        this.groundItemService = groundItemService;
     }
 
     @Override
@@ -60,6 +65,12 @@ public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtra
         }
 
         session.send(new AddSprites(map.sprites()));
+
+        final Collection<GroundItem> groundItems = groundItemService.items(map);
+
+        if (!groundItems.isEmpty()) {
+            session.send(GroundItems.add(groundItems));
+        }
 
         final Collection<Fight> fights = fightService.fightsByMap(map.id());
 

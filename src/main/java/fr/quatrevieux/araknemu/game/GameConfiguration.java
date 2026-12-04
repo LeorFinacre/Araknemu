@@ -415,6 +415,14 @@ public final class GameConfiguration {
         public double bankCostPerEntry() {
             return pool.decimal("economy.bank.costPerEntry", 1);
         }
+
+        /**
+         * Duration before an item dropped on the ground of a map is removed
+         * Default: 10 minutes (10m)
+         */
+        public Duration droppedItemLifetime() {
+            return pool.duration("economy.droppedItem.lifetime", Duration.ofMinutes(10));
+        }
     }
 
     public final class GuildConfiguration {
