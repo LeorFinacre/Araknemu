@@ -38,6 +38,9 @@ import fr.quatrevieux.araknemu.network.game.in.fight.AskFightDetails;
 import fr.quatrevieux.araknemu.network.game.in.fight.ListFightsRequest;
 import fr.quatrevieux.araknemu.network.game.in.game.AskExtraInfo;
 import fr.quatrevieux.araknemu.network.game.in.game.action.GameActionCancel;
+import fr.quatrevieux.araknemu.network.game.in.party.AcceptPartyInvitation;
+import fr.quatrevieux.araknemu.network.game.in.party.PartyInvitationRequest;
+import fr.quatrevieux.araknemu.network.game.in.party.RefusePartyInvitation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -73,5 +76,8 @@ class ExploringLoaderTest extends LoaderTestCase {
         assertHandlePacket(BuyRequest.class, handlers);
         assertHandlePacket(SellRequest.class, handlers);
         assertHandlePacket(AdminMove.class, handlers);
+        assertHandlePacket(PartyInvitationRequest.class, handlers);
+        assertHandlePacket(AcceptPartyInvitation.class, handlers);
+        assertHandlePacket(RefusePartyInvitation.class, handlers);
     }
 }

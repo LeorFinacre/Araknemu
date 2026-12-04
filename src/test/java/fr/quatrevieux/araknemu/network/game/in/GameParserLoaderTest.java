@@ -36,6 +36,10 @@ import fr.quatrevieux.araknemu.network.game.in.chat.UseSmiley;
 import fr.quatrevieux.araknemu.network.game.in.contact.AddContactRequest;
 import fr.quatrevieux.araknemu.network.game.in.contact.AskContactList;
 import fr.quatrevieux.araknemu.network.game.in.contact.RemoveContactRequest;
+import fr.quatrevieux.araknemu.network.game.in.party.AcceptPartyInvitation;
+import fr.quatrevieux.araknemu.network.game.in.party.LeavePartyRequest;
+import fr.quatrevieux.araknemu.network.game.in.party.PartyInvitationRequest;
+import fr.quatrevieux.araknemu.network.game.in.party.RefusePartyInvitation;
 import fr.quatrevieux.araknemu.network.game.in.contact.SetNotifyOnConnectRequest;
 import fr.quatrevieux.araknemu.network.game.in.dialog.ChosenResponse;
 import fr.quatrevieux.araknemu.network.game.in.dialog.CreateDialogRequest;
@@ -135,6 +139,10 @@ class GameParserLoaderTest {
         assertContainsInstance(AskContactList.Parser.class, parsers);
         assertContainsInstance(AddContactRequest.Parser.class, parsers);
         assertContainsInstance(RemoveContactRequest.Parser.class, parsers);
+        assertContainsInstance(PartyInvitationRequest.Parser.class, parsers);
+        assertContainsInstance(AcceptPartyInvitation.Parser.class, parsers);
+        assertContainsInstance(RefusePartyInvitation.Parser.class, parsers);
+        assertContainsInstance(LeavePartyRequest.Parser.class, parsers);
         assertContainsInstance(SetNotifyOnConnectRequest.Parser.class, parsers);
 
         Set<String> codes = parsers.stream().map(SinglePacketParser::code).collect(Collectors.toSet());

@@ -23,6 +23,11 @@ import fr.quatrevieux.araknemu.core.event.Listener;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.listener.party.LeavePartyOnDisconnect;
+import fr.quatrevieux.araknemu.game.listener.party.SendPartyJoined;
+import fr.quatrevieux.araknemu.game.listener.party.SendPartyLeaderChanged;
+import fr.quatrevieux.araknemu.game.listener.party.SendPartyLeft;
+import fr.quatrevieux.araknemu.game.listener.party.SendPartyMemberJoined;
+import fr.quatrevieux.araknemu.game.listener.party.SendPartyMemberLeft;
 import fr.quatrevieux.araknemu.game.party.event.PartyJoined;
 import fr.quatrevieux.araknemu.game.party.event.PartyLeaderChanged;
 import fr.quatrevieux.araknemu.game.party.event.PartyLeft;
@@ -77,6 +82,11 @@ class PartyServiceTest extends GameBaseCase {
         listeners[0].on(new PlayerLoaded(player));
 
         assertTrue(player.dispatcher().has(LeavePartyOnDisconnect.class));
+        assertTrue(player.dispatcher().has(SendPartyJoined.class));
+        assertTrue(player.dispatcher().has(SendPartyMemberJoined.class));
+        assertTrue(player.dispatcher().has(SendPartyLeft.class));
+        assertTrue(player.dispatcher().has(SendPartyMemberLeft.class));
+        assertTrue(player.dispatcher().has(SendPartyLeaderChanged.class));
     }
 
     @Test

@@ -23,6 +23,11 @@ import fr.quatrevieux.araknemu.core.event.EventsSubscriber;
 import fr.quatrevieux.araknemu.core.event.Listener;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.listener.party.LeavePartyOnDisconnect;
+import fr.quatrevieux.araknemu.game.listener.party.SendPartyJoined;
+import fr.quatrevieux.araknemu.game.listener.party.SendPartyLeaderChanged;
+import fr.quatrevieux.araknemu.game.listener.party.SendPartyLeft;
+import fr.quatrevieux.araknemu.game.listener.party.SendPartyMemberJoined;
+import fr.quatrevieux.araknemu.game.listener.party.SendPartyMemberLeft;
 import fr.quatrevieux.araknemu.game.party.event.PartyJoined;
 import fr.quatrevieux.araknemu.game.party.event.PartyLeaderChanged;
 import fr.quatrevieux.araknemu.game.party.event.PartyLeft;
@@ -206,7 +211,14 @@ public final class PartyService implements EventsSubscriber {
     private final class InitializePartyListeners implements Listener<PlayerLoaded> {
         @Override
         public void on(PlayerLoaded event) {
-            event.player().dispatcher().add(new LeavePartyOnDisconnect(PartyService.this, event.player()));
+            final GamePlayer player = event.player();
+
+            player.dispatcher().add(new LeavePartyOnDisconnect(PartyService.this, player));
+            player.dispatcher().add(new SendPartyJoined(player));
+            player.dispatcher().add(new SendPartyMemberJoined(player));
+            player.dispatcher().add(new SendPartyLeft(player));
+            player.dispatcher().add(new SendPartyMemberLeft(player));
+            player.dispatcher().add(new SendPartyLeaderChanged(player));
         }
 
         @Override
