@@ -244,6 +244,23 @@ class PlayerServiceTest extends GameBaseCase {
     }
 
     @Test
+    void findByAccount() throws ContainerException {
+        assertFalse(service.findByAccount(1).isPresent());
+
+        GameSession session1 = (GameSession) container.get(SessionFactory.class).create(new DummyChannel());
+        session1.attach(new GameAccount(new Account(1), container.get(AccountService.class), 2));
+        GamePlayer player = service.load(session1, session1.account(), dataSet.pushPlayer("Bob", 1, 2).id());
+        session1.setPlayer(player);
+
+        assertSame(player, service.findByAccount(1).get());
+        assertFalse(service.findByAccount(2).isPresent());
+
+        player.dispatch(new Disconnected());
+
+        assertFalse(service.findByAccount(1).isPresent());
+    }
+
+    @Test
     void getNotFound() {
         assertThrows(NoSuchElementException.class, () -> service.get("not_found"));
     }

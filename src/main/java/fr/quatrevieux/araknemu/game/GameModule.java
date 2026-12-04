@@ -78,6 +78,7 @@ import fr.quatrevieux.araknemu.game.account.CharactersService;
 import fr.quatrevieux.araknemu.game.account.TokenService;
 import fr.quatrevieux.araknemu.game.account.bank.BankService;
 import fr.quatrevieux.araknemu.game.account.contact.ContactService;
+import fr.quatrevieux.araknemu.game.account.contact.OnlineContacts;
 import fr.quatrevieux.araknemu.game.account.generator.CamelizeName;
 import fr.quatrevieux.araknemu.game.account.generator.NameCheckerGenerator;
 import fr.quatrevieux.araknemu.game.account.generator.NameGenerator;
@@ -465,6 +466,13 @@ public final class GameModule implements ContainerModule {
                 container.get(AccountContactRepository.class),
                 container.get(AccountRepository.class),
                 container.get(GameConfiguration.class).player()
+            )
+        );
+
+        configurator.persist(
+            OnlineContacts.class,
+            container -> new OnlineContacts(
+                container.get(PlayerService.class)
             )
         );
 

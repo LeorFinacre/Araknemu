@@ -50,6 +50,7 @@ import fr.quatrevieux.araknemu.network.game.GameSession;
 
 import java.util.Collection;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.function.Predicate;
@@ -71,6 +72,7 @@ public final class PlayerService implements EventsSubscriber, Sender {
 
     private final ConcurrentMap<Integer, GamePlayer> onlinePlayers = new ConcurrentHashMap<>();
     private final ConcurrentMap<String, GamePlayer> playersByName  = new ConcurrentHashMap<>();
+    private final ConcurrentMap<Integer, GamePlayer> playersByAccount = new ConcurrentHashMap<>();
 
     public PlayerService(PlayerRepository repository, GameConfiguration configuration, Dispatcher dispatcher, InventoryService inventoryService, PlayerRaceService playerRaceService, SpellBookService spellBookService, PlayerExperienceService experienceService, ContactService contactService) {
         this.repository = repository;
@@ -195,6 +197,17 @@ public final class PlayerService implements EventsSubscriber, Sender {
     }
 
     /**
+     * Get the online player of the given account
+     *
+     * @param accountId The account id
+     *
+     * @return The player, or an empty optional if the account has no online player
+     */
+    public Optional<GamePlayer> findByAccount(int accountId) {
+        return Optional.ofNullable(playersByAccount.get(accountId));
+    }
+
+    /**
      * Save the player
      */
     public void save(GamePlayer player) {
@@ -213,10 +226,12 @@ public final class PlayerService implements EventsSubscriber, Sender {
     private void login(GamePlayer player) {
         onlinePlayers.put(player.id(), player);
         playersByName.put(player.name().toLowerCase(), player);
+        playersByAccount.put(player.account().id(), player);
     }
 
     private void logout(GamePlayer player) {
         onlinePlayers.remove(player.id());
         playersByName.remove(player.name().toLowerCase());
+        playersByAccount.remove(player.account().id(), player);
     }
 }

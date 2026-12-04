@@ -33,6 +33,9 @@ import fr.quatrevieux.araknemu.network.game.in.basic.admin.AdminMove;
 import fr.quatrevieux.araknemu.network.game.in.chat.Message;
 import fr.quatrevieux.araknemu.network.game.in.chat.SubscribeChannels;
 import fr.quatrevieux.araknemu.network.game.in.chat.UseSmiley;
+import fr.quatrevieux.araknemu.network.game.in.contact.AddContactRequest;
+import fr.quatrevieux.araknemu.network.game.in.contact.AskContactList;
+import fr.quatrevieux.araknemu.network.game.in.contact.RemoveContactRequest;
 import fr.quatrevieux.araknemu.network.game.in.dialog.ChosenResponse;
 import fr.quatrevieux.araknemu.network.game.in.dialog.CreateDialogRequest;
 import fr.quatrevieux.araknemu.network.game.in.dialog.LeaveDialogRequest;
@@ -67,8 +70,12 @@ import fr.quatrevieux.araknemu.network.game.in.spell.SpellMove;
 import fr.quatrevieux.araknemu.network.game.in.spell.SpellUpgrade;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.Set;
+import java.util.stream.Collectors;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 class GameParserLoaderTest {
@@ -124,6 +131,13 @@ class GameParserLoaderTest {
         assertContainsInstance(LockTeamRequest.Parser.class, parsers);
         assertContainsInstance(NeedHelpRequest.Parser.class, parsers);
         assertContainsInstance(ShowCellRequest.Parser.class, parsers);
+        assertContainsInstance(AskContactList.Parser.class, parsers);
+        assertContainsInstance(AddContactRequest.Parser.class, parsers);
+        assertContainsInstance(RemoveContactRequest.Parser.class, parsers);
+
+        Set<String> codes = parsers.stream().map(SinglePacketParser::code).collect(Collectors.toSet());
+
+        assertTrue(codes.containsAll(Arrays.asList("FL", "iL", "FA", "iA", "FD", "iD")));
     }
 
     public void assertContainsInstance(Class type, Collection collection) {
