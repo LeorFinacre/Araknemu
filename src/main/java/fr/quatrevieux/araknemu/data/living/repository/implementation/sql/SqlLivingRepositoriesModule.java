@@ -37,9 +37,11 @@ import fr.quatrevieux.araknemu.data.living.repository.guild.GuildMemberRepositor
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.MerchantRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerSpellRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.PlayerStoreItemRepository;
 import fr.quatrevieux.araknemu.data.living.transformer.ChannelsTransformer;
 import fr.quatrevieux.araknemu.data.living.transformer.GuildEmblemTransformer;
 import fr.quatrevieux.araknemu.data.living.transformer.GuildSpellsTransformer;
@@ -172,6 +174,19 @@ public final class SqlLivingRepositoriesModule implements ContainerModule {
                 container.get(IpAddressTransformer.class),
                 container.get(InstantTransformer.class)
             )
+        );
+
+        configurator.persist(
+            PlayerStoreItemRepository.class,
+            container -> new SqlPlayerStoreItemRepository(
+                executor,
+                container.get(ItemEffectsTransformer.class)
+            )
+        );
+
+        configurator.persist(
+            MerchantRepository.class,
+            container -> new SqlMerchantRepository(executor)
         );
 
         configurator.persist(

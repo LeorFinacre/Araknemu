@@ -108,6 +108,24 @@ public final class Information extends AbstractInformationMessage {
     }
 
     /**
+     * Kamas have been earned
+     *
+     * @param kamas The earned kamas
+     */
+    public static Information kamasEarned(long kamas) {
+        return new Information(45, kamas);
+    }
+
+    /**
+     * Kamas have been lost
+     *
+     * @param kamas The lost kamas
+     */
+    public static Information kamasLost(long kamas) {
+        return new Information(46, kamas);
+    }
+
+    /**
      * The bank tax has been payed
      *
      * @param cost The kamas given by the player

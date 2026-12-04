@@ -22,8 +22,11 @@ package fr.quatrevieux.araknemu.game.handler.exchange;
 import fr.quatrevieux.araknemu.core.network.exception.ErrorPacket;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeFactory;
+import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeType;
+import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.store.OrganizeStoreDialog;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
+import fr.quatrevieux.araknemu.game.player.store.PlayerStoreService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 import fr.quatrevieux.araknemu.network.game.in.exchange.ExchangeRequest;
 import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeRequestError;
@@ -33,9 +36,11 @@ import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeRequestError;
  */
 public final class AskExchange extends AbstractExploringPacketHandler<ExchangeRequest> {
     private final ExchangeFactory factory;
+    private final PlayerStoreService storeService;
 
-    public AskExchange(ExchangeFactory factory) {
+    public AskExchange(ExchangeFactory factory, PlayerStoreService storeService) {
         this.factory = factory;
+        this.storeService = storeService;
     }
 
     @Override
@@ -47,6 +52,12 @@ public final class AskExchange extends AbstractExploringPacketHandler<ExchangeRe
         }
 
         try {
+            // Organize the store of the player : there is no target
+            if (packet.type() == ExchangeType.PLAYER_STORE_SELL && !packet.id().isPresent()) {
+                exploration.interactions().start(new OrganizeStoreDialog(exploration, storeService.load(exploration.id())));
+                return;
+            }
+
             // @todo check creature type ?
             packet.id()
                 .map(map::creature)

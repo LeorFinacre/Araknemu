@@ -250,6 +250,10 @@ activity.monsters.respawnSpeedFactor = ${RESPAWN_SPEED_FACTOR:-1}
 ;economy.bank.costPerEntry = 1
 ; > Duration before an item dropped on the ground of a map is removed. Default: 10 minutes (10m)
 ;economy.droppedItem.lifetime = 10m
+; > Rate of the total price of the store items payed to start the merchant mode. Default: 0.001 (0.1%)
+;economy.merchant.taxRate = 0.001
+; > Maximum number of merchants on a single map. Default: 5
+;economy.merchant.maxPerMap = 5
 
 ; Fight
 ; -----

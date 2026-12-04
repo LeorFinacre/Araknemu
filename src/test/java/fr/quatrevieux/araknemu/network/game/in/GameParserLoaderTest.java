@@ -56,6 +56,8 @@ import fr.quatrevieux.araknemu.network.game.in.exchange.movement.ItemsMovement;
 import fr.quatrevieux.araknemu.network.game.in.exchange.movement.KamasMovement;
 import fr.quatrevieux.araknemu.network.game.in.exchange.store.BuyRequest;
 import fr.quatrevieux.araknemu.network.game.in.exchange.store.SellRequest;
+import fr.quatrevieux.araknemu.network.game.in.exchange.store.AskMerchantMode;
+import fr.quatrevieux.araknemu.network.game.in.exchange.store.StartMerchantMode;
 import fr.quatrevieux.araknemu.network.game.in.fight.AskFightDetails;
 import fr.quatrevieux.araknemu.network.game.in.fight.FighterChangePlace;
 import fr.quatrevieux.araknemu.network.game.in.fight.FighterReady;
@@ -135,6 +137,8 @@ class GameParserLoaderTest {
         assertContainsInstance(ExchangeReady.Parser.class, parsers);
         assertContainsInstance(BuyRequest.Parser.class, parsers);
         assertContainsInstance(SellRequest.Parser.class, parsers);
+        assertContainsInstance(AskMerchantMode.Parser.class, parsers);
+        assertContainsInstance(StartMerchantMode.Parser.class, parsers);
         assertContainsInstance(AdminMove.Parser.class, parsers);
         assertContainsInstance(UseSmiley.Parser.class, parsers);
         assertContainsInstance(BlockSpectatorRequest.Parser.class, parsers);

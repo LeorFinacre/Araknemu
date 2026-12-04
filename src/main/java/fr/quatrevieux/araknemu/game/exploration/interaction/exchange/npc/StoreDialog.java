@@ -22,7 +22,7 @@ package fr.quatrevieux.araknemu.game.exploration.interaction.exchange.npc;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeType;
 import fr.quatrevieux.araknemu.game.exploration.exchange.npc.NpcStoreExchange;
 import fr.quatrevieux.araknemu.game.exploration.interaction.Interaction;
-import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.ExchangeInteraction;
+import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.BuyInteraction;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.InventoryException;
 import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeCreated;
 import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeLeaved;
@@ -35,7 +35,7 @@ import org.checkerframework.checker.index.qual.Positive;
  *
  * @todo refactor with player store
  */
-public final class StoreDialog implements ExchangeInteraction {
+public final class StoreDialog implements BuyInteraction {
     private final NpcStoreExchange exchange;
 
     public StoreDialog(NpcStoreExchange exchange) {
@@ -67,6 +67,7 @@ public final class StoreDialog implements ExchangeInteraction {
      * @param itemId The item id (item template id for the npc store)
      * @param quantity The asked quantity
      */
+    @Override
     public void buy(int itemId, @Positive int quantity) {
         try {
             exchange.buy(itemId, quantity);

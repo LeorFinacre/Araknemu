@@ -57,6 +57,8 @@ import fr.quatrevieux.araknemu.data.living.entity.guild.Guild;
 import fr.quatrevieux.araknemu.data.living.entity.guild.GuildMember;
 import fr.quatrevieux.araknemu.data.living.entity.guild.TaxCollector;
 import fr.quatrevieux.araknemu.data.living.entity.guild.TaxCollectorItem;
+import fr.quatrevieux.araknemu.data.living.entity.player.Merchant;
+import fr.quatrevieux.araknemu.data.living.entity.player.PlayerStoreItem;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerItem;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerSpell;
@@ -71,6 +73,8 @@ import fr.quatrevieux.araknemu.data.living.repository.account.ConnectionLogRepos
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildMemberRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorItemRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.MerchantRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.PlayerStoreItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorRepository;
 import fr.quatrevieux.araknemu.data.living.repository.implementation.sql.SqlLivingRepositoriesModule;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerItemRepository;
@@ -337,7 +341,11 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(GuildMember.class, GuildMemberRepository.class)
             .declare(TaxCollector.class, TaxCollectorRepository.class)
             .declare(TaxCollectorItem.class, TaxCollectorItemRepository.class)
+            .declare(PlayerStoreItem.class, PlayerStoreItemRepository.class)
+            .declare(Merchant.class, MerchantRepository.class)
             .use(BanIp.class)
+            .use(PlayerStoreItem.class)
+            .use(Merchant.class)
         ;
 
         session = server.createSession();

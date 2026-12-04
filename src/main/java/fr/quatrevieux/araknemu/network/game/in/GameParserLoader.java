@@ -53,8 +53,10 @@ import fr.quatrevieux.araknemu.network.game.in.exchange.ExchangeRequest;
 import fr.quatrevieux.araknemu.network.game.in.exchange.LeaveExchangeRequest;
 import fr.quatrevieux.araknemu.network.game.in.exchange.movement.ItemsMovement;
 import fr.quatrevieux.araknemu.network.game.in.exchange.movement.KamasMovement;
+import fr.quatrevieux.araknemu.network.game.in.exchange.store.AskMerchantMode;
 import fr.quatrevieux.araknemu.network.game.in.exchange.store.BuyRequest;
 import fr.quatrevieux.araknemu.network.game.in.exchange.store.SellRequest;
+import fr.quatrevieux.araknemu.network.game.in.exchange.store.StartMerchantMode;
 import fr.quatrevieux.araknemu.network.game.in.fight.AskFightDetails;
 import fr.quatrevieux.araknemu.network.game.in.fight.FighterChangePlace;
 import fr.quatrevieux.araknemu.network.game.in.fight.FighterReady;
@@ -156,6 +158,8 @@ public final class GameParserLoader implements ParserLoader {
             new ExchangeReady.Parser(),
             new BuyRequest.Parser(),
             new SellRequest.Parser(),
+            new AskMerchantMode.Parser(),
+            new StartMerchantMode.Parser(),
             new AdminMove.Parser(),
             new BlockSpectatorRequest.Parser(),
             new LockTeamRequest.Parser(),

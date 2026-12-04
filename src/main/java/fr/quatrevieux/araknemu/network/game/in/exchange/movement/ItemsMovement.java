@@ -68,7 +68,7 @@ public final class ItemsMovement implements Packet {
 
             return new ItemsMovement(
                 tokenizer.nextInt(),
-                sign * tokenizer.nextPositiveInt(),
+                sign * tokenizer.nextNonNegativeInt(),
                 tokenizer.nextNonNegativeIntOrDefault(0)
             );
         }

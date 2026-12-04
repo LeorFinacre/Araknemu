@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.exploration.creature;
 
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.game.exploration.merchant.GameMerchant;
 import fr.quatrevieux.araknemu.game.exploration.npc.GameNpc;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.GameTaxCollector;
 import fr.quatrevieux.araknemu.game.monster.group.MonsterGroup;
@@ -59,6 +60,13 @@ public interface Operation<R> {
      */
     public default @Nullable R onTaxCollector(GameTaxCollector taxCollector) {
         return onCreature(taxCollector);
+    }
+
+    /**
+     * Apply the operation to a player in merchant mode
+     */
+    public default @Nullable R onMerchant(GameMerchant merchant) {
+        return onCreature(merchant);
     }
 
     public default @Nullable R onCreature(ExplorationCreature creature) {
