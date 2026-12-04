@@ -61,16 +61,6 @@ public final class GameGuild implements Sender {
      */
     public static final int MAX_EXPERIENCE_PERCENT = 90;
 
-    /**
-     * Base cost, in kamas, for hiring a tax collector
-     */
-    public static final int TAX_COLLECTOR_BASE_COST = 1000;
-
-    /**
-     * Additional cost, in kamas, for hiring a tax collector per guild level
-     */
-    public static final int TAX_COLLECTOR_COST_PER_LEVEL = 10;
-
     private final Guild entity;
     private final GuildService service;
     private final Map<Integer, GameGuildMember> members = new ConcurrentHashMap<>();
@@ -150,13 +140,6 @@ public final class GameGuild implements Sender {
      */
     public boolean valid() {
         return members.size() >= service.validMembers();
-    }
-
-    /**
-     * Get the cost, in kamas, for hiring a tax collector
-     */
-    public @Positive int taxCollectorHireCost() {
-        return TAX_COLLECTOR_BASE_COST + TAX_COLLECTOR_COST_PER_LEVEL * level();
     }
 
     public Collection<GameGuildMember> members() {
@@ -375,23 +358,10 @@ public final class GameGuild implements Sender {
             target.entity().setExperiencePercent(experiencePercent);
         }
 
-        if (changer.isBoss()) {
-            if (changer != target) {
-                if (rank == GameGuildMember.RANK_BOSS) {
-                    transferLeadership(changer, target);
-                } else {
-                    target.entity().setRank(rank);
-                    target.entity().setRights(rights & ~GuildRight.BOSS.value());
-                }
-            }
-        } else if (!target.isBoss()) {
-            if (changer.can(GuildRight.MANAGE_RANKS) && rank != GameGuildMember.RANK_BOSS) {
-                target.entity().setRank(rank);
-            }
-
-            if (changer.can(GuildRight.MANAGE_RIGHTS) && !GuildRight.BOSS.in(rights)) {
-                target.entity().setRights(rights);
-            }
+        if (changer.isBoss() && changer != target && rank == GameGuildMember.RANK_BOSS) {
+            transferLeadership(changer, target);
+        } else {
+            target.changeRankAndRights(changer, rank, rights);
         }
 
         service.save(target);

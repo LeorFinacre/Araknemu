@@ -41,6 +41,7 @@ import fr.quatrevieux.araknemu.game.guild.GuildService;
 import fr.quatrevieux.araknemu.game.guild.event.GuildDeleted;
 import fr.quatrevieux.araknemu.game.player.inventory.PlayerInventory;
 import org.apache.logging.log4j.Logger;
+import org.checkerframework.checker.index.qual.Positive;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.time.Instant;
@@ -63,6 +64,16 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
      * Number of last names available on client lang file
      */
     public static final int LAST_NAMES_COUNT = 71;
+
+    /**
+     * Base cost, in kamas, for hiring a tax collector
+     */
+    public static final int BASE_HIRE_COST = 1000;
+
+    /**
+     * Additional cost, in kamas, for hiring a tax collector per guild level
+     */
+    public static final int HIRE_COST_PER_LEVEL = 10;
 
     private final TaxCollectorRepository repository;
     private final GuildService guildService;
@@ -241,7 +252,7 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
         }
 
         final PlayerInventory inventory = player.inventory();
-        final int cost = guild.taxCollectorHireCost();
+        final int cost = hireCost(guild);
 
         if (inventory.kamas() < cost) {
             throw new GuildException(GuildException.Reason.NOT_ENOUGH_KAMAS);
@@ -288,6 +299,15 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
         }
 
         delete(taxCollector);
+    }
+
+    /**
+     * Get the cost, in kamas, for hiring a tax collector
+     *
+     * @param guild The guild which hires the tax collector
+     */
+    public static @Positive int hireCost(GameGuild guild) {
+        return BASE_HIRE_COST + HIRE_COST_PER_LEVEL * guild.level();
     }
 
     private synchronized void delete(GameTaxCollector taxCollector) {

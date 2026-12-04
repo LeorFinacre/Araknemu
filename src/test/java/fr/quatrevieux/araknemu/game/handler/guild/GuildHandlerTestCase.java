@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.game.handler.guild;
 import fr.quatrevieux.araknemu.core.network.util.DummyChannel;
 import fr.quatrevieux.araknemu.data.living.entity.guild.Guild;
 import fr.quatrevieux.araknemu.data.living.entity.guild.GuildMember;
+import fr.quatrevieux.araknemu.data.living.entity.guild.TaxCollector;
 import fr.quatrevieux.araknemu.data.value.GuildEmblem;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
@@ -48,6 +49,7 @@ abstract class GuildHandlerTestCase extends GameBaseCase {
         dataSet
             .use(Guild.class)
             .use(GuildMember.class)
+            .use(TaxCollector.class)
         ;
 
         service = container.get(GuildService.class);

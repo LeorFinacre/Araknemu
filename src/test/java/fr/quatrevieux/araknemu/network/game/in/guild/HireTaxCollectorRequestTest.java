@@ -17,14 +17,19 @@
  * Copyright (c) 2017-2026 Leor Finacre
  */
 
-package fr.quatrevieux.araknemu.network.game.out.guild;
+package fr.quatrevieux.araknemu.network.game.in.guild;
 
-/**
- * The guild has no tax collectors
- */
-public final class NoGuildTaxCollectors {
-    @Override
-    public String toString() {
-        return "gITM";
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+
+class HireTaxCollectorRequestTest {
+    private final HireTaxCollectorRequest.Parser parser = new HireTaxCollectorRequest.Parser();
+
+    @Test
+    void parse() {
+        assertInstanceOf(HireTaxCollectorRequest.class, parser.parse(""));
+        assertEquals("gH", parser.code());
     }
 }

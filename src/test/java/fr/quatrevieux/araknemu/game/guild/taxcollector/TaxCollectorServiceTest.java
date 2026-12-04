@@ -290,4 +290,13 @@ class TaxCollectorServiceTest extends GameBaseCase {
 
         assertNull(service.get(taxCollector.taxCollectorId()));
     }
+
+    @Test
+    void hireCost() {
+        GameGuild guild = createGuild();
+        assertEquals(1010, TaxCollectorService.hireCost(guild));
+
+        guild.addExperience(15000);
+        assertEquals(1040, TaxCollectorService.hireCost(guild));
+    }
 }

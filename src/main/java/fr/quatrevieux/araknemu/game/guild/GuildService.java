@@ -132,29 +132,7 @@ public final class GuildService implements PreloadableService, EventsSubscriber 
     @Override
     public Listener[] listeners() {
         return new Listener[] {
-            new Listener<PlayerLoaded>() {
-                @Override
-                public void on(PlayerLoaded event) {
-                    final GamePlayer player = event.player();
-                    final GameGuildMember member = member(player);
-
-                    if (member != null) {
-                        member.attach(player);
-                    }
-
-                    player.dispatcher().add(new DetachGuildMember(GuildService.this, player));
-                    player.dispatcher().add(new SendGuildStats(player));
-                    player.dispatcher().add(new SendGuildStatsOnGameJoined(player));
-                    player.dispatcher().add(new SendGuildLeft(player));
-                    player.dispatcher().add(new RefreshSpriteOnGuildJoined(player));
-                    player.dispatcher().add(new RefreshSpriteOnGuildLeft(player));
-                }
-
-                @Override
-                public Class<PlayerLoaded> event() {
-                    return PlayerLoaded.class;
-                }
-            },
+            new InitializeGuildMember(),
         };
     }
 
@@ -383,5 +361,32 @@ public final class GuildService implements PreloadableService, EventsSubscriber 
      */
     void save(GameGuildMember member) {
         memberRepository.save(member.entity());
+    }
+
+    /**
+     * Attach the guild member to the loaded player, and register guild listeners
+     */
+    private final class InitializeGuildMember implements Listener<PlayerLoaded> {
+        @Override
+        public void on(PlayerLoaded event) {
+            final GamePlayer player = event.player();
+            final GameGuildMember member = member(player);
+
+            if (member != null) {
+                member.attach(player);
+            }
+
+            player.dispatcher().add(new DetachGuildMember(GuildService.this, player));
+            player.dispatcher().add(new SendGuildStats(player));
+            player.dispatcher().add(new SendGuildStatsOnGameJoined(player));
+            player.dispatcher().add(new SendGuildLeft(player));
+            player.dispatcher().add(new RefreshSpriteOnGuildJoined(player));
+            player.dispatcher().add(new RefreshSpriteOnGuildLeft(player));
+        }
+
+        @Override
+        public Class<PlayerLoaded> event() {
+            return PlayerLoaded.class;
+        }
     }
 }

@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.game.handler.guild;
 
 import fr.quatrevieux.araknemu.game.guild.GameGuild;
 import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
 import fr.quatrevieux.araknemu.game.handler.AbstractPlayingPacketHandler;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.network.game.GameSession;
@@ -28,15 +29,21 @@ import fr.quatrevieux.araknemu.network.game.in.guild.GuildInformationRequest;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildBoosts;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildGeneralInformation;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildMembers;
+import fr.quatrevieux.araknemu.network.game.out.guild.GuildTaxCollectors;
 import fr.quatrevieux.araknemu.network.game.out.guild.NoGuildHouses;
 import fr.quatrevieux.araknemu.network.game.out.guild.NoGuildMountParks;
-import fr.quatrevieux.araknemu.network.game.out.guild.NoGuildTaxCollectors;
 
 /**
  * Send information of a guild panel tab
  * Tax collectors, mount parks and houses are not yet implemented, so empty lists are sent
  */
 public final class SendGuildInformation extends AbstractPlayingPacketHandler<GuildInformationRequest> {
+    private final TaxCollectorService taxCollectorService;
+
+    public SendGuildInformation(TaxCollectorService taxCollectorService) {
+        this.taxCollectorService = taxCollectorService;
+    }
+
     @Override
     public void handle(GameSession session, GamePlayer player, GuildInformationRequest packet) {
         final GameGuildMember member = player.guildMember();
@@ -57,11 +64,11 @@ public final class SendGuildInformation extends AbstractPlayingPacketHandler<Gui
                 break;
 
             case BOOSTS:
-                player.send(new GuildBoosts(guild, 0)); // @todo tax collectors count
+                player.send(new GuildBoosts(guild, taxCollectorService.count(guild)));
                 break;
 
             case TAX_COLLECTORS:
-                player.send(new NoGuildTaxCollectors());
+                player.send(new GuildTaxCollectors(taxCollectorService.byGuild(guild)));
                 break;
 
             case MOUNT_PARKS:

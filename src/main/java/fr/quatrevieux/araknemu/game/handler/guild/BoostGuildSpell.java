@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.game.handler.guild;
 import fr.quatrevieux.araknemu.game.guild.GameGuild;
 import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
 import fr.quatrevieux.araknemu.game.guild.GuildException;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
 import fr.quatrevieux.araknemu.game.handler.AbstractPlayingPacketHandler;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.network.game.GameSession;
@@ -33,6 +34,12 @@ import fr.quatrevieux.araknemu.network.game.out.guild.GuildBoosts;
  * The boosts information is always sent back to refresh the client
  */
 public final class BoostGuildSpell extends AbstractPlayingPacketHandler<BoostGuildSpellRequest> {
+    private final TaxCollectorService taxCollectorService;
+
+    public BoostGuildSpell(TaxCollectorService taxCollectorService) {
+        this.taxCollectorService = taxCollectorService;
+    }
+
     @Override
     public void handle(GameSession session, GamePlayer player, BoostGuildSpellRequest packet) {
         final GameGuildMember member = player.guildMember();
@@ -49,7 +56,7 @@ public final class BoostGuildSpell extends AbstractPlayingPacketHandler<BoostGui
             // Boost not allowed: ignore the request
         }
 
-        player.send(new GuildBoosts(guild, 0)); // @todo tax collectors count
+        player.send(new GuildBoosts(guild, taxCollectorService.count(guild)));
     }
 
     @Override

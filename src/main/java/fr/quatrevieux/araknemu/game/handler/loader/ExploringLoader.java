@@ -27,6 +27,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.guild.GuildInvitatio
 import fr.quatrevieux.araknemu.game.exploration.map.GeolocationService;
 import fr.quatrevieux.araknemu.game.fight.FightService;
 import fr.quatrevieux.araknemu.game.guild.GuildService;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
 import fr.quatrevieux.araknemu.game.handler.basic.admin.GoToGeolocation;
 import fr.quatrevieux.araknemu.game.handler.dialog.PerformResponseAction;
 import fr.quatrevieux.araknemu.game.handler.dialog.StartDialog;
@@ -47,8 +48,10 @@ import fr.quatrevieux.araknemu.game.handler.game.LoadExtraInfo;
 import fr.quatrevieux.araknemu.game.handler.guild.CancelGuildCreation;
 import fr.quatrevieux.araknemu.game.handler.guild.CreateGuild;
 import fr.quatrevieux.araknemu.game.handler.guild.DeclineGuildInvitation;
+import fr.quatrevieux.araknemu.game.handler.guild.HireTaxCollector;
 import fr.quatrevieux.araknemu.game.handler.guild.InviteInGuild;
 import fr.quatrevieux.araknemu.game.handler.guild.JoinGuild;
+import fr.quatrevieux.araknemu.game.handler.guild.RemoveTaxCollector;
 import fr.quatrevieux.araknemu.game.player.PlayerService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 
@@ -85,6 +88,8 @@ public final class ExploringLoader implements Loader {
             ),
             new JoinGuild(),
             new DeclineGuildInvitation(),
+            new HireTaxCollector(container.get(TaxCollectorService.class)),
+            new RemoveTaxCollector(container.get(TaxCollectorService.class)),
         };
     }
 }

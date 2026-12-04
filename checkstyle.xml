@@ -248,6 +248,12 @@
         <property name="files" value="GameModule"/>
     </module>
 
+    <!-- GamePlayer is the entry point of player features (inventory, spells, guild...) -->
+    <module name="SuppressionSingleFilter">
+        <property name="checks" value="MethodCount"/>
+        <property name="files" value="GamePlayer.java$"/>
+    </module>
+
     <!-- Ignore modified control variable on CLI argument parsing -->
     <module name="SuppressionSingleFilter">
         <property name="checks" value="ModifiedControlVariableCheck"/>

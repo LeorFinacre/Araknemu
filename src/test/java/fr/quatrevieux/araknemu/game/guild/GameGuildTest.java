@@ -293,14 +293,6 @@ class GameGuildTest extends GameBaseCase {
     }
 
     @Test
-    void taxCollectorHireCost() {
-        assertEquals(1010, guild.taxCollectorHireCost());
-
-        guild.addExperience(15000);
-        assertEquals(1040, guild.taxCollectorHireCost());
-    }
-
-    @Test
     void bossCannotLeaveWithOtherMembers() throws Exception {
         recruit(5);
 

@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.core.di.ContainerException;
 import fr.quatrevieux.araknemu.core.network.parser.PacketHandler;
 import fr.quatrevieux.araknemu.game.chat.ChatService;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationService;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
 import fr.quatrevieux.araknemu.game.handler.EnsureFightingOrSpectator;
 import fr.quatrevieux.araknemu.game.handler.EnsureInactiveFight;
 import fr.quatrevieux.araknemu.game.handler.account.BoostCharacteristic;
@@ -66,11 +67,11 @@ public final class PlayingLoader implements Loader {
             new EnsureInactiveFight<>(new UpgradeSpell()),
             new MoveSpell(),
             new EnsureFightingOrSpectator(new LeaveFight(), new LeaveSpectatorFight()), // @todo ? how to handle this case
-            new SendGuildInformation(),
+            new SendGuildInformation(container.get(TaxCollectorService.class)),
             new KickGuildMember(),
             new ChangeGuildMember(),
-            new BoostGuildCharacteristic(),
-            new BoostGuildSpell(),
+            new BoostGuildCharacteristic(container.get(TaxCollectorService.class)),
+            new BoostGuildSpell(container.get(TaxCollectorService.class)),
         };
     }
 }

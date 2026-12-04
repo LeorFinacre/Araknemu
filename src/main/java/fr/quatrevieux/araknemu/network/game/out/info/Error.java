@@ -203,6 +203,27 @@ public final class Error extends AbstractInformationMessage {
      *
      * @return The Error instance
      */
+    /**
+     * Not enough kamas for hiring a tax collector
+     */
+    public static Error cantHireTaxCollectorNotEnoughKamas() {
+        return forCode(82);
+    }
+
+    /**
+     * A tax collector is already placed on the current map
+     */
+    public static Error taxCollectorAlreadyOnMap() {
+        return new Error(168, 1);
+    }
+
+    /**
+     * A tax collector cannot be placed on the current map
+     */
+    public static Error cantPlaceTaxCollectorOnMap() {
+        return forCode(13);
+    }
+
     private static Error forCode(int code) {
         return simpleErrorsByCode.computeIfAbsent(code, Error::new);
     }

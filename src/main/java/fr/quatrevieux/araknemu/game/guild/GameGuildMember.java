@@ -183,6 +183,40 @@ public final class GameGuildMember implements Sender {
     }
 
     /**
+     * Change the rank and the rights of the member, according to the rights of the changer
+     * The boss can change everything, except its own rank and rights.
+     * Other members can change rank and rights of non-boss members if they have the corresponding right,
+     * but they cannot give the boss rank or right.
+     * Leadership transfer is not handled here.
+     *
+     * @param changer The member who performs the change
+     * @param rank The new rank
+     * @param rights The new rights
+     */
+    void changeRankAndRights(GameGuildMember changer, @NonNegative int rank, int rights) {
+        if (changer.isBoss()) {
+            if (changer != this) {
+                entity.setRank(rank);
+                entity.setRights(rights & ~GuildRight.BOSS.value());
+            }
+
+            return;
+        }
+
+        if (isBoss()) {
+            return;
+        }
+
+        if (changer.can(GuildRight.MANAGE_RANKS) && rank != RANK_BOSS) {
+            entity.setRank(rank);
+        }
+
+        if (changer.can(GuildRight.MANAGE_RIGHTS) && !GuildRight.BOSS.in(rights)) {
+            entity.setRights(rights);
+        }
+    }
+
+    /**
      * Link the connected character to the member
      */
     void attach(GamePlayer player) {

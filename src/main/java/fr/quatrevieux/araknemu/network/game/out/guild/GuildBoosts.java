@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.network.game.out.guild;
 
 import fr.quatrevieux.araknemu.game.guild.GameGuild;
 import fr.quatrevieux.araknemu.game.guild.GuildBoost;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
 
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -53,7 +54,7 @@ public final class GuildBoosts {
             guild.characteristic(GuildBoost.WISDOM) + "|" +
             maxTaxCollectors + "|" +
             guild.boostPoints() + "|" +
-            guild.taxCollectorHireCost() + "|" +
+            TaxCollectorService.hireCost(guild) + "|" +
             guild.spells().entrySet().stream().map(GuildBoosts::formatSpell).collect(Collectors.joining("|"))
         ;
     }

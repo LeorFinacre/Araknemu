@@ -17,15 +17,25 @@
  * Copyright (c) 2017-2026 Leor Finacre
  */
 
-package fr.quatrevieux.araknemu.network.game.out.guild;
+package fr.quatrevieux.araknemu.network.game.in.guild;
 
+import fr.quatrevieux.araknemu.core.network.parser.ParsePacketException;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
-class NoGuildTaxCollectorsTest {
+class RemoveTaxCollectorRequestTest {
+    private final RemoveTaxCollectorRequest.Parser parser = new RemoveTaxCollectorRequest.Parser();
+
     @Test
-    void string() {
-        assertEquals("gITM", new NoGuildTaxCollectors().toString());
+    void parse() {
+        assertEquals(-506, parser.parse("-506").spriteId());
+        assertEquals("gF", parser.code());
+    }
+
+    @Test
+    void parseInvalid() {
+        assertThrows(ParsePacketException.class, () -> parser.parse("abc"));
     }
 }
