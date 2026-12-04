@@ -36,6 +36,7 @@ import fr.quatrevieux.araknemu.network.game.in.chat.UseSmiley;
 import fr.quatrevieux.araknemu.network.game.in.contact.AddContactRequest;
 import fr.quatrevieux.araknemu.network.game.in.contact.AskContactList;
 import fr.quatrevieux.araknemu.network.game.in.contact.RemoveContactRequest;
+import fr.quatrevieux.araknemu.network.game.in.basic.WhoIsRequest;
 import fr.quatrevieux.araknemu.network.game.in.party.AcceptPartyInvitation;
 import fr.quatrevieux.araknemu.network.game.in.party.FollowMemberRequest;
 import fr.quatrevieux.araknemu.network.game.in.party.LeavePartyRequest;
@@ -147,6 +148,7 @@ class GameParserLoaderTest {
         assertContainsInstance(LeavePartyRequest.Parser.class, parsers);
         assertContainsInstance(FollowMemberRequest.Parser.class, parsers);
         assertContainsInstance(LocateMembersRequest.Parser.class, parsers);
+        assertContainsInstance(WhoIsRequest.Parser.class, parsers);
         assertContainsInstance(SetNotifyOnConnectRequest.Parser.class, parsers);
 
         Set<String> codes = parsers.stream().map(SinglePacketParser::code).collect(Collectors.toSet());

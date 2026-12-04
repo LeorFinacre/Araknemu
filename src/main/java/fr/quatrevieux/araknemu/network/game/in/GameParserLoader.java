@@ -33,6 +33,7 @@ import fr.quatrevieux.araknemu.network.game.in.account.ClientUid;
 import fr.quatrevieux.araknemu.network.game.in.account.DeleteCharacterRequest;
 import fr.quatrevieux.araknemu.network.game.in.account.LoginToken;
 import fr.quatrevieux.araknemu.network.game.in.basic.AskDate;
+import fr.quatrevieux.araknemu.network.game.in.basic.WhoIsRequest;
 import fr.quatrevieux.araknemu.network.game.in.basic.admin.AdminCommand;
 import fr.quatrevieux.araknemu.network.game.in.basic.admin.AdminMove;
 import fr.quatrevieux.araknemu.network.game.in.chat.Message;
@@ -120,6 +121,7 @@ public final class GameParserLoader implements ParserLoader {
             new GameActionAcknowledge.Parser(),
             new GameActionCancel.Parser(),
             new AskDate.Parser(),
+            new WhoIsRequest.Parser(),
             new UseSmiley.Parser(),
             new Ping.Parser(),
             new Message.Parser(),
