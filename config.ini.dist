@@ -197,6 +197,10 @@ id = ${GAME_SERVER_ID:-1}
 ; > Maximum number of defenders of a tax collector placed on an indoor map (i.e. dungeon). Default: 2
 ;guild.taxCollector.maxIndoorDefenders = 2
 
+; Party
+; > Maximum number of members of a party. Default: 8
+;party.maxMembers = 8
+
 ; Chat
 ; ----
 ; > Get the waiting time in seconds for global channel flood

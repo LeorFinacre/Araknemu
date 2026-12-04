@@ -87,6 +87,12 @@ import fr.quatrevieux.araknemu.network.game.in.info.ScreenInfo;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectDeleteRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectMoveRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectUseRequest;
+import fr.quatrevieux.araknemu.network.game.in.party.AcceptPartyInvitation;
+import fr.quatrevieux.araknemu.network.game.in.party.FollowMemberRequest;
+import fr.quatrevieux.araknemu.network.game.in.party.LeavePartyRequest;
+import fr.quatrevieux.araknemu.network.game.in.party.LocateMembersRequest;
+import fr.quatrevieux.araknemu.network.game.in.party.PartyInvitationRequest;
+import fr.quatrevieux.araknemu.network.game.in.party.RefusePartyInvitation;
 import fr.quatrevieux.araknemu.network.game.in.spell.SpellMove;
 import fr.quatrevieux.araknemu.network.game.in.spell.SpellUpgrade;
 
@@ -171,7 +177,14 @@ public final class GameParserLoader implements ParserLoader {
             new AddContactRequest.Parser(ContactType.ENEMY),
             new RemoveContactRequest.Parser(ContactType.FRIEND),
             new RemoveContactRequest.Parser(ContactType.ENEMY),
-            new SetNotifyOnConnectRequest.Parser()
+            new SetNotifyOnConnectRequest.Parser(),
+            new PartyInvitationRequest.Parser(),
+            new AcceptPartyInvitation.Parser(),
+            new RefusePartyInvitation.Parser(),
+            new LeavePartyRequest.Parser(),
+            new FollowMemberRequest.Parser(false),
+            new FollowMemberRequest.Parser(true),
+            new LocateMembersRequest.Parser()
         );
     }
 }
