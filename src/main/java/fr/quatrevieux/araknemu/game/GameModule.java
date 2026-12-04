@@ -477,7 +477,9 @@ public final class GameModule implements ContainerModule {
                 container.get(PlayerConstraints.class),
                 container.get(PlayerRaceRepository.class),
                 container.get(fr.quatrevieux.araknemu.core.event.Dispatcher.class),
-                container.get(PlayerItemRepository.class)
+                container.get(PlayerItemRepository.class),
+                container.get(MerchantRepository.class),
+                container.get(PlayerStoreItemRepository.class)
             )
         );
 

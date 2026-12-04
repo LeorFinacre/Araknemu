@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.core.event.Listener;
 import fr.quatrevieux.araknemu.data.living.entity.player.Merchant;
 import fr.quatrevieux.araknemu.data.living.repository.player.MerchantRepository;
 import fr.quatrevieux.araknemu.data.value.GuildEmblem;
+import fr.quatrevieux.araknemu.game.account.event.PlayerDeleted;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.creature.ExplorationCreature;
@@ -87,6 +88,17 @@ public final class MerchantService implements EventsSubscriber {
                 @Override
                 public Class<PlayerLoaded> event() {
                     return PlayerLoaded.class;
+                }
+            },
+            new Listener<PlayerDeleted>() {
+                @Override
+                public void on(PlayerDeleted event) {
+                    removeDeletedCharacter(event.character().id());
+                }
+
+                @Override
+                public Class<PlayerDeleted> event() {
+                    return PlayerDeleted.class;
                 }
             },
         };
@@ -223,6 +235,22 @@ public final class MerchantService implements EventsSubscriber {
             player.save();
             player.send(Information.kamasEarned(earnedKamas));
         }
+    }
+
+    /**
+     * Stop the merchant mode of a deleted character
+     * The merchant is removed from the map, but the store items are kept, like the inventory items
+     *
+     * @param playerId The deleted character id
+     */
+    public void removeDeletedCharacter(int playerId) {
+        final GameMerchant active = merchants.remove(playerId);
+
+        if (active != null) {
+            active.close();
+        }
+
+        repository.delete(new Merchant(playerId));
     }
 
     /**
