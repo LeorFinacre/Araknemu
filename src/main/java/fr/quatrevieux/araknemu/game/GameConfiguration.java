@@ -172,6 +172,13 @@ public final class GameConfiguration {
     }
 
     /**
+     * Get the configuration for the party system
+     */
+    public PartyConfiguration party() {
+        return new PartyConfiguration();
+    }
+
+    /**
      * Get player configuration
      */
     public PlayerConfiguration player() {
@@ -494,6 +501,16 @@ public final class GameConfiguration {
          */
         public @Positive int taxCollectorMaxIndoorDefenders() {
             return pool.positiveInteger("guild.taxCollector.maxIndoorDefenders", 2);
+        }
+    }
+
+    public final class PartyConfiguration {
+        /**
+         * Maximum number of members of a party
+         * Default value : 8
+         */
+        public @Positive int maxMembers() {
+            return pool.positiveInteger("party.maxMembers", 8);
         }
     }
 

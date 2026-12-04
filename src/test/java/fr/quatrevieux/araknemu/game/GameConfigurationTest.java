@@ -93,6 +93,11 @@ class GameConfigurationTest extends GameBaseCase {
     }
 
     @Test
+    void party() {
+        assertEquals(8, configuration.party().maxMembers());
+    }
+
+    @Test
     void activity() {
         assertEquals(1, configuration.activity().threadsCount());
         assertEquals(120, configuration.activity().monsterMoveInterval());

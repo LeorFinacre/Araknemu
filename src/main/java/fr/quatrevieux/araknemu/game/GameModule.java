@@ -237,6 +237,7 @@ import fr.quatrevieux.araknemu.game.fight.type.ChallengeType;
 import fr.quatrevieux.araknemu.game.fight.type.TaxCollectorType;
 import fr.quatrevieux.araknemu.game.fight.type.PvmType;
 import fr.quatrevieux.araknemu.game.guild.GuildService;
+import fr.quatrevieux.araknemu.game.party.PartyService;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorAttackService;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorExchangeFactory;
@@ -364,6 +365,7 @@ public final class GameModule implements ContainerModule {
                     container.get(AccountService.class),
                     container.get(GuildService.class),
                     container.get(TaxCollectorService.class),
+                    container.get(PartyService.class),
                     new SendTaxCollectorAttackNotifications(container.get(ExplorationMapService.class)),
                     container.get(ShutdownService.class),
                     container.get(GameBanIpSynchronizer.class),
@@ -707,6 +709,11 @@ public final class GameModule implements ContainerModule {
                 container.get(PlayerExperienceRepository.class),
                 container.get(GameConfiguration.class).player()
             )
+        );
+
+        configurator.persist(
+            PartyService.class,
+            container -> new PartyService(container.get(GameConfiguration.class).party())
         );
 
         configurator.persist(
