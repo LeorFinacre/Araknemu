@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.network.game.in;
 
 import fr.quatrevieux.araknemu.core.network.parser.ParserLoader;
 import fr.quatrevieux.araknemu.core.network.parser.SinglePacketParser;
+import fr.quatrevieux.araknemu.data.constant.ContactType;
 import fr.quatrevieux.araknemu.network.game.in.account.AddCharacterRequest;
 import fr.quatrevieux.araknemu.network.game.in.account.AskBoost;
 import fr.quatrevieux.araknemu.network.game.in.account.AskCharacterList;
@@ -37,6 +38,10 @@ import fr.quatrevieux.araknemu.network.game.in.basic.admin.AdminMove;
 import fr.quatrevieux.araknemu.network.game.in.chat.Message;
 import fr.quatrevieux.araknemu.network.game.in.chat.SubscribeChannels;
 import fr.quatrevieux.araknemu.network.game.in.chat.UseSmiley;
+import fr.quatrevieux.araknemu.network.game.in.contact.AddContactRequest;
+import fr.quatrevieux.araknemu.network.game.in.contact.AskContactList;
+import fr.quatrevieux.araknemu.network.game.in.contact.RemoveContactRequest;
+import fr.quatrevieux.araknemu.network.game.in.contact.SetNotifyOnConnectRequest;
 import fr.quatrevieux.araknemu.network.game.in.dialog.ChosenResponse;
 import fr.quatrevieux.araknemu.network.game.in.dialog.CreateDialogRequest;
 import fr.quatrevieux.araknemu.network.game.in.dialog.LeaveDialogRequest;
@@ -159,7 +164,14 @@ public final class GameParserLoader implements ParserLoader {
             new RemoveTaxCollectorRequest.Parser(),
             new JoinTaxCollectorDefenseRequest.Parser(),
             new LeaveTaxCollectorDefenseRequest.Parser(),
-            new RefuseGuildInvitation.Parser()
+            new RefuseGuildInvitation.Parser(),
+            new AskContactList.Parser(ContactType.FRIEND),
+            new AskContactList.Parser(ContactType.ENEMY),
+            new AddContactRequest.Parser(ContactType.FRIEND),
+            new AddContactRequest.Parser(ContactType.ENEMY),
+            new RemoveContactRequest.Parser(ContactType.FRIEND),
+            new RemoveContactRequest.Parser(ContactType.ENEMY),
+            new SetNotifyOnConnectRequest.Parser()
         );
     }
 }

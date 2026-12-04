@@ -32,6 +32,8 @@ import fr.quatrevieux.araknemu.core.network.session.SessionFactory;
 import fr.quatrevieux.araknemu.core.network.util.DummyChannel;
 import fr.quatrevieux.araknemu.data.living.entity.account.Account;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
+import fr.quatrevieux.araknemu.data.living.entity.account.AccountContact;
+import fr.quatrevieux.araknemu.data.living.entity.account.AccountContactSettings;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerItem;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerSpell;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
@@ -40,6 +42,7 @@ import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.account.AccountService;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
+import fr.quatrevieux.araknemu.game.account.contact.ContactService;
 import fr.quatrevieux.araknemu.game.event.GameSaved;
 import fr.quatrevieux.araknemu.game.event.SavingGame;
 import fr.quatrevieux.araknemu.game.event.ShutdownScheduled;
@@ -90,11 +93,13 @@ class PlayerServiceTest extends GameBaseCase {
             container.get(InventoryService.class),
             container.get(PlayerRaceService.class),
             container.get(SpellBookService.class),
-            container.get(PlayerExperienceService.class)
+            container.get(PlayerExperienceService.class),
+            container.get(ContactService.class)
         );
 
         login();
         dataSet.use(PlayerItem.class);
+        dataSet.use(AccountContact.class, AccountContactSettings.class);
         dataSet
             .pushRaces()
             .pushSpells()
@@ -237,6 +242,23 @@ class PlayerServiceTest extends GameBaseCase {
         player.dispatch(new Disconnected());
 
         assertFalse(service.isOnline("bob"));
+    }
+
+    @Test
+    void findByAccount() throws ContainerException {
+        assertFalse(service.findByAccount(1).isPresent());
+
+        GameSession session1 = (GameSession) container.get(SessionFactory.class).create(new DummyChannel());
+        session1.attach(new GameAccount(new Account(1), container.get(AccountService.class), 2));
+        GamePlayer player = service.load(session1, session1.account(), dataSet.pushPlayer("Bob", 1, 2).id());
+        session1.setPlayer(player);
+
+        assertSame(player, service.findByAccount(1).get());
+        assertFalse(service.findByAccount(2).isPresent());
+
+        player.dispatch(new Disconnected());
+
+        assertFalse(service.findByAccount(1).isPresent());
     }
 
     @Test

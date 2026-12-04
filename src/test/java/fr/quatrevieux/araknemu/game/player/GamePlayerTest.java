@@ -34,6 +34,7 @@ import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.account.AccountService;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
+import fr.quatrevieux.araknemu.game.account.contact.ContactList;
 import fr.quatrevieux.araknemu.game.chat.ChannelType;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.fight.Fight;
@@ -63,6 +64,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GamePlayerTest extends GameBaseCase {
     private GamePlayer player;
+    private ContactList contacts;
     private Player entity;
 
     @Override
@@ -97,8 +99,14 @@ class GamePlayerTest extends GameBaseCase {
             container.get(PlayerService.class),
             container.get(InventoryService.class).load(entity),
             container.get(SpellBookService.class).load(session, entity),
-            container.get(PlayerExperienceService.class).load(session, entity)
+            container.get(PlayerExperienceService.class).load(session, entity),
+            contacts = new ContactList(session, 2, 1, 50, Collections.emptyList())
         );
+    }
+
+    @Test
+    void contacts() {
+        assertSame(contacts, player.contacts());
     }
 
     @Test

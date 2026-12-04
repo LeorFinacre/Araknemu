@@ -79,6 +79,7 @@ class GameConfigurationTest extends GameBaseCase {
         assertEquals(5, configuration.player().characteristicPointsOnLevelUp());
         assertEquals(1000, configuration.player().baseLifeRegeneration());
         assertTrue(configuration.player().restoreLifeOnLevelUp());
+        assertEquals(50, configuration.player().maxContacts());
     }
 
     @Test

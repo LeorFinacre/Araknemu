@@ -120,4 +120,20 @@ class InformationTest {
         assertEquals("Im040;", Information.spectatorsBlocked().toString());
         assertEquals("Im039;", Information.spectatorsAllowed().toString());
     }
+
+    @Test
+    void friendConnected() {
+        assertEquals(
+            "Im0143;bob (<b><a href='asfunction:onHref,ShowPlayerPopupMenu,Bob'>Bob</a></b>)",
+            Information.friendConnected("bob", "Bob").toString()
+        );
+    }
+
+    @Test
+    void friendConnectedShouldEscapeValues() {
+        assertEquals(
+            "Im0143;&lt;b&gt; (<b><a href='asfunction:onHref,ShowPlayerPopupMenu,Bo&amp;b'>Bo&amp;b</a></b>)",
+            Information.friendConnected("<b>", "Bo&b").toString()
+        );
+    }
 }

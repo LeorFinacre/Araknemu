@@ -48,6 +48,8 @@ import fr.quatrevieux.araknemu.data.constant.Characteristic;
 import fr.quatrevieux.araknemu.data.living.entity.BanIp;
 import fr.quatrevieux.araknemu.data.living.entity.account.Account;
 import fr.quatrevieux.araknemu.data.living.entity.account.AccountBank;
+import fr.quatrevieux.araknemu.data.living.entity.account.AccountContact;
+import fr.quatrevieux.araknemu.data.living.entity.account.AccountContactSettings;
 import fr.quatrevieux.araknemu.data.living.entity.account.Banishment;
 import fr.quatrevieux.araknemu.data.living.entity.account.BankItem;
 import fr.quatrevieux.araknemu.data.living.entity.account.ConnectionLog;
@@ -60,6 +62,8 @@ import fr.quatrevieux.araknemu.data.living.entity.player.PlayerItem;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerSpell;
 import fr.quatrevieux.araknemu.data.living.repository.BanIpRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountBankRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactSettingsRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BanishmentRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BankItemRepository;
@@ -116,6 +120,7 @@ import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterRewardReposi
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterTemplateRepository;
 import fr.quatrevieux.araknemu.game.account.AccountService;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
+import fr.quatrevieux.araknemu.game.account.contact.ContactService;
 import fr.quatrevieux.araknemu.game.admin.AdminModule;
 import fr.quatrevieux.araknemu.game.chat.ChannelType;
 import fr.quatrevieux.araknemu.game.connector.RealmConnector;
@@ -320,6 +325,8 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(MonsterRewardData.class, MonsterRewardRepository.class)
             .declare(MonsterRewardItem.class, MonsterRewardItemRepository.class)
             .declare(AccountBank.class, AccountBankRepository.class)
+            .declare(AccountContact.class, AccountContactRepository.class)
+            .declare(AccountContactSettings.class, AccountContactSettingsRepository.class)
             .declare(BankItem.class, BankItemRepository.class)
             .declare(NpcExchange.class, NpcExchangeRepository.class)
             .declare(Area.class, AreaRepository.class)
@@ -372,6 +379,7 @@ public class GameBaseCase extends DatabaseTestCase {
         dataSet
             .use(PlayerItem.class)
             .use(PlayerSpell.class)
+            .use(AccountContact.class, AccountContactSettings.class)
         ;
 
         if (!session.isLogged()) {
@@ -407,7 +415,8 @@ public class GameBaseCase extends DatabaseTestCase {
                     container.get(PlayerService.class),
                     container.get(InventoryService.class).load(player),
                     container.get(SpellBookService.class).load(session, player),
-                    container.get(PlayerExperienceService.class).load(session, player)
+                    container.get(PlayerExperienceService.class).load(session, player),
+                    container.get(ContactService.class).load(session, session.account())
                 )
             );
         } else {
@@ -468,6 +477,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .pushExperience()
             .use(PlayerItem.class)
             .use(PlayerSpell.class)
+            .use(AccountContact.class, AccountContactSettings.class)
         ;
 
         container.get(PlayerExperienceService.class).init(container.get(Logger.class));
@@ -544,6 +554,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .pushExperience()
             .use(PlayerItem.class)
             .use(PlayerSpell.class)
+            .use(AccountContact.class, AccountContactSettings.class)
         ;
 
         container.get(PlayerExperienceService.class).init(container.get(Logger.class));
@@ -559,19 +570,22 @@ public class GameBaseCase extends DatabaseTestCase {
         if (load) {
             gp = container.get(PlayerService.class).load(session, session.account(), id);
         } else {
+            GameAccount playerAccount = new GameAccount(
+                new Account(player.accountId()),
+                container.get(AccountService.class),
+                2
+            );
+
             gp = new GamePlayer(
-                new GameAccount(
-                    new Account(player.accountId()),
-                    container.get(AccountService.class),
-                    2
-                ),
+                playerAccount,
                 player,
                 container.get(PlayerRaceService.class).get(Race.FECA),
                 session,
                 container.get(PlayerService.class),
                 container.get(InventoryService.class).load(player),
                 container.get(SpellBookService.class).load(session, player),
-                container.get(PlayerExperienceService.class).load(session, player)
+                container.get(PlayerExperienceService.class).load(session, player),
+                container.get(ContactService.class).load(session, playerAccount)
             );
         }
 

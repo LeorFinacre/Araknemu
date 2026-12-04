@@ -24,6 +24,10 @@ import fr.quatrevieux.araknemu.core.network.parser.PacketHandler;
 import fr.quatrevieux.araknemu.network.game.in.account.AskBoost;
 import fr.quatrevieux.araknemu.network.game.in.chat.Message;
 import fr.quatrevieux.araknemu.network.game.in.chat.SubscribeChannels;
+import fr.quatrevieux.araknemu.network.game.in.contact.AddContactRequest;
+import fr.quatrevieux.araknemu.network.game.in.contact.AskContactList;
+import fr.quatrevieux.araknemu.network.game.in.contact.RemoveContactRequest;
+import fr.quatrevieux.araknemu.network.game.in.contact.SetNotifyOnConnectRequest;
 import fr.quatrevieux.araknemu.network.game.in.fight.LeaveFightRequest;
 import fr.quatrevieux.araknemu.network.game.in.game.CreateGameRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectDeleteRequest;
@@ -57,5 +61,9 @@ class PlayingLoaderTest extends LoaderTestCase {
         assertHandlePacket(SpellMove.class, handlers);
         assertHandlePacket(SpellUpgrade.class, handlers);
         assertHandlePacket(LeaveFightRequest.class, handlers);
+        assertHandlePacket(AskContactList.class, handlers);
+        assertHandlePacket(AddContactRequest.class, handlers);
+        assertHandlePacket(RemoveContactRequest.class, handlers);
+        assertHandlePacket(SetNotifyOnConnectRequest.class, handlers);
     }
 }

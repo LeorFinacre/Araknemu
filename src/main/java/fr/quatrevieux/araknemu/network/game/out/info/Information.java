@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.network.game.out.info;
 
 import fr.quatrevieux.araknemu.data.constant.Characteristic;
+import fr.quatrevieux.araknemu.util.Escape;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.time.LocalDateTime;
@@ -188,5 +189,21 @@ public final class Information extends AbstractInformationMessage {
      */
     public static Information spectatorsAllowed() {
         return new Information(39);
+    }
+
+    /**
+     * A friend has joined the game
+     * The character name is displayed as a link which opens the player menu
+     *
+     * @param pseudo The friend account pseudo
+     * @param name The friend character name
+     */
+    public static Information friendConnected(String pseudo, String name) {
+        final String safeName = Escape.html(name);
+
+        return new Information(
+            143,
+            Escape.html(pseudo) + " (<b><a href='asfunction:onHref,ShowPlayerPopupMenu," + safeName + "'>" + safeName + "</a></b>)"
+        );
     }
 }
