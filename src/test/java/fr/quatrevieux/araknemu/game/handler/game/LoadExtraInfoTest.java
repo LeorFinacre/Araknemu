@@ -21,7 +21,13 @@ package fr.quatrevieux.araknemu.game.handler.game;
 
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupPosition;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
+import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
+import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectService;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.Passage;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.PassageService;
+import fr.quatrevieux.araknemu.network.game.out.game.ObjectFrame;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
 import fr.quatrevieux.araknemu.game.fight.Fight;
@@ -44,6 +50,7 @@ import fr.quatrevieux.araknemu.network.game.out.game.GroundItems;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 
@@ -55,7 +62,7 @@ class LoadExtraInfoTest extends FightBaseCase {
     public void setUp() throws Exception {
         super.setUp();
 
-        handler = new LoadExtraInfo(container.get(FightService.class), container.get(GroundItemService.class));
+        handler = new LoadExtraInfo(container.get(FightService.class), container.get(GroundItemService.class), container.get(InteractiveObjectService.class), container.get(PassageService.class));
         dataSet.pushMaps().pushSubAreas().pushAreas();
         login();
         explorationPlayer();
@@ -75,6 +82,46 @@ class LoadExtraInfoTest extends FightBaseCase {
             new FightsCount(0),
             new MapReady()
         );
+    }
+
+    @Test
+    void handleWithUsedInteractiveObject() throws Exception {
+        ExplorationPlayer player = explorationPlayer();
+        dataSet.pushInteractiveObject(new InteractiveObjectTemplate(3801, "Puits", new int[] {102}, 1500, 120000, 4));
+        container.get(InteractiveObjectService.class).get(player.map(), 267).change(InteractiveObject.STATE_USED, false);
+        requestStack.clear();
+
+        handler.handle(session, new AskExtraInfo());
+
+        requestStack.assertAll(
+            new AddSprites(
+                player.map().sprites()
+            ),
+            new ObjectFrame(267, InteractiveObject.STATE_USED, false),
+            new FightsCount(0),
+            new MapReady()
+        );
+    }
+
+    @Test
+    void handleWithPassage() throws Exception {
+        ExplorationPlayer player = explorationPlayer();
+        Passage passage = container.get(PassageService.class).register(player.map().id(), 274, new int[] {267}, new int[0], Duration.ofSeconds(120));
+        passage.open(player.map());
+        requestStack.clear();
+
+        handler.handle(session, new AskExtraInfo());
+
+        requestStack.assertAll(
+            new AddSprites(
+                player.map().sprites()
+            ),
+            new ObjectFrame(267, Passage.FRAME_OPENED),
+            new FightsCount(0),
+            new MapReady()
+        );
+
+        passage.close(player.map());
     }
 
     @Test

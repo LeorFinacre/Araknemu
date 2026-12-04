@@ -58,6 +58,8 @@ import fr.quatrevieux.araknemu.game.exploration.map.GeolocationService;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.CellLoader;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.CellLoaderAggregate;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.MapTriggerService;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.PassageService;
+import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectService;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.ActionFactoryRegistry;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.CellActionFactory;
 import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
@@ -159,6 +161,8 @@ class GameModuleTest extends FightBaseCase {
         assertInstanceOf(FightService.class, container.get(FightService.class));
         assertInstanceOf(CellLoaderAggregate.class, container.get(CellLoader.class));
         assertInstanceOf(MapTriggerService.class, container.get(MapTriggerService.class));
+        assertInstanceOf(InteractiveObjectService.class, container.get(InteractiveObjectService.class));
+        assertInstanceOf(PassageService.class, container.get(PassageService.class));
         assertInstanceOf(ActionFactoryRegistry.class, container.get(CellActionFactory.class));
         assertInstanceOf(SpellEffectService.class, container.get(SpellEffectService.class));
         assertInstanceOf(DefaultFighterFactory.class, container.get(FighterFactory.class));

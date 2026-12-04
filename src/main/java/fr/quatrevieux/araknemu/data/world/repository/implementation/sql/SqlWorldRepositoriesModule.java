@@ -31,6 +31,7 @@ import fr.quatrevieux.araknemu.data.world.repository.SpellTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerExperienceRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerRaceRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTemplateRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.InteractiveObjectTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTriggerRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.AreaRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.SubAreaRepository;
@@ -109,6 +110,11 @@ public final class SqlWorldRepositoriesModule implements ContainerModule {
         configurator.persist(
             MapTriggerRepository.class,
             container -> new SqlMapTriggerRepository(executor)
+        );
+
+        configurator.persist(
+            InteractiveObjectTemplateRepository.class,
+            container -> new SqlInteractiveObjectTemplateRepository(executor)
         );
 
         configurator.persist(

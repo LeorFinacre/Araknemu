@@ -26,6 +26,8 @@ import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeFactory;
 import fr.quatrevieux.araknemu.game.exploration.interaction.guild.GuildInvitationHandler;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.exploration.ground.GroundItemService;
+import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectService;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.PassageService;
 import fr.quatrevieux.araknemu.game.exploration.merchant.MerchantService;
 import fr.quatrevieux.araknemu.game.handler.exchange.store.EnableMerchantMode;
 import fr.quatrevieux.araknemu.game.handler.exchange.store.SendMerchantModeTax;
@@ -76,7 +78,12 @@ public final class ExploringLoader implements Loader {
     @SuppressWarnings("unchecked")
     public PacketHandler<GameSession, ?>[] load(Container container) throws ContainerException {
         return new PacketHandler[] {
-            new LoadExtraInfo(container.get(FightService.class), container.get(GroundItemService.class)),
+            new LoadExtraInfo(
+                container.get(FightService.class),
+                container.get(GroundItemService.class),
+                container.get(InteractiveObjectService.class),
+                container.get(PassageService.class)
+            ),
             new CancelGameAction(),
             new ListFights(container.get(FightService.class)),
             new ShowFightDetails(container.get(FightService.class)),

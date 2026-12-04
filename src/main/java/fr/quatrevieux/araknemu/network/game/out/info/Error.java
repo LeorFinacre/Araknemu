@@ -247,6 +247,13 @@ public final class Error extends AbstractInformationMessage {
         return forCode(76);
     }
 
+    /**
+     * The emote to learn is already known by the player
+     */
+    public static Error emoteAlreadyKnown() {
+        return forCode(58);
+    }
+
     private static Error forCode(int code) {
         return simpleErrorsByCode.computeIfAbsent(code, Error::new);
     }

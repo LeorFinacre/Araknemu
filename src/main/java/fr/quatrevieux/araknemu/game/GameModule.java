@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game;
 
+import fr.arakne.utils.value.helper.RandomUtil;
 import fr.quatrevieux.araknemu.Araknemu;
 import fr.quatrevieux.araknemu.common.account.banishment.BanIpService;
 import fr.quatrevieux.araknemu.common.account.banishment.BanishmentService;
@@ -62,6 +63,7 @@ import fr.quatrevieux.araknemu.data.world.repository.SpellTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerExperienceRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerRaceRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTemplateRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.InteractiveObjectTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTriggerRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.AreaRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.SubAreaRepository;
@@ -113,11 +115,15 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.action.ExplorationAc
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.challenge.ChallengeActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.fight.FightActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.fight.TaxCollectorActionsFactories;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.object.InteractiveObjectActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.MoveFactory;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopOnTrigger;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.ValidateOverweight;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.ValidateRestrictedDirections;
-import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.ValidateWalkable;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.ValidateWalkableWithPassages;
+import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectService;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.DrawWater;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.Skill;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.map.GeolocationService;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.CellLoader;
@@ -128,6 +134,11 @@ import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.ActionFa
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.CellActionFactory;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.teleport.Teleport;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.teleport.TeleportFactory;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.emote.LearnEmote;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.emote.LearnEmoteFactory;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.OpenPassage;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.OpenPassageFactory;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.PassageService;
 import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.DialogService;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.exchange.OpenBank;
@@ -291,6 +302,7 @@ import fr.quatrevieux.araknemu.network.game.GamePacketConfigurator;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 import fr.quatrevieux.araknemu.network.game.in.GameParserLoader;
 import fr.quatrevieux.araknemu.network.in.CommonParserLoader;
+import fr.quatrevieux.araknemu.util.ExecutorFactory;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -341,6 +353,7 @@ public final class GameModule implements ContainerModule {
 
                     container.get(AreaService.class),
                     container.get(MapTriggerService.class),
+                    container.get(InteractiveObjectService.class),
                     container.get(ExplorationMapService.class),
 
                     container.get(PlayerRaceService.class),
@@ -357,6 +370,8 @@ public final class GameModule implements ContainerModule {
                     container.get(AreaService.class),
                     container.get(ExplorationMapService.class),
                     container.get(MapTriggerService.class),
+                    container.get(InteractiveObjectService.class),
+                    container.get(PassageService.class),
                     container.get(ChatService.class),
                     container.get(InventoryService.class),
                     container.get(SpellBookService.class),
@@ -578,13 +593,31 @@ public final class GameModule implements ContainerModule {
             CellActionFactory.class,
             container -> new ActionFactoryRegistry()
                 .register(Teleport.ACTION_ID, new TeleportFactory(container.get(ExplorationMapService.class)))
+                .register(LearnEmote.ACTION_ID, new LearnEmoteFactory())
+                .register(OpenPassage.ACTION_ID, new OpenPassageFactory(container.get(PassageService.class)))
+        );
+
+        configurator.persist(
+            PassageService.class,
+            container -> new PassageService(ExecutorFactory.createSingleThread())
+        );
+
+        configurator.persist(
+            InteractiveObjectService.class,
+            container -> new InteractiveObjectService(
+                container.get(InteractiveObjectTemplateRepository.class),
+                ExecutorFactory.createSingleThread(),
+                new Skill[] {
+                    new DrawWater(container.get(ItemService.class), new RandomUtil()),
+                }
+            )
         );
 
         configurator.persist(
             ActionFactory.class,
             container -> new ExplorationActionRegistry(
                 new MoveFactory(
-                    new ValidateWalkable(),
+                    new ValidateWalkableWithPassages(container.get(PassageService.class)),
                     new ValidateOverweight(),
                     new ValidateRestrictedDirections(),
                     new StopOnTrigger()
@@ -595,7 +628,8 @@ public final class GameModule implements ContainerModule {
                     container.get(FighterFactory.class),
                     container.get(SpectatorFactory.class)
                 ),
-                new TaxCollectorActionsFactories(container.get(TaxCollectorAttackService.class))
+                new TaxCollectorActionsFactories(container.get(TaxCollectorAttackService.class)),
+                new InteractiveObjectActionsFactories(container.get(InteractiveObjectService.class))
             )
         );
 
