@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.core.event.ListenerAggregate;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
+import fr.quatrevieux.araknemu.game.account.contact.ContactList;
 import fr.quatrevieux.araknemu.game.chat.ChannelSet;
 import fr.quatrevieux.araknemu.game.chat.ChannelType;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
@@ -56,13 +57,14 @@ public final class GamePlayer implements PlayerSessionScope {
     private final SpriteInfo spriteInfo;
     private final PlayerData data;
     private final Restrictions restrictions;
+    private final ContactList contacts;
 
     private final ListenerAggregate dispatcher = new DefaultListenerAggregate();
 
     private PlayerSessionScope scope;
 
     @SuppressWarnings({"assignment", "argument"})
-    public GamePlayer(GameAccount account, Player entity, GamePlayerRace race, GameSession session, PlayerService service, LoadedInventory inventory, SpellBook spells, GamePlayerExperience experience) {
+    public GamePlayer(GameAccount account, Player entity, GamePlayerRace race, GameSession session, PlayerService service, LoadedInventory inventory, SpellBook spells, GamePlayerExperience experience, ContactList contacts) {
         this.account = account;
         this.entity = entity;
         this.race = race;
@@ -73,6 +75,7 @@ public final class GamePlayer implements PlayerSessionScope {
         this.data = new PlayerData(dispatcher, this, entity, spells, experience);
         this.spriteInfo = new GamePlayerSpriteInfo(entity, this.inventory);
         this.restrictions = new Restrictions(session);
+        this.contacts = contacts;
 
         this.scope = this;
 
@@ -125,6 +128,14 @@ public final class GamePlayer implements PlayerSessionScope {
     @Pure
     public GameAccount account() {
         return account;
+    }
+
+    /**
+     * Get the contact list (friends and enemies) of the player account
+     */
+    @Pure
+    public ContactList contacts() {
+        return contacts;
     }
 
     /**

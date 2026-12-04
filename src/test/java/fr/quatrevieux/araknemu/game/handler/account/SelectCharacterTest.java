@@ -23,6 +23,7 @@ import fr.arakne.utils.value.Colors;
 import fr.arakne.utils.value.constant.Gender;
 import fr.arakne.utils.value.constant.Race;
 import fr.quatrevieux.araknemu.core.network.exception.CloseWithPacket;
+import fr.quatrevieux.araknemu.data.living.entity.account.AccountContact;
 import fr.quatrevieux.araknemu.data.living.entity.account.ConnectionLog;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerItem;
@@ -71,6 +72,7 @@ class SelectCharacterTest extends GameBaseCase {
             .use(Player.class)
             .use(PlayerItem.class)
             .use(PlayerSpell.class)
+            .use(AccountContact.class)
         ;
     }
 

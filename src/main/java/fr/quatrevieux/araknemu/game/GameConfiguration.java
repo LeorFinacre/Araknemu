@@ -284,6 +284,14 @@ public final class GameConfiguration {
         public boolean restoreLifeOnLevelUp() {
             return pool.bool("player.restoreLifeOnLevelUp", true);
         }
+
+        /**
+         * Maximum number of contacts on each list (friends and enemies) of an account
+         * By default 50
+         */
+        public @NonNegative int maxContacts() {
+            return pool.nonNegativeInteger("player.contacts.max", 50);
+        }
     }
 
     public final class ChatConfiguration {

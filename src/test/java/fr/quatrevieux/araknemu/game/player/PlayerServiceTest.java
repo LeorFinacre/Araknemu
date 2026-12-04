@@ -32,6 +32,7 @@ import fr.quatrevieux.araknemu.core.network.session.SessionFactory;
 import fr.quatrevieux.araknemu.core.network.util.DummyChannel;
 import fr.quatrevieux.araknemu.data.living.entity.account.Account;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
+import fr.quatrevieux.araknemu.data.living.entity.account.AccountContact;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerItem;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerSpell;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
@@ -40,6 +41,7 @@ import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.account.AccountService;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
+import fr.quatrevieux.araknemu.game.account.contact.ContactService;
 import fr.quatrevieux.araknemu.game.event.GameSaved;
 import fr.quatrevieux.araknemu.game.event.SavingGame;
 import fr.quatrevieux.araknemu.game.event.ShutdownScheduled;
@@ -90,11 +92,13 @@ class PlayerServiceTest extends GameBaseCase {
             container.get(InventoryService.class),
             container.get(PlayerRaceService.class),
             container.get(SpellBookService.class),
-            container.get(PlayerExperienceService.class)
+            container.get(PlayerExperienceService.class),
+            container.get(ContactService.class)
         );
 
         login();
         dataSet.use(PlayerItem.class);
+        dataSet.use(AccountContact.class);
         dataSet
             .pushRaces()
             .pushSpells()

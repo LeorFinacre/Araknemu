@@ -27,6 +27,7 @@ import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
+import fr.quatrevieux.araknemu.game.account.contact.ContactService;
 import fr.quatrevieux.araknemu.game.handler.event.Disconnected;
 import fr.quatrevieux.araknemu.game.listener.player.ComputeLifePoints;
 import fr.quatrevieux.araknemu.game.listener.player.InitializeRestrictions;
@@ -66,11 +67,12 @@ public final class PlayerService implements EventsSubscriber, Sender {
     private final PlayerRaceService playerRaceService;
     private final SpellBookService spellBookService;
     private final PlayerExperienceService experienceService;
+    private final ContactService contactService;
 
     private final ConcurrentMap<Integer, GamePlayer> onlinePlayers = new ConcurrentHashMap<>();
     private final ConcurrentMap<String, GamePlayer> playersByName  = new ConcurrentHashMap<>();
 
-    public PlayerService(PlayerRepository repository, GameConfiguration configuration, Dispatcher dispatcher, InventoryService inventoryService, PlayerRaceService playerRaceService, SpellBookService spellBookService, PlayerExperienceService experienceService) {
+    public PlayerService(PlayerRepository repository, GameConfiguration configuration, Dispatcher dispatcher, InventoryService inventoryService, PlayerRaceService playerRaceService, SpellBookService spellBookService, PlayerExperienceService experienceService, ContactService contactService) {
         this.repository = repository;
         this.configuration = configuration;
         this.playerConfiguration = configuration.player();
@@ -79,6 +81,7 @@ public final class PlayerService implements EventsSubscriber, Sender {
         this.playerRaceService = playerRaceService;
         this.spellBookService = spellBookService;
         this.experienceService = experienceService;
+        this.contactService = contactService;
     }
 
     /**
@@ -112,7 +115,8 @@ public final class PlayerService implements EventsSubscriber, Sender {
             this,
             inventoryService.load(player),
             spellBookService.load(session, player),
-            experienceService.load(session, player)
+            experienceService.load(session, player),
+            contactService.load(session, account)
         );
 
         gamePlayer.dispatcher().add(Disconnected.class, e -> logout(gamePlayer));
