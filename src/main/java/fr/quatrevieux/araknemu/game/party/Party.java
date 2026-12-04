@@ -25,8 +25,11 @@ import fr.quatrevieux.araknemu.game.world.util.Sender;
 import org.checkerframework.checker.index.qual.Positive;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -39,6 +42,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class Party implements Sender, Dispatcher {
     private final @Positive int maxMembers;
     private final List<GamePlayer> members = new CopyOnWriteArrayList<>();
+    /**
+     * Map follower id to followed member id
+     */
+    private final Map<Integer, Integer> follows = new ConcurrentHashMap<>();
     private GamePlayer leader;
 
     Party(GamePlayer leader, @Positive int maxMembers) {
@@ -138,6 +145,54 @@ public final class Party implements Sender, Dispatcher {
         for (GamePlayer member : members) {
             member.dispatch(event);
         }
+    }
+
+    /**
+     * Get the member followed by the given player
+     *
+     * @param follower The follower
+     *
+     * @return The followed member, or null if the player does not follow anyone
+     */
+    public @Nullable GamePlayer followed(GamePlayer follower) {
+        final Integer followedId = follows.get(follower.id());
+
+        return followedId != null ? member(followedId) : null;
+    }
+
+    /**
+     * Get all members which follow the given member
+     *
+     * @param followed The followed member
+     */
+    public List<GamePlayer> followers(GamePlayer followed) {
+        final List<GamePlayer> followers = new ArrayList<>();
+
+        for (GamePlayer member : members) {
+            final Integer followedId = follows.get(member.id());
+
+            if (followedId != null && followedId == followed.id()) {
+                followers.add(member);
+            }
+        }
+
+        return followers;
+    }
+
+    /**
+     * Define the member followed by the player
+     */
+    void follow(GamePlayer follower, GamePlayer followed) {
+        follows.put(follower.id(), followed.id());
+    }
+
+    /**
+     * Stop following
+     *
+     * @return true if the player was following a member
+     */
+    boolean unfollow(GamePlayer follower) {
+        return follows.remove(follower.id()) != null;
     }
 
     /**

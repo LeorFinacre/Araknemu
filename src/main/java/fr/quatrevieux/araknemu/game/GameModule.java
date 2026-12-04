@@ -237,6 +237,7 @@ import fr.quatrevieux.araknemu.game.fight.type.ChallengeType;
 import fr.quatrevieux.araknemu.game.fight.type.TaxCollectorType;
 import fr.quatrevieux.araknemu.game.fight.type.PvmType;
 import fr.quatrevieux.araknemu.game.guild.GuildService;
+import fr.quatrevieux.araknemu.game.party.PartyMemberLocator;
 import fr.quatrevieux.araknemu.game.party.PartyService;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorAttackService;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
@@ -713,7 +714,15 @@ public final class GameModule implements ContainerModule {
 
         configurator.persist(
             PartyService.class,
-            container -> new PartyService(container.get(GameConfiguration.class).party())
+            container -> new PartyService(
+                container.get(GameConfiguration.class).party(),
+                container.get(PartyMemberLocator.class)
+            )
+        );
+
+        configurator.persist(
+            PartyMemberLocator.class,
+            container -> new PartyMemberLocator(container.get(ExplorationMapService.class))
         );
 
         configurator.persist(

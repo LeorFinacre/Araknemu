@@ -98,6 +98,36 @@ class PartyTest extends GameBaseCase {
     }
 
     @Test
+    void follow() throws Exception {
+        GamePlayer third = makeSimpleGamePlayer(10);
+        party.add(other);
+        party.add(third);
+
+        assertNull(party.followed(other));
+        assertTrue(party.followers(leader).isEmpty());
+
+        party.follow(other, leader);
+        party.follow(third, leader);
+
+        assertSame(leader, party.followed(other));
+        assertEquals(Arrays.asList(other, third), party.followers(leader));
+
+        assertTrue(party.unfollow(other));
+        assertFalse(party.unfollow(other));
+        assertNull(party.followed(other));
+        assertEquals(Arrays.asList(third), party.followers(leader));
+    }
+
+    @Test
+    void followedNotInPartyShouldReturnNull() {
+        party.add(other);
+        party.follow(other, leader);
+        party.remove(leader);
+
+        assertNull(party.followed(other));
+    }
+
+    @Test
     void membersIsNotModifiable() {
         assertThrows(UnsupportedOperationException.class, () -> party.members().add(other));
     }

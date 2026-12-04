@@ -23,11 +23,14 @@ import fr.quatrevieux.araknemu.core.event.EventsSubscriber;
 import fr.quatrevieux.araknemu.core.event.Listener;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.listener.party.LeavePartyOnDisconnect;
+import fr.quatrevieux.araknemu.game.listener.party.SendFollowChanged;
 import fr.quatrevieux.araknemu.game.listener.party.SendPartyJoined;
 import fr.quatrevieux.araknemu.game.listener.party.SendPartyLeaderChanged;
 import fr.quatrevieux.araknemu.game.listener.party.SendPartyLeft;
 import fr.quatrevieux.araknemu.game.listener.party.SendPartyMemberJoined;
 import fr.quatrevieux.araknemu.game.listener.party.SendPartyMemberLeft;
+import fr.quatrevieux.araknemu.game.listener.party.SendPositionToFollowers;
+import fr.quatrevieux.araknemu.game.party.event.PartyFollowChanged;
 import fr.quatrevieux.araknemu.game.party.event.PartyJoined;
 import fr.quatrevieux.araknemu.game.party.event.PartyLeaderChanged;
 import fr.quatrevieux.araknemu.game.party.event.PartyLeft;
@@ -46,10 +49,12 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class PartyService implements EventsSubscriber {
     private final GameConfiguration.PartyConfiguration configuration;
+    private final PartyMemberLocator locator;
     private final Map<Integer, Party> partiesByPlayer = new ConcurrentHashMap<>();
 
-    public PartyService(GameConfiguration.PartyConfiguration configuration) {
+    public PartyService(GameConfiguration.PartyConfiguration configuration, PartyMemberLocator locator) {
         this.configuration = configuration;
+        this.locator = locator;
     }
 
     @Override
@@ -147,27 +152,84 @@ public final class PartyService implements EventsSubscriber {
      * @throws PartyException When the leader is not the leader of a party, or the member is not in this party
      */
     public synchronized void kick(GamePlayer leader, int memberId) {
-        final Party party = get(leader);
-
-        if (party == null) {
-            throw new PartyException(PartyException.Reason.NOT_IN_PARTY);
-        }
-
-        if (!party.isLeader(leader)) {
-            throw new PartyException(PartyException.Reason.NOT_LEADER);
-        }
+        final Party party = leaderPartyOf(leader);
 
         if (leader.id() == memberId) {
             throw new PartyException(PartyException.Reason.SAME_PLAYER);
         }
 
-        final GamePlayer member = party.member(memberId);
+        remove(party, memberOf(party, memberId), leader);
+    }
 
-        if (member == null) {
-            throw new PartyException(PartyException.Reason.NOT_IN_PARTY);
+    /**
+     * Follow a member of the party : the follower will receive the position of the followed member on each map change
+     * If the player was already following another member, the previous one is replaced
+     *
+     * @param follower The player who wants to follow
+     * @param followedId The player id of the member to follow
+     *
+     * @throws PartyException When the players are not in the same party, or if the player tries to follow itself
+     */
+    public synchronized void follow(GamePlayer follower, int followedId) {
+        final Party party = partyOf(follower);
+        final GamePlayer followed = memberOf(party, followedId);
+
+        if (followed.id() == follower.id()) {
+            throw new PartyException(PartyException.Reason.SAME_PLAYER);
         }
 
-        remove(party, member, leader);
+        party.follow(follower, followed);
+        follower.dispatch(new PartyFollowChanged(party, followed));
+    }
+
+    /**
+     * Stop following a member
+     * Does nothing if the player does not follow anyone
+     *
+     * @param follower The follower
+     *
+     * @throws PartyException When the player is not in a party
+     */
+    public synchronized void unfollow(GamePlayer follower) {
+        final Party party = partyOf(follower);
+
+        if (party.unfollow(follower)) {
+            follower.dispatch(new PartyFollowChanged(party, null));
+        }
+    }
+
+    /**
+     * All other members of the party will follow the given member
+     *
+     * @param leader The party leader who performs the action
+     * @param followedId The player id of the member to follow
+     *
+     * @throws PartyException When the player is not the party leader, or if the followed member is not in the party
+     */
+    public synchronized void followAll(GamePlayer leader, int followedId) {
+        final Party party = leaderPartyOf(leader);
+        final GamePlayer followed = memberOf(party, followedId);
+
+        for (GamePlayer member : party.members()) {
+            if (member.id() != followed.id()) {
+                party.follow(member, followed);
+                member.dispatch(new PartyFollowChanged(party, followed));
+            }
+        }
+    }
+
+    /**
+     * All members of the party which follow the given member will stop following
+     *
+     * @param leader The party leader who performs the action
+     * @param followedId The player id of the followed member
+     *
+     * @throws PartyException When the player is not the party leader, or if the followed member is not in the party
+     */
+    public synchronized void unfollowAll(GamePlayer leader, int followedId) {
+        final Party party = leaderPartyOf(leader);
+
+        stopFollowing(party, memberOf(party, followedId));
     }
 
     /**
@@ -177,6 +239,7 @@ public final class PartyService implements EventsSubscriber {
     private void remove(Party party, GamePlayer member, @Nullable GamePlayer kickedBy) {
         final boolean wasLeader = party.isLeader(member);
 
+        party.unfollow(member);
         party.remove(member);
         partiesByPlayer.remove(member.id());
         member.dispatch(new PartyLeft(party, kickedBy));
@@ -186,6 +249,7 @@ public final class PartyService implements EventsSubscriber {
             return;
         }
 
+        stopFollowing(party, member);
         party.dispatch(new PartyMemberLeft(party, member));
 
         if (wasLeader) {
@@ -199,10 +263,51 @@ public final class PartyService implements EventsSubscriber {
      */
     private void dissolve(Party party) {
         for (GamePlayer remaining : party.members()) {
+            party.unfollow(remaining);
             party.remove(remaining);
             partiesByPlayer.remove(remaining.id());
             remaining.dispatch(new PartyLeft(party, null));
         }
+    }
+
+    /**
+     * All followers of the given member stop following it
+     */
+    private void stopFollowing(Party party, GamePlayer followed) {
+        for (GamePlayer follower : party.followers(followed)) {
+            party.unfollow(follower);
+            follower.dispatch(new PartyFollowChanged(party, null));
+        }
+    }
+
+    private Party partyOf(GamePlayer player) {
+        final Party party = get(player);
+
+        if (party == null) {
+            throw new PartyException(PartyException.Reason.NOT_IN_PARTY);
+        }
+
+        return party;
+    }
+
+    private Party leaderPartyOf(GamePlayer player) {
+        final Party party = partyOf(player);
+
+        if (!party.isLeader(player)) {
+            throw new PartyException(PartyException.Reason.NOT_LEADER);
+        }
+
+        return party;
+    }
+
+    private GamePlayer memberOf(Party party, int playerId) {
+        final GamePlayer member = party.member(playerId);
+
+        if (member == null) {
+            throw new PartyException(PartyException.Reason.NOT_IN_PARTY);
+        }
+
+        return member;
     }
 
     /**
@@ -219,6 +324,8 @@ public final class PartyService implements EventsSubscriber {
             player.dispatcher().add(new SendPartyLeft(player));
             player.dispatcher().add(new SendPartyMemberLeft(player));
             player.dispatcher().add(new SendPartyLeaderChanged(player));
+            player.dispatcher().add(new SendFollowChanged(player, locator));
+            player.dispatcher().add(new SendPositionToFollowers(player, PartyService.this));
         }
 
         @Override

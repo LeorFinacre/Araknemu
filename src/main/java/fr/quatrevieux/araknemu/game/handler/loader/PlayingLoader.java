@@ -48,7 +48,10 @@ import fr.quatrevieux.araknemu.game.handler.guild.KickGuildMember;
 import fr.quatrevieux.araknemu.game.handler.guild.SendGuildInformation;
 import fr.quatrevieux.araknemu.game.handler.guild.JoinTaxCollectorDefense;
 import fr.quatrevieux.araknemu.game.handler.guild.LeaveTaxCollectorDefense;
+import fr.quatrevieux.araknemu.game.handler.party.FollowMember;
 import fr.quatrevieux.araknemu.game.handler.party.LeaveParty;
+import fr.quatrevieux.araknemu.game.handler.party.LocateMembers;
+import fr.quatrevieux.araknemu.game.party.PartyMemberLocator;
 import fr.quatrevieux.araknemu.game.handler.object.MoveObject;
 import fr.quatrevieux.araknemu.game.handler.object.RemoveObject;
 import fr.quatrevieux.araknemu.game.handler.spell.MoveSpell;
@@ -89,6 +92,8 @@ public final class PlayingLoader implements Loader {
             new RemoveContact(container.get(OnlineContacts.class)),
             new SetNotifyOnConnect(),
             new LeaveParty(container.get(PartyService.class)),
+            new FollowMember(container.get(PartyService.class)),
+            new LocateMembers(container.get(PartyService.class), container.get(PartyMemberLocator.class)),
         };
     }
 }

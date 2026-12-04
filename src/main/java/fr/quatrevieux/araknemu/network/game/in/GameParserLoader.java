@@ -88,7 +88,9 @@ import fr.quatrevieux.araknemu.network.game.in.object.ObjectDeleteRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectMoveRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectUseRequest;
 import fr.quatrevieux.araknemu.network.game.in.party.AcceptPartyInvitation;
+import fr.quatrevieux.araknemu.network.game.in.party.FollowMemberRequest;
 import fr.quatrevieux.araknemu.network.game.in.party.LeavePartyRequest;
+import fr.quatrevieux.araknemu.network.game.in.party.LocateMembersRequest;
 import fr.quatrevieux.araknemu.network.game.in.party.PartyInvitationRequest;
 import fr.quatrevieux.araknemu.network.game.in.party.RefusePartyInvitation;
 import fr.quatrevieux.araknemu.network.game.in.spell.SpellMove;
@@ -179,7 +181,10 @@ public final class GameParserLoader implements ParserLoader {
             new PartyInvitationRequest.Parser(),
             new AcceptPartyInvitation.Parser(),
             new RefusePartyInvitation.Parser(),
-            new LeavePartyRequest.Parser()
+            new LeavePartyRequest.Parser(),
+            new FollowMemberRequest.Parser(false),
+            new FollowMemberRequest.Parser(true),
+            new LocateMembersRequest.Parser()
         );
     }
 }
