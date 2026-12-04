@@ -72,7 +72,9 @@ class CharactersServiceTest extends GameBaseCase {
             container.get(PlayerConstraints.class),
             container.get(PlayerRaceRepository.class),
             container.get(Dispatcher.class),
-            container.get(PlayerItemRepository.class)
+            container.get(PlayerItemRepository.class),
+            container.get(fr.quatrevieux.araknemu.data.living.repository.player.MerchantRepository.class),
+            container.get(fr.quatrevieux.araknemu.data.living.repository.player.PlayerStoreItemRepository.class)
         );
 
         dataSet
@@ -106,6 +108,24 @@ class CharactersServiceTest extends GameBaseCase {
 
         assertSame(account, characters.get(0).account());
         assertSame(account, characters.get(1).account());
+    }
+
+    @Test
+    void listWithMerchant() throws ContainerException {
+        Player merchant = dataSet.push(Player.forCreation(1, 1, "merchant", Race.ECAFLIP, Gender.MALE, new Colors(-1, -1, -1)));
+        Player emptyStore = dataSet.push(Player.forCreation(1, 1, "empty_store", Race.FECA, Gender.MALE, new Colors(-1, -1, -1)));
+        Player notMerchant = dataSet.push(Player.forCreation(1, 1, "not_merchant", Race.FECA, Gender.MALE, new Colors(-1, -1, -1)));
+
+        dataSet.push(new fr.quatrevieux.araknemu.data.living.entity.player.Merchant(merchant.id()));
+        dataSet.push(new fr.quatrevieux.araknemu.data.living.entity.player.Merchant(emptyStore.id()));
+        dataSet.push(new fr.quatrevieux.araknemu.data.living.entity.player.PlayerStoreItem(merchant.id(), 1, 40, java.util.Collections.emptyList(), 2, 100));
+        dataSet.push(new fr.quatrevieux.araknemu.data.living.entity.player.PlayerStoreItem(notMerchant.id(), 1, 40, java.util.Collections.emptyList(), 2, 100));
+
+        List<AccountCharacter> characters = service.list(new GameAccount(new Account(1), container.get(AccountService.class), 1));
+
+        assertTrue(characters.get(0).merchant());
+        assertFalse(characters.get(1).merchant());
+        assertFalse(characters.get(2).merchant());
     }
 
     @Test

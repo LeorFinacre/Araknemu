@@ -82,6 +82,7 @@ class MerchantServiceTest extends GameBaseCase {
 
         assertEquals(MapLoaded.class, listeners[0].event());
         assertEquals(PlayerLoaded.class, listeners[1].event());
+        assertEquals(fr.quatrevieux.araknemu.game.account.event.PlayerDeleted.class, listeners[2].event());
 
         listeners[1].on(new PlayerLoaded(player.player()));
         assertTrue(player.player().dispatcher().has(StopMerchantMode.class));
@@ -192,6 +193,44 @@ class MerchantServiceTest extends GameBaseCase {
         assertEquals(1000, player.inventory().kamas());
         assertNull(service.get(player.id()));
         assertFalse(player.map().creatures().stream().anyMatch(creature -> creature instanceof GameMerchant));
+    }
+
+    @Test
+    void removeDeletedCharacter() {
+        storeService.load(player.id()).add(itemService.create(40), 2, 1000);
+        service.start(player);
+        GameMerchant merchant = service.get(player.id());
+        ExplorationMap map = merchant.map();
+
+        service.removeDeletedCharacter(player.id());
+
+        assertNull(service.get(player.id()));
+        assertFalse(map.creatures().contains(merchant));
+        assertFalse(repository.has(new Merchant(player.id())));
+        assertEquals(1, storeService.load(player.id()).size());
+    }
+
+    @Test
+    void removeDeletedCharacterMerchantNotLoaded() {
+        repository.add(merchantEntity(5, 10540, 300));
+
+        service.removeDeletedCharacter(5);
+
+        assertFalse(repository.has(new Merchant(5)));
+        service.removeDeletedCharacter(404); // Not a merchant : nothing happens
+    }
+
+    @Test
+    void deletedCharacterListener() throws Exception {
+        storeService.load(player.id()).add(itemService.create(40), 2, 1000);
+        service.start(player);
+
+        service.listeners()[2].on(new fr.quatrevieux.araknemu.game.account.event.PlayerDeleted(
+            new fr.quatrevieux.araknemu.game.account.AccountCharacter(player.player().account(), new fr.quatrevieux.araknemu.data.living.entity.player.Player(player.id()))
+        ));
+
+        assertNull(service.get(player.id()));
+        assertFalse(repository.has(new Merchant(player.id())));
     }
 
     @Test

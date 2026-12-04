@@ -23,10 +23,13 @@ import fr.quatrevieux.araknemu.core.dbal.repository.RepositoryException;
 import fr.quatrevieux.araknemu.core.event.Dispatcher;
 import fr.quatrevieux.araknemu.data.living.constraint.EntityConstraint;
 import fr.quatrevieux.araknemu.data.living.constraint.player.PlayerConstraints;
+import fr.quatrevieux.araknemu.data.living.entity.player.Merchant;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerItem;
+import fr.quatrevieux.araknemu.data.living.repository.player.MerchantRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.PlayerStoreItemRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerRaceRepository;
 import fr.quatrevieux.araknemu.game.account.event.CharacterCreated;
 import fr.quatrevieux.araknemu.game.account.event.CharacterCreationStarted;
@@ -48,13 +51,17 @@ public final class CharactersService {
     private final PlayerRaceRepository playerRaceRepository;
     private final Dispatcher dispatcher;
     private final PlayerItemRepository itemRepository;
+    private final MerchantRepository merchantRepository;
+    private final PlayerStoreItemRepository storeItemRepository;
 
-    public CharactersService(PlayerRepository repository, EntityConstraint<Player, PlayerConstraints.Error> constraint, PlayerRaceRepository playerRaceRepository, Dispatcher dispatcher, PlayerItemRepository itemRepository) {
+    public CharactersService(PlayerRepository repository, EntityConstraint<Player, PlayerConstraints.Error> constraint, PlayerRaceRepository playerRaceRepository, Dispatcher dispatcher, PlayerItemRepository itemRepository, MerchantRepository merchantRepository, PlayerStoreItemRepository storeItemRepository) {
         this.repository = repository;
         this.constraint = constraint;
         this.playerRaceRepository = playerRaceRepository;
         this.dispatcher = dispatcher;
         this.itemRepository = itemRepository;
+        this.merchantRepository = merchantRepository;
+        this.storeItemRepository = storeItemRepository;
     }
 
     /**
@@ -113,11 +120,20 @@ public final class CharactersService {
                 return new AccountCharacter(
                     account,
                     player,
-                    accessories != null ? new CharacterAccessories(accessories) : new EmptyAccessories()
+                    accessories != null ? new CharacterAccessories(accessories) : new EmptyAccessories(),
+                    isMerchant(player)
                 );
             })
             .collect(Collectors.toList())
         ;
+    }
+
+    /**
+     * Check if the character is displayed as merchant on its map
+     * A merchant with an empty store is no longer displayed, but is kept until the next login to give the earned kamas
+     */
+    private boolean isMerchant(Player player) {
+        return merchantRepository.has(new Merchant(player.id())) && !storeItemRepository.byPlayer(player.id()).isEmpty();
     }
 
     /**
