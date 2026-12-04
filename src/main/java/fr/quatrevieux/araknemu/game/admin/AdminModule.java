@@ -57,6 +57,7 @@ import fr.quatrevieux.araknemu.game.admin.global.Help;
 import fr.quatrevieux.araknemu.game.admin.player.AddGuildXp;
 import fr.quatrevieux.araknemu.game.admin.player.AddXp;
 import fr.quatrevieux.araknemu.game.admin.player.GetItem;
+import fr.quatrevieux.araknemu.game.admin.player.LearnEmote;
 import fr.quatrevieux.araknemu.game.admin.player.LearnSpell;
 import fr.quatrevieux.araknemu.game.admin.player.OpenGuildCreationDialog;
 import fr.quatrevieux.araknemu.game.admin.player.PlayerContext;
@@ -201,6 +202,7 @@ public final class AdminModule implements ContainerModule {
                         add(new AddGuildXp(context.player(), container.get(GuildService.class)));
                         add(new LearnSpell(context.player(), container.get(SpellService.class)));
                         add(new Spawn(context.player(), container.get(FightService.class), container.get(MonsterEnvironmentService.class), container.get(MonsterGroupFactory.class)));
+                        add(new LearnEmote(context.player()));
                     }
                 }),
                 ctx -> container.with(ctx.player()),

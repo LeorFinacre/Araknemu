@@ -44,6 +44,12 @@ import org.mockito.Mockito;
 import java.sql.SQLException;
 import java.util.concurrent.atomic.AtomicReference;
 
+import fr.quatrevieux.araknemu.data.constant.Emote;
+import fr.quatrevieux.araknemu.game.exploration.event.EmoteChanged;
+
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -371,5 +377,116 @@ class ExplorationPlayerTest extends GameBaseCase {
         assertSame(o, player.apply(operation));
 
         Mockito.verify(operation).onExplorationPlayer(player);
+    }
+
+    @Test
+    void useStaticEmote() throws ContainerException {
+        ExplorationMap map = container.get(ExplorationMapService.class).load(player.position().map());
+        player.join(map);
+
+        List<EmoteChanged> mapEvents = new ArrayList<>();
+        List<EmoteChanged> playerEvents = new ArrayList<>();
+        map.dispatcher().add(EmoteChanged.class, mapEvents::add);
+        player.player().dispatcher().add(EmoteChanged.class, playerEvents::add);
+
+        player.useEmote(Emote.SIT);
+
+        assertSame(Emote.SIT, player.emote());
+        assertEquals(1, mapEvents.size());
+        assertSame(mapEvents.get(0), playerEvents.get(0));
+        assertSame(player, mapEvents.get(0).player());
+        assertSame(Emote.SIT, mapEvents.get(0).emote());
+        assertTrue(mapEvents.get(0).active());
+    }
+
+    @Test
+    void useSameStaticEmoteShouldStopIt() throws ContainerException {
+        ExplorationMap map = container.get(ExplorationMapService.class).load(player.position().map());
+        player.join(map);
+        player.useEmote(Emote.SIT);
+
+        List<EmoteChanged> events = new ArrayList<>();
+        map.dispatcher().add(EmoteChanged.class, events::add);
+
+        player.useEmote(Emote.SIT);
+
+        assertNull(player.emote());
+        assertEquals(1, events.size());
+        assertSame(Emote.SIT, events.get(0).emote());
+        assertFalse(events.get(0).active());
+    }
+
+    @Test
+    void useOtherEmoteShouldStopTheCurrentOne() throws ContainerException {
+        ExplorationMap map = container.get(ExplorationMapService.class).load(player.position().map());
+        player.join(map);
+        player.useEmote(Emote.SIT);
+
+        List<EmoteChanged> events = new ArrayList<>();
+        map.dispatcher().add(EmoteChanged.class, events::add);
+
+        player.useEmote(Emote.BYE);
+
+        assertNull(player.emote());
+        assertEquals(2, events.size());
+        assertSame(Emote.SIT, events.get(0).emote());
+        assertFalse(events.get(0).active());
+        assertSame(Emote.BYE, events.get(1).emote());
+        assertTrue(events.get(1).active());
+    }
+
+    @Test
+    void useNotStaticEmote() throws ContainerException {
+        ExplorationMap map = container.get(ExplorationMapService.class).load(player.position().map());
+        player.join(map);
+
+        AtomicReference<EmoteChanged> ref = new AtomicReference<>();
+        map.dispatcher().add(EmoteChanged.class, ref::set);
+
+        player.useEmote(Emote.BYE);
+
+        assertNull(player.emote());
+        assertSame(Emote.BYE, ref.get().emote());
+        assertTrue(ref.get().active());
+    }
+
+    @Test
+    void stopEmoteWithoutEmote() throws ContainerException {
+        ExplorationMap map = container.get(ExplorationMapService.class).load(player.position().map());
+        player.join(map);
+
+        AtomicReference<EmoteChanged> ref = new AtomicReference<>();
+        map.dispatcher().add(EmoteChanged.class, ref::set);
+
+        player.stopEmote();
+
+        assertNull(ref.get());
+    }
+
+    @Test
+    void moveShouldStopEmote() throws ContainerException {
+        ExplorationMap map = container.get(ExplorationMapService.class).load(player.position().map());
+        player.join(map);
+        player.useEmote(Emote.SIT);
+
+        AtomicReference<EmoteChanged> ref = new AtomicReference<>();
+        map.dispatcher().add(EmoteChanged.class, ref::set);
+
+        player.move(map.get(123), Direction.EAST);
+
+        assertNull(player.emote());
+        assertSame(Emote.SIT, ref.get().emote());
+        assertFalse(ref.get().active());
+    }
+
+    @Test
+    void leaveShouldResetEmote() throws ContainerException {
+        ExplorationMap map = container.get(ExplorationMapService.class).load(player.position().map());
+        player.join(map);
+        player.useEmote(Emote.SIT);
+
+        player.leave();
+
+        assertNull(player.emote());
     }
 }

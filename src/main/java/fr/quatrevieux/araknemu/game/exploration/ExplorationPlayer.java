@@ -22,12 +22,14 @@ package fr.quatrevieux.araknemu.game.exploration;
 import fr.arakne.utils.maps.constant.Direction;
 import fr.quatrevieux.araknemu.core.event.DefaultListenerAggregate;
 import fr.quatrevieux.araknemu.core.event.ListenerAggregate;
+import fr.quatrevieux.araknemu.data.constant.Emote;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
 import fr.quatrevieux.araknemu.game.exploration.creature.ExplorationCreature;
 import fr.quatrevieux.araknemu.game.exploration.creature.Explorer;
 import fr.quatrevieux.araknemu.game.exploration.creature.Operation;
 import fr.quatrevieux.araknemu.game.exploration.event.CellChanged;
+import fr.quatrevieux.araknemu.game.exploration.event.EmoteChanged;
 import fr.quatrevieux.araknemu.game.exploration.event.MapChanged;
 import fr.quatrevieux.araknemu.game.exploration.event.MapJoined;
 import fr.quatrevieux.araknemu.game.exploration.event.MapLeaved;
@@ -62,6 +64,7 @@ public final class ExplorationPlayer implements ExplorationCreature, Explorer, P
     private @Nullable ExplorationMap map;
     private @Nullable ExplorationMapCell cell;
     private Direction orientation = Direction.SOUTH_EAST;
+    private @Nullable Emote emote;
 
     @SuppressWarnings({"assignment", "argument"})
     public ExplorationPlayer(GamePlayer player) {
@@ -167,6 +170,7 @@ public final class ExplorationPlayer implements ExplorationCreature, Explorer, P
         player.setPosition(player.position().newCell(cell.id()));
         this.cell = cell;
         this.orientation = orientation;
+        stopEmote();
 
         map.dispatch(new PlayerMoveFinished(this, cell));
     }
@@ -251,6 +255,7 @@ public final class ExplorationPlayer implements ExplorationCreature, Explorer, P
 
             map = null;
             cell = null;
+            emote = null;
         }
     }
 
@@ -284,6 +289,64 @@ public final class ExplorationPlayer implements ExplorationCreature, Explorer, P
     @Pure
     public Restrictions restrictions() {
         return restrictions;
+    }
+
+    /**
+     * Get the current static emote
+     *
+     * @return The emote, or null if no static emote is played
+     */
+    @Pure
+    public @Nullable Emote emote() {
+        return emote;
+    }
+
+    /**
+     * Play an emote
+     *
+     * A static emote is kept until the player moves, plays another emote, or plays the same emote again (in this case, the emote is stopped)
+     * Other emotes are only played once
+     *
+     * @param emote The emote to play
+     */
+    public void useEmote(Emote emote) {
+        if (emote == this.emote) {
+            stopEmote();
+            return;
+        }
+
+        stopEmote();
+
+        if (emote.isStatic()) {
+            this.emote = emote;
+        }
+
+        dispatchEmoteChanged(new EmoteChanged(this, emote, true));
+    }
+
+    /**
+     * Stop the current static emote, if any
+     */
+    public void stopEmote() {
+        final Emote current = emote;
+
+        if (current != null) {
+            emote = null;
+            dispatchEmoteChanged(new EmoteChanged(this, current, false));
+        }
+    }
+
+    /**
+     * Dispatch the emote event on the player (e.g. life regeneration) and on its map (send to other players)
+     */
+    private void dispatchEmoteChanged(EmoteChanged event) {
+        final ExplorationMap map = this.map;
+
+        dispatch(event);
+
+        if (map != null) {
+            map.dispatch(event);
+        }
     }
 
     /**

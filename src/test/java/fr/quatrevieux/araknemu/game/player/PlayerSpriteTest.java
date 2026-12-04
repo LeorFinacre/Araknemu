@@ -38,6 +38,8 @@ import org.junit.jupiter.api.Test;
 import java.lang.reflect.Field;
 import java.sql.SQLException;
 
+import fr.quatrevieux.araknemu.data.constant.Emote;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class PlayerSpriteTest extends GameBaseCase {
@@ -176,5 +178,16 @@ class PlayerSpriteTest extends GameBaseCase {
 
         exploration.player().inventory().bySlot(HelmetSlot.SLOT_ID).ifPresent(InventoryEntry::unequip);
         assertEquals("200;1;0;1;Bob;1;10^100x100;0;;7b;1c8;315;970,,,,;;;;;;d;", new PlayerSprite(exploration).toString());
+    }
+
+    @Test
+    void withStaticEmote() throws SQLException {
+        ExplorationPlayer exploration = new ExplorationPlayer(gamePlayer());
+
+        exploration.useEmote(Emote.SIT);
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;;7b;1c8;315;,,,,;;1;;;;8;", new PlayerSprite(exploration).toString());
+
+        exploration.stopEmote();
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;;7b;1c8;315;,,,,;;;;;;8;", new PlayerSprite(exploration).toString());
     }
 }

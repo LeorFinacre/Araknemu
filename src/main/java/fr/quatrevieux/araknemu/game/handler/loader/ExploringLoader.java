@@ -40,6 +40,7 @@ import fr.quatrevieux.araknemu.game.handler.dialog.PerformResponseAction;
 import fr.quatrevieux.araknemu.game.handler.dialog.StartDialog;
 import fr.quatrevieux.araknemu.game.handler.dialog.StopDialog;
 import fr.quatrevieux.araknemu.game.handler.emote.ChangeOrientation;
+import fr.quatrevieux.araknemu.game.handler.emote.PlayEmote;
 import fr.quatrevieux.araknemu.game.handler.exchange.AcceptExchange;
 import fr.quatrevieux.araknemu.game.handler.exchange.AskExchange;
 import fr.quatrevieux.araknemu.game.handler.exchange.LeaveExchange;
@@ -111,6 +112,7 @@ public final class ExploringLoader implements Loader {
             new JoinParty(),
             new DeclinePartyInvitation(),
             new DropObject(container.get(GroundItemService.class)),
+            new PlayEmote(),
         };
     }
 }
