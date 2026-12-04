@@ -100,6 +100,10 @@ import fr.quatrevieux.araknemu.network.game.in.party.PartyInvitationRequest;
 import fr.quatrevieux.araknemu.network.game.in.party.RefusePartyInvitation;
 import fr.quatrevieux.araknemu.network.game.in.spell.SpellMove;
 import fr.quatrevieux.araknemu.network.game.in.spell.SpellUpgrade;
+import fr.quatrevieux.araknemu.network.game.in.waypoint.LeaveZaap;
+import fr.quatrevieux.araknemu.network.game.in.waypoint.LeaveZaapi;
+import fr.quatrevieux.araknemu.network.game.in.waypoint.UseZaap;
+import fr.quatrevieux.araknemu.network.game.in.waypoint.UseZaapi;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -175,6 +179,10 @@ public final class GameParserLoader implements ParserLoader {
             new GuildInvitationRequest.Parser(),
             new KickGuildMemberRequest.Parser(),
             new LeaveGuildCreation.Parser(),
+            new UseZaap.Parser(),
+            new LeaveZaap.Parser(),
+            new UseZaapi.Parser(),
+            new LeaveZaapi.Parser(),
             new HireTaxCollectorRequest.Parser(),
             new RemoveTaxCollectorRequest.Parser(),
             new JoinTaxCollectorDefenseRequest.Parser(),

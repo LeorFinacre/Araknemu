@@ -33,6 +33,7 @@ import fr.quatrevieux.araknemu.data.world.repository.character.PlayerRaceReposit
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.InteractiveObjectTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTriggerRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.WaypointRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.AreaRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.SubAreaRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.NpcExchangeRepository;
@@ -115,6 +116,11 @@ public final class SqlWorldRepositoriesModule implements ContainerModule {
         configurator.persist(
             InteractiveObjectTemplateRepository.class,
             container -> new SqlInteractiveObjectTemplateRepository(executor)
+        );
+
+        configurator.persist(
+            WaypointRepository.class,
+            container -> new SqlWaypointRepository(executor)
         );
 
         configurator.persist(

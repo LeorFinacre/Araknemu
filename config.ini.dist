@@ -168,6 +168,9 @@ id = ${GAME_SERVER_ID:-1}
 ; > Maximum number of contacts on each list (friends and enemies) of an account
 ; > By default 50
 ;player.contacts.max = 50
+; > All the zaaps are known by all the players, without having to discover them
+; > By default false
+;player.allZaapsKnown = false
 
 ; Guild
 ; -----

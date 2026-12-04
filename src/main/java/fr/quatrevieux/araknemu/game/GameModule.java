@@ -59,12 +59,14 @@ import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorReposito
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerSpellRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.PlayerWaypointRepository;
 import fr.quatrevieux.araknemu.data.world.repository.SpellTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerExperienceRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerRaceRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.InteractiveObjectTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTriggerRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.WaypointRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.AreaRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.SubAreaRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.NpcExchangeRepository;
@@ -124,6 +126,9 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validato
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.ValidateWalkableWithPassages;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectService;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.DrawWater;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenZaap;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenZaapi;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.SaveZaapPosition;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.Skill;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.map.GeolocationService;
@@ -135,6 +140,7 @@ import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.ActionFa
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.CellActionFactory;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.teleport.Teleport;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.teleport.TeleportFactory;
+import fr.quatrevieux.araknemu.game.exploration.waypoint.WaypointService;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.emote.LearnEmote;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.emote.LearnEmoteFactory;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.OpenPassage;
@@ -356,6 +362,7 @@ public final class GameModule implements ContainerModule {
                     container.get(AreaService.class),
                     container.get(MapTriggerService.class),
                     container.get(InteractiveObjectService.class),
+                    container.get(WaypointService.class),
                     container.get(ExplorationMapService.class),
 
                     container.get(PlayerRaceService.class),
@@ -606,12 +613,26 @@ public final class GameModule implements ContainerModule {
         );
 
         configurator.persist(
+            WaypointService.class,
+            container -> new WaypointService(
+                container.get(WaypointRepository.class),
+                container.get(PlayerWaypointRepository.class),
+                container.get(MapTemplateRepository.class),
+                container.get(AreaService.class),
+                container.get(GameConfiguration.class).player()
+            )
+        );
+
+        configurator.persist(
             InteractiveObjectService.class,
             container -> new InteractiveObjectService(
                 container.get(InteractiveObjectTemplateRepository.class),
                 ExecutorFactory.createSingleThread(),
                 new Skill[] {
                     new DrawWater(container.get(ItemService.class), new RandomUtil()),
+                    new OpenZaap(container.get(WaypointService.class), container.get(ExplorationMapService.class)),
+                    new SaveZaapPosition(container.get(WaypointService.class)),
+                    new OpenZaapi(container.get(WaypointService.class), container.get(ExplorationMapService.class)),
                 }
             )
         );

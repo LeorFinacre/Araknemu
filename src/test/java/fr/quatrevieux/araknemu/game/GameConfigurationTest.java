@@ -80,6 +80,7 @@ class GameConfigurationTest extends GameBaseCase {
         assertEquals(1000, configuration.player().baseLifeRegeneration());
         assertTrue(configuration.player().restoreLifeOnLevelUp());
         assertEquals(50, configuration.player().maxContacts());
+        assertFalse(configuration.player().allZaapsKnown());
     }
 
     @Test

@@ -41,6 +41,7 @@ import fr.quatrevieux.araknemu.data.living.repository.player.MerchantRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerSpellRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.PlayerWaypointRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerStoreItemRepository;
 import fr.quatrevieux.araknemu.data.living.transformer.ChannelsTransformer;
 import fr.quatrevieux.araknemu.data.living.transformer.GuildEmblemTransformer;
@@ -96,6 +97,11 @@ public final class SqlLivingRepositoriesModule implements ContainerModule {
         configurator.persist(
             PlayerSpellRepository.class,
             container -> new SqlPlayerSpellRepository(executor)
+        );
+
+        configurator.persist(
+            PlayerWaypointRepository.class,
+            container -> new SqlPlayerWaypointRepository(executor)
         );
 
         configurator.persist(

@@ -40,6 +40,7 @@ import fr.quatrevieux.araknemu.data.world.entity.character.PlayerRace;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTrigger;
+import fr.quatrevieux.araknemu.data.world.entity.environment.Waypoint;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.Area;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.SubArea;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.Npc;
@@ -228,6 +229,36 @@ public class GameDataSet extends TestingDataSet {
     /**
      * Push the well template (gfx 7519, skill 102)
      */
+    public Waypoint pushWaypoint(Waypoint waypoint) throws ContainerException, SQLException {
+        use(Waypoint.class);
+
+        connection.prepare(
+            "INSERT INTO WAYPOINT (MAP_ID, CELL_ID, WAYPOINT_TYPE) VALUES (?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, waypoint.mapId());
+                stmt.setInt(2, waypoint.cellId());
+                stmt.setString(3, waypoint.type().name());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return waypoint;
+    }
+
+    /**
+     * Push zaaps on maps 10300, 10340, 10540 and zaapis on maps 10340 and 10342 (same area as 10300 and 10340)
+     */
+    public GameDataSet pushWaypoints() throws ContainerException, SQLException {
+        pushWaypoint(new Waypoint(10300, 279, Waypoint.Type.ZAAP));
+        pushWaypoint(new Waypoint(10340, 123, Waypoint.Type.ZAAP));
+        pushWaypoint(new Waypoint(10540, 123, Waypoint.Type.ZAAP));
+        pushWaypoint(new Waypoint(10340, 123, Waypoint.Type.ZAAPI));
+        pushWaypoint(new Waypoint(10342, 200, Waypoint.Type.ZAAPI));
+
+        return this;
+    }
+
     public GameDataSet pushWellTemplate() throws ContainerException, SQLException {
         pushInteractiveObject(new InteractiveObjectTemplate(7519, "Puits", new int[] {102}, 1500, 120000, 4));
 
