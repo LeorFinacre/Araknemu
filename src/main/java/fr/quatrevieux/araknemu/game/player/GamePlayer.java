@@ -29,6 +29,7 @@ import fr.quatrevieux.araknemu.game.chat.ChannelType;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
 import fr.quatrevieux.araknemu.game.fight.spectator.Spectator;
+import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
 import fr.quatrevieux.araknemu.game.player.experience.GamePlayerExperience;
 import fr.quatrevieux.araknemu.game.player.inventory.LoadedInventory;
 import fr.quatrevieux.araknemu.game.player.inventory.PlayerInventory;
@@ -37,6 +38,7 @@ import fr.quatrevieux.araknemu.game.player.spell.SpellBook;
 import fr.quatrevieux.araknemu.game.player.sprite.GamePlayerSpriteInfo;
 import fr.quatrevieux.araknemu.game.player.sprite.SpriteInfo;
 import fr.quatrevieux.araknemu.network.game.GameSession;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.dataflow.qual.Pure;
 
 import java.util.Set;
@@ -60,6 +62,7 @@ public final class GamePlayer implements PlayerSessionScope {
     private final ListenerAggregate dispatcher = new DefaultListenerAggregate();
 
     private PlayerSessionScope scope;
+    private @Nullable GameGuildMember guildMember;
 
     @SuppressWarnings({"assignment", "argument"})
     public GamePlayer(GameAccount account, Player entity, GamePlayerRace race, GameSession session, PlayerService service, LoadedInventory inventory, SpellBook spells, GamePlayerExperience experience) {
@@ -312,6 +315,25 @@ public final class GamePlayer implements PlayerSessionScope {
      */
     public boolean isNew() {
         return session.log().map(log -> !log.hasAlreadyPlayed(entity)).orElse(false);
+    }
+
+    /**
+     * Get the guild membership of the player
+     *
+     * @return The member, or null if the player has no guild
+     */
+    public @Nullable GameGuildMember guildMember() {
+        return guildMember;
+    }
+
+    /**
+     * Change the guild membership of the player
+     * This method should only be called by the guild system
+     *
+     * @param guildMember The new membership, or null when the player leaves its guild
+     */
+    public void setGuildMember(@Nullable GameGuildMember guildMember) {
+        this.guildMember = guildMember;
     }
 
     @Pure

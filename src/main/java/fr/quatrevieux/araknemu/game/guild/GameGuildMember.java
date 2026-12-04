@@ -48,6 +48,7 @@ public final class GameGuildMember implements Sender {
      */
     public static final int RANK_SECOND_IN_COMMAND = 2;
 
+    private final GameGuild guild;
     private final GuildMember entity;
     private final String name;
     private final Race race;
@@ -56,18 +57,27 @@ public final class GameGuildMember implements Sender {
     private @Nullable GamePlayer player;
 
     /**
+     * @param guild The guild
      * @param entity The membership entity
      * @param name The character name
      * @param race The character race
      * @param gender The character gender
      * @param level The character level, used when the character is offline
      */
-    public GameGuildMember(GuildMember entity, String name, Race race, Gender gender, @Positive int level) {
+    public GameGuildMember(GameGuild guild, GuildMember entity, String name, Race race, Gender gender, @Positive int level) {
+        this.guild = guild;
         this.entity = entity;
         this.name = name;
         this.race = race;
         this.gender = gender;
         this.level = level;
+    }
+
+    /**
+     * The guild of the member
+     */
+    public GameGuild guild() {
+        return guild;
     }
 
     /**
@@ -177,6 +187,7 @@ public final class GameGuildMember implements Sender {
      */
     void attach(GamePlayer player) {
         this.player = player;
+        player.setGuildMember(this);
     }
 
     /**
@@ -185,7 +196,14 @@ public final class GameGuildMember implements Sender {
      */
     void detach() {
         level = level();
-        player = null;
+
+        final GamePlayer player = this.player;
+
+        if (player != null && player.guildMember() == this) {
+            player.setGuildMember(null);
+        }
+
+        this.player = null;
     }
 
     GuildMember entity() {

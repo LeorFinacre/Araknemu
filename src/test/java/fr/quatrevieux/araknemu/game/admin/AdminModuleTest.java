@@ -127,6 +127,8 @@ class AdminModuleTest extends GameBaseCase {
         assertInstanceOf(GetItem.class, context.command("getitem"));
         assertInstanceOf(Goto.class, context.command("goto"));
         assertInstanceOf(AddXp.class, context.command("addxp"));
+        assertInstanceOf(fr.quatrevieux.araknemu.game.admin.player.OpenGuildCreationDialog.class, context.command("guildcreate"));
+        assertInstanceOf(fr.quatrevieux.araknemu.game.admin.player.AddGuildXp.class, context.command("guildxp"));
         assertInstanceOf(AddStats.class, context.command("addstats"));
         assertInstanceOf(fr.quatrevieux.araknemu.game.admin.player.Info.class, context.command("info"));
         assertInstanceOf(fr.quatrevieux.araknemu.game.admin.player.Kick.class, context.command("kick"));

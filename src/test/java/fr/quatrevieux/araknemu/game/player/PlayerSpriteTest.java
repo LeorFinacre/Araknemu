@@ -75,6 +75,25 @@ class PlayerSpriteTest extends GameBaseCase {
     }
 
     @Test
+    void withGuild() throws SQLException, ContainerException {
+        dataSet
+            .use(fr.quatrevieux.araknemu.data.living.entity.guild.Guild.class)
+            .use(fr.quatrevieux.araknemu.data.living.entity.guild.GuildMember.class)
+        ;
+
+        ExplorationPlayer exploration = new ExplorationPlayer(gamePlayer());
+        PlayerSprite sprite = new PlayerSprite(exploration);
+        fr.quatrevieux.araknemu.game.guild.GameGuild guild = container.get(fr.quatrevieux.araknemu.game.guild.GuildService.class)
+            .create(exploration.player(), "My Guild", new fr.quatrevieux.araknemu.data.value.GuildEmblem(9, 16777215, 44, 0))
+        ;
+
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;;7b;1c8;315;,,,,;;;;My Guild;9,9zldr,18,0;8;", sprite.toString());
+
+        guild.leave(guild.member(exploration.id()));
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;;7b;1c8;315;,,,,;;;;;;8;", sprite.toString());
+    }
+
+    @Test
     void withRestrictions() throws SQLException, ContainerException {
         ExplorationPlayer exploration = explorationPlayer();
         exploration.player().restrictions().set(

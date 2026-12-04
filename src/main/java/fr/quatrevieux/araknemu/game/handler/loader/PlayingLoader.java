@@ -33,6 +33,11 @@ import fr.quatrevieux.araknemu.game.handler.chat.SpamCheckAttachment;
 import fr.quatrevieux.araknemu.game.handler.fight.LeaveFight;
 import fr.quatrevieux.araknemu.game.handler.fight.LeaveSpectatorFight;
 import fr.quatrevieux.araknemu.game.handler.game.CreateGame;
+import fr.quatrevieux.araknemu.game.handler.guild.BoostGuildCharacteristic;
+import fr.quatrevieux.araknemu.game.handler.guild.BoostGuildSpell;
+import fr.quatrevieux.araknemu.game.handler.guild.ChangeGuildMember;
+import fr.quatrevieux.araknemu.game.handler.guild.KickGuildMember;
+import fr.quatrevieux.araknemu.game.handler.guild.SendGuildInformation;
 import fr.quatrevieux.araknemu.game.handler.object.MoveObject;
 import fr.quatrevieux.araknemu.game.handler.object.RemoveObject;
 import fr.quatrevieux.araknemu.game.handler.spell.MoveSpell;
@@ -61,6 +66,11 @@ public final class PlayingLoader implements Loader {
             new EnsureInactiveFight<>(new UpgradeSpell()),
             new MoveSpell(),
             new EnsureFightingOrSpectator(new LeaveFight(), new LeaveSpectatorFight()), // @todo ? how to handle this case
+            new SendGuildInformation(),
+            new KickGuildMember(),
+            new ChangeGuildMember(),
+            new BoostGuildCharacteristic(),
+            new BoostGuildSpell(),
         };
     }
 }

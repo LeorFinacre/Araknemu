@@ -23,7 +23,10 @@ import fr.arakne.utils.maps.constant.Direction;
 import fr.arakne.utils.value.Colors;
 import fr.arakne.utils.value.constant.Gender;
 import fr.arakne.utils.value.constant.Race;
+import fr.quatrevieux.araknemu.data.value.GuildEmblem;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.game.guild.GameGuild;
+import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
 import fr.quatrevieux.araknemu.game.player.sprite.SpriteSize;
 import fr.quatrevieux.araknemu.game.world.creature.Sprite;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -96,6 +99,21 @@ public final class PlayerSprite implements Sprite {
     }
 
     /**
+     * Format the guild name and emblem
+     * The emblem values are encoded in base 36 and separated by comma
+     */
+    private static String guildPart(GameGuild guild) {
+        final GuildEmblem emblem = guild.emblem();
+
+        return guild.name() + ";" +
+            Integer.toString(emblem.backgroundId(), 36) + "," +
+            Integer.toString(emblem.backgroundColor(), 36) + "," +
+            Integer.toString(emblem.symbolId(), 36) + "," +
+            Integer.toString(emblem.symbolColor(), 36)
+        ;
+    }
+
+    /**
      * Get the part of the sprite which change rarely
      * This value is cached to avoid recomputation and allocation
      */
@@ -109,6 +127,8 @@ public final class PlayerSprite implements Sprite {
         final Colors colors = exploration.player().spriteInfo().colors();
         final String accessories = exploration.player().spriteInfo().accessories().toString();
         final int restrictions = exploration.restrictions().toInt();
+        final GameGuildMember guildMember = exploration.player().guildMember();
+        final String guild = guildMember != null ? guildPart(guildMember.guild()) : ";";
         final String lastResult = constantPart;
 
         int newHash = 17 * id;
@@ -121,6 +141,7 @@ public final class PlayerSprite implements Sprite {
         newHash = 31 * newHash + colors.hashCode();
         newHash = 31 * newHash + accessories.hashCode();
         newHash = 31 * newHash + restrictions;
+        newHash = 31 * newHash + guild.hashCode();
 
         if (lastResult != null && newHash == constPartHash) {
             return lastResult;
@@ -139,7 +160,7 @@ public final class PlayerSprite implements Sprite {
             accessories + ";" +
             ";" + // @todo aura
             ";;" + // @todo emote; emote timer
-            ";;" + // @todo guild; guild emblem
+            guild + ";" +
             Integer.toString(restrictions, 36) + ";"
         // @todo mount
         ;

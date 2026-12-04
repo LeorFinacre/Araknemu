@@ -34,6 +34,11 @@ import fr.quatrevieux.araknemu.game.PreloadableService;
 import fr.quatrevieux.araknemu.game.guild.event.GuildJoined;
 import fr.quatrevieux.araknemu.game.guild.event.GuildLeft;
 import fr.quatrevieux.araknemu.game.listener.guild.DetachGuildMember;
+import fr.quatrevieux.araknemu.game.listener.guild.RefreshSpriteOnGuildJoined;
+import fr.quatrevieux.araknemu.game.listener.guild.RefreshSpriteOnGuildLeft;
+import fr.quatrevieux.araknemu.game.listener.guild.SendGuildLeft;
+import fr.quatrevieux.araknemu.game.listener.guild.SendGuildStats;
+import fr.quatrevieux.araknemu.game.listener.guild.SendGuildStatsOnGameJoined;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.event.PlayerLoaded;
 import fr.quatrevieux.araknemu.game.player.experience.PlayerExperienceService;
@@ -94,7 +99,7 @@ public final class GuildService implements PreloadableService, EventsSubscriber 
                 try {
                     final Player player = playerRepository.get(new Player(memberEntity.playerId()));
 
-                    guild.register(new GameGuildMember(memberEntity, player.name(), player.race(), player.gender(), player.level()));
+                    guild.register(new GameGuildMember(guild, memberEntity, player.name(), player.race(), player.gender(), player.level()));
                     guildsByPlayer.put(memberEntity.playerId(), guild);
                 } catch (EntityNotFoundException e) {
                     logger.warn("Character {} of guild {} is not found : remove the membership", memberEntity.playerId(), entity.name());
@@ -133,6 +138,11 @@ public final class GuildService implements PreloadableService, EventsSubscriber 
                     }
 
                     player.dispatcher().add(new DetachGuildMember(GuildService.this, player));
+                    player.dispatcher().add(new SendGuildStats(player));
+                    player.dispatcher().add(new SendGuildStatsOnGameJoined(player));
+                    player.dispatcher().add(new SendGuildLeft(player));
+                    player.dispatcher().add(new RefreshSpriteOnGuildJoined(player));
+                    player.dispatcher().add(new RefreshSpriteOnGuildLeft(player));
                 }
 
                 @Override
@@ -289,7 +299,7 @@ public final class GuildService implements PreloadableService, EventsSubscriber 
      * Get the minimal experience of the given guild level
      */
     @SuppressWarnings("return") // Experience is always positive
-    @NonNegative long experienceForLevel(int level) {
+    public @NonNegative long experienceForLevel(int level) {
         return experienceService.byLevel(level).experience() * EXPERIENCE_FACTOR;
     }
 
@@ -307,9 +317,10 @@ public final class GuildService implements PreloadableService, EventsSubscriber 
 
         final GuildMember entity = memberRepository.add(new GuildMember(player.id(), guild.id(), rank, rights, 0, 0));
         final GameGuildMember member = new GameGuildMember(
+            guild,
             entity,
             player.name(),
-            player.race().race(),
+            player.spriteInfo().race(),
             player.spriteInfo().gender(),
             player.properties().experience().level()
         );

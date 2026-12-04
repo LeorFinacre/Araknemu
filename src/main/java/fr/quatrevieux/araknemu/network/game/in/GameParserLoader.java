@@ -64,6 +64,16 @@ import fr.quatrevieux.araknemu.network.game.in.game.CreateGameRequest;
 import fr.quatrevieux.araknemu.network.game.in.game.action.GameActionAcknowledge;
 import fr.quatrevieux.araknemu.network.game.in.game.action.GameActionCancel;
 import fr.quatrevieux.araknemu.network.game.in.game.action.GameActionRequest;
+import fr.quatrevieux.araknemu.network.game.in.guild.AcceptGuildInvitation;
+import fr.quatrevieux.araknemu.network.game.in.guild.BoostGuildCharacteristicRequest;
+import fr.quatrevieux.araknemu.network.game.in.guild.BoostGuildSpellRequest;
+import fr.quatrevieux.araknemu.network.game.in.guild.ChangeGuildMemberRequest;
+import fr.quatrevieux.araknemu.network.game.in.guild.CreateGuildRequest;
+import fr.quatrevieux.araknemu.network.game.in.guild.GuildInformationRequest;
+import fr.quatrevieux.araknemu.network.game.in.guild.GuildInvitationRequest;
+import fr.quatrevieux.araknemu.network.game.in.guild.KickGuildMemberRequest;
+import fr.quatrevieux.araknemu.network.game.in.guild.LeaveGuildCreation;
+import fr.quatrevieux.araknemu.network.game.in.guild.RefuseGuildInvitation;
 import fr.quatrevieux.araknemu.network.game.in.info.ScreenInfo;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectDeleteRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectMoveRequest;
@@ -131,7 +141,17 @@ public final class GameParserLoader implements ParserLoader {
             new BlockSpectatorRequest.Parser(),
             new LockTeamRequest.Parser(),
             new NeedHelpRequest.Parser(),
-            new ShowCellRequest.Parser()
+            new ShowCellRequest.Parser(),
+            new AcceptGuildInvitation.Parser(),
+            new BoostGuildCharacteristicRequest.Parser(),
+            new BoostGuildSpellRequest.Parser(),
+            new ChangeGuildMemberRequest.Parser(),
+            new CreateGuildRequest.Parser(),
+            new GuildInformationRequest.Parser(),
+            new GuildInvitationRequest.Parser(),
+            new KickGuildMemberRequest.Parser(),
+            new LeaveGuildCreation.Parser(),
+            new RefuseGuildInvitation.Parser()
         );
     }
 }
