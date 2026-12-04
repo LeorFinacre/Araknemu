@@ -20,22 +20,33 @@
 package fr.quatrevieux.araknemu.game.guild.taxcollector;
 
 import fr.arakne.utils.maps.constant.Direction;
+import fr.arakne.utils.maps.path.Decoder;
+import fr.arakne.utils.maps.path.Path;
+import fr.arakne.utils.maps.path.PathStep;
 import fr.quatrevieux.araknemu.data.living.entity.guild.Guild;
 import fr.quatrevieux.araknemu.data.living.entity.guild.GuildMember;
 import fr.quatrevieux.araknemu.data.living.entity.guild.TaxCollector;
+import fr.quatrevieux.araknemu.data.living.entity.guild.TaxCollectorItem;
 import fr.quatrevieux.araknemu.data.value.GuildEmblem;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.creature.Operation;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
+import fr.quatrevieux.araknemu.game.exploration.map.event.CreatureMoving;
 import fr.quatrevieux.araknemu.game.guild.GameGuild;
 import fr.quatrevieux.araknemu.game.guild.GuildService;
+import fr.quatrevieux.araknemu.game.item.Item;
+import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.world.creature.Sprite;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -128,5 +139,63 @@ class GameTaxCollectorTest extends GameBaseCase {
                 return creature == taxCollector;
             }
         }));
+    }
+
+    @Test
+    void move() throws Exception {
+        ExplorationMap map = container.get(ExplorationMapService.class).load(10340);
+        taxCollector.join(map);
+
+        AtomicReference<CreatureMoving> ref = new AtomicReference<>();
+        map.dispatcher().add(CreatureMoving.class, ref::set);
+
+        Path<ExplorationMapCell> path = new Path<>(
+            new Decoder<>(map),
+            Arrays.asList(
+                new PathStep<>(map.get(123), Direction.EAST),
+                new PathStep<>(map.get(138), Direction.SOUTH_EAST)
+            )
+        );
+
+        taxCollector.move(path);
+
+        assertEquals(138, taxCollector.cell().id());
+        assertEquals(new Position(10340, 138), taxCollector.position());
+        assertEquals(138, taxCollector.sprite().cell());
+        assertSame(taxCollector, ref.get().creature());
+        assertSame(path, ref.get().path());
+    }
+
+    @Test
+    void moveWithoutMapShouldBeIgnored() throws Exception {
+        ExplorationMap map = container.get(ExplorationMapService.class).load(10340);
+
+        taxCollector.move(new Path<>(new Decoder<>(map), Collections.singletonList(new PathStep<>(map.get(138), Direction.EAST))));
+
+        assertEquals(new Position(10340, 123), taxCollector.position());
+    }
+
+    @Test
+    void loot() throws Exception {
+        dataSet.pushItemTemplates();
+
+        ItemService itemService = container.get(ItemService.class);
+        TaxCollector entity = new TaxCollector(5, 1, guild.id(), new Position(10340, 123), Direction.SOUTH_WEST, 12, 45, 1, Instant.now(), 1500, 250);
+        Item salt = itemService.create(284);
+        Item sword = itemService.create(40);
+
+        taxCollector = new GameTaxCollector(entity, guild, Arrays.asList(
+            new TaxCollectorEntry(new TaxCollectorItem(5, 1, 284, Collections.emptyList(), 10), salt),
+            new TaxCollectorEntry(new TaxCollectorItem(5, 3, 40, Collections.emptyList(), 2), sword)
+        ));
+
+        assertEquals(1500, taxCollector.experience());
+        assertEquals(250, taxCollector.kamas());
+        assertEquals(2, taxCollector.items().size());
+        assertEquals(10 + 2 * 20, taxCollector.weight());
+        assertSame(salt, taxCollector.entry(itemService.create(284)).item());
+        assertNull(taxCollector.entry(itemService.create(39)));
+        assertEquals(4, taxCollector.nextEntryId());
+        assertThrows(UnsupportedOperationException.class, () -> taxCollector.items().clear());
     }
 }

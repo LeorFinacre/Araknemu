@@ -24,6 +24,8 @@ import fr.quatrevieux.araknemu.core.event.ListenerAggregate;
 import fr.quatrevieux.araknemu.data.living.entity.guild.Guild;
 import fr.quatrevieux.araknemu.data.living.entity.guild.GuildMember;
 import fr.quatrevieux.araknemu.data.living.entity.guild.TaxCollector;
+import fr.quatrevieux.araknemu.data.living.entity.guild.TaxCollectorItem;
+import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorRepository;
 import fr.quatrevieux.araknemu.data.value.GuildEmblem;
 import fr.quatrevieux.araknemu.data.value.Position;
@@ -40,6 +42,8 @@ import fr.quatrevieux.araknemu.game.guild.GuildException;
 import fr.quatrevieux.araknemu.game.guild.GuildRight;
 import fr.quatrevieux.araknemu.game.guild.GuildService;
 import fr.quatrevieux.araknemu.game.guild.event.GuildDeleted;
+import fr.quatrevieux.araknemu.game.item.Item;
+import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.player.experience.PlayerExperienceService;
 import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,7 +51,10 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -72,6 +79,7 @@ class TaxCollectorServiceTest extends GameBaseCase {
             .use(Guild.class)
             .use(GuildMember.class)
             .use(TaxCollector.class)
+            .use(TaxCollectorItem.class)
         ;
 
         container.get(PlayerExperienceService.class).init(container.get(Logger.class));
@@ -364,6 +372,83 @@ class TaxCollectorServiceTest extends GameBaseCase {
         guild.leave(guild.member(player.id()));
 
         assertEquals(Duration.ZERO, service.remainingRestTime(guild, player.map()));
+    }
+
+    @Test
+    void collect() throws Exception {
+        dataSet.pushItemTemplates();
+        createGuild();
+        GameTaxCollector taxCollector = service.hire(player);
+        ItemService itemService = container.get(ItemService.class);
+
+        Map<Item, Integer> items = new HashMap<>();
+        items.put(itemService.create(284), 3);
+        items.put(itemService.create(40, true), 1);
+
+        service.collect(taxCollector, 150, 20, items);
+
+        assertEquals(150, taxCollector.experience());
+        assertEquals(20, taxCollector.kamas());
+        assertEquals(2, taxCollector.items().size());
+        assertEquals(3 + 20, taxCollector.weight());
+
+        // Stack with existing items
+        service.collect(taxCollector, 50, 5, Collections.singletonMap(itemService.create(284), 2));
+
+        assertEquals(200, taxCollector.experience());
+        assertEquals(25, taxCollector.kamas());
+        assertEquals(2, taxCollector.items().size());
+        assertEquals(5, taxCollector.entry(itemService.create(284)).quantity());
+
+        TaxCollector saved = container.get(TaxCollectorRepository.class).get(new TaxCollector(taxCollector.taxCollectorId()));
+        assertEquals(200, saved.experience());
+        assertEquals(25, saved.kamas());
+        assertEquals(2, container.get(TaxCollectorItemRepository.class).byTaxCollector(saved).size());
+        assertEquals(5, container.get(TaxCollectorItemRepository.class).byTaxCollector(saved).stream().filter(item -> item.itemTemplateId() == 284).findFirst().get().quantity());
+    }
+
+    @Test
+    void collectOnRemovedTaxCollectorShouldBeIgnored() {
+        GameGuild guild = createGuild();
+        GameTaxCollector taxCollector = service.hire(player);
+        service.remove(guild.member(player.id()), taxCollector);
+
+        service.collect(taxCollector, 150, 20, Collections.emptyMap());
+
+        assertEquals(0, taxCollector.experience());
+    }
+
+    @Test
+    void removeShouldDeleteItems() throws Exception {
+        dataSet.pushItemTemplates();
+        GameGuild guild = createGuild();
+        GameTaxCollector taxCollector = service.hire(player);
+        service.collect(taxCollector, 0, 0, Collections.singletonMap(container.get(ItemService.class).create(284), 2));
+
+        service.remove(guild.member(player.id()), taxCollector);
+
+        assertTrue(container.get(TaxCollectorItemRepository.class).byTaxCollector(new TaxCollector(taxCollector.taxCollectorId())).isEmpty());
+    }
+
+    @Test
+    void initShouldLoadItems() throws Exception {
+        dataSet.pushItemTemplates();
+        int serverId = container.get(GameConfiguration.class).id();
+        GameGuild guild = createGuild();
+        TaxCollector entity = dataSet.push(new TaxCollector(-1, serverId, guild.id(), new Position(10342, 200), Direction.EAST, 3, 4, player.id(), Instant.now(), 1200, 30));
+        dataSet.push(new TaxCollectorItem(entity.id(), 2, 284, Collections.emptyList(), 7));
+
+        service.init(container.get(Logger.class));
+
+        GameTaxCollector taxCollector = service.get(entity.id());
+
+        assertEquals(1200, taxCollector.experience());
+        assertEquals(30, taxCollector.kamas());
+        assertEquals(1, taxCollector.items().size());
+        assertEquals(284, taxCollector.items().get(0).item().template().id());
+        assertEquals(7, taxCollector.items().get(0).quantity());
+        assertEquals(2, taxCollector.items().get(0).id());
+        assertEquals(Collections.singletonList(taxCollector), new ArrayList<>(service.all()));
     }
 
     @Test

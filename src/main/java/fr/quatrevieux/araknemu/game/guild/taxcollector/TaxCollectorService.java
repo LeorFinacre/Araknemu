@@ -25,9 +25,12 @@ import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
 import fr.quatrevieux.araknemu.core.event.EventsSubscriber;
 import fr.quatrevieux.araknemu.core.event.Listener;
 import fr.quatrevieux.araknemu.data.living.entity.guild.TaxCollector;
+import fr.quatrevieux.araknemu.data.living.entity.guild.TaxCollectorItem;
+import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorRepository;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.PreloadableService;
+import fr.quatrevieux.araknemu.game.activity.ActivityService;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
@@ -39,8 +42,12 @@ import fr.quatrevieux.araknemu.game.guild.GuildException;
 import fr.quatrevieux.araknemu.game.guild.GuildRight;
 import fr.quatrevieux.araknemu.game.guild.GuildService;
 import fr.quatrevieux.araknemu.game.guild.event.GuildDeleted;
+import fr.quatrevieux.araknemu.game.item.Item;
+import fr.quatrevieux.araknemu.game.item.ItemService;
+import fr.quatrevieux.araknemu.game.item.effect.ItemEffect;
 import fr.quatrevieux.araknemu.game.player.inventory.PlayerInventory;
 import org.apache.logging.log4j.Logger;
+import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.index.qual.Positive;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
@@ -48,6 +55,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -77,8 +85,11 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
     public static final int HIRE_COST_PER_LEVEL = 10;
 
     private final TaxCollectorRepository repository;
+    private final TaxCollectorItemRepository itemRepository;
+    private final ItemService itemService;
     private final GuildService guildService;
     private final ExplorationMapService mapService;
+    private final ActivityService activityService;
     private final GameConfiguration configuration;
     private final RandomUtil random;
 
@@ -90,14 +101,19 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
      */
     private final Map<Integer, Map<Integer, Instant>> restingSince = new ConcurrentHashMap<>();
 
-    public TaxCollectorService(TaxCollectorRepository repository, GuildService guildService, ExplorationMapService mapService, GameConfiguration configuration) {
-        this(repository, guildService, mapService, configuration, new RandomUtil());
+    private boolean moveTaskStarted = false;
+
+    public TaxCollectorService(TaxCollectorRepository repository, TaxCollectorItemRepository itemRepository, ItemService itemService, GuildService guildService, ExplorationMapService mapService, ActivityService activityService, GameConfiguration configuration) {
+        this(repository, itemRepository, itemService, guildService, mapService, activityService, configuration, new RandomUtil());
     }
 
-    public TaxCollectorService(TaxCollectorRepository repository, GuildService guildService, ExplorationMapService mapService, GameConfiguration configuration, RandomUtil random) {
+    public TaxCollectorService(TaxCollectorRepository repository, TaxCollectorItemRepository itemRepository, ItemService itemService, GuildService guildService, ExplorationMapService mapService, ActivityService activityService, GameConfiguration configuration, RandomUtil random) {
         this.repository = repository;
+        this.itemRepository = itemRepository;
+        this.itemService = itemService;
         this.guildService = guildService;
         this.mapService = mapService;
+        this.activityService = activityService;
         this.configuration = configuration;
         this.random = random;
     }
@@ -115,11 +131,12 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
 
             if (guild == null) {
                 logger.warn("The guild of the tax collector {} is not found : delete it", entity.id());
+                itemRepository.deleteByTaxCollector(entity);
                 repository.delete(entity);
                 continue;
             }
 
-            final GameTaxCollector taxCollector = new GameTaxCollector(entity, guild);
+            final GameTaxCollector taxCollector = new GameTaxCollector(entity, guild, loadItems(entity));
 
             taxCollectors.put(entity.id(), taxCollector);
             taxCollectorsByMap.put(entity.position().map(), taxCollector);
@@ -133,6 +150,16 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
         }
 
         logger.info("{} tax collectors loaded", taxCollectors.size());
+
+        if (!moveTaskStarted) {
+            moveTaskStarted = true;
+            activityService.periodic(new MoveTaxCollectors(
+                this,
+                Duration.ofSeconds(configuration.activity().monsterMoveInterval()),
+                configuration.activity().monsterMovePercent(),
+                configuration.activity().monsterMoveDistance()
+            ));
+        }
     }
 
     @Override
@@ -182,6 +209,13 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
      */
     public @Nullable GameTaxCollector get(int id) {
         return taxCollectors.get(id);
+    }
+
+    /**
+     * Get all tax collectors of the server
+     */
+    public Collection<GameTaxCollector> all() {
+        return taxCollectors.values();
     }
 
     /**
@@ -363,6 +397,53 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
     }
 
     /**
+     * Store the collected loot into the tax collector
+     *
+     * @param taxCollector The tax collector
+     * @param experience The collected experience
+     * @param kamas The collected kamas
+     * @param items The collected items, with their quantity
+     */
+    public synchronized void collect(GameTaxCollector taxCollector, @NonNegative long experience, @NonNegative long kamas, Map<Item, Integer> items) {
+        if (taxCollectors.get(taxCollector.taxCollectorId()) != taxCollector) {
+            return; // The tax collector has been removed
+        }
+
+        final TaxCollector entity = taxCollector.entity();
+
+        entity.setExperience(entity.experience() + experience);
+        entity.setKamas(entity.kamas() + kamas);
+        repository.save(entity);
+
+        for (Map.Entry<Item, Integer> collected : items.entrySet()) {
+            final int quantity = collected.getValue();
+
+            if (quantity <= 0) {
+                continue;
+            }
+
+            final Item item = collected.getKey();
+            final TaxCollectorEntry entry = taxCollector.entry(item);
+
+            if (entry != null) {
+                entry.entity().setQuantity(entry.quantity() + quantity);
+                itemRepository.update(entry.entity());
+                continue;
+            }
+
+            final TaxCollectorItem itemEntity = itemRepository.add(new TaxCollectorItem(
+                entity.id(),
+                taxCollector.nextEntryId(),
+                item.template().id(),
+                item.effects().stream().map(ItemEffect::toTemplate).collect(Collectors.toList()),
+                quantity
+            ));
+
+            taxCollector.addEntry(new TaxCollectorEntry(itemEntity, item));
+        }
+    }
+
+    /**
      * Start the rest delay of the guild on the sub area of the tax collector
      * Must be called when the tax collector is removed or lost
      */
@@ -389,7 +470,15 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
         }
 
         taxCollectorsByMap.remove(taxCollector.position().map(), taxCollector);
+        itemRepository.deleteByTaxCollector(taxCollector.entity());
         repository.delete(taxCollector.entity());
         taxCollector.leave();
+    }
+
+    private List<TaxCollectorEntry> loadItems(TaxCollector entity) {
+        return itemRepository.byTaxCollector(entity).stream()
+            .map(item -> new TaxCollectorEntry(item, itemService.retrieve(item.itemTemplateId(), item.effects())))
+            .collect(Collectors.toList())
+        ;
     }
 }

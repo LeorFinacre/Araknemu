@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.game.fight.ending.reward;
 import fr.quatrevieux.araknemu.game.fight.ending.EndFightResults;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.DropReward;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -38,11 +39,17 @@ public final class FightRewardsSheet {
     private final EndFightResults results;
     private final Type type;
     private final List<DropReward> rewards;
+    private final List<AdditionalReward> additionalRewards;
 
     public FightRewardsSheet(EndFightResults results, Type type, List<DropReward> rewards) {
+        this(results, type, rewards, Collections.emptyList());
+    }
+
+    public FightRewardsSheet(EndFightResults results, Type type, List<DropReward> rewards, List<AdditionalReward> additionalRewards) {
         this.results = results;
         this.type = type;
         this.rewards = rewards;
+        this.additionalRewards = additionalRewards;
     }
 
     /**
@@ -67,10 +74,21 @@ public final class FightRewardsSheet {
     }
 
     /**
+     * Rewards not related to a fighter (e.g. tax collector)
+     */
+    public List<AdditionalReward> additionalRewards() {
+        return additionalRewards;
+    }
+
+    /**
      * Apply all rewards
      */
     public void apply() {
         for (DropReward reward : rewards) {
+            reward.apply();
+        }
+
+        for (AdditionalReward reward : additionalRewards) {
             reward.apply();
         }
     }

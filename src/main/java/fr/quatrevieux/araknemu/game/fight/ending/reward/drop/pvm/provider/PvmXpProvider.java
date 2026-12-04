@@ -57,6 +57,20 @@ public final class PvmXpProvider implements DropRewardProvider {
         );
     }
 
+    /**
+     * Compute the experience won by a participant which is not a fighter (e.g. a tax collector)
+     * The same formula as winner players is used
+     *
+     * @param results The fight results
+     * @param level The participant level
+     * @param wisdom The participant wisdom
+     *
+     * @return The won experience
+     */
+    public @NonNegative long computeXp(EndFightResults results, int level, int wisdom) {
+        return Math.max(((Scope) initialize(results)).computeXp(level, wisdom), 0);
+    }
+
     private long totalXp(EndFightResults results) {
         return (long) (results.applyToLoosers(new ExtractXp()).get() * rate);
     }

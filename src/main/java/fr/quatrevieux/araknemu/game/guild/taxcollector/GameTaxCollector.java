@@ -20,18 +20,25 @@
 package fr.quatrevieux.araknemu.game.guild.taxcollector;
 
 import fr.arakne.utils.maps.constant.Direction;
+import fr.arakne.utils.maps.path.Path;
 import fr.quatrevieux.araknemu.data.living.entity.guild.TaxCollector;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.game.exploration.creature.ExplorationCreature;
 import fr.quatrevieux.araknemu.game.exploration.creature.Operation;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
+import fr.quatrevieux.araknemu.game.exploration.map.event.CreatureMoving;
 import fr.quatrevieux.araknemu.game.guild.GameGuild;
+import fr.quatrevieux.araknemu.game.item.Item;
 import fr.quatrevieux.araknemu.game.world.creature.Sprite;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Tax collector placed on a map by a guild
@@ -40,14 +47,22 @@ public final class GameTaxCollector implements ExplorationCreature {
     private final TaxCollector entity;
     private final GameGuild guild;
     private final Sprite sprite;
+    private final List<TaxCollectorEntry> items;
 
     private @Nullable ExplorationMap map;
+    private @NonNegative int cell;
 
     @SuppressWarnings({"assignment", "argument"})
-    public GameTaxCollector(TaxCollector entity, GameGuild guild) {
+    public GameTaxCollector(TaxCollector entity, GameGuild guild, Collection<TaxCollectorEntry> items) {
         this.entity = entity;
         this.guild = guild;
+        this.items = new ArrayList<>(items);
+        this.cell = entity.position().cell();
         this.sprite = new TaxCollectorSprite(this);
+    }
+
+    public GameTaxCollector(TaxCollector entity, GameGuild guild) {
+        this(entity, guild, Collections.emptyList());
     }
 
     @Override
@@ -74,7 +89,7 @@ public final class GameTaxCollector implements ExplorationCreature {
             throw new IllegalStateException("The tax collector has not join a map");
         }
 
-        return map.get(entity.position().cell());
+        return map.get(cell);
     }
 
     @Override
@@ -104,8 +119,12 @@ public final class GameTaxCollector implements ExplorationCreature {
     /**
      * The tax collector position
      */
+    /**
+     * The current position of the tax collector
+     * The cell may differ from the hire position, because the tax collector moves on the map
+     */
     public Position position() {
-        return entity.position();
+        return new Position(entity.position().map(), cell);
     }
 
     /**
@@ -140,6 +159,56 @@ public final class GameTaxCollector implements ExplorationCreature {
      * Get the map where the tax collector is placed
      * Returns null if the map is not loaded
      */
+    /**
+     * The collected experience, given to the guild on harvest
+     */
+    public @NonNegative long experience() {
+        return entity.experience();
+    }
+
+    /**
+     * The collected kamas
+     */
+    public @NonNegative long kamas() {
+        return entity.kamas();
+    }
+
+    /**
+     * The collected items
+     */
+    public List<TaxCollectorEntry> items() {
+        return Collections.unmodifiableList(items);
+    }
+
+    /**
+     * The total weight of collected items
+     */
+    public @NonNegative int weight() {
+        int weight = 0;
+
+        for (TaxCollectorEntry entry : items) {
+            weight += entry.item().template().weight() * entry.quantity();
+        }
+
+        return weight;
+    }
+
+    /**
+     * Move the tax collector on its map
+     *
+     * @param path The path to follow
+     */
+    public void move(Path<ExplorationMapCell> path) {
+        final ExplorationMap map = this.map;
+
+        if (map == null) {
+            return;
+        }
+
+        cell = path.target().id();
+        map.dispatch(new CreatureMoving(this, path));
+    }
+
     public @Nullable ExplorationMap map() {
         return map;
     }
@@ -173,5 +242,37 @@ public final class GameTaxCollector implements ExplorationCreature {
 
     TaxCollector entity() {
         return entity;
+    }
+
+    /**
+     * Get the entry of an item equals to the given one
+     *
+     * @return The entry, or null if the item is not in the inventory
+     */
+    @Nullable TaxCollectorEntry entry(Item item) {
+        for (TaxCollectorEntry entry : items) {
+            if (entry.item().equals(item)) {
+                return entry;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Get the next available entry id
+     */
+    int nextEntryId() {
+        int id = 0;
+
+        for (TaxCollectorEntry entry : items) {
+            id = Math.max(id, entry.id());
+        }
+
+        return id + 1;
+    }
+
+    void addEntry(TaxCollectorEntry entry) {
+        items.add(entry);
     }
 }

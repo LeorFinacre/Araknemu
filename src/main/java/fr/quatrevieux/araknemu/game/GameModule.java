@@ -51,6 +51,7 @@ import fr.quatrevieux.araknemu.data.living.repository.account.BankItemRepository
 import fr.quatrevieux.araknemu.data.living.repository.account.ConnectionLogRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildMemberRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository;
+import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
@@ -229,6 +230,7 @@ import fr.quatrevieux.araknemu.game.fight.type.ChallengeType;
 import fr.quatrevieux.araknemu.game.fight.type.PvmType;
 import fr.quatrevieux.araknemu.game.guild.GuildService;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorRewardProvider;
 import fr.quatrevieux.araknemu.game.handler.chat.SpamCheckAttachment;
 import fr.quatrevieux.araknemu.game.handler.loader.AdminLoader;
 import fr.quatrevieux.araknemu.game.handler.loader.AggregateLoader;
@@ -479,8 +481,11 @@ public final class GameModule implements ContainerModule {
             TaxCollectorService.class,
             container -> new TaxCollectorService(
                 container.get(TaxCollectorRepository.class),
+                container.get(TaxCollectorItemRepository.class),
+                container.get(ItemService.class),
                 container.get(GuildService.class),
                 container.get(ExplorationMapService.class),
+                container.get(ActivityService.class),
                 container.get(GameConfiguration.class)
             )
         );
@@ -953,6 +958,15 @@ public final class GameModule implements ContainerModule {
                         new PvmKamasProvider(),
                         new PvmItemDropProvider(container.get(GameConfiguration.class).fight().dropRate()),
                         new PvmEndFightActionProvider()
+                    ),
+                    Arrays.asList(
+                        new TaxCollectorRewardProvider(
+                            () -> container.get(TaxCollectorService.class),
+                            new PvmXpProvider(container.get(GameConfiguration.class).fight().xpRate()),
+                            container.get(ItemService.class),
+                            container.get(GameConfiguration.class).guild(),
+                            container.get(GameConfiguration.class).fight().dropRate()
+                        )
                     )
                 ),
                 container.get(GameConfiguration.class).fight()

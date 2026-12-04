@@ -180,6 +180,10 @@ id = ${GAME_SERVER_ID:-1}
 ; > where one of its tax collectors has been removed or lost. Other guilds are not affected.
 ; > Use 0 to disable. Default: 10 minutes per guild level (10m)
 ;guild.taxCollector.restDelay = 10m
+; > Divider applied on the experience and kamas collected by a tax collector at the end of a PvM fight on its map.
+; > The experience is computed like a winner player of the guild level with the guild wisdom, then divided by this value.
+; > Default: 10
+;guild.taxCollector.rewardDivider = 10
 
 ; Chat
 ; ----

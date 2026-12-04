@@ -445,6 +445,15 @@ public final class GameConfiguration {
         public Duration taxCollectorRestDelay() {
             return pool.duration("guild.taxCollector.restDelay", Duration.ofMinutes(10));
         }
+
+        /**
+         * Divider applied on the experience and kamas collected by a tax collector at the end of a PvM fight
+         * The collected experience is computed like a winner player of the guild level, with the guild wisdom
+         * Default: 10
+         */
+        public @Positive int taxCollectorRewardDivider() {
+            return pool.positiveInteger("guild.taxCollector.rewardDivider", 10);
+        }
     }
 
     public final class FightConfiguration {

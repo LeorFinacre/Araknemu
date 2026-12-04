@@ -19,11 +19,13 @@
 
 package fr.quatrevieux.araknemu.network.game.out.fight;
 
+import fr.quatrevieux.araknemu.game.fight.ending.reward.AdditionalReward;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.FightRewardsSheet;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.DropReward;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The fight is terminated
@@ -47,7 +49,10 @@ public final class FightEnd {
             rewardsSheet.results().fight().duration() + "|" +
             (lastFighter == null ? 0 : lastFighter.id()) + "|" +
             rewardsSheet.type().ordinal() + "|" +
-            rewardsSheet.rewards().stream().map(DropReward::render).collect(Collectors.joining("|"))
+            Stream.concat(
+                rewardsSheet.rewards().stream().map(DropReward::render),
+                rewardsSheet.additionalRewards().stream().map(AdditionalReward::render)
+            ).collect(Collectors.joining("|"))
         ;
     }
 }
