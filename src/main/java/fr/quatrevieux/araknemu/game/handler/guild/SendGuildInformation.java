@@ -30,6 +30,7 @@ import fr.quatrevieux.araknemu.network.game.out.guild.GuildBoosts;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildGeneralInformation;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildMembers;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildTaxCollectors;
+import fr.quatrevieux.araknemu.network.game.out.guild.GuildTaxCollectorsNotAvailable;
 import fr.quatrevieux.araknemu.network.game.out.guild.NoGuildHouses;
 import fr.quatrevieux.araknemu.network.game.out.guild.NoGuildMountParks;
 
@@ -68,7 +69,7 @@ public final class SendGuildInformation extends AbstractPlayingPacketHandler<Gui
                 break;
 
             case TAX_COLLECTORS:
-                player.send(new GuildTaxCollectors(taxCollectorService.byGuild(guild)));
+                player.send(guild.valid() ? new GuildTaxCollectors(taxCollectorService.byGuild(guild)) : new GuildTaxCollectorsNotAvailable());
                 break;
 
             case MOUNT_PARKS:

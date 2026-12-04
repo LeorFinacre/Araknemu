@@ -67,7 +67,8 @@ class TaxCollectorPacketsTest extends GameBaseCase {
 
     @Test
     void guildTaxCollectors() {
-        assertEquals("gITM", new GuildTaxCollectors(Collections.emptyList()).toString());
+        assertEquals("gITMnull", new GuildTaxCollectors(Collections.emptyList()).toString());
+        assertEquals("gITM", new GuildTaxCollectorsNotAvailable().toString());
         assertEquals(
             "gITM+1e;12,45,Bob,1764843330000,,-1,-1;7z8;0;0;45000;7",
             new GuildTaxCollectors(taxCollector(50, 10340, player.id())).toString()

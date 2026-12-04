@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.network.game.out.guild.GuildBoosts;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildGeneralInformation;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildMembers;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildTaxCollectors;
+import fr.quatrevieux.araknemu.network.game.out.guild.GuildTaxCollectorsNotAvailable;
 import fr.quatrevieux.araknemu.network.game.out.guild.NoGuildHouses;
 import fr.quatrevieux.araknemu.network.game.out.guild.NoGuildMountParks;
 import org.junit.jupiter.api.Test;
@@ -52,6 +53,10 @@ class SendGuildInformationTest extends GuildHandlerTestCase {
         handlePacket(new GuildInformationRequest(GuildInformationRequest.Type.BOOSTS));
         requestStack.assertLast(new GuildBoosts(guild, 0));
 
+        handlePacket(new GuildInformationRequest(GuildInformationRequest.Type.TAX_COLLECTORS));
+        requestStack.assertLast(new GuildTaxCollectorsNotAvailable());
+
+        setConfigValue("guild.validMembers", "1");
         handlePacket(new GuildInformationRequest(GuildInformationRequest.Type.TAX_COLLECTORS));
         requestStack.assertLast(new GuildTaxCollectors(Collections.emptyList()));
 

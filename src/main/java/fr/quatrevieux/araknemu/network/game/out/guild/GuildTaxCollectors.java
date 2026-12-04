@@ -28,7 +28,10 @@ import java.util.stream.Collectors;
 
 /**
  * Add or update tax collectors on the guild panel
- * When the list is empty, the client will display that the guild has no tax collectors
+ * When the list is empty, "gITMnull" is sent: the client handles it as the removal of an unknown tax collector, and displays an empty list.
+ * An empty "gITM" packet cannot be used, because the client displays the "not enough members" error
+ *
+ * @see GuildTaxCollectorsNotAvailable For the "not enough members" packet
  *
  * Format: gITM+[id];[firstName],[lastName],[hirer],[hireDate],[lastCollector],[lastCollectDate],[nextCollectDate];[mapId];[state];[timer];[maxTimer];[maxDefenders]|...
  * The id and the map id are encoded in base 36, and the dates are timestamps in milliseconds
@@ -59,7 +62,7 @@ public final class GuildTaxCollectors {
     @Override
     public String toString() {
         if (taxCollectors.isEmpty()) {
-            return "gITM";
+            return "gITMnull";
         }
 
         return "gITM+" + taxCollectors.stream().map(GuildTaxCollectors::format).collect(Collectors.joining("|"));
