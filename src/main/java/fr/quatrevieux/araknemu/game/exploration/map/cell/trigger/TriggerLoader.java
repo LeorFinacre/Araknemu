@@ -23,12 +23,19 @@ import fr.arakne.utils.maps.serializer.CellData;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.CellLoader;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.AdjacentCellAction;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.CellAction;
+import fr.quatrevieux.araknemu.game.listener.map.PerformAdjacentCellActions;
 
+import java.util.ArrayList;
 import java.util.Collection;
-import java.util.stream.Collectors;
+import java.util.List;
 
 /**
  * Load trigger cells
+ *
+ * Actions performed next to the cell (i.e. {@link AdjacentCellAction}) do not create a trigger cell,
+ * but are registered on the map dispatcher
  */
 public final class TriggerLoader implements CellLoader {
     private final MapTriggerService service;
@@ -39,9 +46,21 @@ public final class TriggerLoader implements CellLoader {
 
     @Override
     public Collection<ExplorationMapCell> load(ExplorationMap map, CellData[] cells) {
-        return service.forMap(map).stream()
-            .map(action -> new TriggerCell(action.cell(), action, map))
-            .collect(Collectors.toList())
-        ;
+        final Collection<ExplorationMapCell> triggerCells = new ArrayList<>();
+        final List<AdjacentCellAction> adjacentActions = new ArrayList<>();
+
+        for (CellAction action : service.forMap(map)) {
+            if (action instanceof AdjacentCellAction) {
+                adjacentActions.add((AdjacentCellAction) action);
+            } else {
+                triggerCells.add(new TriggerCell(action.cell(), action, map));
+            }
+        }
+
+        if (!adjacentActions.isEmpty()) {
+            map.dispatcher().add(new PerformAdjacentCellActions(adjacentActions));
+        }
+
+        return triggerCells;
     }
 }

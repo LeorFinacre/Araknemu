@@ -27,6 +27,11 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 class ErrorTest {
     @Test
+    void emoteAlreadyKnown() {
+        assertEquals("Im158;", Error.emoteAlreadyKnown().toString());
+    }
+
+    @Test
     void welcome() {
         assertEquals("Im189;", Error.welcome().toString());
         assertSame(Error.welcome(), Error.welcome());

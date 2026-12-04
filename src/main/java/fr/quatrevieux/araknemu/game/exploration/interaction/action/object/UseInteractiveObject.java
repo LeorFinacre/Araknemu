@@ -1,0 +1,112 @@
+/*
+ * This file is part of Araknemu.
+ *
+ * Araknemu is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Araknemu is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with Araknemu.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * Copyright (c) 2017-2026 Leor Finacre
+ */
+
+package fr.quatrevieux.araknemu.game.exploration.interaction.action.object;
+
+import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.ActionQueue;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.ActionType;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.BlockingAction;
+import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.Skill;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.Adjacency;
+import fr.quatrevieux.araknemu.network.game.out.game.action.GameActionResponse;
+import org.checkerframework.checker.nullness.qual.Nullable;
+
+/**
+ * Use a skill on an interactive object
+ *
+ * The client moves the player next to the object before sending this action,
+ * so the action is started once the move is finished.
+ * The action ends when the client acknowledges it, after the skill duration
+ */
+public final class UseInteractiveObject implements BlockingAction {
+    private final ExplorationPlayer player;
+    private final InteractiveObject object;
+    private final Skill skill;
+
+    private int id;
+
+    public UseInteractiveObject(ExplorationPlayer player, InteractiveObject object, Skill skill) {
+        this.player = player;
+        this.object = object;
+        this.skill = skill;
+    }
+
+    @Override
+    public void start(ActionQueue queue) {
+        if (player.map() != object.map() || !Adjacency.adjacent(player.cell(), object.cell())) {
+            player.send(GameActionResponse.NOOP);
+            return;
+        }
+
+        if (!skill.start(player, object)) {
+            player.send(GameActionResponse.NOOP);
+            return;
+        }
+
+        queue.setPending(this);
+        object.map().send(new GameActionResponse(this));
+    }
+
+    @Override
+    public void end() {
+        skill.end(player, object);
+    }
+
+    @Override
+    public void cancel(@Nullable String argument) {
+        skill.cancel(player, object);
+    }
+
+    @Override
+    public int id() {
+        return id;
+    }
+
+    @Override
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    @Override
+    public ExplorationPlayer performer() {
+        return player;
+    }
+
+    @Override
+    public ActionType type() {
+        return ActionType.INTERACTIVE_OBJECT_ACTION;
+    }
+
+    @Override
+    public Object[] arguments() {
+        return new Object[] {
+            object.cell().id() + "," + object.template().duration() + "," + object.template().animation(),
+        };
+    }
+
+    public InteractiveObject object() {
+        return object;
+    }
+
+    public Skill skill() {
+        return skill;
+    }
+}

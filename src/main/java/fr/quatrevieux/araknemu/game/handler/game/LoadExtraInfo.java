@@ -23,7 +23,10 @@ import fr.quatrevieux.araknemu.core.network.exception.CloseImmediately;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.ground.GroundItem;
 import fr.quatrevieux.araknemu.game.exploration.ground.GroundItemService;
+import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
+import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectService;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.PassageService;
 import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.FightService;
 import fr.quatrevieux.araknemu.game.fight.state.PlacementState;
@@ -50,10 +53,14 @@ import java.util.Collection;
 public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtraInfo> {
     private final FightService fightService;
     private final GroundItemService groundItemService;
+    private final InteractiveObjectService interactiveObjectService;
+    private final PassageService passageService;
 
-    public LoadExtraInfo(FightService fightService, GroundItemService groundItemService) {
+    public LoadExtraInfo(FightService fightService, GroundItemService groundItemService, InteractiveObjectService interactiveObjectService, PassageService passageService) {
         this.fightService = fightService;
         this.groundItemService = groundItemService;
+        this.interactiveObjectService = interactiveObjectService;
+        this.passageService = passageService;
     }
 
     @Override
@@ -71,6 +78,8 @@ public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtra
         if (!groundItems.isEmpty()) {
             session.send(GroundItems.add(groundItems));
         }
+
+        sendMapObjects(session, map);
 
         final Collection<Fight> fights = fightService.fightsByMap(map.id());
 
@@ -103,6 +112,21 @@ public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtra
         session.send(new FightsCount(fights.size()));
 
         session.send(new MapReady());
+    }
+
+    /**
+     * Send the state of the interactive objects and passages which differ from the map data
+     */
+    private void sendMapObjects(GameSession session, ExplorationMap map) {
+        for (InteractiveObject object : interactiveObjectService.all(map)) {
+            if (!object.available()) {
+                session.send(object.frame());
+            }
+        }
+
+        for (Object packet : passageService.packets(map)) {
+            session.send(packet);
+        }
     }
 
     @Override
