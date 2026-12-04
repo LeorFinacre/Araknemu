@@ -87,6 +87,7 @@ class GameConfigurationTest extends GameBaseCase {
         assertEquals(3, configuration.guild().nameMinLength());
         assertEquals(30, configuration.guild().nameMaxLength());
         assertEquals(10, configuration.guild().validMembers());
+        assertEquals(Duration.ofMinutes(10), configuration.guild().taxCollectorRestDelay());
     }
 
     @Test

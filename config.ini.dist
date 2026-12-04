@@ -176,6 +176,10 @@ id = ${GAME_SERVER_ID:-1}
 ;guild.name.maxLength = 30
 ; > Minimal number of members for a valid guild. A valid guild can hire tax collectors and access boosts, mount parks and houses tabs
 ;guild.validMembers = 10
+; > Rest delay, per guild level, before a guild can hire again a tax collector on the sub area (or dungeon)
+; > where one of its tax collectors has been removed or lost. Other guilds are not affected.
+; > Use 0 to disable. Default: 10 minutes per guild level (10m)
+;guild.taxCollector.restDelay = 10m
 
 ; Chat
 ; ----

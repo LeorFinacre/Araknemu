@@ -137,12 +137,14 @@ class PoolUtilsTest {
         map.put("min_and_sec", "2m5s");
         map.put("with_prefix", "pt1h");
         map.put("date", "p1dt5h");
+        map.put("zero", "0");
 
         assertEquals(Duration.ofSeconds(404), pool.duration("not_found", Duration.ofSeconds(404)));
         assertEquals(Duration.ofSeconds(15), pool.duration("simple"));
         assertEquals(Duration.ofSeconds(125), pool.duration("min_and_sec"));
         assertEquals(Duration.ofHours(1), pool.duration("with_prefix"));
         assertEquals(Duration.ofHours(29), pool.duration("date"));
+        assertEquals(Duration.ZERO, pool.duration("zero", Duration.ofSeconds(404)));
     }
 
     @Test

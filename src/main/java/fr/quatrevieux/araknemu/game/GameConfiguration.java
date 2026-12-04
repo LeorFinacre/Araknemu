@@ -435,6 +435,16 @@ public final class GameConfiguration {
         public @Positive int validMembers() {
             return pool.positiveInteger("guild.validMembers", 10);
         }
+
+        /**
+         * Rest delay, per guild level, before the guild can hire again a tax collector
+         * on the sub area where one of its tax collectors has been removed or lost
+         * Use 0 to disable
+         * Default: 10 minutes per level
+         */
+        public Duration taxCollectorRestDelay() {
+            return pool.duration("guild.taxCollector.restDelay", Duration.ofMinutes(10));
+        }
     }
 
     public final class FightConfiguration {

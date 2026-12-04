@@ -29,6 +29,7 @@ import fr.quatrevieux.araknemu.network.game.in.guild.HireTaxCollectorRequest;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildBoosts;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildTaxCollectors;
 import fr.quatrevieux.araknemu.network.game.out.guild.TaxCollectorMessage;
+import fr.quatrevieux.araknemu.network.game.out.guild.TaxCollectorRestingMessage;
 import fr.quatrevieux.araknemu.network.game.out.info.Error;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -121,6 +122,22 @@ class HireTaxCollectorTest extends GuildHandlerTestCase {
         handlePacket(new HireTaxCollectorRequest());
 
         requestStack.assertLast(Error.taxCollectorAlreadyOnMap());
+    }
+
+    @Test
+    void resting() throws Exception {
+        GameGuild guild = createGuild();
+        player.changeMap(mapService.load(10340), 123);
+        taxCollectorService.remove(guild.member(player.id()), taxCollectorService.hire(player));
+        requestStack.clear();
+
+        handlePacket(new HireTaxCollectorRequest());
+
+        requestStack.assertAll(
+            TaxCollectorRestingMessage.cannotHireNow(),
+            TaxCollectorRestingMessage.remainingTime(10)
+        );
+        assertNull(taxCollectorService.byMap(10340));
     }
 
     @Test

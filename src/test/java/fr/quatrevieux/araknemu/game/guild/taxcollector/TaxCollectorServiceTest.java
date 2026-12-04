@@ -45,6 +45,7 @@ import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Collections;
 
@@ -289,6 +290,80 @@ class TaxCollectorServiceTest extends GameBaseCase {
         container.get(ListenerAggregate.class).dispatch(new GuildDeleted(guild));
 
         assertNull(service.get(taxCollector.taxCollectorId()));
+    }
+
+    @Test
+    void hireAfterRemoveShouldWaitRestDelay() {
+        GameGuild guild = createGuild();
+        service.remove(guild.member(player.id()), service.hire(player));
+
+        TaxCollectorRestingException e = assertThrows(TaxCollectorRestingException.class, () -> service.hire(player));
+
+        assertTrue(e.remaining().compareTo(Duration.ofMinutes(9)) > 0);
+        assertTrue(e.remaining().compareTo(Duration.ofMinutes(10)) <= 0);
+        assertEquals(10, e.remainingMinutes());
+        assertNull(service.byMap(10340));
+    }
+
+    @Test
+    void restDelayShouldApplyOnTheWholeSubArea() throws Exception {
+        GameGuild guild = createGuild();
+        service.remove(guild.member(player.id()), service.hire(player));
+
+        player.changeMap(mapService.load(10342), 123);
+
+        assertThrows(TaxCollectorRestingException.class, () -> service.hire(player));
+        assertTrue(service.remainingRestTime(guild, mapService.load(10342)).compareTo(Duration.ZERO) > 0);
+        assertEquals(Duration.ZERO, service.remainingRestTime(guild, mapService.load(10300)));
+    }
+
+    @Test
+    void restDelayShouldNotApplyOnOtherGuilds() throws Exception {
+        GameGuild guild = createGuild();
+        service.remove(guild.member(player.id()), service.hire(player));
+
+        ExplorationPlayer other = makeOtherExplorationPlayer();
+        GameGuild otherGuild = guildService.create(other.player(), "Other Guild", new GuildEmblem(5, 6, 7, 8));
+        other.changeMap(mapService.load(10340), 150);
+        other.inventory().addKamas(5000);
+
+        assertEquals(Duration.ZERO, service.remainingRestTime(otherGuild, mapService.load(10340)));
+        assertSame(otherGuild, service.hire(other).guild());
+    }
+
+    @Test
+    void alreadyOnMapShouldBeCheckedBeforeRestDelay() throws Exception {
+        GameGuild guild = createGuild();
+        service.remove(guild.member(player.id()), service.hire(player));
+
+        ExplorationPlayer other = makeOtherExplorationPlayer();
+        guildService.create(other.player(), "Other Guild", new GuildEmblem(5, 6, 7, 8));
+        other.changeMap(mapService.load(10340), 150);
+        other.inventory().addKamas(5000);
+        service.hire(other);
+
+        assertGuildError(GuildException.Reason.TAX_COLLECTOR_ALREADY_ON_MAP, () -> service.hire(player));
+    }
+
+    @Test
+    void restDelayDisabled() {
+        setConfigValue("guild.taxCollector.restDelay", "0");
+
+        GameGuild guild = createGuild();
+        service.remove(guild.member(player.id()), service.hire(player));
+
+        assertEquals(Duration.ZERO, service.remainingRestTime(guild, player.map()));
+        assertSame(guild, service.hire(player).guild());
+    }
+
+    @Test
+    void restDelayShouldNotBeStartedWhenGuildIsDeleted() {
+        GameGuild guild = createGuild();
+        service.hire(player);
+
+        guild.leave(guild.member(player.id()));
+
+        assertEquals(Duration.ZERO, service.remainingRestTime(guild, player.map()));
     }
 
     @Test

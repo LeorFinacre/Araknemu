@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.guild.GameGuild;
 import fr.quatrevieux.araknemu.game.guild.GuildException;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.GameTaxCollector;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorRestingException;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
 import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
 import fr.quatrevieux.araknemu.network.game.GameSession;
@@ -31,6 +32,7 @@ import fr.quatrevieux.araknemu.network.game.in.guild.HireTaxCollectorRequest;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildBoosts;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildTaxCollectors;
 import fr.quatrevieux.araknemu.network.game.out.guild.TaxCollectorMessage;
+import fr.quatrevieux.araknemu.network.game.out.guild.TaxCollectorRestingMessage;
 import fr.quatrevieux.araknemu.network.game.out.info.Error;
 
 /**
@@ -51,6 +53,10 @@ public final class HireTaxCollector extends AbstractExploringPacketHandler<HireT
             taxCollector = service.hire(exploration);
         } catch (GuildException e) {
             sendError(exploration, e.reason());
+            return;
+        } catch (TaxCollectorRestingException e) {
+            exploration.send(TaxCollectorRestingMessage.cannotHireNow());
+            exploration.send(TaxCollectorRestingMessage.remainingTime(e.remainingMinutes()));
             return;
         }
 

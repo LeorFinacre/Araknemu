@@ -89,4 +89,10 @@ class TaxCollectorPacketsTest extends GameBaseCase {
         assertEquals("gTS12,45|10340|-4|3|Bob", TaxCollectorMessage.hired(taxCollector(50, 10340, player.id()), new Geolocation(-4, 3), "Bob").toString());
         assertEquals("gTR12,45|10340|-4|3|Robert", TaxCollectorMessage.removed(taxCollector(50, 10340, player.id()), new Geolocation(-4, 3), "Robert").toString());
     }
+
+    @Test
+    void restingMessages() {
+        assertEquals("csImpossible de poser le percepteur maintenant, il doit se reposer.", TaxCollectorRestingMessage.cannotHireNow().toString());
+        assertEquals("csVous ne pouvez pas poser de percepteur ici avant 25 minutes.", TaxCollectorRestingMessage.remainingTime(25).toString());
+    }
 }

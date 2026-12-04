@@ -44,6 +44,7 @@ import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.index.qual.Positive;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -84,6 +85,11 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
     private final Map<Integer, GameTaxCollector> taxCollectors = new ConcurrentHashMap<>();
     private final Map<Integer, GameTaxCollector> taxCollectorsByMap = new ConcurrentHashMap<>();
 
+    /**
+     * Removal or loss date of tax collectors, indexed by guild id, then by sub area id
+     */
+    private final Map<Integer, Map<Integer, Instant>> restingSince = new ConcurrentHashMap<>();
+
     public TaxCollectorService(TaxCollectorRepository repository, GuildService guildService, ExplorationMapService mapService, GameConfiguration configuration) {
         this(repository, guildService, mapService, configuration, new RandomUtil());
     }
@@ -102,6 +108,7 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
 
         taxCollectors.clear();
         taxCollectorsByMap.clear();
+        restingSince.clear();
 
         for (TaxCollector entity : repository.byServer(configuration.id())) {
             final GameGuild guild = guildService.get(entity.guildId());
@@ -155,6 +162,7 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
                 @Override
                 public void on(GuildDeleted event) {
                     byGuild(event.guild()).forEach(TaxCollectorService.this::delete);
+                    restingSince.remove(event.guild().id());
                 }
 
                 @Override
@@ -216,6 +224,7 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
      * @return The created tax collector
      *
      * @throws GuildException When the tax collector cannot be hired
+     * @throws TaxCollectorRestingException When a tax collector of the guild has been recently removed or lost on the sub area
      */
     public synchronized GameTaxCollector hire(ExplorationPlayer player) {
         final GameGuildMember member = player.player().guildMember();
@@ -245,6 +254,12 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
 
         if (taxCollectorsByMap.containsKey(map.id())) {
             throw new GuildException(GuildException.Reason.TAX_COLLECTOR_ALREADY_ON_MAP);
+        }
+
+        final Duration restTime = remainingRestTime(guild, map);
+
+        if (!restTime.isZero()) {
+            throw new TaxCollectorRestingException(restTime);
         }
 
         if (!map.canLaunchFight()) {
@@ -298,6 +313,7 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
             throw new GuildException(GuildException.Reason.NOT_ENOUGH_RIGHTS);
         }
 
+        startRest(taxCollector);
         delete(taxCollector);
     }
 
@@ -308,6 +324,63 @@ public final class TaxCollectorService implements PreloadableService, EventsSubs
      */
     public static @Positive int hireCost(GameGuild guild) {
         return BASE_HIRE_COST + HIRE_COST_PER_LEVEL * guild.level();
+    }
+
+    /**
+     * Get the remaining time before the guild can hire a tax collector on the sub area of the given map
+     * The rest delay is configured per guild level, and only applies to the guild which has removed or lost a tax collector
+     *
+     * @param guild The guild which wants to hire a tax collector
+     * @param map The map where the tax collector should be placed
+     *
+     * @return The remaining time, or zero if the guild can hire a tax collector
+     */
+    public Duration remainingRestTime(GameGuild guild, ExplorationMap map) {
+        final Map<Integer, Instant> guildRests = restingSince.get(guild.id());
+
+        if (guildRests == null) {
+            return Duration.ZERO;
+        }
+
+        final int subAreaId = map.subArea().id();
+        final Instant since = guildRests.get(subAreaId);
+
+        if (since == null) {
+            return Duration.ZERO;
+        }
+
+        final Duration remaining = Duration.between(
+            Instant.now(),
+            since.plus(configuration.guild().taxCollectorRestDelay().multipliedBy(guild.level()))
+        );
+
+        if (remaining.isNegative() || remaining.isZero()) {
+            guildRests.remove(subAreaId, since);
+            return Duration.ZERO;
+        }
+
+        return remaining;
+    }
+
+    /**
+     * Start the rest delay of the guild on the sub area of the tax collector
+     * Must be called when the tax collector is removed or lost
+     */
+    private void startRest(GameTaxCollector taxCollector) {
+        ExplorationMap map = taxCollector.map();
+
+        if (map == null) {
+            try {
+                map = mapService.load(taxCollector.position().map());
+            } catch (EntityNotFoundException e) {
+                return;
+            }
+        }
+
+        restingSince
+            .computeIfAbsent(taxCollector.guild().id(), id -> new ConcurrentHashMap<>())
+            .put(map.subArea().id(), Instant.now())
+        ;
     }
 
     private synchronized void delete(GameTaxCollector taxCollector) {
