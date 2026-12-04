@@ -72,6 +72,8 @@ class MonsterGroupTest extends GameBaseCase {
             .pushMaps()
             .pushAreas()
             .pushSubAreas()
+            .setMonsterAggressionDistance(34, 3)
+            .setMonsterAggressionDistance(36, 1)
         ;
 
         MonsterService service = container.get(MonsterService.class);
@@ -131,6 +133,14 @@ class MonsterGroupTest extends GameBaseCase {
         assertSame(o, group.apply(operation));
 
         Mockito.verify(operation).onMonsterGroup(group);
+    }
+
+    @Test
+    void aggressionDistanceShouldBeTheHighestMonsterDistance() {
+        assertEquals(3, group.aggressionDistance());
+        assertEquals(0, group.monsters().get(0).aggressionDistance());
+        assertEquals(3, group.monsters().get(1).aggressionDistance());
+        assertEquals(1, group.monsters().get(2).aggressionDistance());
     }
 
     @Test

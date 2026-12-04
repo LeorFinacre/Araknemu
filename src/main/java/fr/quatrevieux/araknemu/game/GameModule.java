@@ -117,6 +117,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.action.fight.FightAc
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.fight.TaxCollectorActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.object.InteractiveObjectActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.MoveFactory;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopOnAggressiveMonsters;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopOnTrigger;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.ValidateOverweight;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.ValidateRestrictedDirections;
@@ -283,6 +284,7 @@ import fr.quatrevieux.araknemu.game.item.factory.UsableFactory;
 import fr.quatrevieux.araknemu.game.item.factory.WeaponFactory;
 import fr.quatrevieux.araknemu.game.item.factory.WearableFactory;
 import fr.quatrevieux.araknemu.game.monster.MonsterService;
+import fr.quatrevieux.araknemu.game.monster.aggression.MonsterAggressionService;
 import fr.quatrevieux.araknemu.game.monster.environment.MonsterEnvironmentService;
 import fr.quatrevieux.araknemu.game.monster.group.MonsterGroupFactory;
 import fr.quatrevieux.araknemu.game.monster.group.generator.FixedMonsterListGenerator;
@@ -383,6 +385,7 @@ public final class GameModule implements ContainerModule {
                     container.get(ExplorationService.class),
                     container.get(NpcService.class),
                     container.get(MonsterEnvironmentService.class),
+                    container.get(MonsterAggressionService.class),
                     container.get(NpcExchangeService.class),
                     container.get(ActivityService.class),
                     container.get(PlayerService.class),
@@ -620,6 +623,7 @@ public final class GameModule implements ContainerModule {
                     new ValidateWalkableWithPassages(container.get(PassageService.class)),
                     new ValidateOverweight(),
                     new ValidateRestrictedDirections(),
+                    new StopOnAggressiveMonsters(container.get(MonsterAggressionService.class)),
                     new StopOnTrigger()
                 ),
                 new ChallengeActionsFactories(container.get(FightService.class)),
@@ -956,6 +960,8 @@ public final class GameModule implements ContainerModule {
                 container.get(GameConfiguration.class).activity()
             )
         );
+
+        configurator.persist(MonsterAggressionService.class, container -> new MonsterAggressionService());
 
         configurator.persist(
             MonsterRewardService.class,

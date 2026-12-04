@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.data.world.entity.monster;
 
 import fr.arakne.utils.value.Colors;
 import fr.quatrevieux.araknemu.game.world.creature.characteristics.Characteristics;
+import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.index.qual.Positive;
 import org.checkerframework.dataflow.qual.Pure;
 
@@ -37,14 +38,16 @@ public final class MonsterTemplate {
     private final Colors colors;
     private final String ai;
     private final Grade[] grades;
+    private final @NonNegative int aggressionDistance;
 
-    public MonsterTemplate(int id, String name, int gfxId, Colors colors, String ai, Grade[] grades) {
+    public MonsterTemplate(int id, String name, int gfxId, Colors colors, String ai, Grade[] grades, @NonNegative int aggressionDistance) {
         this.id = id;
         this.name = name;
         this.gfxId = gfxId;
         this.colors = colors;
         this.ai = ai;
         this.grades = grades;
+        this.aggressionDistance = aggressionDistance;
     }
 
     /**
@@ -94,6 +97,14 @@ public final class MonsterTemplate {
     @Pure
     public Grade[] grades() {
         return grades;
+    }
+
+    /**
+     * The distance, in cells, from which the monster attacks the players
+     * A value of 0 means that the monster is not aggressive
+     */
+    public @NonNegative int aggressionDistance() {
+        return aggressionDistance;
     }
 
     public static final class Grade {
