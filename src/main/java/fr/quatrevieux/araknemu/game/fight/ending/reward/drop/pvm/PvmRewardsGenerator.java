@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm;
 
 import fr.quatrevieux.araknemu.game.fight.ending.EndFightResults;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.AdditionalReward;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.FightRewardsSheet;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.RewardType;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.RewardsGenerator;
@@ -29,6 +30,7 @@ import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.DropRe
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -39,11 +41,17 @@ public final class PvmRewardsGenerator implements RewardsGenerator {
     private final List<DropRewardAction> winnerActions;
     private final List<DropRewardAction> looserActions;
     private final List<DropRewardProvider> providers;
+    private final List<AdditionalRewardsProvider> additionalProviders;
 
     public PvmRewardsGenerator(List<DropRewardAction> winnerActions, List<DropRewardAction> looserActions, List<DropRewardProvider> providers) {
+        this(winnerActions, looserActions, providers, Collections.emptyList());
+    }
+
+    public PvmRewardsGenerator(List<DropRewardAction> winnerActions, List<DropRewardAction> looserActions, List<DropRewardProvider> providers, List<AdditionalRewardsProvider> additionalProviders) {
         this.winnerActions = winnerActions;
         this.looserActions = looserActions;
         this.providers = providers;
+        this.additionalProviders = additionalProviders;
     }
 
     @Override
@@ -72,7 +80,13 @@ public final class PvmRewardsGenerator implements RewardsGenerator {
             .forEach(rewards::add)
         ;
 
-        return new FightRewardsSheet(results, FightRewardsSheet.Type.NORMAL, rewards);
+        final List<AdditionalReward> additionalRewards = new ArrayList<>();
+
+        for (AdditionalRewardsProvider provider : additionalProviders) {
+            additionalRewards.addAll(provider.generate(results, rewards));
+        }
+
+        return new FightRewardsSheet(results, FightRewardsSheet.Type.NORMAL, rewards, additionalRewards);
     }
 
     @Override

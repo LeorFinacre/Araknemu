@@ -23,8 +23,11 @@ import fr.quatrevieux.araknemu.core.di.Container;
 import fr.quatrevieux.araknemu.core.di.ContainerException;
 import fr.quatrevieux.araknemu.core.network.parser.PacketHandler;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeFactory;
+import fr.quatrevieux.araknemu.game.exploration.interaction.guild.GuildInvitationHandler;
 import fr.quatrevieux.araknemu.game.exploration.map.GeolocationService;
 import fr.quatrevieux.araknemu.game.fight.FightService;
+import fr.quatrevieux.araknemu.game.guild.GuildService;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
 import fr.quatrevieux.araknemu.game.handler.basic.admin.GoToGeolocation;
 import fr.quatrevieux.araknemu.game.handler.dialog.PerformResponseAction;
 import fr.quatrevieux.araknemu.game.handler.dialog.StartDialog;
@@ -42,6 +45,14 @@ import fr.quatrevieux.araknemu.game.handler.fight.ListFights;
 import fr.quatrevieux.araknemu.game.handler.fight.ShowFightDetails;
 import fr.quatrevieux.araknemu.game.handler.game.CancelGameAction;
 import fr.quatrevieux.araknemu.game.handler.game.LoadExtraInfo;
+import fr.quatrevieux.araknemu.game.handler.guild.CancelGuildCreation;
+import fr.quatrevieux.araknemu.game.handler.guild.CreateGuild;
+import fr.quatrevieux.araknemu.game.handler.guild.DeclineGuildInvitation;
+import fr.quatrevieux.araknemu.game.handler.guild.HireTaxCollector;
+import fr.quatrevieux.araknemu.game.handler.guild.InviteInGuild;
+import fr.quatrevieux.araknemu.game.handler.guild.JoinGuild;
+import fr.quatrevieux.araknemu.game.handler.guild.RemoveTaxCollector;
+import fr.quatrevieux.araknemu.game.player.PlayerService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 
 /**
@@ -69,6 +80,16 @@ public final class ExploringLoader implements Loader {
             new BuyItem(),
             new SellItem(),
             new GoToGeolocation(container.get(GeolocationService.class)),
+            new CreateGuild(),
+            new CancelGuildCreation(),
+            new InviteInGuild(
+                container.get(PlayerService.class),
+                new GuildInvitationHandler(container.get(GuildService.class))
+            ),
+            new JoinGuild(),
+            new DeclineGuildInvitation(),
+            new HireTaxCollector(container.get(TaxCollectorService.class)),
+            new RemoveTaxCollector(container.get(TaxCollectorService.class)),
         };
     }
 }

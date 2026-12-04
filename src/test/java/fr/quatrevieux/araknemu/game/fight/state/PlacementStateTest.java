@@ -29,6 +29,7 @@ import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.FightBaseCase;
 import fr.quatrevieux.araknemu.game.fight.FightService;
 import fr.quatrevieux.araknemu.game.fight.JoinFightError;
+import fr.quatrevieux.araknemu.game.fight.event.BeforeFightStart;
 import fr.quatrevieux.araknemu.game.fight.event.FightCancelled;
 import fr.quatrevieux.araknemu.game.fight.event.FightJoined;
 import fr.quatrevieux.araknemu.game.fight.event.FighterAdded;
@@ -671,5 +672,18 @@ class PlacementStateTest extends FightBaseCase {
         assertFalse(newFighter.cell().hasFighter());
 
         requestStack.assertLast(new RemoveSprite(newFighter.sprite()));
+    }
+
+    @Test
+    void startFightShouldDispatchBeforeFightStartWhileOnPlacement() {
+        fight.nextState();
+
+        AtomicReference<Object> stateOnEvent = new AtomicReference<>();
+        fight.dispatcher().add(BeforeFightStart.class, event -> stateOnEvent.set(event.fight().state()));
+
+        state.startFight();
+
+        assertSame(state, stateOnEvent.get());
+        assertTrue(fight.state() instanceof ActiveState);
     }
 }

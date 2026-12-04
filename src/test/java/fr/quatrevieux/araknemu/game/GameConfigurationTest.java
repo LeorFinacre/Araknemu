@@ -82,6 +82,16 @@ class GameConfigurationTest extends GameBaseCase {
     }
 
     @Test
+    void guild() {
+        assertEquals("[A-Z][a-z]+([ -][A-Za-z][a-z]+)*", configuration.guild().nameRegex());
+        assertEquals(3, configuration.guild().nameMinLength());
+        assertEquals(30, configuration.guild().nameMaxLength());
+        assertEquals(10, configuration.guild().validMembers());
+        assertEquals(Duration.ofMinutes(10), configuration.guild().taxCollectorRestDelay());
+        assertEquals(10, configuration.guild().taxCollectorRewardDivider());
+    }
+
+    @Test
     void activity() {
         assertEquals(1, configuration.activity().threadsCount());
         assertEquals(120, configuration.activity().monsterMoveInterval());

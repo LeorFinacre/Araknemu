@@ -23,6 +23,7 @@ import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterRewardItem;
 import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.FightBaseCase;
 import fr.quatrevieux.araknemu.game.fight.ending.EndFightResults;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.AdditionalReward;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.FightRewardsSheet;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.RewardType;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.PvmRewardsGenerator;
@@ -35,11 +36,13 @@ import fr.quatrevieux.araknemu.game.fight.fighter.monster.MonsterFighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
 import fr.quatrevieux.araknemu.game.monster.MonsterService;
 import fr.quatrevieux.araknemu.game.player.characteristic.SpecialEffects;
+import fr.quatrevieux.araknemu.network.game.out.fight.FightEnd;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -187,6 +190,53 @@ class PvmRewardsGeneratorTest extends FightBaseCase {
         assertEquals(RewardType.LOOSER, sheet.rewards().get(0).type());
         assertEquals(0, sheet.rewards().get(0).xp());
         assertEquals(0, sheet.rewards().get(0).kamas());
+    }
+
+    @Test
+    void generateWithAdditionalRewards() throws Exception {
+        Fight fight = createPvmFight();
+        fight.nextState();
+
+        List<String> applied = new ArrayList<>();
+        AdditionalReward additional = new AdditionalReward() {
+            @Override
+            public void apply() {
+                applied.add("applied");
+            }
+
+            @Override
+            public String render() {
+                return "5;-1;1,2;1;0;0;0;100;;;;;";
+            }
+        };
+
+        PvmRewardsGenerator generator = new PvmRewardsGenerator(
+            Collections.emptyList(),
+            Collections.emptyList(),
+            Collections.emptyList(),
+            Collections.singletonList((results, rewards) -> {
+                assertCount(1, rewards);
+                return Collections.singletonList(additional);
+            })
+        );
+
+        FightRewardsSheet sheet = generator.generate(new EndFightResults(fight, Collections.singletonList(player.fighter()), Collections.emptyList()));
+
+        assertEquals(Collections.singletonList(additional), sheet.additionalRewards());
+        assertTrue(new FightEnd(sheet).toString().endsWith("|5;-1;1,2;1;0;0;0;100;;;;;"));
+
+        sheet.apply();
+        assertEquals(Collections.singletonList("applied"), applied);
+    }
+
+    @Test
+    void generateWithoutAdditionalProviders() throws Exception {
+        Fight fight = createPvmFight();
+        fight.nextState();
+
+        FightRewardsSheet sheet = generator.generate(new EndFightResults(fight, Collections.singletonList(player.fighter()), Collections.emptyList()));
+
+        assertTrue(sheet.additionalRewards().isEmpty());
     }
 
     @Test

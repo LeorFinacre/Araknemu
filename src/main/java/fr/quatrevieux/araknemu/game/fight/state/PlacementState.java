@@ -26,6 +26,7 @@ import fr.quatrevieux.araknemu.game.fight.FighterList;
 import fr.quatrevieux.araknemu.game.fight.JoinFightError;
 import fr.quatrevieux.araknemu.game.fight.ending.EndFightResults;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.FightRewardsSheet;
+import fr.quatrevieux.araknemu.game.fight.event.BeforeFightStart;
 import fr.quatrevieux.araknemu.game.fight.event.FightJoined;
 import fr.quatrevieux.araknemu.game.fight.event.FightLeaved;
 import fr.quatrevieux.araknemu.game.fight.event.FighterAdded;
@@ -245,6 +246,12 @@ public final class PlacementState implements LeavableState, EventsSubscriber {
      * Start the fight
      */
     private void innerStartFight() {
+        if (invalidState()) {
+            return;
+        }
+
+        fight.dispatch(new BeforeFightStart(fight));
+
         if (invalidState()) {
             return;
         }

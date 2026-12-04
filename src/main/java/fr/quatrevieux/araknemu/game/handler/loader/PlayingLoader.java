@@ -24,6 +24,8 @@ import fr.quatrevieux.araknemu.core.di.ContainerException;
 import fr.quatrevieux.araknemu.core.network.parser.PacketHandler;
 import fr.quatrevieux.araknemu.game.chat.ChatService;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationService;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorAttackService;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
 import fr.quatrevieux.araknemu.game.handler.EnsureFightingOrSpectator;
 import fr.quatrevieux.araknemu.game.handler.EnsureInactiveFight;
 import fr.quatrevieux.araknemu.game.handler.account.BoostCharacteristic;
@@ -33,6 +35,13 @@ import fr.quatrevieux.araknemu.game.handler.chat.SpamCheckAttachment;
 import fr.quatrevieux.araknemu.game.handler.fight.LeaveFight;
 import fr.quatrevieux.araknemu.game.handler.fight.LeaveSpectatorFight;
 import fr.quatrevieux.araknemu.game.handler.game.CreateGame;
+import fr.quatrevieux.araknemu.game.handler.guild.BoostGuildCharacteristic;
+import fr.quatrevieux.araknemu.game.handler.guild.BoostGuildSpell;
+import fr.quatrevieux.araknemu.game.handler.guild.ChangeGuildMember;
+import fr.quatrevieux.araknemu.game.handler.guild.KickGuildMember;
+import fr.quatrevieux.araknemu.game.handler.guild.SendGuildInformation;
+import fr.quatrevieux.araknemu.game.handler.guild.JoinTaxCollectorDefense;
+import fr.quatrevieux.araknemu.game.handler.guild.LeaveTaxCollectorDefense;
 import fr.quatrevieux.araknemu.game.handler.object.MoveObject;
 import fr.quatrevieux.araknemu.game.handler.object.RemoveObject;
 import fr.quatrevieux.araknemu.game.handler.spell.MoveSpell;
@@ -61,6 +70,13 @@ public final class PlayingLoader implements Loader {
             new EnsureInactiveFight<>(new UpgradeSpell()),
             new MoveSpell(),
             new EnsureFightingOrSpectator(new LeaveFight(), new LeaveSpectatorFight()), // @todo ? how to handle this case
+            new SendGuildInformation(container.get(TaxCollectorService.class)),
+            new KickGuildMember(),
+            new ChangeGuildMember(),
+            new BoostGuildCharacteristic(container.get(TaxCollectorService.class)),
+            new BoostGuildSpell(container.get(TaxCollectorService.class)),
+            new JoinTaxCollectorDefense(container.get(TaxCollectorService.class), container.get(TaxCollectorAttackService.class)),
+            new LeaveTaxCollectorDefense(container.get(TaxCollectorService.class), container.get(TaxCollectorAttackService.class)),
         };
     }
 }

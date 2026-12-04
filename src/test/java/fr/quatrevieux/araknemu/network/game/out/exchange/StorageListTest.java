@@ -21,13 +21,16 @@ package fr.quatrevieux.araknemu.network.game.out.exchange;
 
 import fr.quatrevieux.araknemu.data.living.entity.account.AccountBank;
 import fr.quatrevieux.araknemu.data.living.entity.account.BankItem;
+import fr.quatrevieux.araknemu.data.living.entity.guild.TaxCollectorItem;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.account.bank.Bank;
 import fr.quatrevieux.araknemu.game.account.bank.BankService;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorEntry;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
+import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -52,5 +55,21 @@ class StorageListTest extends GameBaseCase {
             "ELO1~976~2~~8a#f#0#0#0d0+15,7d#21#0#0#0d0+33;O2~11c~a~~;G5000",
             new StorageList(bank).toString()
         );
+    }
+
+    @Test
+    void generateWithItemsAndKamas() throws SQLException {
+        dataSet.pushItemTemplates();
+
+        final ItemService itemService = container.get(ItemService.class);
+
+        assertEquals(
+            "ELO3~11c~a~~;G150",
+            new StorageList(
+                Collections.singletonList(new TaxCollectorEntry(new TaxCollectorItem(1, 3, 284, Collections.emptyList(), 10), itemService.create(284))),
+                150
+            ).toString()
+        );
+        assertEquals("EL;G0", new StorageList(Collections.emptyList(), 0).toString());
     }
 }

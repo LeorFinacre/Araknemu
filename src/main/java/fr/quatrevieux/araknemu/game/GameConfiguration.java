@@ -165,6 +165,13 @@ public final class GameConfiguration {
     }
 
     /**
+     * Get the configuration for the guild system
+     */
+    public GuildConfiguration guild() {
+        return new GuildConfiguration();
+    }
+
+    /**
      * Get player configuration
      */
     public PlayerConfiguration player() {
@@ -392,6 +399,93 @@ public final class GameConfiguration {
          */
         public double bankCostPerEntry() {
             return pool.decimal("economy.bank.costPerEntry", 1);
+        }
+    }
+
+    public final class GuildConfiguration {
+        /**
+         * The guild name regex
+         * Default value : [A-Z][a-z]+([ -][A-Za-z][a-z]+)*
+         */
+        public String nameRegex() {
+            return pool.string("guild.name.regex", "[A-Z][a-z]+([ -][A-Za-z][a-z]+)*");
+        }
+
+        /**
+         * Minimal length of guild name
+         * Default value : 3
+         */
+        public @Positive int nameMinLength() {
+            return pool.positiveInteger("guild.name.minLength", 3);
+        }
+
+        /**
+         * Maximal length of guild name
+         * Default value : 30
+         */
+        public @Positive int nameMaxLength() {
+            return pool.positiveInteger("guild.name.maxLength", 30);
+        }
+
+        /**
+         * Minimal number of members for a valid guild
+         * A valid guild can access to boosts, tax collectors, mount parks and houses
+         * The default value is 10
+         */
+        public @Positive int validMembers() {
+            return pool.positiveInteger("guild.validMembers", 10);
+        }
+
+        /**
+         * Rest delay, per guild level, before the guild can hire again a tax collector
+         * on the sub area where one of its tax collectors has been removed or lost
+         * Use 0 to disable
+         * Default: 10 minutes per level
+         */
+        public Duration taxCollectorRestDelay() {
+            return pool.duration("guild.taxCollector.restDelay", Duration.ofMinutes(10));
+        }
+
+        /**
+         * Divider applied on the experience and kamas collected by a tax collector at the end of a PvM fight
+         * The collected experience is computed like a winner player of the guild level, with the guild wisdom
+         * Default: 10
+         */
+        public @Positive int taxCollectorRewardDivider() {
+            return pool.positiveInteger("guild.taxCollector.rewardDivider", 10);
+        }
+
+        /**
+         * Duration of the preparation of a tax collector attack
+         * During this delay, the guild members can register as defenders, and the attackers can join the fight
+         * Default: 45 seconds
+         */
+        public Duration taxCollectorAttackPreparation() {
+            return pool.duration("guild.taxCollector.attackPreparation", Duration.ofSeconds(45));
+        }
+
+        /**
+         * Placement time of the defenders of a tax collector, after their arrival in the fight
+         * Default: 10 seconds
+         */
+        public Duration taxCollectorDefendersPlacement() {
+            return pool.duration("guild.taxCollector.defendersPlacement", Duration.ofSeconds(10));
+        }
+
+        /**
+         * Maximum number of defenders of a tax collector
+         * Default: 7
+         */
+        public @Positive int taxCollectorMaxDefenders() {
+            return pool.positiveInteger("guild.taxCollector.maxDefenders", 7);
+        }
+
+        /**
+         * Maximum number of defenders of a tax collector placed on an indoor map (i.e. dungeon)
+         * Default: 2
+         */
+        public @Positive int taxCollectorMaxIndoorDefenders() {
+            return pool.positiveInteger("guild.taxCollector.maxIndoorDefenders", 2);
         }
     }
 

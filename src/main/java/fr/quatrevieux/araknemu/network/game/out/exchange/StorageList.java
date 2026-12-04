@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.game.item.inventory.ItemEntry;
 import fr.quatrevieux.araknemu.network.game.out.object.ItemSerializer;
 
 import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 /**
  * Send the current stored items and kamas of the storage
@@ -31,20 +32,30 @@ import java.util.stream.Collectors;
  * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Exchange.as#L1039
  */
 public final class StorageList {
-    private final Inventory<? extends ItemEntry> inventory;
+    private final Iterable<? extends ItemEntry> items;
+    private final long kamas;
 
     public StorageList(Inventory<? extends ItemEntry> inventory) {
-        this.inventory = inventory;
+        this(inventory, inventory.kamas());
+    }
+
+    /**
+     * @param items The stored items
+     * @param kamas The stored kamas
+     */
+    public StorageList(Iterable<? extends ItemEntry> items, long kamas) {
+        this.items = items;
+        this.kamas = kamas;
     }
 
     @Override
     public String toString() {
         return "EL" +
-            inventory.stream()
+            StreamSupport.stream(items.spliterator(), false)
                 .map(ItemSerializer::new)
                 .map(serializer -> "O" + serializer)
                 .collect(Collectors.joining(";")) + ";" +
-            "G" + inventory.kamas()
+            "G" + kamas
         ;
     }
 }

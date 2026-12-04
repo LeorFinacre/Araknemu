@@ -166,6 +166,34 @@ id = ${GAME_SERVER_ID:-1}
 ; > By default true
 ;player.restoreLifeOnLevelUp = true
 
+; Guild
+; -----
+; > The guild name regex
+;guild.name.regex = [A-Z][a-z]+([ -][A-Za-z][a-z]+)*
+; > Minimal length of guild name
+;guild.name.minLength = 3
+; > Maximal length of guild name
+;guild.name.maxLength = 30
+; > Minimal number of members for a valid guild. A valid guild can hire tax collectors and access boosts, mount parks and houses tabs
+;guild.validMembers = 10
+; > Rest delay, per guild level, before a guild can hire again a tax collector on the sub area (or dungeon)
+; > where one of its tax collectors has been removed or lost. Other guilds are not affected.
+; > Use 0 to disable. Default: 10 minutes per guild level (10m)
+;guild.taxCollector.restDelay = 10m
+; > Divider applied on the experience and kamas collected by a tax collector at the end of a PvM fight on its map.
+; > The experience is computed like a winner player of the guild level with the guild wisdom, then divided by this value.
+; > Default: 10
+;guild.taxCollector.rewardDivider = 10
+; > Duration of the preparation of a tax collector attack. The guild members can register as defenders during this delay,
+; > and are teleported into the fight at its end. Default: 45 seconds (45s)
+;guild.taxCollector.attackPreparation = 45s
+; > Placement time of the defenders of a tax collector, after their teleportation into the fight. Default: 10 seconds (10s)
+;guild.taxCollector.defendersPlacement = 10s
+; > Maximum number of defenders of a tax collector. Default: 7
+;guild.taxCollector.maxDefenders = 7
+; > Maximum number of defenders of a tax collector placed on an indoor map (i.e. dungeon). Default: 2
+;guild.taxCollector.maxIndoorDefenders = 2
+
 ; Chat
 ; ----
 ; > Get the waiting time in seconds for global channel flood

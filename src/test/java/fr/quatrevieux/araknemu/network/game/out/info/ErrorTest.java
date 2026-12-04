@@ -140,4 +140,11 @@ class ErrorTest {
     void cantCastMaxSummonedCreaturesReached() {
         assertEquals("Im1203;5", Error.cantCastMaxSummonedCreaturesReached(5).toString());
     }
+
+    @Test
+    void taxCollectorErrors() {
+        assertEquals("Im182;", Error.cantHireTaxCollectorNotEnoughKamas().toString());
+        assertEquals("Im1168;1", Error.taxCollectorAlreadyOnMap().toString());
+        assertEquals("Im113;", Error.cantPlaceTaxCollectorOnMap().toString());
+    }
 }

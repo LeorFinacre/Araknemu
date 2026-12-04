@@ -150,6 +150,7 @@ class GameModuleTest extends FightBaseCase {
         assertInstanceOf(SpellBookService.class, container.get(SpellBookService.class));
         assertInstanceOf(PlayerRaceService.class, container.get(PlayerRaceService.class));
         assertInstanceOf(PlayerExperienceService.class, container.get(PlayerExperienceService.class));
+        assertInstanceOf(fr.quatrevieux.araknemu.game.guild.GuildService.class, container.get(fr.quatrevieux.araknemu.game.guild.GuildService.class));
         assertInstanceOf(FightService.class, container.get(FightService.class));
         assertInstanceOf(CellLoaderAggregate.class, container.get(CellLoader.class));
         assertInstanceOf(MapTriggerService.class, container.get(MapTriggerService.class));

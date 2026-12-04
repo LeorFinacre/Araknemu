@@ -70,6 +70,23 @@ class PvmXpProviderTest extends FightBaseCase {
     }
 
     @Test
+    void computeXpShouldUseTheSameFormulaAsPlayers() {
+        player.properties().characteristics().base().add(Characteristic.WISDOM, 100);
+
+        EndFightResults results = new EndFightResults(
+            fight,
+            Collections.singletonList(player.fighter()),
+            Collections.singletonList(monsterFighters.get(0))
+        );
+
+        DropReward reward = new DropReward(RewardType.WINNER, player.fighter(), Collections.emptyList());
+        formula.initialize(results).provide(reward);
+
+        assertEquals(reward.xp(), formula.computeXp(results, player.fighter().level(), player.fighter().characteristics().get(Characteristic.WISDOM)));
+        assertEquals(25, formula.computeXp(results, player.fighter().level(), 0));
+    }
+
+    @Test
     void shouldIgnoreInvocations() {
         final DoubleFighter invoc = new DoubleFighter(-10, player.fighter());
 
