@@ -33,8 +33,10 @@ import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BanishmentRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BankItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.ConnectionLogRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.HouseOwnerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildMemberRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository;
+import fr.quatrevieux.araknemu.data.living.repository.guild.MountParkOwnerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.MerchantRepository;
@@ -102,6 +104,16 @@ public final class SqlLivingRepositoriesModule implements ContainerModule {
         configurator.persist(
             PlayerWaypointRepository.class,
             container -> new SqlPlayerWaypointRepository(executor)
+        );
+
+        configurator.persist(
+            HouseOwnerRepository.class,
+            container -> new SqlHouseOwnerRepository(executor)
+        );
+
+        configurator.persist(
+            MountParkOwnerRepository.class,
+            container -> new SqlMountParkOwnerRepository(executor)
         );
 
         configurator.persist(

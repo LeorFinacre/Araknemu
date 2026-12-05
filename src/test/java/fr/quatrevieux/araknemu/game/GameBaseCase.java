@@ -53,8 +53,10 @@ import fr.quatrevieux.araknemu.data.living.entity.account.AccountContactSettings
 import fr.quatrevieux.araknemu.data.living.entity.account.Banishment;
 import fr.quatrevieux.araknemu.data.living.entity.account.BankItem;
 import fr.quatrevieux.araknemu.data.living.entity.account.ConnectionLog;
+import fr.quatrevieux.araknemu.data.living.entity.account.HouseOwner;
 import fr.quatrevieux.araknemu.data.living.entity.guild.Guild;
 import fr.quatrevieux.araknemu.data.living.entity.guild.GuildMember;
+import fr.quatrevieux.araknemu.data.living.entity.guild.MountParkOwner;
 import fr.quatrevieux.araknemu.data.living.entity.guild.TaxCollector;
 import fr.quatrevieux.araknemu.data.living.entity.guild.TaxCollectorItem;
 import fr.quatrevieux.araknemu.data.living.entity.player.Merchant;
@@ -71,8 +73,10 @@ import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BanishmentRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BankItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.ConnectionLogRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.HouseOwnerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildMemberRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository;
+import fr.quatrevieux.araknemu.data.living.repository.guild.MountParkOwnerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.MerchantRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerStoreItemRepository;
@@ -86,8 +90,10 @@ import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.data.world.entity.SpellTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.character.PlayerExperience;
 import fr.quatrevieux.araknemu.data.world.entity.character.PlayerRace;
+import fr.quatrevieux.araknemu.data.world.entity.environment.House;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
+import fr.quatrevieux.araknemu.data.world.entity.environment.MountPark;
 import fr.quatrevieux.araknemu.data.world.entity.environment.Waypoint;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTrigger;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.Area;
@@ -108,8 +114,10 @@ import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterTemplate;
 import fr.quatrevieux.araknemu.data.world.repository.SpellTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerExperienceRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerRaceRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.HouseRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.InteractiveObjectTemplateRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.MountParkRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.WaypointRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTriggerRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.AreaRepository;
@@ -319,6 +327,8 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(MapTrigger.class, MapTriggerRepository.class)
             .declare(InteractiveObjectTemplate.class, InteractiveObjectTemplateRepository.class)
             .declare(Waypoint.class, WaypointRepository.class)
+            .declare(House.class, HouseRepository.class)
+            .declare(MountPark.class, MountParkRepository.class)
             .declare(SubArea.class, SubAreaRepository.class)
             .declare(ItemTemplate.class, ItemTemplateRepository.class)
             .declare(PlayerItem.class, PlayerItemRepository.class)
@@ -326,6 +336,8 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(SpellTemplate.class, SpellTemplateRepository.class)
             .declare(PlayerSpell.class, PlayerSpellRepository.class)
             .declare(PlayerWaypoint.class, PlayerWaypointRepository.class)
+            .declare(HouseOwner.class, HouseOwnerRepository.class)
+            .declare(MountParkOwner.class, MountParkOwnerRepository.class)
             .declare(PlayerExperience.class, PlayerExperienceRepository.class)
             .declare(ItemType.class, ItemTypeRepository.class)
             .declare(NpcTemplate.class, NpcTemplateRepository.class)

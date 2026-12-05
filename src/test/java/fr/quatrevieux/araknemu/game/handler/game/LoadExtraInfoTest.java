@@ -19,14 +19,18 @@
 
 package fr.quatrevieux.araknemu.game.handler.game;
 
+import fr.quatrevieux.araknemu.data.living.entity.account.HouseOwner;
+import fr.quatrevieux.araknemu.data.living.entity.guild.MountParkOwner;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupPosition;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
+import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectService;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.Passage;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.PassageService;
+import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.network.game.out.game.ObjectFrame;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
@@ -47,6 +51,7 @@ import fr.quatrevieux.araknemu.game.exploration.ground.GroundItem;
 import fr.quatrevieux.araknemu.game.exploration.ground.GroundItemService;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.network.game.out.game.GroundItems;
+import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -62,7 +67,7 @@ class LoadExtraInfoTest extends FightBaseCase {
     public void setUp() throws Exception {
         super.setUp();
 
-        handler = new LoadExtraInfo(container.get(FightService.class), container.get(GroundItemService.class), container.get(InteractiveObjectService.class), container.get(PassageService.class));
+        handler = new LoadExtraInfo(container.get(FightService.class), container.get(GroundItemService.class), container.get(InteractiveObjectService.class), container.get(PassageService.class), container.get(HouseService.class), container.get(MountParkService.class));
         dataSet.pushMaps().pushSubAreas().pushAreas();
         login();
         explorationPlayer();
@@ -122,6 +127,35 @@ class LoadExtraInfoTest extends FightBaseCase {
         );
 
         passage.close(player.map());
+    }
+
+    @Test
+    void handleWithHousesAndMountPark() throws Exception {
+        ExplorationPlayer player = explorationPlayer();
+        dataSet
+            .pushHouses()
+            .pushMountParks()
+            .use(HouseOwner.class)
+            .use(MountParkOwner.class)
+        ;
+        container.get(HouseService.class).init(container.get(Logger.class));
+        container.get(MountParkService.class).init(container.get(Logger.class));
+        requestStack.clear();
+
+        handler.handle(session, new AskExtraInfo());
+
+        requestStack.assertAll(
+            new AddSprites(
+                player.map().sprites()
+            ),
+            "hP66|;1",
+            "hX66|0",
+            "hP67|;1",
+            "hX67|0",
+            "Rp0;5000;5;10;;",
+            new FightsCount(0),
+            new MapReady()
+        );
     }
 
     @Test

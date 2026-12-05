@@ -23,14 +23,24 @@ import fr.quatrevieux.araknemu.core.di.Container;
 import fr.quatrevieux.araknemu.core.di.ContainerException;
 import fr.quatrevieux.araknemu.core.network.parser.PacketHandler;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeFactory;
+import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
 import fr.quatrevieux.araknemu.game.exploration.interaction.guild.GuildInvitationHandler;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.exploration.ground.GroundItemService;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectService;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.PassageService;
 import fr.quatrevieux.araknemu.game.exploration.merchant.MerchantService;
+import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.handler.exchange.store.EnableMerchantMode;
 import fr.quatrevieux.araknemu.game.handler.exchange.store.SendMerchantModeTax;
+import fr.quatrevieux.araknemu.game.handler.house.ChangeHouseSalePrice;
+import fr.quatrevieux.araknemu.game.handler.house.CloseHouseSale;
+import fr.quatrevieux.araknemu.game.handler.house.CloseKeyCode;
+import fr.quatrevieux.araknemu.game.handler.house.ConfirmHousePurchase;
+import fr.quatrevieux.araknemu.game.handler.house.ValidateKeyCode;
+import fr.quatrevieux.araknemu.game.handler.mountpark.ChangeMountParkSalePrice;
+import fr.quatrevieux.araknemu.game.handler.mountpark.CloseMountParkSale;
+import fr.quatrevieux.araknemu.game.handler.mountpark.ConfirmMountParkPurchase;
 import fr.quatrevieux.araknemu.game.player.store.PlayerStoreService;
 import fr.quatrevieux.araknemu.game.exploration.interaction.party.PartyInvitationHandler;
 import fr.quatrevieux.araknemu.game.exploration.map.GeolocationService;
@@ -86,7 +96,9 @@ public final class ExploringLoader implements Loader {
                 container.get(FightService.class),
                 container.get(GroundItemService.class),
                 container.get(InteractiveObjectService.class),
-                container.get(PassageService.class)
+                container.get(PassageService.class),
+                container.get(HouseService.class),
+                container.get(MountParkService.class)
             ),
             new CancelGameAction(),
             new ListFights(container.get(FightService.class)),
@@ -109,6 +121,14 @@ public final class ExploringLoader implements Loader {
             new CreateGuild(),
             new CancelGuildCreation(),
             new TravelByZaap(),
+            new ConfirmHousePurchase(),
+            new ChangeHouseSalePrice(),
+            new CloseHouseSale(),
+            new ValidateKeyCode(),
+            new CloseKeyCode(),
+            new ConfirmMountParkPurchase(),
+            new ChangeMountParkSalePrice(),
+            new CloseMountParkSale(),
             new CloseZaap(),
             new TravelByZaapi(),
             new CloseZaapi(),

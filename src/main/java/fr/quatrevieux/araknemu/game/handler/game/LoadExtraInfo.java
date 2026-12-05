@@ -23,10 +23,12 @@ import fr.quatrevieux.araknemu.core.network.exception.CloseImmediately;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.ground.GroundItem;
 import fr.quatrevieux.araknemu.game.exploration.ground.GroundItemService;
+import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectService;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.PassageService;
+import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.FightService;
 import fr.quatrevieux.araknemu.game.fight.state.PlacementState;
@@ -55,12 +57,16 @@ public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtra
     private final GroundItemService groundItemService;
     private final InteractiveObjectService interactiveObjectService;
     private final PassageService passageService;
+    private final HouseService houseService;
+    private final MountParkService mountParkService;
 
-    public LoadExtraInfo(FightService fightService, GroundItemService groundItemService, InteractiveObjectService interactiveObjectService, PassageService passageService) {
+    public LoadExtraInfo(FightService fightService, GroundItemService groundItemService, InteractiveObjectService interactiveObjectService, PassageService passageService, HouseService houseService, MountParkService mountParkService) {
         this.fightService = fightService;
         this.groundItemService = groundItemService;
         this.interactiveObjectService = interactiveObjectService;
         this.passageService = passageService;
+        this.houseService = houseService;
+        this.mountParkService = mountParkService;
     }
 
     @Override
@@ -115,7 +121,8 @@ public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtra
     }
 
     /**
-     * Send the state of the interactive objects and passages which differ from the map data
+     * Send the state of the interactive objects and passages which differ from the map data,
+     * and the properties of the houses and mount park of the map
      */
     private void sendMapObjects(GameSession session, ExplorationMap map) {
         for (InteractiveObject object : interactiveObjectService.all(map)) {
@@ -126,6 +133,16 @@ public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtra
 
         for (Object packet : passageService.packets(map)) {
             session.send(packet);
+        }
+
+        for (Object packet : houseService.packets(map.id())) {
+            session.send(packet);
+        }
+
+        final Object mountPark = mountParkService.packet(map.id());
+
+        if (mountPark != null) {
+            session.send(mountPark);
         }
     }
 

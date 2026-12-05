@@ -52,8 +52,10 @@ import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BanishmentRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BankItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.ConnectionLogRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.HouseOwnerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildMemberRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository;
+import fr.quatrevieux.araknemu.data.living.repository.guild.MountParkOwnerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerItemRepository;
@@ -63,9 +65,11 @@ import fr.quatrevieux.araknemu.data.living.repository.player.PlayerWaypointRepos
 import fr.quatrevieux.araknemu.data.world.repository.SpellTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerExperienceRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerRaceRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.HouseRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.InteractiveObjectTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTriggerRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.MountParkRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.WaypointRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.AreaRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.SubAreaRepository;
@@ -112,6 +116,7 @@ import fr.quatrevieux.araknemu.game.exploration.exchange.DefaultExchangeFactory;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeFactory;
 import fr.quatrevieux.araknemu.game.exploration.exchange.npc.NpcExchangeFactories;
 import fr.quatrevieux.araknemu.game.exploration.exchange.player.PlayerExchangeFactories;
+import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.ActionFactory;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.ExplorationActionRegistry;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.challenge.ChallengeActionsFactories;
@@ -126,6 +131,10 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validato
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.ValidateWalkableWithPassages;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectService;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.DrawWater;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.EnterHouse;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.LockHouse;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageHouseSale;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageMountParkSale;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenZaap;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenZaapi;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.SaveZaapPosition;
@@ -140,6 +149,7 @@ import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.ActionFa
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.CellActionFactory;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.teleport.Teleport;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.teleport.TeleportFactory;
+import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.exploration.waypoint.WaypointService;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.emote.LearnEmote;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.emote.LearnEmoteFactory;
@@ -369,6 +379,8 @@ public final class GameModule implements ContainerModule {
                     container.get(PlayerExperienceService.class),
                     container.get(GuildService.class),
                     container.get(TaxCollectorService.class),
+                    container.get(HouseService.class),
+                    container.get(MountParkService.class),
 
                     container.get(GameBanIpSynchronizer.class),
                     container.get(SavingService.class)
@@ -399,6 +411,8 @@ public final class GameModule implements ContainerModule {
                     container.get(AccountService.class),
                     container.get(GuildService.class),
                     container.get(TaxCollectorService.class),
+                    container.get(HouseService.class),
+                    container.get(MountParkService.class),
                     container.get(PartyService.class),
                     container.get(GroundItemService.class),
                     container.get(MerchantService.class),
@@ -469,6 +483,31 @@ public final class GameModule implements ContainerModule {
             container -> new PlayerConstraints(
                 container.get(PlayerRepository.class),
                 container.get(GameConfiguration.class).player()
+            )
+        );
+
+        configurator.persist(
+            HouseService.class,
+            container -> new HouseService(
+                container.get(HouseRepository.class),
+                container.get(HouseOwnerRepository.class),
+                container.get(AccountService.class),
+                container.get(BankService.class),
+                container.get(ExplorationMapService.class),
+                container.get(GameConfiguration.class)
+            )
+        );
+
+        configurator.persist(
+            MountParkService.class,
+            container -> new MountParkService(
+                container.get(MountParkRepository.class),
+                container.get(MountParkOwnerRepository.class),
+                container.get(GuildService.class),
+                container.get(AccountService.class),
+                container.get(BankService.class),
+                container.get(ExplorationMapService.class),
+                container.get(GameConfiguration.class)
             )
         );
 
@@ -633,6 +672,15 @@ public final class GameModule implements ContainerModule {
                     new OpenZaap(container.get(WaypointService.class), container.get(ExplorationMapService.class)),
                     new SaveZaapPosition(container.get(WaypointService.class)),
                     new OpenZaapi(container.get(WaypointService.class), container.get(ExplorationMapService.class)),
+                    new EnterHouse(container.get(HouseService.class)),
+                    new LockHouse(LockHouse.LOCK, container.get(HouseService.class)),
+                    new LockHouse(LockHouse.UNLOCK, container.get(HouseService.class)),
+                    new ManageHouseSale(ManageHouseSale.BUY, container.get(HouseService.class)),
+                    new ManageHouseSale(ManageHouseSale.SELL, container.get(HouseService.class)),
+                    new ManageHouseSale(ManageHouseSale.CHANGE_PRICE, container.get(HouseService.class)),
+                    new ManageMountParkSale(ManageMountParkSale.BUY, container.get(MountParkService.class)),
+                    new ManageMountParkSale(ManageMountParkSale.SELL, container.get(MountParkService.class)),
+                    new ManageMountParkSale(ManageMountParkSale.CHANGE_PRICE, container.get(MountParkService.class)),
                 }
             )
         );

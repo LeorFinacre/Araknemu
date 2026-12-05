@@ -87,7 +87,15 @@ import fr.quatrevieux.araknemu.network.game.in.guild.RefuseGuildInvitation;
 import fr.quatrevieux.araknemu.network.game.in.guild.RemoveTaxCollectorRequest;
 import fr.quatrevieux.araknemu.network.game.in.guild.JoinTaxCollectorDefenseRequest;
 import fr.quatrevieux.araknemu.network.game.in.guild.LeaveTaxCollectorDefenseRequest;
+import fr.quatrevieux.araknemu.network.game.in.house.BuyHouse;
+import fr.quatrevieux.araknemu.network.game.in.house.LeaveHouseSale;
+import fr.quatrevieux.araknemu.network.game.in.house.LeaveKeyCode;
+import fr.quatrevieux.araknemu.network.game.in.house.SellHouse;
+import fr.quatrevieux.araknemu.network.game.in.house.SendKeyCode;
 import fr.quatrevieux.araknemu.network.game.in.info.ScreenInfo;
+import fr.quatrevieux.araknemu.network.game.in.mountpark.BuyMountPark;
+import fr.quatrevieux.araknemu.network.game.in.mountpark.LeaveMountParkSale;
+import fr.quatrevieux.araknemu.network.game.in.mountpark.SellMountPark;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectDeleteRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectDropRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectMoveRequest;
@@ -183,6 +191,14 @@ public final class GameParserLoader implements ParserLoader {
             new LeaveZaap.Parser(),
             new UseZaapi.Parser(),
             new LeaveZaapi.Parser(),
+            new BuyHouse.Parser(),
+            new SellHouse.Parser(),
+            new LeaveHouseSale.Parser(),
+            new SendKeyCode.Parser(),
+            new LeaveKeyCode.Parser(),
+            new BuyMountPark.Parser(),
+            new SellMountPark.Parser(),
+            new LeaveMountParkSale.Parser(),
             new HireTaxCollectorRequest.Parser(),
             new RemoveTaxCollectorRequest.Parser(),
             new JoinTaxCollectorDefenseRequest.Parser(),
