@@ -169,6 +169,8 @@ import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.
 import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.DialogService;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.exchange.OpenBank;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.job.LearnJob;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.object.AddObject;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.object.RemoveObject;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.teleport.GoToAstrub;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.parameter.BankCostResolver;
@@ -1033,20 +1035,28 @@ public final class GameModule implements ContainerModule {
 
         configurator.persist(
             DialogService.class,
-            container -> new DialogService(
-                container.get(QuestionRepository.class),
-                container.get(ResponseActionRepository.class),
-                new fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.ActionFactory[] {
-                    new fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.teleport.Teleport.Factory(
-                        container.get(ExplorationMapService.class)
-                    ),
-                    new GoToAstrub.Factory(container.get(ExplorationMapService.class)),
-                    new RemoveObject.Factory(),
-                    new OpenBank.Factory(container.get(BankService.class)),
-                },
-                container.get(ParametersResolver.class),
-                container.get(Logger.class)
-            )
+            container -> {
+                final DialogService service = new DialogService(
+                    container.get(QuestionRepository.class),
+                    container.get(ResponseActionRepository.class),
+                    new fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.ActionFactory[] {
+                        new fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.teleport.Teleport.Factory(
+                            container.get(ExplorationMapService.class)
+                        ),
+                        new GoToAstrub.Factory(container.get(ExplorationMapService.class)),
+                        new RemoveObject.Factory(),
+                        new AddObject.Factory(container.get(ItemService.class)),
+                        new OpenBank.Factory(container.get(BankService.class)),
+                    },
+                    container.get(ParametersResolver.class),
+                    container.get(Logger.class)
+                );
+
+                // The job learning action can display the next question, so it needs the dialog service
+                service.registerActionFactory(new LearnJob.Factory(container.get(JobService.class), service));
+
+                return service;
+            }
         );
 
         configurator.persist(
