@@ -100,6 +100,19 @@ public final class PlayerSprite implements Sprite {
     }
 
     /**
+     * Get the aura of a player: 1 from the level 100, 2 at the level 200, or 0 for no aura
+     *
+     * @param level The player level
+     */
+    public static int aura(int level) {
+        if (level >= 200) {
+            return 2;
+        }
+
+        return level >= 100 ? 1 : 0;
+    }
+
+    /**
      * Format the guild name and emblem
      * The emblem values are encoded in base 36 and separated by comma
      */
@@ -132,6 +145,7 @@ public final class PlayerSprite implements Sprite {
         final String guild = guildMember != null ? guildPart(guildMember.guild()) : ";";
         final Emote emote = exploration.emote();
         final String emotePart = emote != null ? Integer.toString(emote.id()) : "";
+        final int aura = aura(exploration.player().properties().experience().level());
         final String lastResult = constantPart;
 
         int newHash = 17 * id;
@@ -146,6 +160,7 @@ public final class PlayerSprite implements Sprite {
         newHash = 31 * newHash + restrictions;
         newHash = 31 * newHash + guild.hashCode();
         newHash = 31 * newHash + emotePart.hashCode();
+        newHash = 31 * newHash + aura;
 
         if (lastResult != null && newHash == constPartHash) {
             return lastResult;
@@ -162,7 +177,7 @@ public final class PlayerSprite implements Sprite {
             ";" + // @todo alignment
             colors.toHexString(";") + ";" +
             accessories + ";" +
-            ";" + // @todo aura
+            (aura > 0 ? Integer.toString(aura) : "") + ";" +
             emotePart + ";" + // Static emote
             ";" + // @todo emote timer
             guild + ";" +

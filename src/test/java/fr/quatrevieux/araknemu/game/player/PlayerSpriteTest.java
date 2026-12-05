@@ -77,6 +77,28 @@ class PlayerSpriteTest extends GameBaseCase {
     }
 
     @Test
+    void aura() {
+        assertEquals(0, PlayerSprite.aura(1));
+        assertEquals(0, PlayerSprite.aura(99));
+        assertEquals(1, PlayerSprite.aura(100));
+        assertEquals(1, PlayerSprite.aura(199));
+        assertEquals(2, PlayerSprite.aura(200));
+    }
+
+    @Test
+    void withAura() throws SQLException, ContainerException {
+        GamePlayer player = gamePlayer();
+        ExplorationPlayer exploration = new ExplorationPlayer(player);
+        PlayerSprite sprite = new PlayerSprite(exploration);
+
+        player.properties().experience().add(95886000L - player.properties().experience().current());
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;;7b;1c8;315;,,,,;1;;;;;8;", sprite.toString());
+
+        player.properties().experience().add(10000000000L);
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;;7b;1c8;315;,,,,;2;;;;;8;", sprite.toString());
+    }
+
+    @Test
     void withGuild() throws SQLException, ContainerException {
         dataSet
             .use(fr.quatrevieux.araknemu.data.living.entity.guild.Guild.class)
