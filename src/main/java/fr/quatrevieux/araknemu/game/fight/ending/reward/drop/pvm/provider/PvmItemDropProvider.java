@@ -70,15 +70,18 @@ public final class PvmItemDropProvider implements DropRewardProvider {
 
         return new Scope(
             random.shuffle(operation.dropsAndQuantity),
-            (int) Math.ceil((double) operation.dropsAndQuantity.size() / (double) results.winners().size())
+            (int) Math.ceil((double) operation.dropsAndQuantity.size() / (double) results.winners().size()),
+            rate * MonsterGroupBonus.rate(results)
         );
     }
 
     private class Scope implements DropRewardProvider.Scope {
         private final List<Pair<MonsterRewardItem, Integer>> dropsAndQuantity;
         private final int maxPerFighter;
+        private final double dropRate;
 
-        public Scope(List<Pair<MonsterRewardItem, Integer>> dropsAndQuantity, int maxPerFighter) {
+        public Scope(List<Pair<MonsterRewardItem, Integer>> dropsAndQuantity, int maxPerFighter, double dropRate) {
+            this.dropRate = dropRate;
             this.dropsAndQuantity = dropsAndQuantity;
             this.maxPerFighter = maxPerFighter;
         }
@@ -92,7 +95,7 @@ public final class PvmItemDropProvider implements DropRewardProvider {
 
                 iterator.remove();
 
-                if (random.decimal(100) > drop.rate() * rate) {
+                if (random.decimal(100) > drop.rate() * dropRate) {
                     continue;
                 }
 

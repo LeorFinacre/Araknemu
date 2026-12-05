@@ -166,18 +166,40 @@ public final class LivingMonsterGroupPosition {
 
         environmentService.respawn(this, data.respawnTime());
 
-        return fightService.handler(PvmBuilder.class).start(
+        final Fight fight = fightService.handler(PvmBuilder.class).start(
             builder -> builder
                 .randomize(!data.fixedTeamNumber())
                 .map(map)
                 .initiator(player.player())
                 .monsterGroup(group)
         );
+
+        fight.dispatcher().add(new RestoreMonsterGroupOnDefeat(this, group));
+
+        return fight;
     }
 
     /**
      * Get stream of groups related to the current group position
      */
+    /**
+     * Put back a group which has won a fight, with its bonus (stars)
+     * The group is restored only if no other group has respawned in its place, i.e. if the maximum number of groups is not reached
+     *
+     * @param group The group to restore
+     *
+     * @return true if the group has been restored
+     */
+    public boolean restore(MonsterGroup group) {
+        if (this.map == null || groupStream().count() >= data.maxCount() || this.map.has(group.id())) {
+            return false;
+        }
+
+        this.map.add(group);
+
+        return true;
+    }
+
     @RequiresNonNull("map")
     private Stream<MonsterGroup> groupStream() {
         return map.creatures().stream()

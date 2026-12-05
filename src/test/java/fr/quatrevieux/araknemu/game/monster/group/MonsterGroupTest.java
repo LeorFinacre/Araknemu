@@ -47,6 +47,7 @@ import org.mockito.Mockito;
 
 import java.sql.SQLException;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -113,10 +114,24 @@ class MonsterGroupTest extends GameBaseCase {
     }
 
     @Test
+    void bonus() {
+        assertEquals(0, group.bonus());
+        assertEquals(100, withSpawn(Instant.now().minus(Duration.ofHours(50))).bonus());
+        assertEquals(15, new MonsterGroup(group.handler(), 7, group.monsters(), Direction.WEST, map.get(123), new Position(10340, 125), Instant.now().minus(Duration.ofHours(5)), 3, 200).bonus());
+        assertEquals(10, new MonsterGroup(group.handler(), 8, group.monsters(), Direction.WEST, map.get(123), new Position(10340, 125), Instant.now().minus(Duration.ofHours(50)), 3, 10).bonus());
+        assertEquals(200, withSpawn(Instant.now().minus(Duration.ofHours(300))).bonus());
+        assertEquals(0, withSpawn(Instant.now().plus(Duration.ofHours(3))).bonus());
+    }
+
+    private MonsterGroup withSpawn(Instant spawnedAt) {
+        return new MonsterGroup(group.handler(), 6, group.monsters(), Direction.WEST, map.get(123), new Position(10340, 125), spawnedAt);
+    }
+
+    @Test
     void sprite() {
         assertSame(group.sprite(), group.sprite());
         assertInstanceOf(MonsterGroupSprite.class, group.sprite());
-        assertEquals("123;4;;-503;31,34,36,36;-3;1563^100,1568^100,1566^100,1566^100;4,9,2,6;-1,-1,-1;0,0,0,0;-1,-1,-1;0,0,0,0;-1,-1,-1;0,0,0,0;-1,-1,-1;0,0,0,0;", group.sprite().toString());
+        assertEquals("123;4;0;-503;31,34,36,36;-3;1563^100,1568^100,1566^100,1566^100;4,9,2,6;-1,-1,-1;0,0,0,0;-1,-1,-1;0,0,0,0;-1,-1,-1;0,0,0,0;-1,-1,-1;0,0,0,0;", group.sprite().toString());
     }
 
     @Test

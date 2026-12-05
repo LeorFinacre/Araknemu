@@ -1190,7 +1190,9 @@ public final class GameModule implements ContainerModule {
                 new MonsterListGeneratorSwitch(
                     new RandomMonsterListGenerator(container.get(MonsterService.class)),
                     new FixedMonsterListGenerator(container.get(MonsterService.class))
-                )
+                ),
+                container.get(GameConfiguration.class).activity().monsterBonusPerHour(),
+                container.get(GameConfiguration.class).activity().monsterMaxBonus()
             )
         );
 

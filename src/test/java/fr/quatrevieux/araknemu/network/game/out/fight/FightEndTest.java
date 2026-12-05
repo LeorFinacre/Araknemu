@@ -26,12 +26,19 @@ import fr.quatrevieux.araknemu.game.fight.ending.reward.FightRewardsSheet;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.RewardType;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.DropReward;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
+import fr.quatrevieux.araknemu.game.fight.team.MonsterGroupTeam;
+import fr.quatrevieux.araknemu.game.monster.group.MonsterGroup;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FightEndTest extends FightBaseCase {
     @Test
@@ -61,6 +68,30 @@ class FightEndTest extends FightBaseCase {
                 )
             ).toString()
         );
+    }
+
+    @Test
+    void generateWithMonsterGroupBonus() throws Exception {
+        Fight fight = createPvmFight();
+        fight.nextState();
+
+        Field field = MonsterGroup.class.getDeclaredField("spawnedAt");
+        field.setAccessible(true);
+        field.set(((MonsterGroupTeam) fight.team(1)).group(), Instant.now().minus(Duration.ofHours(25)));
+
+        String packet = new FightEnd(
+            new FightRewardsSheet(
+                new EndFightResults(
+                    fight,
+                    Collections.singletonList(player.fighter()),
+                    new ArrayList<>(fight.team(1).fighters())
+                ),
+                FightRewardsSheet.Type.NORMAL,
+                Collections.emptyList()
+            )
+        ).toString();
+
+        assertTrue(packet.matches("GE\\d+;50\\|.*"), packet);
     }
 
     @Test

@@ -66,6 +66,7 @@ import fr.quatrevieux.araknemu.game.admin.player.OpenGuildCreationDialog;
 import fr.quatrevieux.araknemu.game.admin.player.PlayerContext;
 import fr.quatrevieux.araknemu.game.admin.player.PlayerContextResolver;
 import fr.quatrevieux.araknemu.game.admin.player.Spawn;
+import fr.quatrevieux.araknemu.game.admin.player.Stars;
 import fr.quatrevieux.araknemu.game.admin.player.teleport.CellResolver;
 import fr.quatrevieux.araknemu.game.admin.player.teleport.Goto;
 import fr.quatrevieux.araknemu.game.admin.player.teleport.LocationResolver;
@@ -205,6 +206,7 @@ public final class AdminModule implements ContainerModule {
                         add(new AddXp(context.player(), container.get(PlayerExperienceService.class)));
                         add(new Kamas(context.player()));
                         add(new Energy(context.player(), container.get(EnergyService.class)));
+                        add(new Stars(context.player()));
                         add(new OpenGuildCreationDialog(context.player(), container.get(GuildService.class)));
                         add(new AddGuildXp(context.player(), container.get(GuildService.class)));
                         add(new LearnSpell(context.player(), container.get(SpellService.class)));

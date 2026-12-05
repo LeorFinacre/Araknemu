@@ -23,7 +23,9 @@ import fr.arakne.utils.maps.constant.Direction;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupData;
 import fr.quatrevieux.araknemu.game.monster.environment.LivingMonsterGroupPosition;
 import fr.quatrevieux.araknemu.game.monster.group.generator.MonsterListGenerator;
+import org.checkerframework.checker.index.qual.NonNegative;
 
+import java.time.Instant;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -31,6 +33,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  */
 public final class MonsterGroupFactory {
     private final MonsterListGenerator generator;
+    private final @NonNegative int bonusPerHour;
+    private final @NonNegative int maxBonus;
 
     /**
      * Last group id for generate id sequence
@@ -38,7 +42,18 @@ public final class MonsterGroupFactory {
     private final AtomicInteger lastGroupId = new AtomicInteger();
 
     public MonsterGroupFactory(MonsterListGenerator generator) {
+        this(generator, MonsterGroup.DEFAULT_BONUS_PER_HOUR, MonsterGroup.DEFAULT_MAX_BONUS);
+    }
+
+    /**
+     * @param generator The monster list generator
+     * @param bonusPerHour The bonus (stars), in percent, earned by a group per hour
+     * @param maxBonus The maximum bonus of a group, in percent
+     */
+    public MonsterGroupFactory(MonsterListGenerator generator, @NonNegative int bonusPerHour, @NonNegative int maxBonus) {
         this.generator = generator;
+        this.bonusPerHour = bonusPerHour;
+        this.maxBonus = maxBonus;
     }
 
     /**
@@ -51,7 +66,10 @@ public final class MonsterGroupFactory {
             generator.generate(data),
             Direction.SOUTH_EAST,
             handler.cell(),
-            data.winFightTeleport()
+            data.winFightTeleport(),
+            Instant.now(),
+            bonusPerHour,
+            maxBonus
         );
     }
 }
