@@ -148,6 +148,7 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
         return race.startPods()
             + specials.get(SpecialEffects.Type.PODS)
             + get(Characteristic.STRENGTH) * 5
+            + player.jobs().podsBonus()
         ;
     }
 

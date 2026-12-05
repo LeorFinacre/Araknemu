@@ -41,6 +41,8 @@ import fr.quatrevieux.araknemu.data.world.entity.environment.House;
 import fr.quatrevieux.araknemu.data.world.entity.environment.HouseChest;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
+import fr.quatrevieux.araknemu.data.world.entity.job.JobSkill;
+import fr.quatrevieux.araknemu.data.world.entity.job.JobTool;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTrigger;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MountPark;
 import fr.quatrevieux.araknemu.data.world.entity.environment.Waypoint;
@@ -227,6 +229,40 @@ public class GameDataSet extends TestingDataSet {
         );
 
         return template;
+    }
+
+    public JobTool pushJobTool(JobTool tool) throws ContainerException, SQLException {
+        use(JobTool.class);
+
+        connection.prepare(
+            "INSERT INTO JOB_TOOL (JOB_ID, ITEM_TEMPLATE_ID) VALUES (?, ?)",
+            stmt -> {
+                stmt.setInt(1, tool.jobId());
+                stmt.setInt(2, tool.itemTemplateId());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return tool;
+    }
+
+    public JobSkill pushJobSkill(JobSkill skill) throws ContainerException, SQLException {
+        use(JobSkill.class);
+
+        connection.prepare(
+            "INSERT INTO JOB_SKILL (SKILL_ID, JOB_ID, HARVESTED_ITEM_ID, MIN_LEVEL) VALUES (?, ?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, skill.id());
+                stmt.setInt(2, skill.jobId());
+                stmt.setInt(3, skill.harvestedItemId());
+                stmt.setInt(4, skill.minLevel());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return skill;
     }
 
     /**

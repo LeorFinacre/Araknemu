@@ -42,6 +42,25 @@ public final class Information extends AbstractInformationMessage {
     }
 
     /**
+     * A job has been learned
+     *
+     * @param jobId The learned job
+     */
+    public static Information jobLearned(int jobId) {
+        return new Information(2, jobId);
+    }
+
+    /**
+     * Experience gained in a job
+     *
+     * @param experience The gained experience
+     * @param jobId The job
+     */
+    public static Information jobExperienceGained(long experience, int jobId) {
+        return new Information(17, experience, jobId);
+    }
+
+    /**
      * Message for global channel flood
      *
      * @param remainingSeconds Remaining time in seconds before send another message

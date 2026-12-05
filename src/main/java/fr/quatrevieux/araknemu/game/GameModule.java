@@ -61,6 +61,7 @@ import fr.quatrevieux.araknemu.data.living.repository.guild.MountParkOwnerReposi
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerItemRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.PlayerJobRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerSpellRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerWaypointRepository;
@@ -84,6 +85,8 @@ import fr.quatrevieux.araknemu.data.world.repository.environment.npc.ResponseAct
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemSetRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTypeRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.JobSkillRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.JobToolRepository;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterGroupDataRepository;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterGroupPositionRepository;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterRewardItemRepository;
@@ -307,6 +310,7 @@ import fr.quatrevieux.araknemu.game.item.factory.ResourceFactory;
 import fr.quatrevieux.araknemu.game.item.factory.UsableFactory;
 import fr.quatrevieux.araknemu.game.item.factory.WeaponFactory;
 import fr.quatrevieux.araknemu.game.item.factory.WearableFactory;
+import fr.quatrevieux.araknemu.game.job.JobService;
 import fr.quatrevieux.araknemu.game.monster.MonsterService;
 import fr.quatrevieux.araknemu.game.monster.archmonster.ArchmonsterService;
 import fr.quatrevieux.araknemu.game.monster.aggression.MonsterAggressionService;
@@ -411,6 +415,7 @@ public final class GameModule implements ContainerModule {
                     container.get(OnlineContacts.class),
                     container.get(EmoteService.class),
                     container.get(PlayerExperienceService.class),
+                    container.get(JobService.class),
                     container.get(FightService.class),
                     container.get(ExplorationService.class),
                     container.get(NpcService.class),
@@ -864,6 +869,15 @@ public final class GameModule implements ContainerModule {
                 container.get(PlayerSpellRepository.class),
                 container.get(SpellService.class),
                 container.get(PlayerRaceService.class)
+            )
+        );
+
+        configurator.persist(
+            JobService.class,
+            container -> new JobService(
+                container.get(PlayerJobRepository.class),
+                container.get(JobSkillRepository.class),
+                container.get(JobToolRepository.class)
             )
         );
 

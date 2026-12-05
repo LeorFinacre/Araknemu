@@ -1,0 +1,120 @@
+/*
+ * This file is part of Araknemu.
+ *
+ * Araknemu is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Araknemu is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with Araknemu.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * Copyright (c) 2017-2026 Leor Finacre
+ */
+
+package fr.quatrevieux.araknemu.game.job;
+
+import fr.quatrevieux.araknemu.data.constant.Job;
+import fr.quatrevieux.araknemu.data.living.entity.player.PlayerJob;
+import fr.quatrevieux.araknemu.data.world.entity.job.JobSkill;
+import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
+import java.util.Collections;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class GameJobTest {
+    private GameJob job(long experience) {
+        return new GameJob(Job.LUMBERJACK, new PlayerJob(1, 2, experience), Arrays.asList(
+            new JobSkill(6, 2, 303, 1),
+            new JobSkill(10, 2, 460, 30)
+        ));
+    }
+
+    @Test
+    void getters() {
+        GameJob job = job(2000);
+
+        assertEquals(Job.LUMBERJACK, job.job());
+        assertEquals(10, job.level());
+        assertEquals(2000, job.experience());
+    }
+
+    @Test
+    void addExperience() {
+        GameJob job = job(0);
+
+        assertEquals(0, job.addExperience(10));
+        assertEquals(10, job.experience());
+        assertEquals(1, job.level());
+
+        assertEquals(2, job.addExperience(130));
+        assertEquals(140, job.experience());
+        assertEquals(3, job.level());
+        assertEquals(140, job.entity().experience());
+    }
+
+    @Test
+    void addExperienceShouldNotExceedMaxLevel() {
+        GameJob job = job(581000);
+
+        assertEquals(1, job.addExperience(100000));
+        assertEquals(581687, job.experience());
+        assertEquals(100, job.level());
+        assertEquals(0, job.addExperience(100));
+        assertEquals(581687, job.experience());
+    }
+
+    @Test
+    void skills() {
+        assertEquals(Collections.singletonList(6), job(0).skills().stream().map(JobSkill::id).collect(java.util.stream.Collectors.toList()));
+        assertEquals(Arrays.asList(6, 10), job(19242).skills().stream().map(JobSkill::id).collect(java.util.stream.Collectors.toList()));
+    }
+
+    @Test
+    void craftSlots() {
+        assertEquals(2, job(0).craftSlots());
+        assertEquals(2, job(JobExperience.min(9)).craftSlots());
+        assertEquals(3, job(JobExperience.min(10)).craftSlots());
+        assertEquals(4, job(JobExperience.min(20)).craftSlots());
+        assertEquals(4, job(JobExperience.min(39)).craftSlots());
+        assertEquals(5, job(JobExperience.min(40)).craftSlots());
+        assertEquals(6, job(JobExperience.min(60)).craftSlots());
+        assertEquals(7, job(JobExperience.min(80)).craftSlots());
+        assertEquals(7, job(JobExperience.min(99)).craftSlots());
+        assertEquals(8, job(JobExperience.min(100)).craftSlots());
+    }
+
+    @Test
+    void craftSuccessChance() {
+        assertEquals(50, job(0).craftSuccessChance());
+        assertEquals(54, job(JobExperience.min(10)).craftSuccessChance());
+        assertEquals(74, job(JobExperience.min(50)).craftSuccessChance());
+        assertEquals(99, job(JobExperience.min(100)).craftSuccessChance());
+    }
+
+    @Test
+    void harvest() {
+        JobSkill skill = new JobSkill(10, 2, 460, 30);
+
+        assertEquals(1, job(JobExperience.min(30)).minHarvestQuantity(skill));
+        assertEquals(2, job(JobExperience.min(30)).maxHarvestQuantity(skill));
+        assertEquals(3, job(JobExperience.min(40)).minHarvestQuantity(skill));
+        assertEquals(4, job(JobExperience.min(40)).maxHarvestQuantity(skill));
+        assertEquals(11900, job(0).harvestDuration());
+        assertEquals(2000, job(JobExperience.min(100)).harvestDuration());
+    }
+
+    @Test
+    void podsBonus() {
+        assertEquals(5, job(0).podsBonus());
+        assertEquals(50, job(JobExperience.min(10)).podsBonus());
+        assertEquals(500 + 1000, job(JobExperience.min(100)).podsBonus());
+    }
+}
