@@ -27,6 +27,11 @@ import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
  */
 public interface Skill {
     /**
+     * Animation value for playing the animation of the equipped tool (like the harvest animations)
+     */
+    public static final int TOOL_ANIMATION = -1;
+
+    /**
      * The skill id, as defined in the client "skills" lang file
      */
     public int id();
@@ -65,5 +70,29 @@ public interface Skill {
      */
     public default boolean instant() {
         return false;
+    }
+
+    /**
+     * The duration of the skill animation, in milliseconds
+     * By default, the duration of the interactive object template is used
+     *
+     * @param player The player who uses the skill
+     * @param object The used object
+     */
+    public default int duration(ExplorationPlayer player, InteractiveObject object) {
+        return object.template().duration();
+    }
+
+    /**
+     * The animation played by the player during the skill action
+     * By default, the animation of the interactive object template is used
+     *
+     * @param player The player who uses the skill
+     * @param object The used object
+     *
+     * @return The animation id, or {@link Skill#TOOL_ANIMATION} to play the animation of the equipped tool
+     */
+    public default int animation(ExplorationPlayer player, InteractiveObject object) {
+        return object.template().animation();
     }
 }

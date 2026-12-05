@@ -215,14 +215,15 @@ public class GameDataSet extends TestingDataSet {
         use(InteractiveObjectTemplate.class);
 
         connection.prepare(
-            "INSERT INTO INTERACTIVE_OBJECT (GFX_ID, OBJECT_NAME, SKILLS, DURATION, RESPAWN, ANIMATION) VALUES (?, ?, ?, ?, ?, ?)",
+            "INSERT INTO INTERACTIVE_OBJECT (GFX_ID, OBJECT_NAME, SKILLS, DURATION, RESPAWN, RESPAWN_MAX, ANIMATION) VALUES (?, ?, ?, ?, ?, ?, ?)",
             stmt -> {
                 stmt.setInt(1, template.id());
                 stmt.setString(2, template.name());
                 stmt.setString(3, Arrays.stream(template.skills()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
                 stmt.setInt(4, template.duration());
                 stmt.setInt(5, template.respawn());
-                stmt.setInt(6, template.animation());
+                stmt.setInt(6, template.respawnMax());
+                stmt.setInt(7, template.animation());
 
                 return stmt.executeUpdate();
             }

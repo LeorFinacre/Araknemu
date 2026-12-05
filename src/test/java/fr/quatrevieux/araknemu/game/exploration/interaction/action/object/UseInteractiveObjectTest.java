@@ -122,6 +122,27 @@ class UseInteractiveObjectTest extends GameBaseCase {
     }
 
     @Test
+    void startOnTheObjectCell() {
+        player.changeCell(267);
+        requestStack.clear();
+
+        player.interactions().push(new UseInteractiveObject(player, object, skill));
+
+        requestStack.assertLast(GameActionResponse.NOOP);
+        assertFalse(player.interactions().busy());
+        assertTrue(object.available());
+    }
+
+    @Test
+    void argumentsWithToolAnimation() {
+        Skill toolSkill = Mockito.mock(Skill.class);
+        Mockito.when(toolSkill.duration(player, object)).thenReturn(3000);
+        Mockito.when(toolSkill.animation(player, object)).thenReturn(Skill.TOOL_ANIMATION);
+
+        assertArrayEquals(new Object[] {"267,3000"}, new UseInteractiveObject(player, object, toolSkill).arguments());
+    }
+
+    @Test
     void startInstantSkill() {
         Skill instantSkill = Mockito.mock(Skill.class);
         Mockito.when(instantSkill.instant()).thenReturn(true);

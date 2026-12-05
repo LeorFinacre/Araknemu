@@ -53,6 +53,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Handle the jobs of the players
@@ -184,6 +185,17 @@ public final class JobService implements EventsSubscriber {
         }
 
         return levels;
+    }
+
+    /**
+     * Get all the harvest skills of the jobs
+     */
+    public List<JobSkill> harvestSkills() {
+        return skills().values().stream()
+            .flatMap(List::stream)
+            .filter(JobSkill::harvest)
+            .collect(Collectors.toList())
+        ;
     }
 
     /**

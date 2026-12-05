@@ -43,6 +43,9 @@ import fr.quatrevieux.araknemu.network.game.out.object.InventoryWeight;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
+import java.util.stream.Collectors;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -82,7 +85,7 @@ class JobServiceTest extends GameBaseCase {
         assertTrue(repository.has(new PlayerJob(player.id(), 2)));
 
         requestStack.assertAll(
-            "JS|2;6~1~2~0~11900",
+            "JS|2;6~1~2~0~12000",
             "JX|2;1;0;0;50",
             Information.jobLearned(2)
         );
@@ -199,7 +202,7 @@ class JobServiceTest extends GameBaseCase {
         assertEquals(30, job.level());
         assertEquals(pods + 29 * 5, player.properties().characteristics().pods());
         requestStack.assertAll(
-            "JS|2;6~6~7~0~9000,10~1~2~0~9000",
+            "JS|2;6~1~8~0~9071,10~1~2~0~9071",
             "JX|2;30;19242;19242;20672",
             "JN2|30",
             new InventoryWeight(player)
@@ -225,7 +228,7 @@ class JobServiceTest extends GameBaseCase {
 
         new SendJobs(player, service).on(new GameJoined());
 
-        requestStack.assertAll("JS|2;6~1~2~0~11900", "JX|2;1;0;0;50");
+        requestStack.assertAll("JS|2;6~1~2~0~12000", "JX|2;1;0;0;50");
     }
 
     @Test
@@ -241,6 +244,14 @@ class JobServiceTest extends GameBaseCase {
         requestStack.clear();
 
         return entry;
+    }
+
+    @Test
+    void harvestSkills() {
+        assertEquals(
+            Arrays.asList(6, 10),
+            service.harvestSkills().stream().map(JobSkill::id).sorted().collect(Collectors.toList())
+        );
     }
 
     @Test
@@ -295,7 +306,7 @@ class JobServiceTest extends GameBaseCase {
 
         new SendJobs(player, service).on(new GameJoined());
 
-        requestStack.assertAll("JS|2;6~1~2~0~11900", "JX|2;1;0;0;50", "OT2");
+        requestStack.assertAll("JS|2;6~1~2~0~12000", "JX|2;1;0;0;50", "OT2");
     }
 
     @Test

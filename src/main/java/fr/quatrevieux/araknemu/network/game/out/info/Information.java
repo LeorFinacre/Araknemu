@@ -61,6 +61,13 @@ public final class Information extends AbstractInformationMessage {
     }
 
     /**
+     * The inventory is full : the harvested resources are lost
+     */
+    public static Information harvestLost() {
+        return new Information(144);
+    }
+
+    /**
      * Message for global channel flood
      *
      * @param remainingSeconds Remaining time in seconds before send another message

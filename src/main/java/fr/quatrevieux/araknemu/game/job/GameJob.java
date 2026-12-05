@@ -125,27 +125,51 @@ public final class GameJob {
 
     /**
      * The minimal quantity of resources harvested with the skill
+     * Always 1, except at level 100 where it is 6
+     * The fisherman always catches one fish
      *
      * @param skill The harvest skill
      */
     public @Positive int minHarvestQuantity(JobSkill skill) {
-        return 1 + Math.max(level() - skill.minLevel(), 0) / 5;
+        if (job == Job.FISHERMAN) {
+            return 1;
+        }
+
+        return level() >= JobExperience.MAX_LEVEL ? 6 : 1;
     }
 
     /**
      * The maximal quantity of resources harvested with the skill
+     * 2 when the resource is unlocked, +1 every 5 levels, and +5 at level 100 (at least 8)
+     * The fisherman always catches one fish
      *
      * @param skill The harvest skill
      */
     public @Positive int maxHarvestQuantity(JobSkill skill) {
-        return minHarvestQuantity(skill) + 1;
+        if (job == Job.FISHERMAN) {
+            return 1;
+        }
+
+        final int level = level();
+        final int max = 2 + Math.max(level / 5 - skill.minLevel() / 5, 0) + (level >= JobExperience.MAX_LEVEL ? 5 : 0);
+
+        return level >= JobExperience.MAX_LEVEL ? Math.max(max, 8) : Math.max(max, minHarvestQuantity(skill));
     }
 
     /**
-     * The harvest duration, in milliseconds : 12 seconds, minus 0.1 second per level
+     * The job experience gained by harvesting a resource with the skill : 10 xp, plus 1 xp every 2 levels of the resource
+     *
+     * @param skill The harvest skill
+     */
+    public @Positive int harvestExperience(JobSkill skill) {
+        return 10 + Math.max(skill.minLevel(), 0) / 2;
+    }
+
+    /**
+     * The harvest duration, in milliseconds : 12 seconds at level 1, decreased of 0.1 second per level, up to 2 seconds at level 100
      */
     public @NonNegative int harvestDuration() {
-        return Math.max(12000 - level() * 100, 0);
+        return Math.max(12000 - (level() - 1) * 10000 / (JobExperience.MAX_LEVEL - 1), 2000);
     }
 
     /**

@@ -102,9 +102,11 @@ public final class UseInteractiveObject implements BlockingAction {
 
     @Override
     public Object[] arguments() {
-        return new Object[] {
-            object.cell().id() + "," + object.template().duration() + "," + object.template().animation(),
-        };
+        final int animation = skill.animation(player, object);
+        final String argument = object.cell().id() + "," + skill.duration(player, object);
+
+        // Without animation, the client plays the animation of the equipped tool
+        return new Object[] {animation == Skill.TOOL_ANIMATION ? argument : argument + "," + animation};
     }
 
     public InteractiveObject object() {

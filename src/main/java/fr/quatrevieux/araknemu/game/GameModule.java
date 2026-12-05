@@ -131,6 +131,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.action.fight.FightAc
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.fight.TaxCollectorActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.object.InteractiveObjectActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.MoveFactory;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopBeforeInteractiveObject;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopBeforeMonsterGroup;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopOnAggressiveMonsters;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopOnTrigger;
@@ -140,6 +141,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validato
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectService;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.DrawWater;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.EnterHouse;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.Harvest;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.LockChest;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.LockHouse;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageHouseSale;
@@ -345,6 +347,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.stream.Collectors;
 
 /**
  * Module for game service
@@ -730,7 +733,10 @@ public final class GameModule implements ContainerModule {
                     new ManageMountParkSale(ManageMountParkSale.BUY, container.get(MountParkService.class)),
                     new ManageMountParkSale(ManageMountParkSale.SELL, container.get(MountParkService.class)),
                     new ManageMountParkSale(ManageMountParkSale.CHANGE_PRICE, container.get(MountParkService.class)),
-                }
+                },
+                () -> container.get(JobService.class).harvestSkills().stream()
+                    .map(skill -> new Harvest(skill, container.get(JobService.class), container.get(ItemService.class), new RandomUtil()))
+                    .collect(Collectors.toList())
             )
         );
 
@@ -743,7 +749,8 @@ public final class GameModule implements ContainerModule {
                     new ValidateRestrictedDirections(),
                     new StopOnAggressiveMonsters(container.get(MonsterAggressionService.class)),
                     new StopOnTrigger(),
-                    new StopBeforeMonsterGroup()
+                    new StopBeforeMonsterGroup(),
+                    new StopBeforeInteractiveObject(container.get(InteractiveObjectService.class))
                 ),
                 new ChallengeActionsFactories(container.get(FightService.class)),
                 new FightActionsFactories(

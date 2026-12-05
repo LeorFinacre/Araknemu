@@ -32,10 +32,12 @@ import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.function.Supplier;
 
 /**
  * Service for handle interactive objects of maps
@@ -46,15 +48,28 @@ import java.util.concurrent.ScheduledExecutorService;
 public final class InteractiveObjectService implements PreloadableService, EventsSubscriber {
     private final InteractiveObjectTemplateRepository repository;
     private final ScheduledExecutorService executor;
-    private final Map<Integer, Skill> skills = new HashMap<>();
+    private final Map<Integer, Skill> skills = new ConcurrentHashMap<>();
+    private final Supplier<Collection<? extends Skill>> lazySkills;
 
     private final Map<Integer, InteractiveObjectTemplate> templates = new ConcurrentHashMap<>();
     private final Map<Integer, Map<Integer, InteractiveObject>> objectsByMap = new ConcurrentHashMap<>();
     private volatile boolean loaded = false;
+    private volatile boolean skillsLoaded = false;
 
     public InteractiveObjectService(InteractiveObjectTemplateRepository repository, ScheduledExecutorService executor, Skill[] skills) {
+        this(repository, executor, skills, Collections::emptyList);
+    }
+
+    /**
+     * @param repository The interactive object templates repository
+     * @param executor The executor used for respawn objects
+     * @param skills The supported skills
+     * @param lazySkills Skills loaded on the first call of {@link InteractiveObjectService#skill(int)}, used for skills which depend on database data (like job skills)
+     */
+    public InteractiveObjectService(InteractiveObjectTemplateRepository repository, ScheduledExecutorService executor, Skill[] skills, Supplier<Collection<? extends Skill>> lazySkills) {
         this.repository = repository;
         this.executor = executor;
+        this.lazySkills = lazySkills;
 
         for (Skill skill : skills) {
             this.skills.put(skill.id(), skill);
@@ -102,6 +117,10 @@ public final class InteractiveObjectService implements PreloadableService, Event
      * @return The skill, or null if the skill is not supported
      */
     public @Nullable Skill skill(int id) {
+        if (!skillsLoaded) {
+            loadSkills();
+        }
+
         return skills.get(id);
     }
 
@@ -143,6 +162,18 @@ public final class InteractiveObjectService implements PreloadableService, Event
         }
 
         return objects;
+    }
+
+    private synchronized void loadSkills() {
+        if (skillsLoaded) {
+            return;
+        }
+
+        for (Skill skill : lazySkills.get()) {
+            skills.putIfAbsent(skill.id(), skill);
+        }
+
+        skillsLoaded = true;
     }
 
     private synchronized void loadTemplates() {

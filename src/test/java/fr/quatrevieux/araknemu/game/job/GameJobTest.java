@@ -100,14 +100,49 @@ class GameJobTest {
     }
 
     @Test
-    void harvest() {
-        JobSkill skill = new JobSkill(10, 2, 460, 30);
+    void harvestQuantity() {
+        JobSkill ash = new JobSkill(6, 2, 303, 1);
+        JobSkill oak = new JobSkill(10, 2, 460, 30);
 
-        assertEquals(1, job(JobExperience.min(30)).minHarvestQuantity(skill));
-        assertEquals(2, job(JobExperience.min(30)).maxHarvestQuantity(skill));
-        assertEquals(3, job(JobExperience.min(40)).minHarvestQuantity(skill));
-        assertEquals(4, job(JobExperience.min(40)).maxHarvestQuantity(skill));
-        assertEquals(11900, job(0).harvestDuration());
+        assertEquals(1, job(0).minHarvestQuantity(ash));
+        assertEquals(2, job(0).maxHarvestQuantity(ash));
+        assertEquals(3, job(JobExperience.min(5)).maxHarvestQuantity(ash));
+        assertEquals(21, job(JobExperience.min(95)).maxHarvestQuantity(ash));
+        assertEquals(6, job(JobExperience.min(100)).minHarvestQuantity(ash));
+        assertEquals(27, job(JobExperience.min(100)).maxHarvestQuantity(ash));
+
+        assertEquals(1, job(JobExperience.min(30)).minHarvestQuantity(oak));
+        assertEquals(2, job(JobExperience.min(30)).maxHarvestQuantity(oak));
+        assertEquals(4, job(JobExperience.min(40)).maxHarvestQuantity(oak));
+        assertEquals(6, job(JobExperience.min(100)).minHarvestQuantity(oak));
+        assertEquals(21, job(JobExperience.min(100)).maxHarvestQuantity(oak));
+
+        JobSkill sacredBamboo = new JobSkill(158, 2, 7014, 100);
+        assertEquals(6, job(JobExperience.min(100)).minHarvestQuantity(sacredBamboo));
+        assertEquals(8, job(JobExperience.min(100)).maxHarvestQuantity(sacredBamboo));
+        assertEquals(9, job(JobExperience.min(100)).maxHarvestQuantity(new JobSkill(35, 2, 7013, 90)));
+    }
+
+    @Test
+    void harvestQuantityFisherman() {
+        GameJob job = new GameJob(Job.FISHERMAN, new PlayerJob(1, 36, JobExperience.min(100)), Arrays.asList());
+        JobSkill skill = new JobSkill(124, 36, 1782, 1);
+
+        assertEquals(1, job.minHarvestQuantity(skill));
+        assertEquals(1, job.maxHarvestQuantity(skill));
+    }
+
+    @Test
+    void harvestExperience() {
+        assertEquals(10, job(0).harvestExperience(new JobSkill(6, 2, 303, 1)));
+        assertEquals(25, job(0).harvestExperience(new JobSkill(10, 2, 460, 30)));
+        assertEquals(55, job(0).harvestExperience(new JobSkill(35, 2, 1, 90)));
+    }
+
+    @Test
+    void harvestDuration() {
+        assertEquals(12000, job(0).harvestDuration());
+        assertEquals(7051, job(JobExperience.min(50)).harvestDuration());
         assertEquals(2000, job(JobExperience.min(100)).harvestDuration());
     }
 
