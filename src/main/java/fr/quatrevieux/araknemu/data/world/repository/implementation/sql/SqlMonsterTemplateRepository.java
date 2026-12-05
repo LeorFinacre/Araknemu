@@ -73,7 +73,8 @@ final class SqlMonsterTemplateRepository implements MonsterTemplateRepository {
                     "  `LIFE_POINTS` VARCHAR(200)," +
                     "  `INITIATIVES` VARCHAR(200)," +
                     "  `SPELLS` TEXT," +
-                    "  `AGGRESSION_DISTANCE` INTEGER NOT NULL DEFAULT 0" +
+                    "  `AGGRESSION_DISTANCE` INTEGER NOT NULL DEFAULT 0," +
+                    "  `MONSTER_RACE` INTEGER NOT NULL DEFAULT 0" +
                 ")"
             );
         } catch (SQLException e) {
@@ -139,7 +140,8 @@ final class SqlMonsterTemplateRepository implements MonsterTemplateRepository {
                 record.unserialize("COLORS", colorsTransformer),
                 record.getString("AI"),
                 parseGrades(characteristics, lifePoints, initiatives, spells),
-                record.getNonNegativeInt("AGGRESSION_DISTANCE")
+                record.getNonNegativeInt("AGGRESSION_DISTANCE"),
+                record.getInt("MONSTER_RACE")
             );
         }
 

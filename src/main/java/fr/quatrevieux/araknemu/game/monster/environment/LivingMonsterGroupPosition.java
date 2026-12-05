@@ -174,7 +174,7 @@ public final class LivingMonsterGroupPosition {
                 .monsterGroup(group)
         );
 
-        fight.dispatcher().add(new RestoreMonsterGroupOnDefeat(this, group));
+        fight.dispatcher().register(new MonsterGroupFightEnded(this, group));
 
         return fight;
     }
@@ -198,6 +198,16 @@ public final class LivingMonsterGroupPosition {
         this.map.add(group);
 
         return true;
+    }
+
+    /**
+     * Release the monsters of a group which has left the world without being captured
+     * Its archmonsters become available again
+     *
+     * @param group The group to release
+     */
+    public void release(MonsterGroup group) {
+        factory.release(group);
     }
 
     @RequiresNonNull("map")

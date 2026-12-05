@@ -32,4 +32,14 @@ public interface MonsterListGenerator {
      * Generates the monsters list
      */
     public List<Monster> generate(MonsterGroupData data);
+
+    /**
+     * Release the monsters of a group which has left the world without being captured (i.e. killed)
+     * This method is used to make the archmonsters available again
+     *
+     * @param monsters The monsters of the group
+     */
+    public default void release(List<Monster> monsters) {
+        // Do nothing by default
+    }
 }

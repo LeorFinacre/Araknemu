@@ -308,6 +308,7 @@ import fr.quatrevieux.araknemu.game.item.factory.UsableFactory;
 import fr.quatrevieux.araknemu.game.item.factory.WeaponFactory;
 import fr.quatrevieux.araknemu.game.item.factory.WearableFactory;
 import fr.quatrevieux.araknemu.game.monster.MonsterService;
+import fr.quatrevieux.araknemu.game.monster.archmonster.ArchmonsterService;
 import fr.quatrevieux.araknemu.game.monster.aggression.MonsterAggressionService;
 import fr.quatrevieux.araknemu.game.monster.environment.MonsterEnvironmentService;
 import fr.quatrevieux.araknemu.game.monster.group.MonsterGroupFactory;
@@ -1185,10 +1186,19 @@ public final class GameModule implements ContainerModule {
         configurator.persist(CriticalityStrategy.class, container -> new BaseCriticalityStrategy());
 
         configurator.persist(
+            ArchmonsterService.class,
+            container -> new ArchmonsterService(
+                container.get(GameConfiguration.class).activity().archmonsterChance(),
+                container.get(GameConfiguration.class).activity().archmonsterMinRespawnDelay(),
+                container.get(GameConfiguration.class).activity().archmonsterMaxRespawnDelay()
+            )
+        );
+
+        configurator.persist(
             MonsterGroupFactory.class,
             container -> new MonsterGroupFactory(
                 new MonsterListGeneratorSwitch(
-                    new RandomMonsterListGenerator(container.get(MonsterService.class)),
+                    new RandomMonsterListGenerator(container.get(MonsterService.class), container.get(ArchmonsterService.class)),
                     new FixedMonsterListGenerator(container.get(MonsterService.class))
                 ),
                 container.get(GameConfiguration.class).activity().monsterBonusPerHour(),

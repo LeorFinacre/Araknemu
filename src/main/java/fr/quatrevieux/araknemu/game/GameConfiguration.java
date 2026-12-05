@@ -428,6 +428,31 @@ public final class GameConfiguration {
         public @NonNegative int monsterMaxBonus() {
             return pool.nonNegativeInteger("activity.monsters.maxBonus", 200);
         }
+
+        /**
+         * The chance, in percent, that an available archmonster replaces a monster when a group which can contain it is generated
+         * Only one archmonster of each species can be alive on the server
+         * By default 10%
+         */
+        public @IntRange(from = 0, to = 100) int archmonsterChance() {
+            return pool.percent("activity.monsters.archmonsterChance", 10);
+        }
+
+        /**
+         * The minimum delay before an archmonster can respawn after its capture
+         * By default 6 hours
+         */
+        public Duration archmonsterMinRespawnDelay() {
+            return pool.duration("activity.monsters.archmonsterMinRespawnDelay", Duration.ofHours(6));
+        }
+
+        /**
+         * The maximum delay before an archmonster can respawn after its capture
+         * By default 18 hours
+         */
+        public Duration archmonsterMaxRespawnDelay() {
+            return pool.duration("activity.monsters.archmonsterMaxRespawnDelay", Duration.ofHours(18));
+        }
     }
 
     public final class EconomyConfiguration {

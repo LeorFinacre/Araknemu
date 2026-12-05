@@ -23,14 +23,21 @@ import fr.arakne.utils.value.Interval;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupData;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
+import fr.quatrevieux.araknemu.game.monster.Monster;
 import fr.quatrevieux.araknemu.game.monster.MonsterService;
+import fr.quatrevieux.araknemu.game.monster.archmonster.ArchmonsterService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RandomMonsterListGeneratorTest  extends GameBaseCase {
     private RandomMonsterListGenerator generator;
@@ -47,6 +54,41 @@ class RandomMonsterListGeneratorTest  extends GameBaseCase {
         ;
 
         generator = new RandomMonsterListGenerator(container.get(MonsterService.class));
+    }
+
+    @Test
+    void archmonsterShouldNotBeDrawnWithoutChance() throws Exception {
+        dataSet.pushArchmonster();
+        generator = new RandomMonsterListGenerator(container.get(MonsterService.class), new ArchmonsterService(0, Duration.ZERO, Duration.ZERO));
+
+        for (int i = 0; i < 100; ++i) {
+            assertTrue(generator.generate(withArchmonster()).stream().noneMatch(Monster::archmonster));
+        }
+    }
+
+    @Test
+    void archmonsterShouldBeUniqueAndReleased() throws Exception {
+        dataSet.pushArchmonster();
+        ArchmonsterService archmonsters = new ArchmonsterService(100, Duration.ZERO, Duration.ZERO);
+        generator = new RandomMonsterListGenerator(container.get(MonsterService.class), archmonsters);
+
+        List<Monster> monsters = generator.generate(withArchmonster());
+
+        assertEquals(1, monsters.stream().filter(Monster::archmonster).count());
+        assertFalse(archmonsters.available(2343));
+
+        for (int i = 0; i < 50; ++i) {
+            assertTrue(generator.generate(withArchmonster()).stream().noneMatch(Monster::archmonster));
+        }
+
+        generator.release(monsters);
+
+        assertTrue(archmonsters.available(2343));
+        assertEquals(1, generator.generate(withArchmonster()).stream().filter(Monster::archmonster).count());
+    }
+
+    private MonsterGroupData withArchmonster() {
+        return new MonsterGroupData(1, Duration.ZERO, 8, 1, Arrays.asList(new MonsterGroupData.Monster(31, new Interval(1, 100), 1), new MonsterGroupData.Monster(2343, new Interval(1, 100), 1)), "", new Position(0, 0), false);
     }
 
     @Test

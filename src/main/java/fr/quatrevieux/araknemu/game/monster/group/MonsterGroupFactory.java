@@ -72,4 +72,14 @@ public final class MonsterGroupFactory {
             maxBonus
         );
     }
+
+    /**
+     * Release the monsters of a group which has left the world without being captured (i.e. killed or fight cancelled)
+     * This method is used to make the archmonsters of the group available again
+     *
+     * @param group The group to release
+     */
+    public void release(MonsterGroup group) {
+        generator.release(group.monsters());
+    }
 }

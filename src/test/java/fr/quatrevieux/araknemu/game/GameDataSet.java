@@ -1129,6 +1129,20 @@ public class GameDataSet extends TestingDataSet {
         return this;
     }
 
+    /**
+     * Push an archmonster template (race 78) : Pioufe la Maquillée (id 2343)
+     */
+    public GameDataSet pushArchmonster() throws SQLException, ContainerException {
+        pushMonsterTemplates();
+
+        connection.query(
+            "INSERT OR IGNORE INTO `MONSTER_TEMPLATE` (`MONSTER_ID`, `MONSTER_NAME`, `GFXID`, `COLORS`, `AI`, `CHARACTERISTICS`, `LIFE_POINTS`, `INITIATIVES`, `SPELLS`, `MONSTER_RACE`) VALUES " +
+                "(2343, 'Pioufe la Maquillée', 1212, '-1,-1,-1', 'AGGRESSIVE', '2@v:1;13:5;1f:5;17:-9;1b:-9;s:5;t:3;a:2g;f:2g;d:2g;8:4;9:2;|3@v:2;13:6;1f:6;17:-8;1b:-8;s:6;t:4;a:2l;f:2l;d:2l;8:4;9:2;', '10|15', '20|25', '213@1|213@2', 78)"
+        );
+
+        return this;
+    }
+
     public GameDataSet pushMonsterTemplateInvocations() throws SQLException, ContainerException {
         if (repository(MonsterTemplate.class).has(new MonsterTemplate(115, null, 0, null, null, null, 0))) {
             return this;
