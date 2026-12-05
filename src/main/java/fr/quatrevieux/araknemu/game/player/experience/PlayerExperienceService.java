@@ -30,6 +30,7 @@ import fr.quatrevieux.araknemu.game.PreloadableService;
 import fr.quatrevieux.araknemu.game.listener.player.RebuildLifePointsOnLevelUp;
 import fr.quatrevieux.araknemu.game.listener.player.SendLevelUp;
 import fr.quatrevieux.araknemu.game.listener.player.SendPlayerXp;
+import fr.quatrevieux.araknemu.game.listener.player.exploration.RefreshSpriteOnAuraChanged;
 import fr.quatrevieux.araknemu.game.player.event.PlayerLoaded;
 import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.index.qual.Positive;
@@ -74,6 +75,7 @@ public final class PlayerExperienceService implements PreloadableService, Events
                 public void on(PlayerLoaded event) {
                     event.player().dispatcher().add(new RebuildLifePointsOnLevelUp(event.player())); // Issue #55 : Before send stats
                     event.player().dispatcher().add(new SendLevelUp(event.player()));
+                    event.player().dispatcher().add(new RefreshSpriteOnAuraChanged(event.player()));
                     event.player().dispatcher().add(new SendPlayerXp(event.player()));
                 }
 
