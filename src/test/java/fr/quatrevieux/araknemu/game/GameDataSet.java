@@ -37,9 +37,11 @@ import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.data.world.entity.SpellTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.character.PlayerExperience;
 import fr.quatrevieux.araknemu.data.world.entity.character.PlayerRace;
+import fr.quatrevieux.araknemu.data.world.entity.environment.House;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTrigger;
+import fr.quatrevieux.araknemu.data.world.entity.environment.MountPark;
 import fr.quatrevieux.araknemu.data.world.entity.environment.Waypoint;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.Area;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.SubArea;
@@ -255,6 +257,77 @@ public class GameDataSet extends TestingDataSet {
         pushWaypoint(new Waypoint(10540, 123, Waypoint.Type.ZAAP));
         pushWaypoint(new Waypoint(10340, 123, Waypoint.Type.ZAAPI));
         pushWaypoint(new Waypoint(10342, 200, Waypoint.Type.ZAAPI));
+
+        return this;
+    }
+
+    public House pushHouse(House house) throws ContainerException, SQLException {
+        use(House.class);
+
+        final StringBuilder doors = new StringBuilder();
+
+        for (Position door : house.doors()) {
+            if (doors.length() > 0) {
+                doors.append(';');
+            }
+
+            doors.append(door.map()).append(',').append(door.cell());
+        }
+
+        connection.prepare(
+            "INSERT INTO HOUSE (HOUSE_ID, DOORS, ENTRANCE_MAP_ID, ENTRANCE_CELL_ID, PRICE) VALUES (?, ?, ?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, house.id());
+                stmt.setString(2, doors.toString());
+                stmt.setInt(3, house.entrance().map());
+                stmt.setInt(4, house.entrance().cell());
+                stmt.setLong(5, house.price());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return house;
+    }
+
+    /**
+     * Push houses :
+     * - 66 with a door on map 10300 cell 194, entrance on map 10340 cell 200, at 1000 kamas
+     * - 67 with doors on maps 10300 cell 225 and 10540 cell 100, entrance on map 10342 cell 200, at 2000 kamas
+     * - 68 with a door on map 10540 cell 150, entrance on map 10340 cell 250, at 3000 kamas
+     */
+    public GameDataSet pushHouses() throws ContainerException, SQLException {
+        pushHouse(new House(66, new Position[] {new Position(10300, 194)}, new Position(10340, 200), 1000));
+        pushHouse(new House(67, new Position[] {new Position(10300, 225), new Position(10540, 100)}, new Position(10342, 200), 2000));
+        pushHouse(new House(68, new Position[] {new Position(10540, 150)}, new Position(10340, 250), 3000));
+
+        return this;
+    }
+
+    public MountPark pushMountPark(MountPark park) throws ContainerException, SQLException {
+        use(MountPark.class);
+
+        connection.prepare(
+            "INSERT INTO MOUNT_PARK (MAP_ID, MOUNT_CAPACITY, ITEM_CAPACITY, PRICE) VALUES (?, ?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, park.mapId());
+                stmt.setInt(2, park.mountCapacity());
+                stmt.setInt(3, park.itemCapacity());
+                stmt.setLong(4, park.price());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return park;
+    }
+
+    /**
+     * Push mount parks : a private park on map 10300 at 5000 kamas, and a public park on map 10540
+     */
+    public GameDataSet pushMountParks() throws ContainerException, SQLException {
+        pushMountPark(new MountPark(10300, 5, 10, 5000));
+        pushMountPark(new MountPark(10540, 500, 10, 0));
 
         return this;
     }

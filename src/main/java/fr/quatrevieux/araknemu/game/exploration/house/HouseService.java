@@ -1,0 +1,404 @@
+/*
+ * This file is part of Araknemu.
+ *
+ * Araknemu is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Araknemu is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with Araknemu.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * Copyright (c) 2017-2026 Leor Finacre
+ */
+
+package fr.quatrevieux.araknemu.game.exploration.house;
+
+import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
+import fr.quatrevieux.araknemu.core.event.EventsSubscriber;
+import fr.quatrevieux.araknemu.core.event.Listener;
+import fr.quatrevieux.araknemu.data.living.entity.account.HouseOwner;
+import fr.quatrevieux.araknemu.data.living.repository.account.HouseOwnerRepository;
+import fr.quatrevieux.araknemu.data.value.Position;
+import fr.quatrevieux.araknemu.data.world.entity.environment.House;
+import fr.quatrevieux.araknemu.data.world.repository.environment.HouseRepository;
+import fr.quatrevieux.araknemu.game.GameConfiguration;
+import fr.quatrevieux.araknemu.game.PreloadableService;
+import fr.quatrevieux.araknemu.game.account.AccountService;
+import fr.quatrevieux.araknemu.game.account.GameAccount;
+import fr.quatrevieux.araknemu.game.account.bank.Bank;
+import fr.quatrevieux.araknemu.game.account.bank.BankService;
+import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.TeleportationTarget;
+import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
+import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
+import fr.quatrevieux.araknemu.game.listener.player.house.SendOwnedHouse;
+import fr.quatrevieux.araknemu.game.player.GamePlayer;
+import fr.quatrevieux.araknemu.game.player.event.PlayerLoaded;
+import fr.quatrevieux.araknemu.network.game.out.house.HouseList;
+import fr.quatrevieux.araknemu.network.game.out.house.HouseLockState;
+import fr.quatrevieux.araknemu.network.game.out.house.HouseProperties;
+import org.apache.logging.log4j.Logger;
+import org.checkerframework.checker.index.qual.NonNegative;
+import org.checkerframework.checker.nullness.qual.Nullable;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Handle houses : ownership, purchase, sale and lock
+ */
+public final class HouseService implements PreloadableService, EventsSubscriber {
+    /**
+     * Maximum number of houses owned by an account
+     */
+    public static final int MAX_HOUSES_PER_ACCOUNT = 1;
+
+    /**
+     * Number of characters of the house lock code
+     */
+    public static final int LOCK_CODE_LENGTH = 8;
+
+    /**
+     * Code sent by the client when the player chooses to not use a code
+     */
+    public static final String NO_CODE = "-";
+
+    /**
+     * Pseudo displayed when the account of the owner cannot be found
+     * The client displays "abandoned house" for this pseudo
+     */
+    public static final String UNKNOWN_OWNER = "?";
+
+    private final HouseRepository repository;
+    private final HouseOwnerRepository ownerRepository;
+    private final AccountService accountService;
+    private final BankService bankService;
+    private final ExplorationMapService mapService;
+    private final GameConfiguration configuration;
+
+    private final Map<Integer, GameHouse> houses = new ConcurrentHashMap<>();
+    private final Map<Position, GameHouse> housesByDoor = new ConcurrentHashMap<>();
+    private final Map<Integer, List<GameHouse>> housesByMap = new ConcurrentHashMap<>();
+
+    public HouseService(HouseRepository repository, HouseOwnerRepository ownerRepository, AccountService accountService, BankService bankService, ExplorationMapService mapService, GameConfiguration configuration) {
+        this.repository = repository;
+        this.ownerRepository = ownerRepository;
+        this.accountService = accountService;
+        this.bankService = bankService;
+        this.mapService = mapService;
+        this.configuration = configuration;
+    }
+
+    @Override
+    public void init(Logger logger) {
+        logger.info("Loading houses...");
+
+        houses.clear();
+        housesByDoor.clear();
+        housesByMap.clear();
+
+        final Map<Integer, HouseOwner> owners = new HashMap<>();
+
+        for (HouseOwner owner : ownerRepository.byServer(configuration.id())) {
+            owners.put(owner.houseId(), owner);
+        }
+
+        final Map<Integer, GameAccount> accounts = accountService.getByIds(
+            owners.values().stream().mapToInt(HouseOwner::accountId).distinct().toArray()
+        );
+
+        for (House entity : repository.all()) {
+            final HouseOwner owner = owners.get(entity.id());
+            final GameHouse house = new GameHouse(entity, owner, owner == null ? "" : pseudo(accounts.get(owner.accountId())));
+
+            houses.put(house.id(), house);
+
+            for (Position door : house.doors()) {
+                housesByDoor.put(door, house);
+
+                final List<GameHouse> mapHouses = housesByMap.computeIfAbsent(door.map(), id -> new ArrayList<>());
+
+                if (!mapHouses.contains(house)) {
+                    mapHouses.add(house);
+                }
+            }
+        }
+
+        logger.info("{} houses loaded ({} owned)", houses.size(), owners.size());
+    }
+
+    @Override
+    public String name() {
+        return "house";
+    }
+
+    @Override
+    public Listener[] listeners() {
+        return new Listener[] {
+            new Listener<PlayerLoaded>() {
+                @Override
+                public void on(PlayerLoaded event) {
+                    event.player().dispatcher().add(new SendOwnedHouse(event.player(), HouseService.this));
+                }
+
+                @Override
+                public Class<PlayerLoaded> event() {
+                    return PlayerLoaded.class;
+                }
+            },
+        };
+    }
+
+    /**
+     * Get a house by its id
+     *
+     * @return The house, or null if not found
+     */
+    public @Nullable GameHouse get(int id) {
+        return houses.get(id);
+    }
+
+    /**
+     * Get the house of the door at the given position
+     *
+     * @param mapId The map of the door
+     * @param cellId The cell of the door
+     *
+     * @return The house, or null if there is no house door at this position
+     */
+    public @Nullable GameHouse byDoor(@NonNegative int mapId, @NonNegative int cellId) {
+        return housesByDoor.get(new Position(mapId, cellId));
+    }
+
+    /**
+     * Get all houses which have a door on the given map
+     */
+    public Collection<GameHouse> byMap(int mapId) {
+        return Collections.unmodifiableCollection(housesByMap.getOrDefault(mapId, Collections.emptyList()));
+    }
+
+    /**
+     * Get the house owned by the given account
+     *
+     * @return The house, or null if the account has no house
+     */
+    public @Nullable GameHouse byAccount(int accountId) {
+        for (GameHouse house : houses.values()) {
+            if (house.ownedBy(accountId)) {
+                return house;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Buy a house
+     *
+     * The kamas are removed from the buyer, and credited on the bank of the previous owner (if any).
+     * The house state is sent to players on the maps of its doors.
+     *
+     * @param house The house to buy
+     * @param buyer The buyer
+     * @param price The price accepted by the buyer
+     *
+     * @return The purchase result. The house is bought only on {@link PurchaseResult#SUCCESS}
+     */
+    public synchronized PurchaseResult buy(GameHouse house, GamePlayer buyer, long price) {
+        final GameAccount account = buyer.account();
+
+        if (byAccount(account.id()) != null) {
+            return PurchaseResult.HOUSE_LIMIT_REACHED;
+        }
+
+        final long currentPrice = house.price();
+
+        if (currentPrice <= 0 || currentPrice != price) {
+            return PurchaseResult.WRONG_PRICE;
+        }
+
+        if (buyer.inventory().kamas() < currentPrice) {
+            return PurchaseResult.NOT_ENOUGH_KAMAS;
+        }
+
+        final HouseOwner previous = house.owner();
+        final HouseOwner owner = new HouseOwner(house.id(), configuration.id(), account.id(), 0, "");
+
+        buyer.inventory().removeKamas(currentPrice);
+        ownerRepository.add(owner);
+        house.setOwner(owner, account.pseudo());
+
+        if (previous != null) {
+            paySeller(house, previous.accountId(), currentPrice);
+        }
+
+        buyer.send(HouseList.owned(house));
+        refresh(house);
+
+        return PurchaseResult.SUCCESS;
+    }
+
+    /**
+     * Put the house on sale, or remove it from sale
+     *
+     * @param house The house
+     * @param seller The player who sells the house. Must be the owner.
+     * @param price The sale price. 0 to remove the house from sale.
+     *
+     * @return true on success, or false if the player is not the owner
+     */
+    public synchronized boolean sell(GameHouse house, GamePlayer seller, @NonNegative long price) {
+        final HouseOwner owner = house.owner();
+
+        if (owner == null || owner.accountId() != seller.account().id()) {
+            return false;
+        }
+
+        owner.setSalePrice(price);
+        ownerRepository.add(owner);
+
+        seller.send(HouseList.owned(house));
+        refresh(house);
+
+        return true;
+    }
+
+    /**
+     * Lock the house with a code, or remove the lock
+     *
+     * @param house The house
+     * @param player The player who locks the house. Must be the owner.
+     * @param code The new code. Use {@link HouseService#NO_CODE} to remove the lock.
+     *
+     * @return true on success, or false if the player is not the owner, or if the code is invalid
+     */
+    public synchronized boolean lock(GameHouse house, GamePlayer player, String code) {
+        final HouseOwner owner = house.owner();
+
+        if (owner == null || owner.accountId() != player.account().id() || code.isEmpty() || code.length() > LOCK_CODE_LENGTH) {
+            return false;
+        }
+
+        owner.setLockCode(NO_CODE.equals(code) ? "" : code);
+        ownerRepository.add(owner);
+
+        player.send(HouseList.owned(house));
+        refresh(house);
+
+        return true;
+    }
+
+    /**
+     * Teleport the player inside the house
+     *
+     * @return false if the entrance map cannot be loaded
+     */
+    public boolean enter(ExplorationPlayer player, GameHouse house) {
+        final Position entrance = house.entrance();
+        final ExplorationMap map;
+
+        try {
+            map = mapService.load(entrance.map());
+        } catch (EntityNotFoundException e) {
+            return false;
+        }
+
+        new TeleportationTarget(map, entrance.cell()).apply(player);
+
+        return true;
+    }
+
+    /**
+     * Get the packets to send to a player who joins the given map
+     */
+    public Collection<Object> packets(int mapId) {
+        final Collection<Object> packets = new ArrayList<>();
+
+        for (GameHouse house : byMap(mapId)) {
+            packets.add(new HouseProperties(house));
+            packets.add(new HouseLockState(house));
+        }
+
+        return packets;
+    }
+
+    /**
+     * Send the house state to players on the maps of its doors
+     */
+    private void refresh(GameHouse house) {
+        final Set<Integer> maps = new LinkedHashSet<>();
+
+        for (Position door : house.doors()) {
+            if (!maps.add(door.map())) {
+                continue;
+            }
+
+            final ExplorationMap map;
+
+            try {
+                map = mapService.load(door.map());
+            } catch (EntityNotFoundException e) {
+                continue;
+            }
+
+            map.send(new HouseProperties(house));
+            map.send(new HouseLockState(house));
+        }
+    }
+
+    /**
+     * Credit the price on the bank of the previous owner, and notify him if he is online
+     */
+    private void paySeller(GameHouse house, int accountId, @NonNegative long price) {
+        final GameAccount seller = accountService.getByIds(new int[] {accountId}).get(accountId);
+
+        if (seller == null) {
+            return;
+        }
+
+        if (price > 0) {
+            final Bank bank = bankService.load(seller);
+
+            bank.addKamas(price);
+            bank.save();
+        }
+
+        seller.session().ifPresent(session -> session.send(HouseList.removed(house)));
+    }
+
+    private static String pseudo(@Nullable GameAccount account) {
+        return account != null ? account.pseudo() : UNKNOWN_OWNER;
+    }
+
+    /**
+     * Result of a house purchase
+     */
+    public static enum PurchaseResult {
+        SUCCESS,
+        /**
+         * The buyer already owns the maximum number of houses
+         */
+        HOUSE_LIMIT_REACHED,
+        /**
+         * The house is not for sale, or its price has changed
+         */
+        WRONG_PRICE,
+        /**
+         * The buyer has not enough kamas
+         */
+        NOT_ENOUGH_KAMAS,
+    }
+}

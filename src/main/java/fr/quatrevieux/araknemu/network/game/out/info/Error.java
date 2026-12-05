@@ -254,6 +254,20 @@ public final class Error extends AbstractInformationMessage {
         return forCode(58);
     }
 
+    /**
+     * Not enough kamas to perform the action
+     */
+    public static Error notEnoughKamas() {
+        return forCode(82);
+    }
+
+    /**
+     * The player must be a guild member to perform this action
+     */
+    public static Error notInGuild() {
+        return forCode(135);
+    }
+
     private static Error forCode(int code) {
         return simpleErrorsByCode.computeIfAbsent(code, Error::new);
     }

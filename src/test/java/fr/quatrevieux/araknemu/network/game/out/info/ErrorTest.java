@@ -27,6 +27,12 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 class ErrorTest {
     @Test
+    void notEnoughKamasAndNotInGuild() {
+        assertEquals("Im182;", Error.notEnoughKamas().toString());
+        assertEquals("Im1135;", Error.notInGuild().toString());
+    }
+
+    @Test
     void emoteAlreadyKnown() {
         assertEquals("Im158;", Error.emoteAlreadyKnown().toString());
     }

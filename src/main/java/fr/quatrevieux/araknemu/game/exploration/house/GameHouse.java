@@ -1,0 +1,136 @@
+/*
+ * This file is part of Araknemu.
+ *
+ * Araknemu is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Araknemu is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with Araknemu.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * Copyright (c) 2017-2026 Leor Finacre
+ */
+
+package fr.quatrevieux.araknemu.game.exploration.house;
+
+import fr.quatrevieux.araknemu.data.living.entity.account.HouseOwner;
+import fr.quatrevieux.araknemu.data.value.Position;
+import fr.quatrevieux.araknemu.data.world.entity.environment.House;
+import org.checkerframework.checker.index.qual.NonNegative;
+import org.checkerframework.checker.nullness.qual.Nullable;
+
+/**
+ * A house, with its current owner
+ */
+public final class GameHouse {
+    private final House entity;
+    private @Nullable HouseOwner owner;
+    private String ownerPseudo;
+
+    public GameHouse(House entity, @Nullable HouseOwner owner, String ownerPseudo) {
+        this.entity = entity;
+        this.owner = owner;
+        this.ownerPseudo = ownerPseudo;
+    }
+
+    /**
+     * The house id, as defined in the client lang file
+     */
+    public @NonNegative int id() {
+        return entity.id();
+    }
+
+    /**
+     * The doors of the house
+     */
+    public Position[] doors() {
+        return entity.doors();
+    }
+
+    /**
+     * The position where the player is teleported when entering the house
+     */
+    public Position entrance() {
+        return entity.entrance();
+    }
+
+    /**
+     * Check if the house has an owner
+     */
+    public boolean owned() {
+        return owner != null;
+    }
+
+    /**
+     * Check if the house is owned by the given account
+     *
+     * @param accountId The account id
+     */
+    public boolean ownedBy(int accountId) {
+        return owner != null && owner.accountId() == accountId;
+    }
+
+    /**
+     * The owner of the house, or null if the house has no owner
+     */
+    public @Nullable HouseOwner owner() {
+        return owner;
+    }
+
+    /**
+     * The pseudo of the owner account
+     * An empty string is returned if the house has no owner
+     */
+    public String ownerPseudo() {
+        return ownerPseudo;
+    }
+
+    /**
+     * Check if the house can be bought
+     * A house without owner is always for sale, at its base price
+     */
+    public boolean forSale() {
+        return price() > 0;
+    }
+
+    /**
+     * The current price of the house
+     * Returns 0 if the house is owned and not for sale
+     */
+    public @NonNegative long price() {
+        return owner != null ? owner.salePrice() : entity.price();
+    }
+
+    /**
+     * Check if the house is locked by a code
+     */
+    public boolean locked() {
+        return owner != null && !owner.lockCode().isEmpty();
+    }
+
+    /**
+     * Check if the given code unlock the house
+     *
+     * @param code The code entered by the player
+     */
+    public boolean checkCode(String code) {
+        return owner != null && owner.lockCode().equals(code);
+    }
+
+    /**
+     * Change the owner of the house
+     *
+     * @param owner The new owner, or null to remove the owner
+     * @param ownerPseudo The pseudo of the owner account
+     */
+    void setOwner(@Nullable HouseOwner owner, String ownerPseudo) {
+        this.owner = owner;
+        this.ownerPseudo = ownerPseudo;
+    }
+}

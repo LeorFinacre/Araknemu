@@ -30,9 +30,11 @@ import fr.quatrevieux.araknemu.data.transformer.SpellTargetsTransformer;
 import fr.quatrevieux.araknemu.data.world.repository.SpellTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerExperienceRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerRaceRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.HouseRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.InteractiveObjectTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTriggerRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.MountParkRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.WaypointRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.AreaRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.SubAreaRepository;
@@ -121,6 +123,16 @@ public final class SqlWorldRepositoriesModule implements ContainerModule {
         configurator.persist(
             WaypointRepository.class,
             container -> new SqlWaypointRepository(executor)
+        );
+
+        configurator.persist(
+            HouseRepository.class,
+            container -> new SqlHouseRepository(executor)
+        );
+
+        configurator.persist(
+            MountParkRepository.class,
+            container -> new SqlMountParkRepository(executor)
         );
 
         configurator.persist(
