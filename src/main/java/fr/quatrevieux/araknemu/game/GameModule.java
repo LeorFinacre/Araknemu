@@ -232,6 +232,7 @@ import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.AddExperienc
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.AddGuildExperience;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.AddItems;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.AddKamas;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.LoseEnergy;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.ReturnToSavePosition;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.SetDead;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.SynchronizeLife;
@@ -315,6 +316,7 @@ import fr.quatrevieux.araknemu.game.monster.group.generator.RandomMonsterListGen
 import fr.quatrevieux.araknemu.game.monster.reward.MonsterRewardService;
 import fr.quatrevieux.araknemu.game.player.PlayerService;
 import fr.quatrevieux.araknemu.game.player.emote.EmoteService;
+import fr.quatrevieux.araknemu.game.player.energy.EnergyService;
 import fr.quatrevieux.araknemu.game.player.experience.PlayerExperienceService;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryService;
 import fr.quatrevieux.araknemu.game.player.race.PlayerRaceService;
@@ -420,6 +422,7 @@ public final class GameModule implements ContainerModule {
                     container.get(TaxCollectorService.class),
                     container.get(HouseService.class),
                     container.get(ChestService.class),
+                    container.get(EnergyService.class),
                     container.get(MountParkService.class),
                     container.get(PartyService.class),
                     container.get(GroundItemService.class),
@@ -519,6 +522,16 @@ public final class GameModule implements ContainerModule {
                 container.get(BankService.class),
                 container.get(ExplorationMapService.class),
                 container.get(GameConfiguration.class)
+            )
+        );
+
+        configurator.persist(
+            EnergyService.class,
+            container -> new EnergyService(
+                container.get(GameConfiguration.class).energy(),
+                container.get(ExplorationMapService.class),
+                container.get(HouseService.class),
+                container.get(ChestService.class)
             )
         );
 
@@ -1137,7 +1150,8 @@ public final class GameModule implements ContainerModule {
         configurator.persist(EffectToWeaponMapping.class, container -> new EffectToWeaponMapping());
         configurator.persist(EffectToCharacteristicMapping.class, container -> new EffectToCharacteristicMapping());
         configurator.persist(EffectToUseMapping.class, container -> new EffectToUseMapping(
-            container.get(SpellService.class)
+            container.get(SpellService.class),
+            () -> container.get(EnergyService.class)
         ));
 
         configurator.persist(
@@ -1184,7 +1198,7 @@ public final class GameModule implements ContainerModule {
                     // Issue #192 (https://github.com/Arakne/Araknemu/issues/192) : Perform SynchronizeLife before AddExperience
                     // to ensure that level up (which trigger restore life) is performed after life synchronisation
                     Arrays.asList(new SynchronizeLife(), new AddExperience(), new AddGuildExperience(), new AddKamas(), new AddItems(container.get(ItemService.class), container.get(Logger.class))),
-                    Arrays.asList(new SetDead(), new ReturnToSavePosition()),
+                    Arrays.asList(new SetDead(), new LoseEnergy(() -> container.get(EnergyService.class), LoseEnergy.PVM, container.get(GameConfiguration.class).energy().lossRate()), new ReturnToSavePosition()),
                     Arrays.asList(
                         new PvmXpProvider(container.get(GameConfiguration.class).fight().xpRate()),
                         new PvmGuildXpProvider(),
@@ -1211,7 +1225,7 @@ public final class GameModule implements ContainerModule {
             container -> new TaxCollectorType(
                 new TaxCollectorRewardsGenerator(
                     Arrays.asList(new SynchronizeLife(), new AddKamas(), new AddGuildExperience()),
-                    Arrays.asList(new SetDead(), new ReturnToSavePosition()),
+                    Arrays.asList(new SetDead(), new LoseEnergy(() -> container.get(EnergyService.class), LoseEnergy.TAX_COLLECTOR, container.get(GameConfiguration.class).energy().lossRate()), new ReturnToSavePosition()),
                     Collections.singletonList(new SynchronizeLife()),
                     Collections.singletonList(new SynchronizeLife()),
                     container.get(Logger.class)

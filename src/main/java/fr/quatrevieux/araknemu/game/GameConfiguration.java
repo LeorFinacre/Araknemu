@@ -32,6 +32,8 @@ import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.ZoneId;
 import java.util.Arrays;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Configuration class for game server
@@ -211,6 +213,13 @@ public final class GameConfiguration {
      */
     public FightConfiguration fight() {
         return new FightConfiguration();
+    }
+
+    /**
+     * Get the configuration for the energy of the players
+     */
+    public EnergyConfiguration energy() {
+        return new EnergyConfiguration();
     }
 
     public final class PlayerConfiguration {
@@ -650,6 +659,93 @@ public final class GameConfiguration {
          */
         public boolean scriptsHotReload() {
             return pool.bool("fight.ai.scripts.hot-reload", false);
+        }
+    }
+
+    public final class EnergyConfiguration {
+        /**
+         * Multiplier of the energy lost when a fight is lost
+         * Set to 0 to disable the energy loss
+         * By default 1
+         */
+        public double lossRate() {
+            return Math.max(pool.decimal("player.energy.lossRate", 1), 0);
+        }
+
+        /**
+         * Under this value, the player is warned that his energy is low
+         * By default 1500
+         */
+        public @NonNegative int lowThreshold() {
+            return pool.nonNegativeInteger("player.energy.lowThreshold", 1500);
+        }
+
+        /**
+         * Energy points recovered for each hour spent offline
+         * Set to 0 to disable the offline recovery
+         * By default 60 (i.e. 1 point per minute)
+         */
+        public @NonNegative int offlineRecovery() {
+            return pool.nonNegativeInteger("player.energy.offlineRecovery", 60);
+        }
+
+        /**
+         * Multiplier of the offline recovery when the player is disconnected in a rest place:
+         * a tavern (see restMaps), a class temple (see restSubAreas), or his house
+         * By default 10
+         */
+        public @Positive int restRecoveryMultiplier() {
+            return pool.positiveInteger("player.energy.restRecoveryMultiplier", 10);
+        }
+
+        /**
+         * Maps considered as rest places (the taverns)
+         * The values are map ids separated by a comma ","
+         */
+        public Set<Integer> restMaps() {
+            return integers("player.energy.restMaps", "1907,5867,6021,6044,6064,10354");
+        }
+
+        /**
+         * Sub areas considered as rest places (the class temples)
+         * The values are sub area ids separated by a comma ","
+         */
+        public Set<Integer> restSubAreas() {
+            return integers("player.energy.restSubAreas", "13,14,15,16,17,18,19,20,21,26,41");
+        }
+
+        /**
+         * Maps of the phoenix statues, which resurrect the ghosts
+         * The values are map ids separated by a comma ","
+         */
+        public Set<Integer> phoenixMaps() {
+            return integers("player.energy.phoenixMaps", "268,270,844,1118,3360,5717,7796,7910,8054,8534,9227,9558,10430,10590,10672");
+        }
+
+        /**
+         * Maps of the cemeteries, where the ghosts are teleported when they free their soul
+         * The nearest cemetery (using the world map coordinates) is used
+         * The values are map ids separated by a comma ","
+         */
+        public Set<Integer> cemeteries() {
+            return integers("player.energy.cemeteries", "844,1118,4761,5717,7910,8054,8204,8534,9227,9558,10430,10590,10672");
+        }
+
+        /**
+         * Energy points of a ghost resurrected by a phoenix statue
+         * By default 1000
+         */
+        public @Positive int resurrectionEnergy() {
+            return pool.positiveInteger("player.energy.resurrection", 1000);
+        }
+
+        private Set<Integer> integers(String key, String defaultValue) {
+            return Arrays.stream(StringUtils.split(pool.string(key, defaultValue), ","))
+                .map(String::trim)
+                .filter(value -> !value.isEmpty())
+                .map(Integer::parseInt)
+                .collect(Collectors.toSet())
+            ;
         }
     }
 }

@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.player;
 
 import fr.quatrevieux.araknemu.game.player.characteristic.CharacterCharacteristics;
+import fr.quatrevieux.araknemu.game.player.energy.PlayerEnergy;
 import fr.quatrevieux.araknemu.game.player.experience.GamePlayerExperience;
 import fr.quatrevieux.araknemu.game.player.spell.SpellBook;
 import fr.quatrevieux.araknemu.game.world.creature.Life;
@@ -54,4 +55,9 @@ public interface CharacterProperties {
      * @see fr.quatrevieux.araknemu.game.player.inventory.PlayerInventory#kamas()
      */
     public long kamas();
+
+    /**
+     * Get the player energy
+     */
+    public PlayerEnergy energy();
 }

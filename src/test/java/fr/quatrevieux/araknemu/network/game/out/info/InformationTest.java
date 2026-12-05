@@ -39,6 +39,14 @@ class InformationTest {
     }
 
     @Test
+    void energy() {
+        assertEquals("Im034;500", Information.energyLost(500).toString());
+        assertEquals("Im07;500", Information.energyRecovered(500).toString());
+        assertEquals("Im092;120", Information.energyRecoveredByResting(120).toString());
+        assertEquals("Im033;", Information.resurrected().toString());
+    }
+
+    @Test
     void heal() {
         assertEquals(
             "Im01;10",

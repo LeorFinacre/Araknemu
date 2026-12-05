@@ -133,6 +133,40 @@ public final class Information extends AbstractInformationMessage {
     }
 
     /**
+     * Energy points have been lost (after a lost fight)
+     *
+     * @param energy The lost energy points
+     */
+    public static Information energyLost(int energy) {
+        return new Information(34, energy);
+    }
+
+    /**
+     * Energy points have been recovered (using an item)
+     *
+     * @param energy The recovered energy points
+     */
+    public static Information energyRecovered(int energy) {
+        return new Information(7, energy);
+    }
+
+    /**
+     * Energy points have been recovered while resting (i.e. while offline)
+     *
+     * @param energy The recovered energy points
+     */
+    public static Information energyRecoveredByResting(int energy) {
+        return new Information(92, energy);
+    }
+
+    /**
+     * The ghost has been resurrected
+     */
+    public static Information resurrected() {
+        return new Information(33);
+    }
+
+    /**
      * The bank tax has been payed
      *
      * @param cost The kamas given by the player

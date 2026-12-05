@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.player.sprite;
 
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
+import fr.quatrevieux.araknemu.game.player.energy.PlayerEnergy;
 import fr.quatrevieux.araknemu.game.player.inventory.PlayerInventory;
 import fr.quatrevieux.araknemu.game.world.creature.accessory.Accessories;
 
@@ -27,12 +28,33 @@ import fr.quatrevieux.araknemu.game.world.creature.accessory.Accessories;
  * Sprite info for game player
  */
 public final class GamePlayerSpriteInfo extends AbstractPlayerSpriteInfo {
-    private final PlayerInventory inventory;
+    /**
+     * Sprite of a ghost
+     */
+    public static final int GHOST_GFX = 8004;
 
-    public GamePlayerSpriteInfo(Player player, PlayerInventory inventory) {
+    private final PlayerInventory inventory;
+    private final PlayerEnergy energy;
+
+    public GamePlayerSpriteInfo(Player player, PlayerInventory inventory, PlayerEnergy energy) {
         super(player);
 
         this.inventory = inventory;
+        this.energy = energy;
+    }
+
+    @Override
+    public int gfxId() {
+        switch (energy.state()) {
+            case TOMB:
+                return 10 * race().ordinal() + 3;
+
+            case GHOST:
+                return GHOST_GFX;
+
+            default:
+                return super.gfxId();
+        }
     }
 
     @Override

@@ -119,6 +119,14 @@ class GameConfigurationTest extends GameBaseCase {
         assertEquals(0.001, configuration.economy().merchantTaxRate());
         assertEquals(5, configuration.economy().maxMerchantsPerMap());
         assertEquals(80, configuration.economy().houseChestMaxItems());
+        assertEquals(1, configuration.energy().lossRate());
+        assertEquals(1500, configuration.energy().lowThreshold());
+        assertEquals(60, configuration.energy().offlineRecovery());
+        assertEquals(10, configuration.energy().restRecoveryMultiplier());
+        assertEquals(1000, configuration.energy().resurrectionEnergy());
+        assertTrue(configuration.energy().restMaps().contains(10354));
+        assertTrue(configuration.energy().restSubAreas().contains(13));
+        assertEquals(15, configuration.energy().phoenixMaps().size());
     }
 
     @Test

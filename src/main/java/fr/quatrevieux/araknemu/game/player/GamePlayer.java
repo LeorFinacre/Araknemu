@@ -79,7 +79,7 @@ public final class GamePlayer implements PlayerSessionScope {
         this.inventory = inventory.attach(this);
         this.emotes = new EmoteBook(dispatcher, entity);
         this.data = new PlayerData(dispatcher, this, entity, spells, experience);
-        this.spriteInfo = new GamePlayerSpriteInfo(entity, this.inventory);
+        this.spriteInfo = new GamePlayerSpriteInfo(entity, this.inventory, data.energy());
         this.restrictions = new Restrictions(session);
         this.contacts = contacts;
 

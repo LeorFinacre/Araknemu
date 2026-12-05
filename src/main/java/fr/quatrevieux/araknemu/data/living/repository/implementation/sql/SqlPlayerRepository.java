@@ -34,6 +34,7 @@ import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.data.value.ServerCharacters;
 import fr.quatrevieux.araknemu.game.chat.ChannelType;
 import fr.quatrevieux.araknemu.game.world.creature.characteristics.MutableCharacteristics;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -85,6 +86,8 @@ final class SqlPlayerRepository implements PlayerRepository {
                     "SAVED_CELL_ID INTEGER," +
                     "PLAYER_KAMAS BIGINT," +
                     "PLAYER_EMOTES BIGINT," +
+                    "ENERGY INTEGER NOT NULL DEFAULT 10000," +
+                    "OFFLINE_SINCE DATETIME NULL DEFAULT NULL," +
                     "DELETED_AT DATETIME NULL DEFAULT NULL," +
                     "UNIQUE (PLAYER_NAME, SERVER_ID)" +
                 ")"
@@ -109,8 +112,8 @@ final class SqlPlayerRepository implements PlayerRepository {
     public Player add(Player entity) throws RepositoryException {
         return utils.update(
             "INSERT INTO PLAYER " +
-                "(ACCOUNT_ID, SERVER_ID, PLAYER_NAME, RACE, SEX, COLOR1, COLOR2, COLOR3, PLAYER_LEVEL, PLAYER_STATS, MAP_ID, CELL_ID, CHANNELS, BOOST_POINTS, SPELL_POINTS, LIFE_POINTS, PLAYER_EXPERIENCE, SAVED_MAP_ID, SAVED_CELL_ID, PLAYER_KAMAS, PLAYER_EMOTES) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "(ACCOUNT_ID, SERVER_ID, PLAYER_NAME, RACE, SEX, COLOR1, COLOR2, COLOR3, PLAYER_LEVEL, PLAYER_STATS, MAP_ID, CELL_ID, CHANNELS, BOOST_POINTS, SPELL_POINTS, LIFE_POINTS, PLAYER_EXPERIENCE, SAVED_MAP_ID, SAVED_CELL_ID, PLAYER_KAMAS, PLAYER_EMOTES, ENERGY, OFFLINE_SINCE) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             stmt -> {
                 stmt.setInt(1,     entity.accountId());
                 stmt.setInt(2,     entity.serverId());
@@ -133,6 +136,8 @@ final class SqlPlayerRepository implements PlayerRepository {
                 stmt.setInt(19,    entity.savedPosition().cell());
                 stmt.setLong(20,   entity.kamas());
                 stmt.setLong(21,   entity.emotes());
+                stmt.setInt(22,    entity.energy());
+                stmt.setString(23, serializeInstant(entity.offlineSince()));
             },
             entity
         );
@@ -268,7 +273,7 @@ final class SqlPlayerRepository implements PlayerRepository {
     public void save(Player player) {
         final int rows = utils.update(
             "UPDATE PLAYER SET " +
-                "PLAYER_LEVEL = ?, PLAYER_STATS = ?, MAP_ID = ?, CELL_ID = ?, CHANNELS = ?, BOOST_POINTS = ?, SPELL_POINTS = ?, LIFE_POINTS = ?, PLAYER_EXPERIENCE = ?, SAVED_MAP_ID = ?, SAVED_CELL_ID = ?, PLAYER_KAMAS = ?, PLAYER_EMOTES = ? " +
+                "PLAYER_LEVEL = ?, PLAYER_STATS = ?, MAP_ID = ?, CELL_ID = ?, CHANNELS = ?, BOOST_POINTS = ?, SPELL_POINTS = ?, LIFE_POINTS = ?, PLAYER_EXPERIENCE = ?, SAVED_MAP_ID = ?, SAVED_CELL_ID = ?, PLAYER_KAMAS = ?, PLAYER_EMOTES = ?, ENERGY = ?, OFFLINE_SINCE = ? " +
                 "WHERE PLAYER_ID = ?",
             stmt -> {
                 stmt.setInt(1,    player.level());
@@ -284,13 +289,19 @@ final class SqlPlayerRepository implements PlayerRepository {
                 stmt.setInt(11,   player.savedPosition().cell());
                 stmt.setLong(12,  player.kamas());
                 stmt.setLong(13,  player.emotes());
-                stmt.setInt(14,   player.id());
+                stmt.setInt(14,   player.energy());
+                stmt.setString(15, serializeInstant(player.offlineSince()));
+                stmt.setInt(16,   player.id());
             }
         );
 
         if (rows != 1) {
             throw new EntityNotFoundException();
         }
+    }
+
+    private @Nullable String serializeInstant(@Nullable Instant instant) {
+        return instant != null ? instantTransformer.serialize(instant) : null;
     }
 
     private class Loader implements RepositoryUtils.Loader<Player> {
@@ -322,7 +333,9 @@ final class SqlPlayerRepository implements PlayerRepository {
                     record.getNonNegativeInt("SAVED_CELL_ID")
                 ),
                 record.getNonNegativeLong("PLAYER_KAMAS"),
-                record.getNonNegativeLong("PLAYER_EMOTES")
+                record.getNonNegativeLong("PLAYER_EMOTES"),
+                record.getNonNegativeInt("ENERGY"),
+                record.nullableUnserialize("OFFLINE_SINCE", instantTransformer)
             );
         }
 

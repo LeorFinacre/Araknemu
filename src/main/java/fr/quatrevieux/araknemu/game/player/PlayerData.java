@@ -23,6 +23,7 @@ import fr.quatrevieux.araknemu.core.event.Dispatcher;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.game.player.characteristic.PlayerCharacteristics;
 import fr.quatrevieux.araknemu.game.player.characteristic.PlayerLife;
+import fr.quatrevieux.araknemu.game.player.energy.PlayerEnergy;
 import fr.quatrevieux.araknemu.game.player.experience.GamePlayerExperience;
 import fr.quatrevieux.araknemu.game.player.inventory.PlayerInventory;
 import fr.quatrevieux.araknemu.game.player.spell.SpellBook;
@@ -36,6 +37,7 @@ public final class PlayerData implements CharacterProperties {
     private final SpellBook spells;
     private final GamePlayerExperience experience;
     private final PlayerInventory inventory;
+    private final PlayerEnergy energy;
 
     public PlayerData(Dispatcher dispatcher, GamePlayer player, Player entity, SpellBook spells, GamePlayerExperience experience) {
         this.spells = spells;
@@ -43,6 +45,7 @@ public final class PlayerData implements CharacterProperties {
         this.characteristics = new PlayerCharacteristics(dispatcher, player, entity);
         this.life = new PlayerLife(player, entity);
         this.inventory = player.inventory();
+        this.energy = new PlayerEnergy(entity);
     }
 
     @Override
@@ -63,6 +66,11 @@ public final class PlayerData implements CharacterProperties {
     @Override
     public GamePlayerExperience experience() {
         return experience;
+    }
+
+    @Override
+    public PlayerEnergy energy() {
+        return energy;
     }
 
     @Override

@@ -172,6 +172,27 @@ id = ${GAME_SERVER_ID:-1}
 ; > By default false
 ;player.allZaapsKnown = false
 
+; Energy
+; ------
+; > Multiplier of the energy lost when a fight is lost (PvM: level * 6.25, tax collector: level * 20). Set to 0 to disable the energy loss
+;player.energy.lossRate = 1
+; > Under this value, the player is warned that his energy is low
+;player.energy.lowThreshold = 1500
+; > Energy points recovered for each hour spent offline. Set to 0 to disable the offline recovery
+;player.energy.offlineRecovery = 60
+; > Multiplier of the offline recovery when the player is disconnected in a tavern, a class temple, or his house
+;player.energy.restRecoveryMultiplier = 10
+; > Maps of the taverns, separated by a comma
+;player.energy.restMaps = 1907,5867,6021,6044,6064,10354
+; > Sub areas of the class temples, separated by a comma
+;player.energy.restSubAreas = 13,14,15,16,17,18,19,20,21,26,41
+; > Maps of the phoenix statues, which resurrect the ghosts, separated by a comma
+;player.energy.phoenixMaps = 268,270,844,1118,3360,5717,7796,7910,8054,8534,9227,9558,10430,10590,10672
+; > Maps of the cemeteries, separated by a comma. A ghost which frees his soul is teleported on a random free cell of the nearest one
+;player.energy.cemeteries = 844,1118,4761,5717,7910,8054,8204,8534,9227,9558,10430,10590,10672
+; > Energy points of a ghost resurrected by a phoenix statue
+;player.energy.resurrection = 1000
+
 ; Guild
 ; -----
 ; > The guild name regex

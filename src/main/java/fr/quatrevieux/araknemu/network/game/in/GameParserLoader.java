@@ -70,6 +70,7 @@ import fr.quatrevieux.araknemu.network.game.in.fight.option.LockTeamRequest;
 import fr.quatrevieux.araknemu.network.game.in.fight.option.NeedHelpRequest;
 import fr.quatrevieux.araknemu.network.game.in.game.AskExtraInfo;
 import fr.quatrevieux.araknemu.network.game.in.game.CreateGameRequest;
+import fr.quatrevieux.araknemu.network.game.in.game.FreeSoul;
 import fr.quatrevieux.araknemu.network.game.in.game.action.GameActionAcknowledge;
 import fr.quatrevieux.araknemu.network.game.in.game.action.GameActionCancel;
 import fr.quatrevieux.araknemu.network.game.in.game.action.GameActionRequest;
@@ -133,6 +134,7 @@ public final class GameParserLoader implements ParserLoader {
             new AskGift.Parser(),
             new CreateGameRequest.Parser(),
             new AskExtraInfo.Parser(),
+            new FreeSoul.Parser(),
             new GameActionRequest.Parser(),
             new GameActionAcknowledge.Parser(),
             new GameActionCancel.Parser(),

@@ -47,7 +47,7 @@ public final class AskExchange extends AbstractExploringPacketHandler<ExchangeRe
     public void handle(GameSession session, ExplorationPlayer exploration, ExchangeRequest packet) throws ErrorPacket {
         final ExplorationMap map = exploration.map();
 
-        if (map == null) {
+        if (map == null || !exploration.player().restrictions().canExchange()) {
             throw new ErrorPacket(new ExchangeRequestError(ExchangeRequestError.Error.CANT_EXCHANGE));
         }
 

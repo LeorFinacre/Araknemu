@@ -131,6 +131,11 @@ public final class MonsterGroup implements ExplorationCreature {
      * @see fr.quatrevieux.araknemu.game.fight.type.PvmType
      */
     public @Nullable Fight startFight(ExplorationPlayer player) {
+        // Dead players (tomb or ghost) cannot fight
+        if (!player.player().properties().energy().alive()) {
+            return null;
+        }
+
         return handler.startFight(this, player);
     }
 
