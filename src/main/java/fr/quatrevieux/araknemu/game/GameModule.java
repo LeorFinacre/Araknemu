@@ -128,6 +128,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.action.fight.FightAc
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.fight.TaxCollectorActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.object.InteractiveObjectActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.MoveFactory;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopBeforeMonsterGroup;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopOnAggressiveMonsters;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopOnTrigger;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.ValidateOverweight;
@@ -733,7 +734,8 @@ public final class GameModule implements ContainerModule {
                     new ValidateOverweight(),
                     new ValidateRestrictedDirections(),
                     new StopOnAggressiveMonsters(container.get(MonsterAggressionService.class)),
-                    new StopOnTrigger()
+                    new StopOnTrigger(),
+                    new StopBeforeMonsterGroup()
                 ),
                 new ChallengeActionsFactories(container.get(FightService.class)),
                 new FightActionsFactories(

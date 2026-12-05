@@ -39,6 +39,7 @@ public final class Move implements BlockingAction {
     private final ExplorationPlayer player;
     private final PathValidator[] validators;
     private Path<ExplorationMapCell> path;
+    private @Nullable Runnable onArrival;
 
     private int id;
 
@@ -76,6 +77,7 @@ public final class Move implements BlockingAction {
 
         if (path.target().equals(player.cell())) {
             player.send(GameActionResponse.NOOP);
+            arrived();
             return;
         }
 
@@ -105,6 +107,18 @@ public final class Move implements BlockingAction {
     @Override
     public void end() {
         player.move(path.target(), path.last().direction());
+        arrived();
+    }
+
+    /**
+     * Define an action to perform when the player reaches the target of the path
+     * The action is not performed if the move is cancelled
+     * If the path is empty after validation (i.e. the player is already on the target), the action is performed immediately
+     *
+     * @param action The action to perform
+     */
+    public void onArrival(Runnable action) {
+        this.onArrival = action;
     }
 
     @Override
@@ -134,5 +148,14 @@ public final class Move implements BlockingAction {
 
     public Path<ExplorationMapCell> path() {
         return path;
+    }
+
+    private void arrived() {
+        final Runnable action = onArrival;
+
+        if (action != null) {
+            onArrival = null;
+            action.run();
+        }
     }
 }
