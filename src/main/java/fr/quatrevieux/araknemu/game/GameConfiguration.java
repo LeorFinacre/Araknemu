@@ -410,6 +410,24 @@ public final class GameConfiguration {
         public @Positive int monsterRespawnSpeedFactor() {
             return pool.positiveInteger("activity.monsters.respawnSpeedFactor", 1);
         }
+
+        /**
+         * The bonus (stars), in percent, earned per hour by a monster group which is not attacked
+         * The bonus is applied on the experience and the item drops of the fight
+         * By default 2% per hour
+         */
+        public @NonNegative int monsterBonusPerHour() {
+            return pool.nonNegativeInteger("activity.monsters.bonusPerHour", 2);
+        }
+
+        /**
+         * The maximum bonus (stars) of a monster group, in percent
+         * The client displays one star for 20%, and red stars after 100%
+         * By default 200% (i.e. experience and drops multiplied by 3)
+         */
+        public @NonNegative int monsterMaxBonus() {
+            return pool.nonNegativeInteger("activity.monsters.maxBonus", 200);
+        }
     }
 
     public final class EconomyConfiguration {

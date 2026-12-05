@@ -263,6 +263,13 @@ activity.threadsCount = ${ACTIVITY_THREADS:-1}
 ; > With a factor of 2, the respawn will be 2 times faster
 ; > By default 1
 activity.monsters.respawnSpeedFactor = ${RESPAWN_SPEED_FACTOR:-1}
+; > The bonus (stars), in percent, earned per hour by a monster group which is not attacked
+; > The bonus is applied on the experience and the item drops, and reset when the group is attacked
+; > By default 2
+;activity.monsters.bonusPerHour = 2
+; > The maximum bonus of a monster group, in percent. One star is displayed for 20%, red stars after 100%
+; > By default 200 (experience and drops multiplied by 3)
+;activity.monsters.maxBonus = 200
 
 ; Economy
 ; -------

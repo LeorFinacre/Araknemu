@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.network.game.out.fight;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.AdditionalReward;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.FightRewardsSheet;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.DropReward;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.MonsterGroupBonus;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 
 import java.util.stream.Collectors;
@@ -44,9 +45,11 @@ public final class FightEnd {
         // See: https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Game.as#L1419
         // this id is used to wait for animation termination
         final Fighter lastFighter = rewardsSheet.results().fight().turnList().currentFighter();
+        // The bonus (stars) of the defeated monster group is displayed by the client, separated from the duration by ";"
+        final int bonus = MonsterGroupBonus.percent(rewardsSheet.results());
 
         return "GE" +
-            rewardsSheet.results().fight().duration() + "|" +
+            rewardsSheet.results().fight().duration() + (bonus > 0 ? ";" + bonus : "") + "|" +
             (lastFighter == null ? 0 : lastFighter.id()) + "|" +
             rewardsSheet.type().ordinal() + "|" +
             Stream.concat(

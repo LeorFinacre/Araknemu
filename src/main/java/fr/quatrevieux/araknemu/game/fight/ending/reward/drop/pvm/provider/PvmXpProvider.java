@@ -72,7 +72,7 @@ public final class PvmXpProvider implements DropRewardProvider {
     }
 
     private long totalXp(EndFightResults results) {
-        return (long) (results.applyToLoosers(new ExtractXp()).get() * rate);
+        return (long) (results.applyToLoosers(new ExtractXp()).get() * rate * MonsterGroupBonus.rate(results));
     }
 
     private double teamLevelDeviationBonus(EndFightResults results) {

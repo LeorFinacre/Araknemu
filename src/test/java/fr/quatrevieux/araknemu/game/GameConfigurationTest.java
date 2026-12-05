@@ -109,6 +109,12 @@ class GameConfigurationTest extends GameBaseCase {
         assertEquals(5, configuration.activity().monsterMoveDistance());
         setConfigValue("activity.monsters.moveDistance", "3");
         assertEquals(3, configuration.activity().monsterMoveDistance());
+        assertEquals(2, configuration.activity().monsterBonusPerHour());
+        assertEquals(200, configuration.activity().monsterMaxBonus());
+        setConfigValue("activity.monsters.bonusPerHour", "5");
+        setConfigValue("activity.monsters.maxBonus", "100");
+        assertEquals(5, configuration.activity().monsterBonusPerHour());
+        assertEquals(100, configuration.activity().monsterMaxBonus());
     }
 
     @Test
