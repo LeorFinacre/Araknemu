@@ -71,6 +71,23 @@ class ExplorationActionRegistryTest extends FightBaseCase {
     }
 
     @Test
+    void tombCannotMove() throws Exception {
+        explorationPlayer().player().properties().energy().remove(10000);
+
+        assertThrows(IllegalStateException.class, () -> factory.create(explorationPlayer(), ActionType.MOVE, new String[] {"ebIgbf"}));
+    }
+
+    @Test
+    void ghostCanOnlyMove() throws Exception {
+        explorationPlayer().move(explorationPlayer().map().get(100), Direction.SOUTH_EAST);
+        explorationPlayer().player().properties().energy().remove(10000);
+        explorationPlayer().player().properties().energy().freeSoul();
+
+        assertInstanceOf(Move.class, factory.create(explorationPlayer(), ActionType.MOVE, new String[] {"ebIgbf"}));
+        assertThrows(IllegalStateException.class, () -> factory.create(explorationPlayer(), ActionType.CHALLENGE, new String[] {"1"}));
+    }
+
+    @Test
     void register() throws Exception {
         Action action = Mockito.mock(Action.class);
         factory.register(ActionType.NONE, (player, type, arguments) -> action);

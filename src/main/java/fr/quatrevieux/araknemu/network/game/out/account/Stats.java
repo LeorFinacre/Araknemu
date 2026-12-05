@@ -45,7 +45,7 @@ public final class Stats {
             .append(player.spells().upgradePoints()).append("|")
             .append('|') // Align
             .append(player.life().current()).append(',').append(player.life().max()).append('|')
-            .append("10000,10000|") // Energy, Energy Max
+            .append(player.energy().current()).append(',').append(player.energy().max()).append('|')
             .append(player.characteristics().initiative()).append('|')
             .append(player.characteristics().discernment()).append('|')
         ;

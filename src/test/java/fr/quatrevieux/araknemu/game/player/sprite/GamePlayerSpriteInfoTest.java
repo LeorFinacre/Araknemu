@@ -25,6 +25,7 @@ import fr.arakne.utils.value.constant.Race;
 import fr.quatrevieux.araknemu.core.di.ContainerException;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
+import fr.quatrevieux.araknemu.game.player.energy.PlayerEnergy;
 import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
@@ -39,7 +40,8 @@ class GamePlayerSpriteInfoTest extends GameBaseCase {
 
         GamePlayerSpriteInfo spriteInfo = new GamePlayerSpriteInfo(
             dataSet.refresh(new Player(gamePlayer().id())),
-            gamePlayer().inventory()
+            gamePlayer().inventory(),
+            gamePlayer().properties().energy()
         );
 
         assertEquals(gamePlayer().id(), spriteInfo.id());
@@ -50,5 +52,23 @@ class GamePlayerSpriteInfoTest extends GameBaseCase {
         assertEquals(Gender.MALE, spriteInfo.gender());
         assertEquals(Race.FECA, spriteInfo.race());
         assertEquals(gamePlayer().inventory().accessories(), spriteInfo.accessories());
+    }
+
+    @Test
+    void gfxIdDead() throws SQLException, ContainerException {
+        gamePlayer(true);
+
+        Player entity = dataSet.refresh(new Player(gamePlayer().id()));
+        PlayerEnergy energy = new PlayerEnergy(entity);
+        GamePlayerSpriteInfo spriteInfo = new GamePlayerSpriteInfo(entity, gamePlayer().inventory(), energy);
+
+        energy.remove(entity.energy());
+        assertEquals(13, spriteInfo.gfxId());
+
+        energy.freeSoul();
+        assertEquals(GamePlayerSpriteInfo.GHOST_GFX, spriteInfo.gfxId());
+
+        energy.resurrect(1000);
+        assertEquals(10, spriteInfo.gfxId());
     }
 }

@@ -38,7 +38,7 @@ public final class StartDialog extends AbstractExploringPacketHandler<CreateDial
     public void handle(GameSession session, ExplorationPlayer exploration, CreateDialogRequest packet) {
         final ExplorationMap map = exploration.map();
 
-        if (map == null) {
+        if (map == null || !exploration.player().restrictions().canSpeakNPC()) {
             throw new ErrorPacket(new Noop());
         }
 
