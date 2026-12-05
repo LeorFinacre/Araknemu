@@ -23,6 +23,7 @@ import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.team.event.AllowJoinTeamChanged;
 import fr.quatrevieux.araknemu.game.fight.team.event.AllowSpectatorChanged;
 import fr.quatrevieux.araknemu.game.fight.team.event.NeedHelpChanged;
+import fr.quatrevieux.araknemu.game.fight.team.event.PartyOnlyChanged;
 
 /**
  * Handle fight team options toggles
@@ -37,6 +38,7 @@ public final class ConfigurableTeamOptions implements TeamOptions {
     private boolean allowSpectators = ALLOW_SPECTATOR_DEFAULT;
     private boolean allowJoinTeam = ALLOW_JOIN_DEFAULT;
     private boolean needHelp = NEED_HELP_DEFAULT;
+    private boolean partyOnly = PARTY_ONLY_DEFAULT;
 
     public ConfigurableTeamOptions(FightTeam team, Fight fight) {
         this.team = team;
@@ -56,6 +58,11 @@ public final class ConfigurableTeamOptions implements TeamOptions {
     @Override
     public boolean needHelp() {
         return needHelp;
+    }
+
+    @Override
+    public boolean partyOnly() {
+        return partyOnly;
     }
 
     @Override
@@ -98,5 +105,16 @@ public final class ConfigurableTeamOptions implements TeamOptions {
     public void toggleNeedHelp() {
         needHelp = !needHelp;
         fight.dispatch(new NeedHelpChanged(this, needHelp));
+    }
+
+    /**
+     * Toggle the party only option : only the members of the party of the leader can join the team
+     * The event {@link PartyOnlyChanged} will be dispatched on the fight
+     *
+     * @see fr.quatrevieux.araknemu.game.handler.fight.option.TogglePartyOnly
+     */
+    public void togglePartyOnly() {
+        partyOnly = !partyOnly;
+        fight.dispatch(new PartyOnlyChanged(this, partyOnly));
     }
 }

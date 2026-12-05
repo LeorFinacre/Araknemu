@@ -28,9 +28,13 @@ import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.JoinFightError;
 import fr.quatrevieux.araknemu.game.fight.exception.InvalidFightStateException;
 import fr.quatrevieux.araknemu.game.fight.exception.JoinFightException;
+import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.FighterFactory;
+import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
 import fr.quatrevieux.araknemu.game.fight.state.PlacementState;
 import fr.quatrevieux.araknemu.game.fight.team.FightTeam;
+import fr.quatrevieux.araknemu.game.party.Party;
+import fr.quatrevieux.araknemu.game.party.PartyService;
 import fr.quatrevieux.araknemu.network.game.out.game.action.GameActionResponse;
 
 /**
@@ -41,12 +45,14 @@ public final class JoinFight implements Action {
     private final Fight fight;
     private final FightTeam team;
     private final FighterFactory fighterFactory;
+    private final PartyService partyService;
 
-    public JoinFight(ExplorationPlayer player, Fight fight, FightTeam team, FighterFactory fighterFactory) {
+    public JoinFight(ExplorationPlayer player, Fight fight, FightTeam team, FighterFactory fighterFactory, PartyService partyService) {
         this.player = player;
         this.fight = fight;
         this.team = team;
         this.fighterFactory = fighterFactory;
+        this.partyService = partyService;
     }
 
     @Override
@@ -69,6 +75,11 @@ public final class JoinFight implements Action {
         }
 
         fight.execute(() -> {
+            if (team.options().partyOnly() && !inLeaderParty()) {
+                error(JoinFightError.TEAM_CLOSED);
+                return;
+            }
+
             try {
                 fight.state(PlacementState.class).joinTeam(fighterFactory.create(player.player()), team);
             } catch (JoinFightException e) {
@@ -92,6 +103,21 @@ public final class JoinFight implements Action {
     @Override
     public Object[] arguments() {
         return new Object[0];
+    }
+
+    /**
+     * Check if the player is a member of the party of the team leader
+     */
+    private boolean inLeaderParty() {
+        final Fighter leader = team.leader();
+
+        if (!(leader instanceof PlayerFighter)) {
+            return false;
+        }
+
+        final Party party = partyService.get(((PlayerFighter) leader).player());
+
+        return party != null && party.contains(player.player());
     }
 
     private void error(JoinFightError error) {

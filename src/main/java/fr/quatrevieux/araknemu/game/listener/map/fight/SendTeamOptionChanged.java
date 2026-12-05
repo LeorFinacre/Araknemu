@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.fight.team.event.AllowJoinTeamChanged;
 import fr.quatrevieux.araknemu.game.fight.team.event.AllowSpectatorChanged;
 import fr.quatrevieux.araknemu.game.fight.team.event.NeedHelpChanged;
+import fr.quatrevieux.araknemu.game.fight.team.event.PartyOnlyChanged;
 import fr.quatrevieux.araknemu.network.game.out.fight.FightOption;
 
 /**
@@ -60,6 +61,17 @@ public final class SendTeamOptionChanged implements EventsSubscriber {
                 @Override
                 public Class<AllowJoinTeamChanged> event() {
                     return AllowJoinTeamChanged.class;
+                }
+            },
+            new Listener<PartyOnlyChanged>() {
+                @Override
+                public void on(PartyOnlyChanged event) {
+                    map.send(FightOption.blockJoinerExceptParty(event.options()));
+                }
+
+                @Override
+                public Class<PartyOnlyChanged> event() {
+                    return PartyOnlyChanged.class;
                 }
             },
             new Listener<NeedHelpChanged>() {

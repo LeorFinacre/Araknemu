@@ -29,6 +29,7 @@ public interface TeamOptions {
     public static final boolean ALLOW_JOIN_DEFAULT = true;
     /** Default value of {@link TeamOptions#needHelp()} */
     public static final boolean NEED_HELP_DEFAULT = false;
+    public static final boolean PARTY_ONLY_DEFAULT = false;
 
     /**
      * Does spectators are allowed ?
@@ -83,5 +84,19 @@ public interface TeamOptions {
     /**
      * Get the related team
      */
+    /**
+     * Only the members of the party of the team leader can join the team
+     */
+    public default boolean partyOnly() {
+        return PARTY_ONLY_DEFAULT;
+    }
+
+    /**
+     * Check if the party only option has been changed from its default value
+     */
+    public default boolean partyOnlyHasBeenUpdated() {
+        return partyOnly() != PARTY_ONLY_DEFAULT;
+    }
+
     public FightTeam team();
 }

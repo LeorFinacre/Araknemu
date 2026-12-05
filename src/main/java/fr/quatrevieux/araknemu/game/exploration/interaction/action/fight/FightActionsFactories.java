@@ -29,6 +29,7 @@ import fr.quatrevieux.araknemu.game.fight.FightService;
 import fr.quatrevieux.araknemu.game.fight.fighter.FighterFactory;
 import fr.quatrevieux.araknemu.game.fight.spectator.SpectatorFactory;
 import fr.quatrevieux.araknemu.game.fight.team.FightTeam;
+import fr.quatrevieux.araknemu.game.party.PartyService;
 
 /**
  * Register fight actions
@@ -37,11 +38,13 @@ public final class FightActionsFactories implements ExplorationActionRegistry.Se
     private final FightService fightService;
     private final FighterFactory fighterFactory;
     private final SpectatorFactory spectatorFactory;
+    private final PartyService partyService;
 
-    public FightActionsFactories(FightService fightService, FighterFactory fighterFactory, SpectatorFactory spectatorFactory) {
+    public FightActionsFactories(FightService fightService, FighterFactory fighterFactory, SpectatorFactory spectatorFactory, PartyService partyService) {
         this.fightService = fightService;
         this.fighterFactory = fighterFactory;
         this.spectatorFactory = spectatorFactory;
+        this.partyService = partyService;
     }
 
     @Override
@@ -70,7 +73,7 @@ public final class FightActionsFactories implements ExplorationActionRegistry.Se
     }
 
     private JoinFight joinFightTeam(ExplorationPlayer player, Fight fight, int teamId) {
-        return new JoinFight(player, fight, findTeamById(fight, teamId), fighterFactory);
+        return new JoinFight(player, fight, findTeamById(fight, teamId), fighterFactory, partyService);
     }
 
     private JoinFightAsSpectator joinAsSpectator(ExplorationPlayer player, Fight fight) {

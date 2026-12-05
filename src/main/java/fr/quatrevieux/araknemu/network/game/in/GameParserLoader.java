@@ -68,6 +68,7 @@ import fr.quatrevieux.araknemu.network.game.in.fight.TurnEnd;
 import fr.quatrevieux.araknemu.network.game.in.fight.option.BlockSpectatorRequest;
 import fr.quatrevieux.araknemu.network.game.in.fight.option.LockTeamRequest;
 import fr.quatrevieux.araknemu.network.game.in.fight.option.NeedHelpRequest;
+import fr.quatrevieux.araknemu.network.game.in.fight.option.PartyOnlyRequest;
 import fr.quatrevieux.araknemu.network.game.in.game.AskExtraInfo;
 import fr.quatrevieux.araknemu.network.game.in.game.CreateGameRequest;
 import fr.quatrevieux.araknemu.network.game.in.game.FreeSoul;
@@ -178,6 +179,7 @@ public final class GameParserLoader implements ParserLoader {
             new AdminMove.Parser(),
             new BlockSpectatorRequest.Parser(),
             new LockTeamRequest.Parser(),
+            new PartyOnlyRequest.Parser(),
             new NeedHelpRequest.Parser(),
             new ShowCellRequest.Parser(),
             new AcceptGuildInvitation.Parser(),

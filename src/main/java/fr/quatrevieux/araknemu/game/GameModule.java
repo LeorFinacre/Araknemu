@@ -739,7 +739,8 @@ public final class GameModule implements ContainerModule {
                 new FightActionsFactories(
                     container.get(FightService.class),
                     container.get(FighterFactory.class),
-                    container.get(SpectatorFactory.class)
+                    container.get(SpectatorFactory.class),
+                    container.get(PartyService.class)
                 ),
                 new TaxCollectorActionsFactories(container.get(TaxCollectorAttackService.class)),
                 new InteractiveObjectActionsFactories(container.get(InteractiveObjectService.class))
