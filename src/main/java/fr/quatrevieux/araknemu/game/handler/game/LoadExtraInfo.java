@@ -115,6 +115,10 @@ public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtra
                 if (options.needHelpHasBeenUpdated()) {
                     session.send(FightOption.needHelp(options));
                 }
+
+                if (options.partyOnlyHasBeenUpdated()) {
+                    session.send(FightOption.blockJoinerExceptParty(options));
+                }
             }
         }
 

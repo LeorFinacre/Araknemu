@@ -29,6 +29,8 @@ import fr.quatrevieux.araknemu.game.handler.fight.ShowCell;
 import fr.quatrevieux.araknemu.game.handler.fight.option.ToggleBlockSpectator;
 import fr.quatrevieux.araknemu.game.handler.fight.option.ToggleLockTeam;
 import fr.quatrevieux.araknemu.game.handler.fight.option.ToggleNeedHelp;
+import fr.quatrevieux.araknemu.game.handler.fight.option.TogglePartyOnly;
+import fr.quatrevieux.araknemu.game.party.PartyService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 
 /**
@@ -48,6 +50,7 @@ public final class FightingLoader implements Loader {
             new ToggleBlockSpectator(),
             new ToggleLockTeam(),
             new ToggleNeedHelp(),
+            new TogglePartyOnly(container.get(PartyService.class)),
         };
     }
 }

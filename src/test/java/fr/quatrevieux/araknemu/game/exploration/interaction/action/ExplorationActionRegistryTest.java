@@ -28,6 +28,7 @@ import fr.quatrevieux.araknemu.game.fight.FightBaseCase;
 import fr.quatrevieux.araknemu.game.fight.FightService;
 import fr.quatrevieux.araknemu.game.fight.fighter.FighterFactory;
 import fr.quatrevieux.araknemu.game.fight.spectator.SpectatorFactory;
+import fr.quatrevieux.araknemu.game.party.PartyService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -46,7 +47,7 @@ class ExplorationActionRegistryTest extends FightBaseCase {
         factory = new ExplorationActionRegistry(
             new MoveFactory(),
             new ChallengeActionsFactories(container.get(FightService.class)),
-            new FightActionsFactories(container.get(FightService.class), container.get(FighterFactory.class), container.get(SpectatorFactory.class))
+            new FightActionsFactories(container.get(FightService.class), container.get(FighterFactory.class), container.get(SpectatorFactory.class), container.get(PartyService.class))
         );
 
         dataSet.pushMaps().pushSubAreas().pushAreas();

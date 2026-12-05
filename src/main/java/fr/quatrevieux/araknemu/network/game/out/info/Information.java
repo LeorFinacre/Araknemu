@@ -230,6 +230,20 @@ public final class Information extends AbstractInformationMessage {
     }
 
     /**
+     * Only the members of the party of the leader can join the fight team
+     */
+    public static Information joinTeamPartyOnly() {
+        return new Information(93);
+    }
+
+    /**
+     * The members of all the parties can join the fight team
+     */
+    public static Information joinTeamAllParties() {
+        return new Information(94);
+    }
+
+    /**
      * The fight team has released join of new fighters
      */
     public static Information joinTeamReleased() {
