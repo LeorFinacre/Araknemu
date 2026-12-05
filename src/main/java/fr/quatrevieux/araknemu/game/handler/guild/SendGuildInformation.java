@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.handler.guild;
 
+import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.guild.GameGuild;
 import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.GameTaxCollector;
@@ -31,10 +32,10 @@ import fr.quatrevieux.araknemu.network.game.in.guild.GuildInformationRequest;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildBoosts;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildGeneralInformation;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildMembers;
+import fr.quatrevieux.araknemu.network.game.out.guild.GuildMountParks;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildTaxCollectors;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildTaxCollectorsNotAvailable;
 import fr.quatrevieux.araknemu.network.game.out.guild.NoGuildHouses;
-import fr.quatrevieux.araknemu.network.game.out.guild.NoGuildMountParks;
 import fr.quatrevieux.araknemu.network.game.out.guild.TaxCollectorAttackers;
 import fr.quatrevieux.araknemu.network.game.out.guild.TaxCollectorDefenders;
 
@@ -46,9 +47,11 @@ import java.util.Collection;
  */
 public final class SendGuildInformation extends AbstractPlayingPacketHandler<GuildInformationRequest> {
     private final TaxCollectorService taxCollectorService;
+    private final MountParkService mountParkService;
 
-    public SendGuildInformation(TaxCollectorService taxCollectorService) {
+    public SendGuildInformation(TaxCollectorService taxCollectorService, MountParkService mountParkService) {
         this.taxCollectorService = taxCollectorService;
+        this.mountParkService = mountParkService;
     }
 
     @Override
@@ -79,7 +82,7 @@ public final class SendGuildInformation extends AbstractPlayingPacketHandler<Gui
                 break;
 
             case MOUNT_PARKS:
-                player.send(new NoGuildMountParks());
+                player.send(new GuildMountParks(MountParkService.maxParks(guild), mountParkService.byGuild(guild)));
                 break;
 
             case HOUSES:

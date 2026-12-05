@@ -19,13 +19,30 @@
 
 package fr.quatrevieux.araknemu.network.game.out.guild;
 
+import fr.quatrevieux.araknemu.data.world.entity.environment.MountPark;
+import fr.quatrevieux.araknemu.game.exploration.mountpark.GameMountPark;
 import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
+import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class NoGuildMountParksTest {
+class GuildMountParksTest {
     @Test
-    void string() {
-        assertEquals("gIF0", new NoGuildMountParks().toString());
+    void empty() {
+        assertEquals("gIF0", new GuildMountParks(0, Collections.emptyList()).toString());
+        assertEquals("gIF2", new GuildMountParks(2, Collections.emptyList()).toString());
+    }
+
+    @Test
+    void withParks() {
+        assertEquals(
+            "gIF20|10300;5;10;|4217;4;4;",
+            new GuildMountParks(20, Arrays.asList(
+                new GameMountPark(new MountPark(10300, 5, 10, 5000), null, null),
+                new GameMountPark(new MountPark(4217, 4, 4, 980000), null, null)
+            )).toString()
+        );
     }
 }

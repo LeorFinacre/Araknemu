@@ -127,6 +127,20 @@ class MountParkServiceTest extends GameBaseCase {
     }
 
     @Test
+    void byGuild() throws Exception {
+        dataSet.push(new MountParkOwner(10300, configuration.id(), guild.id(), 1, 0));
+        service.init(container.get(Logger.class));
+
+        assertEquals(1, service.byGuild(guild).size());
+        assertSame(service.get(10300), service.byGuild(guild).iterator().next());
+
+        GamePlayer other = makeSimpleGamePlayer(10);
+        GameGuild otherGuild = guildService.create(other, "Other Guild", new GuildEmblem(1, 2, 3, 4));
+
+        assertTrue(service.byGuild(otherGuild).isEmpty());
+    }
+
+    @Test
     void checkPurchase() throws Exception {
         service.init(container.get(Logger.class));
 

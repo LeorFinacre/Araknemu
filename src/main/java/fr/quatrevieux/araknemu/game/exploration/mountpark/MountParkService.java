@@ -45,8 +45,10 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 /**
  * Handle mount parks : ownership, purchase and sale
@@ -144,6 +146,13 @@ public final class MountParkService implements PreloadableService, EventsSubscri
      */
     public int countByGuild(GameGuild guild) {
         return (int) parks.values().stream().filter(park -> park.ownedBy(guild.id())).count();
+    }
+
+    /**
+     * Get the parks owned by the given guild
+     */
+    public Collection<GameMountPark> byGuild(GameGuild guild) {
+        return parks.values().stream().filter(park -> park.ownedBy(guild.id())).collect(Collectors.toList());
     }
 
     /**
