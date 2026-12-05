@@ -20,7 +20,7 @@
 package fr.quatrevieux.araknemu.game.handler.house;
 
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
-import fr.quatrevieux.araknemu.game.exploration.interaction.house.HouseCodeDialog;
+import fr.quatrevieux.araknemu.game.exploration.interaction.house.KeyCodeDialog;
 import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 import fr.quatrevieux.araknemu.network.game.in.house.SendKeyCode;
@@ -31,7 +31,7 @@ import fr.quatrevieux.araknemu.network.game.in.house.SendKeyCode;
 public final class ValidateKeyCode extends AbstractExploringPacketHandler<SendKeyCode> {
     @Override
     public void handle(GameSession session, ExplorationPlayer exploration, SendKeyCode packet) {
-        exploration.interactions().get(HouseCodeDialog.class).submit(packet.code());
+        exploration.interactions().get(KeyCodeDialog.class).submit(packet.code());
     }
 
     @Override

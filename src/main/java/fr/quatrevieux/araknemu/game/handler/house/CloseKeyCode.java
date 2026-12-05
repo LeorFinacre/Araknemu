@@ -20,7 +20,7 @@
 package fr.quatrevieux.araknemu.game.handler.house;
 
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
-import fr.quatrevieux.araknemu.game.exploration.interaction.house.HouseCodeDialog;
+import fr.quatrevieux.araknemu.game.exploration.interaction.house.KeyCodeDialog;
 import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 import fr.quatrevieux.araknemu.network.game.in.house.LeaveKeyCode;
@@ -32,7 +32,7 @@ public final class CloseKeyCode extends AbstractExploringPacketHandler<LeaveKeyC
     @Override
     public void handle(GameSession session, ExplorationPlayer exploration, LeaveKeyCode packet) {
         // The client may send this packet after the dialog is closed by the server
-        if (exploration.interactions().is(HouseCodeDialog.class)) {
+        if (exploration.interactions().is(KeyCodeDialog.class)) {
             exploration.interactions().remove().stop();
         }
     }

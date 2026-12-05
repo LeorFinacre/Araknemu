@@ -23,6 +23,7 @@ package fr.quatrevieux.araknemu.network.game.out.info;
  * Error messages related to houses and mount parks
  */
 public final class PropertyError {
+    private static final Error STORAGE_ALREADY_USED = new Error(20);
     private static final Error CANT_BUY_PUBLIC_MOUNT_PARK = new Error(96);
     private static final Error MOUNT_PARK_NOT_FOR_SALE = new Error(97);
     private static final Error ONLY_GUILD_LEADER_CAN_BUY_MOUNT_PARK = new Error(98);
@@ -41,6 +42,13 @@ public final class PropertyError {
      */
     public static Error cantOwnMoreHouses(int max) {
         return new Error(32, max);
+    }
+
+    /**
+     * The storage (i.e. house chest) is already used by another player
+     */
+    public static Error storageAlreadyUsed() {
+        return STORAGE_ALREADY_USED;
     }
 
     /**

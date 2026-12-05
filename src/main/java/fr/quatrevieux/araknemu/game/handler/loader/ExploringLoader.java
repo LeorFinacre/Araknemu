@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.core.di.ContainerException;
 import fr.quatrevieux.araknemu.core.network.parser.PacketHandler;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeFactory;
 import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
+import fr.quatrevieux.araknemu.game.exploration.house.chest.ChestService;
 import fr.quatrevieux.araknemu.game.exploration.interaction.guild.GuildInvitationHandler;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.exploration.ground.GroundItemService;
@@ -98,6 +99,7 @@ public final class ExploringLoader implements Loader {
                 container.get(InteractiveObjectService.class),
                 container.get(PassageService.class),
                 container.get(HouseService.class),
+                container.get(ChestService.class),
                 container.get(MountParkService.class)
             ),
             new CancelGameAction(),

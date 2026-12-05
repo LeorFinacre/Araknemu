@@ -52,6 +52,7 @@ import fr.quatrevieux.araknemu.game.exploration.area.AreaService;
 import fr.quatrevieux.araknemu.game.exploration.exchange.DefaultExchangeFactory;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeFactory;
 import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
+import fr.quatrevieux.araknemu.game.exploration.house.chest.ChestService;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.ActionFactory;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.ExplorationActionRegistry;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
@@ -170,6 +171,7 @@ class GameModuleTest extends FightBaseCase {
         assertInstanceOf(MonsterAggressionService.class, container.get(MonsterAggressionService.class));
         assertInstanceOf(WaypointService.class, container.get(WaypointService.class));
         assertInstanceOf(HouseService.class, container.get(HouseService.class));
+        assertInstanceOf(ChestService.class, container.get(ChestService.class));
         assertInstanceOf(MountParkService.class, container.get(MountParkService.class));
         assertInstanceOf(ActionFactoryRegistry.class, container.get(CellActionFactory.class));
         assertInstanceOf(SpellEffectService.class, container.get(SpellEffectService.class));

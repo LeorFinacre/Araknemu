@@ -118,6 +118,7 @@ class GameConfigurationTest extends GameBaseCase {
         assertEquals(Duration.ofMinutes(10), configuration.economy().droppedItemLifetime());
         assertEquals(0.001, configuration.economy().merchantTaxRate());
         assertEquals(5, configuration.economy().maxMerchantsPerMap());
+        assertEquals(80, configuration.economy().houseChestMaxItems());
     }
 
     @Test
