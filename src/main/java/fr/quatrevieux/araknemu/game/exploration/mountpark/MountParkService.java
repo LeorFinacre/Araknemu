@@ -43,8 +43,12 @@ import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 /**
  * Handle mount parks : ownership, purchase and sale
@@ -145,10 +149,27 @@ public final class MountParkService implements PreloadableService, EventsSubscri
     }
 
     /**
+     * Get the parks owned by the given guild
+     */
+    public Collection<GameMountPark> byGuild(GameGuild guild) {
+        return parks.values().stream().filter(park -> park.ownedBy(guild.id())).collect(Collectors.toList());
+    }
+
+    /**
      * Get the maximum number of parks the guild can own
      */
     public static int maxParks(GameGuild guild) {
         return guild.level() / GUILD_LEVELS_PER_PARK;
+    }
+
+    /**
+     * Check if the guild is old enough to buy a park
+     * The minimal age is configured by guild.mountPark.minAge, and 0 disables the check
+     */
+    public boolean oldEnough(GameGuild guild) {
+        final Duration minAge = configuration.guild().mountParkMinAge();
+
+        return minAge.isZero() || !guild.creationDate().plus(minAge).isAfter(Instant.now());
     }
 
     /**
@@ -177,6 +198,10 @@ public final class MountParkService implements PreloadableService, EventsSubscri
 
         if (countByGuild(member.guild()) >= maxParks(member.guild())) {
             return PurchaseResult.LIMIT_REACHED;
+        }
+
+        if (!oldEnough(member.guild())) {
+            return PurchaseResult.GUILD_TOO_YOUNG;
         }
 
         return PurchaseResult.SUCCESS;
@@ -358,6 +383,10 @@ public final class MountParkService implements PreloadableService, EventsSubscri
          * The guild already owns the maximum number of parks
          */
         LIMIT_REACHED,
+        /**
+         * The guild is not old enough to buy a park (see guild.mountPark.minAge)
+         */
+        GUILD_TOO_YOUNG,
         /**
          * The buyer has not enough kamas
          */

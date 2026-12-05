@@ -39,6 +39,10 @@ import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
+import java.time.Instant;
+import java.util.HashMap;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -55,6 +59,7 @@ class MountParkServiceTest extends GameBaseCase {
     @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
+        setConfigValue("guild.mountPark.minAge", "0");
 
         dataSet
             .pushMountParks()
@@ -122,6 +127,20 @@ class MountParkServiceTest extends GameBaseCase {
     }
 
     @Test
+    void byGuild() throws Exception {
+        dataSet.push(new MountParkOwner(10300, configuration.id(), guild.id(), 1, 0));
+        service.init(container.get(Logger.class));
+
+        assertEquals(1, service.byGuild(guild).size());
+        assertSame(service.get(10300), service.byGuild(guild).iterator().next());
+
+        GamePlayer other = makeSimpleGamePlayer(10);
+        GameGuild otherGuild = guildService.create(other, "Other Guild", new GuildEmblem(1, 2, 3, 4));
+
+        assertTrue(service.byGuild(otherGuild).isEmpty());
+    }
+
+    @Test
     void checkPurchase() throws Exception {
         service.init(container.get(Logger.class));
 
@@ -142,6 +161,35 @@ class MountParkServiceTest extends GameBaseCase {
         service.init(container.get(Logger.class));
 
         assertEquals(MountParkService.PurchaseResult.LIMIT_REACHED, service.checkPurchase(service.get(10300), other));
+    }
+
+    @Test
+    void checkPurchaseGuildTooYoung() {
+        service.init(container.get(Logger.class));
+        setConfigValue("guild.mountPark.minAge", "P60D");
+
+        assertEquals(MountParkService.PurchaseResult.GUILD_TOO_YOUNG, service.checkPurchase(service.get(10300), player.player()));
+        assertEquals(MountParkService.PurchaseResult.GUILD_TOO_YOUNG, service.buy(service.get(10300), player.player(), 5000));
+        assertEquals(15225, player.player().inventory().kamas());
+        assertNull(service.get(10300).owner());
+    }
+
+    @Test
+    void oldEnough() {
+        GameGuild young = new GameGuild(new Guild(5, 1, "Young", new GuildEmblem(1, 2, 3, 4), 10, 0, 0, 1000, 100, 100, 1, new HashMap<>(), Instant.now().minus(Duration.ofDays(59))), guildService);
+        GameGuild old = new GameGuild(new Guild(6, 1, "Old", new GuildEmblem(1, 2, 3, 4), 10, 0, 0, 1000, 100, 100, 1, new HashMap<>(), Instant.now().minus(Duration.ofDays(61))), guildService);
+
+        assertTrue(service.oldEnough(young));
+        assertTrue(service.oldEnough(old));
+
+        setConfigValue("guild.mountPark.minAge", "P60D");
+        assertFalse(service.oldEnough(young));
+        assertTrue(service.oldEnough(old));
+        assertFalse(service.oldEnough(guild));
+
+        removeConfigValue("game", "guild.mountPark.minAge");
+        assertFalse(service.oldEnough(young));
+        assertTrue(service.oldEnough(old));
     }
 
     @Test

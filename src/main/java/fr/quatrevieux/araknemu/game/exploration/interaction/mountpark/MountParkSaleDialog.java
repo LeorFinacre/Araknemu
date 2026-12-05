@@ -119,6 +119,7 @@ public final class MountParkSaleDialog implements Interaction {
                 return PropertyError.mountParkNotForSale();
 
             case LIMIT_REACHED:
+            case GUILD_TOO_YOUNG:
                 return PropertyError.cantBuyMoreMountParks();
 
             case NOT_ENOUGH_KAMAS:

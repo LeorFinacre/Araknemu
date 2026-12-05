@@ -57,6 +57,7 @@ class MountParkSkillsTest extends GameBaseCase {
     @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
+        setConfigValue("guild.mountPark.minAge", "0");
 
         dataSet
             .pushMountParks()

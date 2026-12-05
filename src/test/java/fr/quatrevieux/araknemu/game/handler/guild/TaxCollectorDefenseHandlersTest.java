@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.handler.guild;
 
+import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorAttack;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorAttackTestCase;
 import fr.quatrevieux.araknemu.network.game.in.guild.GuildInformationRequest;
@@ -99,7 +100,7 @@ class TaxCollectorDefenseHandlersTest extends TaxCollectorAttackTestCase {
         attackService.defend(owner.player(), taxCollector);
         stackOf(owner.player()).clear();
 
-        new SendGuildInformation(service).handle(sessionOf(owner.player()), owner.player(), new GuildInformationRequest(GuildInformationRequest.Type.TAX_COLLECTORS));
+        new SendGuildInformation(service, container.get(MountParkService.class)).handle(sessionOf(owner.player()), owner.player(), new GuildInformationRequest(GuildInformationRequest.Type.TAX_COLLECTORS));
 
         stackOf(owner.player()).assertCount(3);
         stackOf(owner.player()).assertContains(GuildTaxCollectors.class);

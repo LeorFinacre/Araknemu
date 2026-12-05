@@ -25,12 +25,14 @@ import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
 import fr.quatrevieux.araknemu.data.living.entity.guild.Guild;
 import fr.quatrevieux.araknemu.data.living.transformer.GuildEmblemTransformer;
 import fr.quatrevieux.araknemu.data.living.transformer.GuildSpellsTransformer;
+import fr.quatrevieux.araknemu.data.living.transformer.InstantTransformer;
 import fr.quatrevieux.araknemu.data.value.GuildEmblem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -50,7 +52,7 @@ class SqlGuildRepositoryTest extends DatabaseTestCase {
     public void setUp() throws Exception {
         super.setUp();
 
-        repository = new SqlGuildRepository(new ConnectionPoolExecutor(connection), new GuildEmblemTransformer(), new GuildSpellsTransformer());
+        repository = new SqlGuildRepository(new ConnectionPoolExecutor(connection), new GuildEmblemTransformer(), new GuildSpellsTransformer(), new InstantTransformer());
         repository.initialize();
     }
 
@@ -64,7 +66,7 @@ class SqlGuildRepositoryTest extends DatabaseTestCase {
         spells.put(462, 0);
         spells.put(461, 2);
 
-        return new Guild(-1, serverId, name, new GuildEmblem(1, 2, 3, 4), 1, 0, 0, 1000, 100, 100, 1, spells);
+        return new Guild(-1, serverId, name, new GuildEmblem(1, 2, 3, 4), 1, 0, 0, 1000, 100, 100, 1, spells, Instant.parse("2026-10-01T12:30:00Z"));
     }
 
     @Test
@@ -93,6 +95,7 @@ class SqlGuildRepositoryTest extends DatabaseTestCase {
         assertEquals(1, loaded.maxTaxCollectors());
         assertEquals(2, loaded.spells().size());
         assertEquals(2, loaded.spells().get(461));
+        assertEquals(Instant.parse("2026-10-01T12:30:00Z"), loaded.creationDate());
     }
 
     @Test
