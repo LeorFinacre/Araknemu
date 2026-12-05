@@ -270,6 +270,15 @@ activity.monsters.respawnSpeedFactor = ${RESPAWN_SPEED_FACTOR:-1}
 ; > The maximum bonus of a monster group, in percent. One star is displayed for 20%, red stars after 100%
 ; > By default 200 (experience and drops multiplied by 3)
 ;activity.monsters.maxBonus = 200
+; > The chance, in percent, that an available archmonster replaces a monster when a group which can contain it is generated
+; > Only one archmonster of each species can be alive on the server
+; > By default 10
+;activity.monsters.archmonsterChance = 10
+; > The minimum and maximum delays before an archmonster can respawn after its capture (with a soul stone)
+; > An archmonster killed without capture is immediately available
+; > By default 6h and 18h
+;activity.monsters.archmonsterMinRespawnDelay = 6h
+;activity.monsters.archmonsterMaxRespawnDelay = 18h
 
 ; Economy
 ; -------

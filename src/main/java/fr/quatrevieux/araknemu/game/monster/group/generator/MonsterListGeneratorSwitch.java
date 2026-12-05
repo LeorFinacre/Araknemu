@@ -47,4 +47,10 @@ public final class MonsterListGeneratorSwitch implements MonsterListGenerator {
             : fixedGenerator.generate(data)
         ;
     }
+
+    @Override
+    public void release(List<Monster> monsters) {
+        randomizedGenerator.release(monsters);
+        fixedGenerator.release(monsters);
+    }
 }

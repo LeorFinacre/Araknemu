@@ -32,6 +32,11 @@ import java.util.Map;
  * Store characteristics for create real monsters
  */
 public final class MonsterTemplate {
+    /**
+     * The race of the archmonsters
+     */
+    public static final int ARCHMONSTER_RACE = 78;
+
     private final int id;
     private final String name;
     private final int gfxId;
@@ -39,8 +44,14 @@ public final class MonsterTemplate {
     private final String ai;
     private final Grade[] grades;
     private final @NonNegative int aggressionDistance;
+    private final int race;
 
     public MonsterTemplate(int id, String name, int gfxId, Colors colors, String ai, Grade[] grades, @NonNegative int aggressionDistance) {
+        this(id, name, gfxId, colors, ai, grades, aggressionDistance, 0);
+    }
+
+    public MonsterTemplate(int id, String name, int gfxId, Colors colors, String ai, Grade[] grades, @NonNegative int aggressionDistance, int race) {
+        this.race = race;
         this.id = id;
         this.name = name;
         this.gfxId = gfxId;
@@ -105,6 +116,22 @@ public final class MonsterTemplate {
      */
     public @NonNegative int aggressionDistance() {
         return aggressionDistance;
+    }
+
+    /**
+     * The race of the monster
+     * The value corresponds with `monsters_xx.swf` file, into variable M[id].b
+     */
+    public int race() {
+        return race;
+    }
+
+    /**
+     * Check if the monster is an archmonster
+     * Only one archmonster of each species can be alive on the server
+     */
+    public boolean archmonster() {
+        return race == ARCHMONSTER_RACE;
     }
 
     public static final class Grade {
