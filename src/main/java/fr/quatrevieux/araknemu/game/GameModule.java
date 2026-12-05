@@ -52,6 +52,8 @@ import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BanishmentRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BankItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.ConnectionLogRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.HouseChestItemRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.HouseChestStorageRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.HouseOwnerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildMemberRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository;
@@ -65,6 +67,7 @@ import fr.quatrevieux.araknemu.data.living.repository.player.PlayerWaypointRepos
 import fr.quatrevieux.araknemu.data.world.repository.SpellTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerExperienceRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerRaceRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.HouseChestRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.HouseRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.InteractiveObjectTemplateRepository;
@@ -117,6 +120,7 @@ import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeFactory;
 import fr.quatrevieux.araknemu.game.exploration.exchange.npc.NpcExchangeFactories;
 import fr.quatrevieux.araknemu.game.exploration.exchange.player.PlayerExchangeFactories;
 import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
+import fr.quatrevieux.araknemu.game.exploration.house.chest.ChestService;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.ActionFactory;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.ExplorationActionRegistry;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.challenge.ChallengeActionsFactories;
@@ -132,9 +136,11 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validato
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectService;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.DrawWater;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.EnterHouse;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.LockChest;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.LockHouse;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageHouseSale;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageMountParkSale;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenChest;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenZaap;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenZaapi;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.SaveZaapPosition;
@@ -380,6 +386,7 @@ public final class GameModule implements ContainerModule {
                     container.get(GuildService.class),
                     container.get(TaxCollectorService.class),
                     container.get(HouseService.class),
+                    container.get(ChestService.class),
                     container.get(MountParkService.class),
 
                     container.get(GameBanIpSynchronizer.class),
@@ -412,6 +419,7 @@ public final class GameModule implements ContainerModule {
                     container.get(GuildService.class),
                     container.get(TaxCollectorService.class),
                     container.get(HouseService.class),
+                    container.get(ChestService.class),
                     container.get(MountParkService.class),
                     container.get(PartyService.class),
                     container.get(GroundItemService.class),
@@ -491,6 +499,22 @@ public final class GameModule implements ContainerModule {
             container -> new HouseService(
                 container.get(HouseRepository.class),
                 container.get(HouseOwnerRepository.class),
+                container.get(AccountService.class),
+                container.get(BankService.class),
+                container.get(ExplorationMapService.class),
+                container.get(GameConfiguration.class),
+                container.get(fr.quatrevieux.araknemu.core.event.Dispatcher.class)
+            )
+        );
+
+        configurator.persist(
+            ChestService.class,
+            container -> new ChestService(
+                container.get(HouseChestRepository.class),
+                container.get(HouseChestStorageRepository.class),
+                container.get(HouseChestItemRepository.class),
+                container.get(HouseService.class),
+                container.get(ItemService.class),
                 container.get(AccountService.class),
                 container.get(BankService.class),
                 container.get(ExplorationMapService.class),
@@ -678,6 +702,9 @@ public final class GameModule implements ContainerModule {
                     new ManageHouseSale(ManageHouseSale.BUY, container.get(HouseService.class)),
                     new ManageHouseSale(ManageHouseSale.SELL, container.get(HouseService.class)),
                     new ManageHouseSale(ManageHouseSale.CHANGE_PRICE, container.get(HouseService.class)),
+                    new OpenChest(container.get(ChestService.class)),
+                    new LockChest(LockChest.LOCK, container.get(ChestService.class)),
+                    new LockChest(LockChest.UNLOCK, container.get(ChestService.class)),
                     new ManageMountParkSale(ManageMountParkSale.BUY, container.get(MountParkService.class)),
                     new ManageMountParkSale(ManageMountParkSale.SELL, container.get(MountParkService.class)),
                     new ManageMountParkSale(ManageMountParkSale.CHANGE_PRICE, container.get(MountParkService.class)),

@@ -28,6 +28,7 @@ class PropertyErrorTest {
     @Test
     void houses() {
         assertEquals("Im132;1", PropertyError.cantOwnMoreHouses(1).toString());
+        assertEquals("Im120;", PropertyError.storageAlreadyUsed().toString());
     }
 
     @Test

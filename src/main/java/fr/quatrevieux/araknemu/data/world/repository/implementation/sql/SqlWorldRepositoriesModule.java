@@ -30,6 +30,7 @@ import fr.quatrevieux.araknemu.data.transformer.SpellTargetsTransformer;
 import fr.quatrevieux.araknemu.data.world.repository.SpellTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerExperienceRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerRaceRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.HouseChestRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.HouseRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.InteractiveObjectTemplateRepository;
@@ -128,6 +129,11 @@ public final class SqlWorldRepositoriesModule implements ContainerModule {
         configurator.persist(
             HouseRepository.class,
             container -> new SqlHouseRepository(executor)
+        );
+
+        configurator.persist(
+            HouseChestRepository.class,
+            container -> new SqlHouseChestRepository(executor)
         );
 
         configurator.persist(

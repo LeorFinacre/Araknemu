@@ -19,12 +19,16 @@
 
 package fr.quatrevieux.araknemu.game.handler.game;
 
+import fr.quatrevieux.araknemu.data.living.entity.account.HouseChestStorage;
 import fr.quatrevieux.araknemu.data.living.entity.account.HouseOwner;
 import fr.quatrevieux.araknemu.data.living.entity.guild.MountParkOwner;
+import fr.quatrevieux.araknemu.data.value.Position;
+import fr.quatrevieux.araknemu.data.world.entity.environment.HouseChest;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupPosition;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
 import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
+import fr.quatrevieux.araknemu.game.exploration.house.chest.ChestService;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectService;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
@@ -67,7 +71,7 @@ class LoadExtraInfoTest extends FightBaseCase {
     public void setUp() throws Exception {
         super.setUp();
 
-        handler = new LoadExtraInfo(container.get(FightService.class), container.get(GroundItemService.class), container.get(InteractiveObjectService.class), container.get(PassageService.class), container.get(HouseService.class), container.get(MountParkService.class));
+        handler = new LoadExtraInfo(container.get(FightService.class), container.get(GroundItemService.class), container.get(InteractiveObjectService.class), container.get(PassageService.class), container.get(HouseService.class), container.get(ChestService.class), container.get(MountParkService.class));
         dataSet.pushMaps().pushSubAreas().pushAreas();
         login();
         explorationPlayer();
@@ -127,6 +131,36 @@ class LoadExtraInfoTest extends FightBaseCase {
         );
 
         passage.close(player.map());
+    }
+
+    @Test
+    void handleWithHouseChests() throws Exception {
+        ExplorationPlayer player = explorationPlayer();
+        dataSet
+            .pushHouses()
+            .use(HouseOwner.class)
+            .use(HouseChestStorage.class)
+        ;
+        dataSet.pushHouseChest(new HouseChest(10, 66, new Position(10300, 200)));
+        dataSet.push(new HouseChestStorage(10, configuration.id(), 0, "1234____"));
+        container.get(HouseService.class).init(container.get(Logger.class));
+        container.get(ChestService.class).init(container.get(Logger.class));
+        requestStack.clear();
+
+        handler.handle(session, new AskExtraInfo());
+
+        requestStack.assertAll(
+            new AddSprites(
+                player.map().sprites()
+            ),
+            "hP66|;1",
+            "hX66|0",
+            "hP67|;1",
+            "hX67|0",
+            "sX10300_200|1",
+            new FightsCount(0),
+            new MapReady()
+        );
     }
 
     @Test

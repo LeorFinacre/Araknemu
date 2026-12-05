@@ -260,6 +260,8 @@ activity.monsters.respawnSpeedFactor = ${RESPAWN_SPEED_FACTOR:-1}
 ;economy.merchant.taxRate = 0.001
 ; > Maximum number of merchants on a single map. Default: 5
 ;economy.merchant.maxPerMap = 5
+; > Maximum number of different items stored into a house chest. Items stacked on a stored item are always accepted. Default: 80
+;economy.houseChest.maxItems = 80
 
 ; Fight
 ; -----

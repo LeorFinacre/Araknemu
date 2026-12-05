@@ -38,6 +38,7 @@ import fr.quatrevieux.araknemu.data.world.entity.SpellTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.character.PlayerExperience;
 import fr.quatrevieux.araknemu.data.world.entity.character.PlayerRace;
 import fr.quatrevieux.araknemu.data.world.entity.environment.House;
+import fr.quatrevieux.araknemu.data.world.entity.environment.HouseChest;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTrigger;
@@ -300,6 +301,35 @@ public class GameDataSet extends TestingDataSet {
         pushHouse(new House(66, new Position[] {new Position(10300, 194)}, new Position(10340, 200), 1000));
         pushHouse(new House(67, new Position[] {new Position(10300, 225), new Position(10540, 100)}, new Position(10342, 200), 2000));
         pushHouse(new House(68, new Position[] {new Position(10540, 150)}, new Position(10340, 250), 3000));
+
+        return this;
+    }
+
+    public HouseChest pushHouseChest(HouseChest chest) throws ContainerException, SQLException {
+        use(HouseChest.class);
+
+        connection.prepare(
+            "INSERT INTO HOUSE_CHEST (CHEST_ID, HOUSE_ID, MAP_ID, CELL_ID) VALUES (?, ?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, chest.id());
+                stmt.setInt(2, chest.houseId());
+                stmt.setInt(3, chest.position().map());
+                stmt.setInt(4, chest.position().cell());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return chest;
+    }
+
+    /**
+     * Push chests: 1 and 2 in the house 66 (map 10340), 3 in the house 67 (map 10342)
+     */
+    public GameDataSet pushHouseChests() throws ContainerException, SQLException {
+        pushHouseChest(new HouseChest(1, 66, new Position(10340, 150)));
+        pushHouseChest(new HouseChest(2, 66, new Position(10340, 160)));
+        pushHouseChest(new HouseChest(3, 67, new Position(10342, 150)));
 
         return this;
     }

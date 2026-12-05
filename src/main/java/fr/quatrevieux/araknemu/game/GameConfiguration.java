@@ -447,6 +447,15 @@ public final class GameConfiguration {
         public @Positive int maxMerchantsPerMap() {
             return pool.positiveInteger("economy.merchant.maxPerMap", 5);
         }
+
+        /**
+         * Maximum number of different items stored into a house chest
+         * Items which can be stacked on a stored item are always accepted
+         * Default: 80
+         */
+        public @Positive int houseChestMaxItems() {
+            return pool.positiveInteger("economy.houseChest.maxItems", 80);
+        }
     }
 
     public final class GuildConfiguration {

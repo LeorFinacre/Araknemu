@@ -53,6 +53,8 @@ import fr.quatrevieux.araknemu.data.living.entity.account.AccountContactSettings
 import fr.quatrevieux.araknemu.data.living.entity.account.Banishment;
 import fr.quatrevieux.araknemu.data.living.entity.account.BankItem;
 import fr.quatrevieux.araknemu.data.living.entity.account.ConnectionLog;
+import fr.quatrevieux.araknemu.data.living.entity.account.HouseChestItem;
+import fr.quatrevieux.araknemu.data.living.entity.account.HouseChestStorage;
 import fr.quatrevieux.araknemu.data.living.entity.account.HouseOwner;
 import fr.quatrevieux.araknemu.data.living.entity.guild.Guild;
 import fr.quatrevieux.araknemu.data.living.entity.guild.GuildMember;
@@ -73,6 +75,8 @@ import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BanishmentRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BankItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.ConnectionLogRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.HouseChestItemRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.HouseChestStorageRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.HouseOwnerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildMemberRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository;
@@ -91,6 +95,7 @@ import fr.quatrevieux.araknemu.data.world.entity.SpellTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.character.PlayerExperience;
 import fr.quatrevieux.araknemu.data.world.entity.character.PlayerRace;
 import fr.quatrevieux.araknemu.data.world.entity.environment.House;
+import fr.quatrevieux.araknemu.data.world.entity.environment.HouseChest;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MountPark;
@@ -114,6 +119,7 @@ import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterTemplate;
 import fr.quatrevieux.araknemu.data.world.repository.SpellTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerExperienceRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerRaceRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.HouseChestRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.HouseRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.InteractiveObjectTemplateRepository;
@@ -328,6 +334,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(InteractiveObjectTemplate.class, InteractiveObjectTemplateRepository.class)
             .declare(Waypoint.class, WaypointRepository.class)
             .declare(House.class, HouseRepository.class)
+            .declare(HouseChest.class, HouseChestRepository.class)
             .declare(MountPark.class, MountParkRepository.class)
             .declare(SubArea.class, SubAreaRepository.class)
             .declare(ItemTemplate.class, ItemTemplateRepository.class)
@@ -337,6 +344,8 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(PlayerSpell.class, PlayerSpellRepository.class)
             .declare(PlayerWaypoint.class, PlayerWaypointRepository.class)
             .declare(HouseOwner.class, HouseOwnerRepository.class)
+            .declare(HouseChestStorage.class, HouseChestStorageRepository.class)
+            .declare(HouseChestItem.class, HouseChestItemRepository.class)
             .declare(MountParkOwner.class, MountParkOwnerRepository.class)
             .declare(PlayerExperience.class, PlayerExperienceRepository.class)
             .declare(ItemType.class, ItemTypeRepository.class)

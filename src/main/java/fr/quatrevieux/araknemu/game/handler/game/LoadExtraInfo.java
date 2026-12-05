@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.ground.GroundItem;
 import fr.quatrevieux.araknemu.game.exploration.ground.GroundItemService;
 import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
+import fr.quatrevieux.araknemu.game.exploration.house.chest.ChestService;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectService;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
@@ -58,14 +59,16 @@ public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtra
     private final InteractiveObjectService interactiveObjectService;
     private final PassageService passageService;
     private final HouseService houseService;
+    private final ChestService chestService;
     private final MountParkService mountParkService;
 
-    public LoadExtraInfo(FightService fightService, GroundItemService groundItemService, InteractiveObjectService interactiveObjectService, PassageService passageService, HouseService houseService, MountParkService mountParkService) {
+    public LoadExtraInfo(FightService fightService, GroundItemService groundItemService, InteractiveObjectService interactiveObjectService, PassageService passageService, HouseService houseService, ChestService chestService, MountParkService mountParkService) {
         this.fightService = fightService;
         this.groundItemService = groundItemService;
         this.interactiveObjectService = interactiveObjectService;
         this.passageService = passageService;
         this.houseService = houseService;
+        this.chestService = chestService;
         this.mountParkService = mountParkService;
     }
 
@@ -136,6 +139,10 @@ public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtra
         }
 
         for (Object packet : houseService.packets(map.id())) {
+            session.send(packet);
+        }
+
+        for (Object packet : chestService.packets(map.id())) {
             session.send(packet);
         }
 

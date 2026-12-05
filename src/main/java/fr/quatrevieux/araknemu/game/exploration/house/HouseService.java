@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.exploration.house;
 
 import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
+import fr.quatrevieux.araknemu.core.event.Dispatcher;
 import fr.quatrevieux.araknemu.core.event.EventsSubscriber;
 import fr.quatrevieux.araknemu.core.event.Listener;
 import fr.quatrevieux.araknemu.data.living.entity.account.HouseOwner;
@@ -34,6 +35,7 @@ import fr.quatrevieux.araknemu.game.account.GameAccount;
 import fr.quatrevieux.araknemu.game.account.bank.Bank;
 import fr.quatrevieux.araknemu.game.account.bank.BankService;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.game.exploration.house.event.HouseSold;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.TeleportationTarget;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
@@ -88,18 +90,20 @@ public final class HouseService implements PreloadableService, EventsSubscriber 
     private final BankService bankService;
     private final ExplorationMapService mapService;
     private final GameConfiguration configuration;
+    private final Dispatcher dispatcher;
 
     private final Map<Integer, GameHouse> houses = new ConcurrentHashMap<>();
     private final Map<Position, GameHouse> housesByDoor = new ConcurrentHashMap<>();
     private final Map<Integer, List<GameHouse>> housesByMap = new ConcurrentHashMap<>();
 
-    public HouseService(HouseRepository repository, HouseOwnerRepository ownerRepository, AccountService accountService, BankService bankService, ExplorationMapService mapService, GameConfiguration configuration) {
+    public HouseService(HouseRepository repository, HouseOwnerRepository ownerRepository, AccountService accountService, BankService bankService, ExplorationMapService mapService, GameConfiguration configuration, Dispatcher dispatcher) {
         this.repository = repository;
         this.ownerRepository = ownerRepository;
         this.accountService = accountService;
         this.bankService = bankService;
         this.mapService = mapService;
         this.configuration = configuration;
+        this.dispatcher = dispatcher;
     }
 
     @Override
@@ -243,6 +247,7 @@ public final class HouseService implements PreloadableService, EventsSubscriber 
 
         if (previous != null) {
             paySeller(house, previous.accountId(), currentPrice);
+            dispatcher.dispatch(new HouseSold(house, previous.accountId()));
         }
 
         buyer.send(HouseList.owned(house));

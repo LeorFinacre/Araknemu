@@ -22,7 +22,6 @@ package fr.quatrevieux.araknemu.game.exploration.interaction.house;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.house.GameHouse;
 import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
-import fr.quatrevieux.araknemu.game.exploration.interaction.Interaction;
 import fr.quatrevieux.araknemu.network.game.out.house.KeyCodeClosed;
 import fr.quatrevieux.araknemu.network.game.out.house.KeyCodeResult;
 import fr.quatrevieux.araknemu.network.game.out.house.OpenKeyCode;
@@ -31,7 +30,7 @@ import fr.quatrevieux.araknemu.network.game.out.house.OpenKeyCode;
  * Dialog for entering the code of a house
  * The code is used to enter a locked house, or to change the lock of the house
  */
-public final class HouseCodeDialog implements Interaction {
+public final class HouseCodeDialog implements KeyCodeDialog {
     private final ExplorationPlayer player;
     private final GameHouse house;
     private final HouseService service;
@@ -78,6 +77,7 @@ public final class HouseCodeDialog implements Interaction {
      *
      * @param code The entered code
      */
+    @Override
     public void submit(String code) {
         player.interactions().remove();
         stop();
