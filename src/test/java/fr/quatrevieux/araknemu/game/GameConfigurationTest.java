@@ -91,6 +91,7 @@ class GameConfigurationTest extends GameBaseCase {
         assertEquals(10, configuration.guild().validMembers());
         assertEquals(Duration.ofMinutes(10), configuration.guild().taxCollectorRestDelay());
         assertEquals(10, configuration.guild().taxCollectorRewardDivider());
+        assertEquals(Duration.ofDays(60), configuration.guild().mountParkMinAge());
     }
 
     @Test

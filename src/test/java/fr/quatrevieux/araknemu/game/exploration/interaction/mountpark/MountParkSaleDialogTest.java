@@ -52,6 +52,7 @@ class MountParkSaleDialogTest extends GameBaseCase {
     @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
+        setConfigValue("guild.mountPark.minAge", "0");
 
         dataSet
             .pushMountParks()
@@ -165,6 +166,7 @@ class MountParkSaleDialogTest extends GameBaseCase {
         assertSame(PropertyError.onlyGuildLeaderCanBuyMountPark(), MountParkSaleDialog.purchaseError(MountParkService.PurchaseResult.NOT_LEADER));
         assertSame(PropertyError.mountParkNotForSale(), MountParkSaleDialog.purchaseError(MountParkService.PurchaseResult.NOT_FOR_SALE));
         assertSame(PropertyError.cantBuyMoreMountParks(), MountParkSaleDialog.purchaseError(MountParkService.PurchaseResult.LIMIT_REACHED));
+        assertSame(PropertyError.cantBuyMoreMountParks(), MountParkSaleDialog.purchaseError(MountParkService.PurchaseResult.GUILD_TOO_YOUNG));
         assertSame(Error.notEnoughKamas(), MountParkSaleDialog.purchaseError(MountParkService.PurchaseResult.NOT_ENOUGH_KAMAS));
         assertNull(MountParkSaleDialog.purchaseError(MountParkService.PurchaseResult.SUCCESS));
     }

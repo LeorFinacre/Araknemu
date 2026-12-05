@@ -534,6 +534,15 @@ public final class GameConfiguration {
         public @Positive int taxCollectorMaxIndoorDefenders() {
             return pool.positiveInteger("guild.taxCollector.maxIndoorDefenders", 2);
         }
+
+        /**
+         * Minimal age of a guild to buy a mount park
+         * Use 0 to disable
+         * Default: 2 months (60 days)
+         */
+        public Duration mountParkMinAge() {
+            return pool.duration("guild.mountPark.minAge", Duration.ofDays(60));
+        }
     }
 
     public final class PartyConfiguration {

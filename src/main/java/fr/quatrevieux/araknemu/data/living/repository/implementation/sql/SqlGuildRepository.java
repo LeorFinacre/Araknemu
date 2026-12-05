@@ -31,6 +31,7 @@ import fr.quatrevieux.araknemu.data.value.GuildEmblem;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.Map;
 
@@ -42,11 +43,13 @@ final class SqlGuildRepository implements GuildRepository {
     private final RepositoryUtils<Guild> utils;
     private final Transformer<GuildEmblem> emblemTransformer;
     private final Transformer<Map<Integer, Integer>> spellsTransformer;
+    private final Transformer<Instant> instantTransformer;
 
-    public SqlGuildRepository(QueryExecutor executor, Transformer<GuildEmblem> emblemTransformer, Transformer<Map<Integer, Integer>> spellsTransformer) {
+    public SqlGuildRepository(QueryExecutor executor, Transformer<GuildEmblem> emblemTransformer, Transformer<Map<Integer, Integer>> spellsTransformer, Transformer<Instant> instantTransformer) {
         this.executor = executor;
         this.emblemTransformer = emblemTransformer;
         this.spellsTransformer = spellsTransformer;
+        this.instantTransformer = instantTransformer;
         this.utils = new RepositoryUtils<>(this.executor, new Loader());
     }
 
@@ -67,6 +70,7 @@ final class SqlGuildRepository implements GuildRepository {
                     "TAX_COLLECTOR_WISDOM INTEGER," +
                     "MAX_TAX_COLLECTORS INTEGER," +
                     "TAX_COLLECTOR_SPELLS VARCHAR(255)," +
+                    "CREATION_DATE DATETIME," +
                     "UNIQUE (GUILD_NAME, SERVER_ID)" +
                 ")"
             );
@@ -88,8 +92,8 @@ final class SqlGuildRepository implements GuildRepository {
     public Guild add(Guild entity) throws RepositoryException {
         return utils.update(
             "INSERT INTO GUILD " +
-                "(SERVER_ID, GUILD_NAME, GUILD_EMBLEM, GUILD_LEVEL, GUILD_EXPERIENCE, BOOST_POINTS, TAX_COLLECTOR_PODS, TAX_COLLECTOR_PROSPECTING, TAX_COLLECTOR_WISDOM, MAX_TAX_COLLECTORS, TAX_COLLECTOR_SPELLS) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "(SERVER_ID, GUILD_NAME, GUILD_EMBLEM, GUILD_LEVEL, GUILD_EXPERIENCE, BOOST_POINTS, TAX_COLLECTOR_PODS, TAX_COLLECTOR_PROSPECTING, TAX_COLLECTOR_WISDOM, MAX_TAX_COLLECTORS, TAX_COLLECTOR_SPELLS, CREATION_DATE) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             stmt -> {
                 stmt.setInt(1, entity.serverId());
                 stmt.setString(2, entity.name());
@@ -102,6 +106,7 @@ final class SqlGuildRepository implements GuildRepository {
                 stmt.setInt(9, entity.taxCollectorWisdom());
                 stmt.setInt(10, entity.maxTaxCollectors());
                 stmt.setString(11, spellsTransformer.serialize(entity.spells()));
+                stmt.setString(12, instantTransformer.serialize(entity.creationDate()));
             },
             entity
         );
@@ -177,7 +182,8 @@ final class SqlGuildRepository implements GuildRepository {
                 record.getNonNegativeInt("TAX_COLLECTOR_PROSPECTING"),
                 record.getNonNegativeInt("TAX_COLLECTOR_WISDOM"),
                 record.getNonNegativeInt("MAX_TAX_COLLECTORS"),
-                record.unserialize("TAX_COLLECTOR_SPELLS", spellsTransformer)
+                record.unserialize("TAX_COLLECTOR_SPELLS", spellsTransformer),
+                record.unserialize("CREATION_DATE", instantTransformer)
             );
         }
 

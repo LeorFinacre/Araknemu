@@ -43,6 +43,8 @@ import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -152,6 +154,16 @@ public final class MountParkService implements PreloadableService, EventsSubscri
     }
 
     /**
+     * Check if the guild is old enough to buy a park
+     * The minimal age is configured by guild.mountPark.minAge, and 0 disables the check
+     */
+    public boolean oldEnough(GameGuild guild) {
+        final Duration minAge = configuration.guild().mountParkMinAge();
+
+        return minAge.isZero() || !guild.creationDate().plus(minAge).isAfter(Instant.now());
+    }
+
+    /**
      * Check if the player can buy the park, without checking its kamas
      *
      * @return {@link PurchaseResult#SUCCESS} if the park can be bought, or the reason why it cannot
@@ -177,6 +189,10 @@ public final class MountParkService implements PreloadableService, EventsSubscri
 
         if (countByGuild(member.guild()) >= maxParks(member.guild())) {
             return PurchaseResult.LIMIT_REACHED;
+        }
+
+        if (!oldEnough(member.guild())) {
+            return PurchaseResult.GUILD_TOO_YOUNG;
         }
 
         return PurchaseResult.SUCCESS;
@@ -358,6 +374,10 @@ public final class MountParkService implements PreloadableService, EventsSubscri
          * The guild already owns the maximum number of parks
          */
         LIMIT_REACHED,
+        /**
+         * The guild is not old enough to buy a park (see guild.mountPark.minAge)
+         */
+        GUILD_TOO_YOUNG,
         /**
          * The buyer has not enough kamas
          */

@@ -23,6 +23,7 @@ import fr.quatrevieux.araknemu.data.value.GuildEmblem;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.index.qual.Positive;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -42,6 +43,7 @@ public final class Guild {
     private @NonNegative int taxCollectorWisdom;
     private @NonNegative int maxTaxCollectors;
     private final Map<Integer, Integer> spells;
+    private final Instant creationDate;
 
     /**
      * @param id The guild id
@@ -57,7 +59,7 @@ public final class Guild {
      * @param maxTaxCollectors Maximum number of tax collectors
      * @param spells Tax collector spells level, indexed by the spell id. A level 0 means not learned.
      */
-    public Guild(int id, int serverId, String name, GuildEmblem emblem, @Positive int level, @NonNegative long experience, @NonNegative int boostPoints, @NonNegative int taxCollectorPods, @NonNegative int taxCollectorProspecting, @NonNegative int taxCollectorWisdom, @NonNegative int maxTaxCollectors, Map<Integer, Integer> spells) {
+    public Guild(int id, int serverId, String name, GuildEmblem emblem, @Positive int level, @NonNegative long experience, @NonNegative int boostPoints, @NonNegative int taxCollectorPods, @NonNegative int taxCollectorProspecting, @NonNegative int taxCollectorWisdom, @NonNegative int maxTaxCollectors, Map<Integer, Integer> spells, Instant creationDate) {
         this.id = id;
         this.serverId = serverId;
         this.name = name;
@@ -70,6 +72,11 @@ public final class Guild {
         this.taxCollectorWisdom = taxCollectorWisdom;
         this.maxTaxCollectors = maxTaxCollectors;
         this.spells = spells;
+        this.creationDate = creationDate;
+    }
+
+    public Guild(int id, int serverId, String name, GuildEmblem emblem, @Positive int level, @NonNegative long experience, @NonNegative int boostPoints, @NonNegative int taxCollectorPods, @NonNegative int taxCollectorProspecting, @NonNegative int taxCollectorWisdom, @NonNegative int maxTaxCollectors, Map<Integer, Integer> spells) {
+        this(id, serverId, name, emblem, level, experience, boostPoints, taxCollectorPods, taxCollectorProspecting, taxCollectorWisdom, maxTaxCollectors, spells, Instant.now());
     }
 
     /**
@@ -165,9 +172,16 @@ public final class Guild {
     }
 
     /**
+     * The creation date of the guild
+     */
+    public Instant creationDate() {
+        return creationDate;
+    }
+
+    /**
      * Create a new guild entity with the generated id
      */
     public Guild withId(int newId) {
-        return new Guild(newId, serverId, name, emblem, level, experience, boostPoints, taxCollectorPods, taxCollectorProspecting, taxCollectorWisdom, maxTaxCollectors, spells);
+        return new Guild(newId, serverId, name, emblem, level, experience, boostPoints, taxCollectorPods, taxCollectorProspecting, taxCollectorWisdom, maxTaxCollectors, spells, creationDate);
     }
 }

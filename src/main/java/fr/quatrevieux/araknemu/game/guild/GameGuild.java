@@ -27,6 +27,7 @@ import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.index.qual.Positive;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
@@ -80,6 +81,13 @@ public final class GameGuild implements Sender {
 
     public GuildEmblem emblem() {
         return entity.emblem();
+    }
+
+    /**
+     * The creation date of the guild
+     */
+    public Instant creationDate() {
+        return entity.creationDate();
     }
 
     public @Positive int level() {

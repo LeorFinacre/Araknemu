@@ -126,7 +126,8 @@ public final class SqlLivingRepositoriesModule implements ContainerModule {
             container -> new SqlGuildRepository(
                 executor,
                 container.get(GuildEmblemTransformer.class),
-                container.get(GuildSpellsTransformer.class)
+                container.get(GuildSpellsTransformer.class),
+                container.get(InstantTransformer.class)
             )
         );
 

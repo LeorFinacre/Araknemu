@@ -254,6 +254,12 @@
         <property name="files" value="GamePlayer.java$"/>
     </module>
 
+    <!-- GameGuild is the entry point of guild features (members, boosts, experience...) -->
+    <module name="SuppressionSingleFilter">
+        <property name="checks" value="MethodCount"/>
+        <property name="files" value="GameGuild.java$"/>
+    </module>
+
     <!-- Ignore modified control variable on CLI argument parsing -->
     <module name="SuppressionSingleFilter">
         <property name="checks" value="ModifiedControlVariableCheck"/>
