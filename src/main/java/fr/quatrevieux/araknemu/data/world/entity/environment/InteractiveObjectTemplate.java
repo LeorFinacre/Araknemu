@@ -32,14 +32,20 @@ public final class InteractiveObjectTemplate {
     private final int[] skills;
     private final @NonNegative int duration;
     private final @NonNegative int respawn;
+    private final @NonNegative int respawnMax;
     private final int animation;
 
     public InteractiveObjectTemplate(@NonNegative int id, String name, int[] skills, @NonNegative int duration, @NonNegative int respawn, int animation) {
+        this(id, name, skills, duration, respawn, respawn, animation);
+    }
+
+    public InteractiveObjectTemplate(@NonNegative int id, String name, int[] skills, @NonNegative int duration, @NonNegative int respawn, @NonNegative int respawnMax, int animation) {
         this.id = id;
         this.name = name;
         this.skills = skills;
         this.duration = duration;
         this.respawn = respawn;
+        this.respawnMax = Math.max(respawn, respawnMax);
         this.animation = animation;
     }
 
@@ -82,6 +88,16 @@ public final class InteractiveObjectTemplate {
     @Pure
     public @NonNegative int respawn() {
         return respawn;
+    }
+
+    /**
+     * Maximal delay in milliseconds before the object becomes available again after its use
+     * The real delay is a random value between {@link InteractiveObjectTemplate#respawn()} and this value
+     * Equals to the respawn delay if the delay is fixed
+     */
+    @Pure
+    public @NonNegative int respawnMax() {
+        return respawnMax;
     }
 
     /**

@@ -26,6 +26,7 @@ import fr.quatrevieux.araknemu.network.game.out.game.ObjectFrame;
 import org.apache.commons.lang3.ArrayUtils;
 
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -47,6 +48,12 @@ public final class InteractiveObject {
      * The object has been used, and is waiting for respawn (i.e. empty well)
      */
     public static final int STATE_USED = 3;
+
+    /**
+     * Static frame of a used object (i.e. cut tree), without the use animation
+     * Displayed to the players who join the map after the use
+     */
+    public static final int STATE_EMPTY = 4;
 
     /**
      * The object respawns (i.e. filling well)
@@ -142,7 +149,7 @@ public final class InteractiveObject {
         this.state = state;
         this.interactive = interactive;
 
-        cell.map().send(frame());
+        cell.map().send(new ObjectFrame(cell.id(), state, interactive));
     }
 
     /**
@@ -159,17 +166,33 @@ public final class InteractiveObject {
 
     /**
      * Reset the object to the available state after the template respawn delay
+     * The delay is a random value between the respawn and the max respawn delays of the template
      *
      * @param frame The frame to display on the client when the object respawns
      */
     public void respawn(int frame) {
-        executor.schedule(() -> reset(frame), template.respawn(), TimeUnit.MILLISECONDS);
+        final int min = template.respawn();
+        final int max = template.respawnMax();
+        final long delay = max > min ? ThreadLocalRandom.current().nextLong(min, max + 1L) : min;
+
+        executor.schedule(() -> reset(frame), delay, TimeUnit.MILLISECONDS);
     }
 
     /**
-     * Get the packet for display the current object state
+     * Execute a task after a delay
+     *
+     * @param task The task to execute
+     * @param delay The delay in milliseconds
+     */
+    public void schedule(Runnable task, long delay) {
+        executor.schedule(task, delay, TimeUnit.MILLISECONDS);
+    }
+
+    /**
+     * Get the packet for display the current object state to a player who joins the map
+     * The used state is displayed with its static frame, to not replay the use animation (like a falling tree)
      */
     public synchronized ObjectFrame frame() {
-        return new ObjectFrame(cell.id(), state, interactive);
+        return new ObjectFrame(cell.id(), state == STATE_USED ? STATE_EMPTY : state, interactive);
     }
 }

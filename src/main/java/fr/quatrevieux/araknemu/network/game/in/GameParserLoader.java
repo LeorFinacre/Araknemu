@@ -50,6 +50,9 @@ import fr.quatrevieux.araknemu.network.game.in.emote.SetOrientationRequest;
 import fr.quatrevieux.araknemu.network.game.in.emote.SetEmoteRequest;
 import fr.quatrevieux.araknemu.network.game.in.exchange.AcceptExchangeRequest;
 import fr.quatrevieux.araknemu.network.game.in.exchange.ExchangeReady;
+import fr.quatrevieux.araknemu.network.game.in.exchange.craft.RepeatCraftRequest;
+import fr.quatrevieux.araknemu.network.game.in.exchange.craft.ReplayCraftRequest;
+import fr.quatrevieux.araknemu.network.game.in.exchange.craft.StopRepeatCraftRequest;
 import fr.quatrevieux.araknemu.network.game.in.exchange.ExchangeRequest;
 import fr.quatrevieux.araknemu.network.game.in.exchange.LeaveExchangeRequest;
 import fr.quatrevieux.araknemu.network.game.in.exchange.movement.ItemsMovement;
@@ -172,6 +175,9 @@ public final class GameParserLoader implements ParserLoader {
             new KamasMovement.Parser(),
             new ItemsMovement.Parser(),
             new ExchangeReady.Parser(),
+            new RepeatCraftRequest.Parser(),
+            new StopRepeatCraftRequest.Parser(),
+            new ReplayCraftRequest.Parser(),
             new BuyRequest.Parser(),
             new SellRequest.Parser(),
             new AskMerchantMode.Parser(),

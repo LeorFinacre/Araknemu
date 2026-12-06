@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.game.exploration.exchange;
 
 import fr.quatrevieux.araknemu.game.world.creature.Creature;
 import fr.quatrevieux.araknemu.game.world.util.Sender;
+import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeCreated;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 /**
@@ -43,6 +44,14 @@ public interface ExchangeParty extends Exchange, Sender {
      * @return The creature, or null if there is no other party on the exchange
      */
     public @Nullable Creature target();
+
+    /**
+     * Get the packet sent to the actor when the exchange starts
+     * By default, the exchange type and the target id are sent
+     */
+    public default ExchangeCreated created() {
+        return new ExchangeCreated(type(), target());
+    }
 
     /**
      * Leave / cancel the exchange (will remove the interaction)

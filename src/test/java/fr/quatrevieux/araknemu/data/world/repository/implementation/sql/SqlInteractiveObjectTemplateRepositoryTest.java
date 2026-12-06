@@ -65,7 +65,18 @@ class SqlInteractiveObjectTemplateRepositoryTest extends GameBaseCase {
         assertArrayEquals(new int[] {179, 180}, template.skills());
         assertEquals(1000, template.duration());
         assertEquals(0, template.respawn());
+        assertEquals(0, template.respawnMax());
         assertEquals(2, template.animation());
+    }
+
+    @Test
+    void getWithRespawnRange() throws Exception {
+        dataSet.pushInteractiveObject(new InteractiveObjectTemplate(7500, "Frêne", new int[] {6}, 0, 180000, 480000, 4));
+
+        InteractiveObjectTemplate template = repository.get(new InteractiveObjectTemplate(7500, "", new int[0], 0, 0, 0));
+
+        assertEquals(180000, template.respawn());
+        assertEquals(480000, template.respawnMax());
     }
 
     @Test

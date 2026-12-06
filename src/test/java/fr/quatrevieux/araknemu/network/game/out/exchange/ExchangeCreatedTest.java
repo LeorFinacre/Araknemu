@@ -37,4 +37,9 @@ class ExchangeCreatedTest extends GameBaseCase {
     void withTarget() throws SQLException {
         assertEquals("ECK1|1", new ExchangeCreated(ExchangeType.PLAYER_EXCHANGE, explorationPlayer()).toString());
     }
+
+    @Test
+    void withData() {
+        assertEquals("ECK3|5;101", ExchangeCreated.withData(ExchangeType.FACTORY_TABLE, "5;101").toString());
+    }
 }

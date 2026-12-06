@@ -65,6 +65,7 @@ import fr.quatrevieux.araknemu.data.living.entity.player.Merchant;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerStoreItem;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerItem;
+import fr.quatrevieux.araknemu.data.living.entity.player.PlayerJob;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerSpell;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerWaypoint;
 import fr.quatrevieux.araknemu.data.living.repository.BanIpRepository;
@@ -88,6 +89,7 @@ import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorReposito
 import fr.quatrevieux.araknemu.data.living.repository.implementation.sql.SqlLivingRepositoriesModule;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.PlayerJobRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerSpellRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerWaypointRepository;
 import fr.quatrevieux.araknemu.data.value.Position;
@@ -98,6 +100,9 @@ import fr.quatrevieux.araknemu.data.world.entity.environment.House;
 import fr.quatrevieux.araknemu.data.world.entity.environment.HouseChest;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
+import fr.quatrevieux.araknemu.data.world.entity.job.CraftRecipe;
+import fr.quatrevieux.araknemu.data.world.entity.job.JobSkill;
+import fr.quatrevieux.araknemu.data.world.entity.job.JobTool;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MountPark;
 import fr.quatrevieux.araknemu.data.world.entity.environment.Waypoint;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTrigger;
@@ -123,6 +128,9 @@ import fr.quatrevieux.araknemu.data.world.repository.environment.HouseChestRepos
 import fr.quatrevieux.araknemu.data.world.repository.environment.HouseRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.InteractiveObjectTemplateRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.CraftRecipeRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.JobSkillRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.JobToolRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MountParkRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.WaypointRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTriggerRepository;
@@ -342,6 +350,10 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(ItemSet.class, ItemSetRepository.class)
             .declare(SpellTemplate.class, SpellTemplateRepository.class)
             .declare(PlayerSpell.class, PlayerSpellRepository.class)
+            .declare(PlayerJob.class, PlayerJobRepository.class)
+            .declare(JobSkill.class, JobSkillRepository.class)
+            .declare(CraftRecipe.class, CraftRecipeRepository.class)
+            .declare(JobTool.class, JobToolRepository.class)
             .declare(PlayerWaypoint.class, PlayerWaypointRepository.class)
             .declare(HouseOwner.class, HouseOwnerRepository.class)
             .declare(HouseChestStorage.class, HouseChestStorageRepository.class)
@@ -417,6 +429,7 @@ public class GameBaseCase extends DatabaseTestCase {
         dataSet
             .use(PlayerItem.class)
             .use(PlayerSpell.class)
+            .use(PlayerJob.class, JobSkill.class, JobTool.class)
             .use(AccountContact.class, AccountContactSettings.class)
         ;
 
@@ -515,6 +528,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .pushExperience()
             .use(PlayerItem.class)
             .use(PlayerSpell.class)
+            .use(PlayerJob.class, JobSkill.class, JobTool.class)
             .use(AccountContact.class, AccountContactSettings.class)
         ;
 
@@ -592,6 +606,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .pushExperience()
             .use(PlayerItem.class)
             .use(PlayerSpell.class)
+            .use(PlayerJob.class, JobSkill.class, JobTool.class)
             .use(AccountContact.class, AccountContactSettings.class)
         ;
 

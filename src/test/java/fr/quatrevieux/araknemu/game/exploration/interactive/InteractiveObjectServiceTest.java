@@ -37,8 +37,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+import java.util.Collections;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -110,6 +112,27 @@ class InteractiveObjectServiceTest extends GameBaseCase {
     void skill() {
         assertSame(drawWater, service.skill(102));
         assertNull(service.skill(44));
+    }
+
+    @Test
+    void lazySkills() {
+        AtomicInteger calls = new AtomicInteger();
+        DrawWater lazy = new DrawWater(container.get(ItemService.class), new RandomUtil());
+
+        service = new InteractiveObjectService(
+            container.get(InteractiveObjectTemplateRepository.class),
+            executor,
+            new Skill[0],
+            () -> {
+                calls.incrementAndGet();
+                return Collections.singletonList(lazy);
+            }
+        );
+
+        assertEquals(0, calls.get());
+        assertSame(lazy, service.skill(102));
+        assertNull(service.skill(44));
+        assertEquals(1, calls.get());
     }
 
     @Test

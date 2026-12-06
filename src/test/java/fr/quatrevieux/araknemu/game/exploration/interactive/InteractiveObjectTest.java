@@ -119,4 +119,32 @@ class InteractiveObjectTest extends GameBaseCase {
         assertTrue(object.available());
         requestStack.assertLast(new ObjectFrame(267, InteractiveObject.STATE_RESPAWNING, true));
     }
+
+    @Test
+    void respawnRandomDelay() throws InterruptedException {
+        object = new InteractiveObject(object.cell(), new InteractiveObjectTemplate(7500, "Frêne", new int[] {6}, 0, 100, 200, 4), executor);
+        object.change(InteractiveObject.STATE_USED, false);
+        object.respawn(InteractiveObject.STATE_RESPAWNING);
+
+        Thread.sleep(50);
+        assertFalse(object.available());
+
+        Thread.sleep(350);
+        assertTrue(object.available());
+    }
+
+    @Test
+    void frameOfUsedObjectShouldNotReplayTheAnimation() {
+        object.change(InteractiveObject.STATE_USED, false);
+
+        requestStack.assertLast("GDF|267;3;0");
+        assertEquals("GDF|267;4;0", object.frame().toString());
+    }
+
+    @Test
+    void templateRespawnMax() {
+        assertEquals(100, template.respawnMax());
+        assertEquals(100, new InteractiveObjectTemplate(7500, "Frêne", new int[] {6}, 0, 100, 50, 4).respawnMax());
+        assertEquals(200, new InteractiveObjectTemplate(7500, "Frêne", new int[] {6}, 0, 100, 200, 4).respawnMax());
+    }
 }

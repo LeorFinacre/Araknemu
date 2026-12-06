@@ -257,7 +257,13 @@ public final class DialogService implements PreloadableService {
             return null;
         }
 
-        return factory.create(action);
+        try {
+            return factory.create(action);
+        } catch (IllegalArgumentException e) {
+            logger.warn("Invalid arguments \"{}\" of the action {} for response {}: {}", action.arguments(), action.action(), action.responseId(), String.valueOf(e.getMessage()));
+
+            return null;
+        }
     }
 
     /**

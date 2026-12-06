@@ -146,6 +146,27 @@ class DialogServiceTest extends GameBaseCase {
     }
 
     @Test
+    void actionFactoryInvalidArguments() throws SQLException, ContainerException {
+        service = new DialogService(
+            container.get(QuestionRepository.class),
+            container.get(ResponseActionRepository.class),
+            new ActionFactory[0],
+            new ParametersResolver(new VariableResolver[0], container.get(Logger.class)),
+            logger
+        );
+
+        service.registerActionFactory(new fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.job.LearnJob.Factory(container.get(fr.quatrevieux.araknemu.game.job.JobService.class), service));
+
+        dataSet.pushQuestion(new Question(1, new int[] {1}, new String[0], ""));
+        dataSet.pushResponseAction(new ResponseAction(1, "LEARNJOB", ""));
+
+        NpcQuestion question = service.byIds(new int[] {1}).stream().findFirst().get();
+
+        assertCount(0, question.responses(explorationPlayer()));
+        Mockito.verify(logger).warn("Invalid arguments \"{}\" of the action {} for response {}: {}", "", "LEARNJOB", 1, "Invalid job ");
+    }
+
+    @Test
     void byNpc() throws ContainerException, SQLException {
         dataSet.pushNpcs();
 

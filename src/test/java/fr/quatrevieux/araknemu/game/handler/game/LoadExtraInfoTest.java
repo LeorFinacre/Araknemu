@@ -106,7 +106,7 @@ class LoadExtraInfoTest extends FightBaseCase {
             new AddSprites(
                 player.map().sprites()
             ),
-            new ObjectFrame(267, InteractiveObject.STATE_USED, false),
+            new ObjectFrame(267, InteractiveObject.STATE_EMPTY, false),
             new FightsCount(0),
             new MapReady()
         );

@@ -61,6 +61,7 @@ import fr.quatrevieux.araknemu.data.living.repository.guild.MountParkOwnerReposi
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerItemRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.PlayerJobRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerSpellRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerWaypointRepository;
@@ -84,6 +85,9 @@ import fr.quatrevieux.araknemu.data.world.repository.environment.npc.ResponseAct
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemSetRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTypeRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.CraftRecipeRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.JobSkillRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.JobToolRepository;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterGroupDataRepository;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterGroupPositionRepository;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterRewardItemRepository;
@@ -128,6 +132,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.action.fight.FightAc
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.fight.TaxCollectorActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.object.InteractiveObjectActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.MoveFactory;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopBeforeInteractiveObject;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopBeforeMonsterGroup;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopOnAggressiveMonsters;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopOnTrigger;
@@ -135,8 +140,10 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validato
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.ValidateRestrictedDirections;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.ValidateWalkableWithPassages;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectService;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.Craft;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.DrawWater;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.EnterHouse;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.Harvest;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.LockChest;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.LockHouse;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageHouseSale;
@@ -166,6 +173,8 @@ import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.
 import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.DialogService;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.exchange.OpenBank;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.job.LearnJob;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.object.AddObject;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.object.RemoveObject;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.teleport.GoToAstrub;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.parameter.BankCostResolver;
@@ -307,6 +316,8 @@ import fr.quatrevieux.araknemu.game.item.factory.ResourceFactory;
 import fr.quatrevieux.araknemu.game.item.factory.UsableFactory;
 import fr.quatrevieux.araknemu.game.item.factory.WeaponFactory;
 import fr.quatrevieux.araknemu.game.item.factory.WearableFactory;
+import fr.quatrevieux.araknemu.game.job.craft.CraftService;
+import fr.quatrevieux.araknemu.game.job.JobService;
 import fr.quatrevieux.araknemu.game.monster.MonsterService;
 import fr.quatrevieux.araknemu.game.monster.archmonster.ArchmonsterService;
 import fr.quatrevieux.araknemu.game.monster.aggression.MonsterAggressionService;
@@ -339,6 +350,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Module for game service
@@ -411,6 +424,7 @@ public final class GameModule implements ContainerModule {
                     container.get(OnlineContacts.class),
                     container.get(EmoteService.class),
                     container.get(PlayerExperienceService.class),
+                    container.get(JobService.class),
                     container.get(FightService.class),
                     container.get(ExplorationService.class),
                     container.get(NpcService.class),
@@ -723,7 +737,13 @@ public final class GameModule implements ContainerModule {
                     new ManageMountParkSale(ManageMountParkSale.BUY, container.get(MountParkService.class)),
                     new ManageMountParkSale(ManageMountParkSale.SELL, container.get(MountParkService.class)),
                     new ManageMountParkSale(ManageMountParkSale.CHANGE_PRICE, container.get(MountParkService.class)),
-                }
+                },
+                () -> Stream.concat(
+                    container.get(JobService.class).harvestSkills().stream()
+                        .map(skill -> new Harvest(skill, container.get(JobService.class), container.get(ItemService.class), new RandomUtil())),
+                    container.get(CraftService.class).skills().stream()
+                        .map(skill -> new Craft(skill, container.get(JobService.class), container.get(CraftService.class)))
+                ).collect(Collectors.toList())
             )
         );
 
@@ -736,7 +756,8 @@ public final class GameModule implements ContainerModule {
                     new ValidateRestrictedDirections(),
                     new StopOnAggressiveMonsters(container.get(MonsterAggressionService.class)),
                     new StopOnTrigger(),
-                    new StopBeforeMonsterGroup()
+                    new StopBeforeMonsterGroup(),
+                    new StopBeforeInteractiveObject(container.get(InteractiveObjectService.class))
                 ),
                 new ChallengeActionsFactories(container.get(FightService.class)),
                 new FightActionsFactories(
@@ -864,6 +885,26 @@ public final class GameModule implements ContainerModule {
                 container.get(PlayerSpellRepository.class),
                 container.get(SpellService.class),
                 container.get(PlayerRaceService.class)
+            )
+        );
+
+        configurator.persist(
+            JobService.class,
+            container -> new JobService(
+                container.get(PlayerJobRepository.class),
+                container.get(JobSkillRepository.class),
+                container.get(JobToolRepository.class)
+            )
+        );
+
+        configurator.persist(
+            CraftService.class,
+            container -> new CraftService(
+                container.get(CraftRecipeRepository.class),
+                container.get(JobService.class),
+                container.get(ItemService.class),
+                new RandomUtil(),
+                ExecutorFactory.createSingleThread()
             )
         );
 
@@ -1019,20 +1060,28 @@ public final class GameModule implements ContainerModule {
 
         configurator.persist(
             DialogService.class,
-            container -> new DialogService(
-                container.get(QuestionRepository.class),
-                container.get(ResponseActionRepository.class),
-                new fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.ActionFactory[] {
-                    new fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.teleport.Teleport.Factory(
-                        container.get(ExplorationMapService.class)
-                    ),
-                    new GoToAstrub.Factory(container.get(ExplorationMapService.class)),
-                    new RemoveObject.Factory(),
-                    new OpenBank.Factory(container.get(BankService.class)),
-                },
-                container.get(ParametersResolver.class),
-                container.get(Logger.class)
-            )
+            container -> {
+                final DialogService service = new DialogService(
+                    container.get(QuestionRepository.class),
+                    container.get(ResponseActionRepository.class),
+                    new fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.ActionFactory[] {
+                        new fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.teleport.Teleport.Factory(
+                            container.get(ExplorationMapService.class)
+                        ),
+                        new GoToAstrub.Factory(container.get(ExplorationMapService.class)),
+                        new RemoveObject.Factory(),
+                        new AddObject.Factory(container.get(ItemService.class)),
+                        new OpenBank.Factory(container.get(BankService.class)),
+                    },
+                    container.get(ParametersResolver.class),
+                    container.get(Logger.class)
+                );
+
+                // The job learning action can display the next question, so it needs the dialog service
+                service.registerActionFactory(new LearnJob.Factory(container.get(JobService.class), service));
+
+                return service;
+            }
         );
 
         configurator.persist(

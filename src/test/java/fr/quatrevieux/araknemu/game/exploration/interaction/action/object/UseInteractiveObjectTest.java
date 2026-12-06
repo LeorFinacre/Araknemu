@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.exploration.interaction.action.object;
 
 import fr.arakne.utils.value.helper.RandomUtil;
+import fr.arakne.utils.maps.constant.Direction;
 import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
@@ -119,6 +120,95 @@ class UseInteractiveObjectTest extends GameBaseCase {
         assertTrue(player.interactions().busy());
         assertFalse(object.available());
         requestStack.assertLast("GA1;501;" + player.id() + ";267,1500,4");
+    }
+
+    @Test
+    void startShouldWaitForTheAuraLoadingWhenFacingSouth() throws Exception {
+        dataSet.pushExperience();
+        player.player().properties().experience().add(10000000000L);
+        player.move(player.map().get(281), Direction.SOUTH);
+        requestStack.clear();
+
+        player.interactions().push(new UseInteractiveObject(player, object, skill));
+
+        assertTrue(player.interactions().busy());
+        assertFalse(object.available());
+        requestStack.assertNotContainsPrefix("GA1;501");
+
+        Thread.sleep(UseInteractiveObject.AURA_LOADING_DELAY + 100);
+        requestStack.assertLast("GA1;501;" + player.id() + ";267,1500,4");
+    }
+
+    @Test
+    void startWithoutAuraFacingSouthShouldNotWait() {
+        player.move(player.map().get(281), Direction.SOUTH);
+        requestStack.clear();
+
+        player.interactions().push(new UseInteractiveObject(player, object, skill));
+
+        requestStack.assertLast("GA1;501;" + player.id() + ";267,1500,4");
+    }
+
+    @Test
+    void cancelDuringTheAuraLoading() throws Exception {
+        dataSet.pushExperience();
+        player.player().properties().experience().add(10000000000L);
+        player.move(player.map().get(281), Direction.SOUTH);
+        player.interactions().push(new UseInteractiveObject(player, object, skill));
+        requestStack.clear();
+
+        player.interactions().cancel(1, null);
+        Thread.sleep(UseInteractiveObject.AURA_LOADING_DELAY + 100);
+
+        requestStack.assertNotContainsPrefix("GA1;501");
+        assertTrue(object.available());
+    }
+
+    @Test
+    void startOnTheObjectCell() {
+        player.changeCell(267);
+        requestStack.clear();
+
+        player.interactions().push(new UseInteractiveObject(player, object, skill));
+
+        requestStack.assertLast(GameActionResponse.NOOP);
+        assertFalse(player.interactions().busy());
+        assertTrue(object.available());
+    }
+
+    @Test
+    void startInRangeOfTheSkill() {
+        Skill rangeSkill = Mockito.mock(Skill.class);
+        Mockito.when(rangeSkill.range(player, object)).thenReturn(3);
+        Mockito.when(rangeSkill.start(player, object)).thenReturn(true);
+
+        player.changeCell(253);
+        requestStack.clear();
+
+        player.interactions().push(new UseInteractiveObject(player, object, rangeSkill));
+        Mockito.verify(rangeSkill).start(player, object);
+    }
+
+    @Test
+    void startOutOfRangeOfTheSkill() {
+        Skill rangeSkill = Mockito.mock(Skill.class);
+        Mockito.when(rangeSkill.range(player, object)).thenReturn(3);
+
+        player.changeCell(100);
+        requestStack.clear();
+
+        player.interactions().push(new UseInteractiveObject(player, object, rangeSkill));
+        Mockito.verify(rangeSkill, Mockito.never()).start(player, object);
+        requestStack.assertLast(GameActionResponse.NOOP);
+    }
+
+    @Test
+    void argumentsWithToolAnimation() {
+        Skill toolSkill = Mockito.mock(Skill.class);
+        Mockito.when(toolSkill.duration(player, object)).thenReturn(3000);
+        Mockito.when(toolSkill.animation(player, object)).thenReturn(Skill.TOOL_ANIMATION);
+
+        assertArrayEquals(new Object[] {"267,3000"}, new UseInteractiveObject(player, object, toolSkill).arguments());
     }
 
     @Test

@@ -54,6 +54,7 @@ final class SqlInteractiveObjectTemplateRepository implements InteractiveObjectT
                     "SKILLS TEXT," +
                     "DURATION INTEGER," +
                     "RESPAWN INTEGER," +
+                    "RESPAWN_MAX INTEGER DEFAULT 0," +
                     "ANIMATION INTEGER" +
                 ")"
             );
@@ -101,6 +102,7 @@ final class SqlInteractiveObjectTemplateRepository implements InteractiveObjectT
                 parseSkills(record.getString("SKILLS")),
                 record.getNonNegativeInt("DURATION"),
                 record.getNonNegativeInt("RESPAWN"),
+                record.getNonNegativeInt("RESPAWN_MAX"),
                 record.getInt("ANIMATION")
             );
         }
