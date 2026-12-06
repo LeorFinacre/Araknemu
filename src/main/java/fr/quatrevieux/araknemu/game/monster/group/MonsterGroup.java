@@ -46,7 +46,7 @@ public final class MonsterGroup implements ExplorationCreature {
     public static final int DEFAULT_BONUS_PER_HOUR = 2;
     public static final int DEFAULT_MAX_BONUS = 200;
 
-    private final LivingMonsterGroupPosition handler;
+    private final @Nullable LivingMonsterGroupPosition handler;
     private final int id;
     private final List<Monster> monsters;
     private final Position winFightTeleportPosition;
@@ -59,16 +59,16 @@ public final class MonsterGroup implements ExplorationCreature {
     private Direction orientation;
     private ExplorationMapCell cell;
 
-    public MonsterGroup(LivingMonsterGroupPosition handler, int id, List<Monster> monsters, Direction orientation, ExplorationMapCell cell, Position winFightTeleportPosition) {
+    public MonsterGroup(@Nullable LivingMonsterGroupPosition handler, int id, List<Monster> monsters, Direction orientation, ExplorationMapCell cell, Position winFightTeleportPosition) {
         this(handler, id, monsters, orientation, cell, winFightTeleportPosition, Instant.now());
     }
 
-    public MonsterGroup(LivingMonsterGroupPosition handler, int id, List<Monster> monsters, Direction orientation, ExplorationMapCell cell, Position winFightTeleportPosition, Instant spawnedAt) {
+    public MonsterGroup(@Nullable LivingMonsterGroupPosition handler, int id, List<Monster> monsters, Direction orientation, ExplorationMapCell cell, Position winFightTeleportPosition, Instant spawnedAt) {
         this(handler, id, monsters, orientation, cell, winFightTeleportPosition, spawnedAt, DEFAULT_BONUS_PER_HOUR, DEFAULT_MAX_BONUS);
     }
 
     @SuppressWarnings({"assignment", "argument"})
-    public MonsterGroup(LivingMonsterGroupPosition handler, int id, List<Monster> monsters, Direction orientation, ExplorationMapCell cell, Position winFightTeleportPosition, Instant spawnedAt, @NonNegative int bonusPerHour, @NonNegative int maxBonus) {
+    public MonsterGroup(@Nullable LivingMonsterGroupPosition handler, int id, List<Monster> monsters, Direction orientation, ExplorationMapCell cell, Position winFightTeleportPosition, Instant spawnedAt, @NonNegative int bonusPerHour, @NonNegative int maxBonus) {
         this.spawnedAt = spawnedAt;
         this.bonusPerHour = bonusPerHour;
         this.maxBonus = maxBonus;
@@ -161,7 +161,7 @@ public final class MonsterGroup implements ExplorationCreature {
         return distance;
     }
 
-    public LivingMonsterGroupPosition handler() {
+    public @Nullable LivingMonsterGroupPosition handler() {
         return handler;
     }
 
@@ -182,6 +182,13 @@ public final class MonsterGroup implements ExplorationCreature {
     public @Nullable Fight startFight(ExplorationPlayer player) {
         // Dead players (tomb or ghost) cannot fight
         if (!player.player().properties().energy().alive()) {
+            return null;
+        }
+
+        final LivingMonsterGroupPosition handler = this.handler;
+
+        // The group is not on a map (started by a script) : the fight must be started by the script
+        if (handler == null) {
             return null;
         }
 

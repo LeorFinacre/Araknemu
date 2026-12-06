@@ -50,7 +50,8 @@ final class SqlQuestRepository implements QuestRepository {
             executor.query(
                 "CREATE TABLE QUEST (" +
                     "QUEST_ID INTEGER PRIMARY KEY," +
-                    "STEPS TEXT NOT NULL" +
+                    "STEPS TEXT NOT NULL," +
+                    "REPEAT_DELAY INTEGER NOT NULL DEFAULT -1" +
                 ")"
             );
         } catch (SQLException e) {
@@ -93,7 +94,8 @@ final class SqlQuestRepository implements QuestRepository {
         public Quest create(Record record) throws SQLException {
             return new Quest(
                 record.getInt("QUEST_ID"),
-                record.getIntArray("STEPS", ',')
+                record.getIntArray("STEPS", ','),
+                record.getInt("REPEAT_DELAY")
             );
         }
 

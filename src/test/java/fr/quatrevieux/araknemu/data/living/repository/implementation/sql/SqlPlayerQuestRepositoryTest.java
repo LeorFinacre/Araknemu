@@ -22,13 +22,17 @@ package fr.quatrevieux.araknemu.data.living.repository.implementation.sql;
 import fr.quatrevieux.araknemu.core.dbal.executor.ConnectionPoolExecutor;
 import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerQuest;
+import fr.quatrevieux.araknemu.data.living.transformer.InstantTransformer;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
+
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -43,7 +47,8 @@ class SqlPlayerQuestRepositoryTest extends GameBaseCase {
         dataSet.use(PlayerQuest.class);
 
         repository = new SqlPlayerQuestRepository(
-            new ConnectionPoolExecutor(app.database().get("game"))
+            new ConnectionPoolExecutor(app.database().get("game")),
+            new InstantTransformer()
         );
     }
 
@@ -63,6 +68,18 @@ class SqlPlayerQuestRepositoryTest extends GameBaseCase {
         assertEquals(10, quest.stepId());
         assertFalse(quest.finished());
         assertArrayEquals(new int[] {100, 101}, quest.validatedObjectives());
+        assertNull(quest.finishedAt());
+    }
+
+    @Test
+    void addAndGetWithFinishDate() {
+        Instant finishedAt = Instant.parse("2026-12-06T10:15:30Z");
+        repository.add(new PlayerQuest(1, 3, 10, true, new int[0], finishedAt));
+
+        PlayerQuest quest = repository.get(new PlayerQuest(1, 3, 0));
+
+        assertTrue(quest.finished());
+        assertEquals(finishedAt, quest.finishedAt());
     }
 
     @Test

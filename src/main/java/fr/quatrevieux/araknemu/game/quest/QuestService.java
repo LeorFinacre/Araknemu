@@ -210,7 +210,8 @@ public final class QuestService implements EventsSubscriber {
             throw new QuestException("The quest " + questId + " does not exist");
         }
 
-        if (player.quests().has(questId)) {
+        // A finished repeatable quest is started again, from its first step
+        if (!player.quests().canStart(questId)) {
             throw new QuestException("The quest " + questId + " is already started");
         }
 

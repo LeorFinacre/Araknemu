@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.game.quest;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerQuest;
 import fr.quatrevieux.araknemu.data.world.entity.quest.Quest;
 
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.stream.IntStream;
 
@@ -58,6 +59,21 @@ public final class GameQuest {
 
     public boolean finished() {
         return entity.finished();
+    }
+
+    /**
+     * Check if the finished quest can be started again (repeatable quest, after its delay)
+     * A quest finished before the storage of the finish date can be started again immediately
+     */
+    public boolean restartable() {
+        final int delay = quest.repeatDelay();
+        final Instant finishedAt = entity.finishedAt();
+
+        if (!entity.finished() || delay < 0) {
+            return false;
+        }
+
+        return finishedAt == null || !finishedAt.plusSeconds(delay).isAfter(Instant.now());
     }
 
     /**
@@ -121,6 +137,7 @@ public final class GameQuest {
 
         if (index < 0 || index + 1 >= steps.length) {
             entity.setFinished(true);
+            entity.setFinishedAt(Instant.now());
             return true;
         }
 

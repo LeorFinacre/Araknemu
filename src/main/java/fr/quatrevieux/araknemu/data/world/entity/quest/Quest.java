@@ -26,10 +26,19 @@ package fr.quatrevieux.araknemu.data.world.entity.quest;
 public final class Quest {
     private final int id;
     private final int[] steps;
+    private final int repeatDelay;
 
     public Quest(int id, int[] steps) {
+        this(id, steps, -1);
+    }
+
+    /**
+     * @param repeatDelay Delay in seconds before the quest can be started again once finished, or -1 if the quest cannot be repeated
+     */
+    public Quest(int id, int[] steps, int repeatDelay) {
         this.id = id;
         this.steps = steps;
+        this.repeatDelay = repeatDelay;
     }
 
     public int id() {
@@ -41,5 +50,14 @@ public final class Quest {
      */
     public int[] steps() {
         return steps;
+    }
+
+    /**
+     * Delay in seconds before the quest can be started again once finished (like the daily dopeul quests)
+     *
+     * @return The delay, or -1 if the quest cannot be repeated
+     */
+    public int repeatDelay() {
+        return repeatDelay;
     }
 }

@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.Action;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.ActionFactory;
 import fr.quatrevieux.araknemu.game.item.ItemService;
+import fr.quatrevieux.araknemu.network.game.out.info.ItemInformation;
 import fr.quatrevieux.araknemu.util.Splitter;
 import org.checkerframework.checker.index.qual.Positive;
 
@@ -52,6 +53,7 @@ public final class AddObject implements Action {
     @Override
     public void apply(ExplorationPlayer player) {
         player.inventory().add(service.create(itemId), quantity);
+        player.send(ItemInformation.obtained(quantity, itemId));
     }
 
     public static final class Factory implements ActionFactory {

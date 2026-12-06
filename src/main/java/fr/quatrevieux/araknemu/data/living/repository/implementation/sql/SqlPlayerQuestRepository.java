@@ -24,11 +24,13 @@ import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
 import fr.quatrevieux.araknemu.core.dbal.repository.Record;
 import fr.quatrevieux.araknemu.core.dbal.repository.RepositoryException;
 import fr.quatrevieux.araknemu.core.dbal.repository.RepositoryUtils;
+import fr.quatrevieux.araknemu.data.transformer.Transformer;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerQuest;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerQuestRepository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.stream.Collectors;
@@ -40,10 +42,12 @@ import java.util.stream.Collectors;
  */
 final class SqlPlayerQuestRepository implements PlayerQuestRepository {
     private final QueryExecutor executor;
+    private final Transformer<Instant> instantTransformer;
     private final RepositoryUtils<PlayerQuest> utils;
 
-    public SqlPlayerQuestRepository(QueryExecutor executor) {
+    public SqlPlayerQuestRepository(QueryExecutor executor, Transformer<Instant> instantTransformer) {
         this.executor = executor;
+        this.instantTransformer = instantTransformer;
         this.utils = new RepositoryUtils<>(this.executor, new Loader());
     }
 
@@ -57,6 +61,7 @@ final class SqlPlayerQuestRepository implements PlayerQuestRepository {
                     "STEP_ID INTEGER NOT NULL," +
                     "FINISHED INTEGER NOT NULL DEFAULT 0," +
                     "VALIDATED_OBJECTIVES TEXT NOT NULL," +
+                    "FINISHED_AT DATETIME NULL DEFAULT NULL," +
                     "PRIMARY KEY (PLAYER_ID, QUEST_ID)" +
                 ")"
             );
@@ -85,13 +90,16 @@ final class SqlPlayerQuestRepository implements PlayerQuestRepository {
     @Override
     public PlayerQuest add(PlayerQuest entity) throws RepositoryException {
         utils.update(
-            "REPLACE INTO PLAYER_QUEST (PLAYER_ID, QUEST_ID, STEP_ID, FINISHED, VALIDATED_OBJECTIVES) VALUES (?, ?, ?, ?, ?)",
+            "REPLACE INTO PLAYER_QUEST (PLAYER_ID, QUEST_ID, STEP_ID, FINISHED, VALIDATED_OBJECTIVES, FINISHED_AT) VALUES (?, ?, ?, ?, ?, ?)",
             stmt -> {
                 stmt.setInt(1, entity.playerId());
                 stmt.setInt(2, entity.questId());
                 stmt.setInt(3, entity.stepId());
                 stmt.setInt(4, entity.finished() ? 1 : 0);
                 stmt.setString(5, Arrays.stream(entity.validatedObjectives()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
+
+                final Instant finishedAt = entity.finishedAt();
+                stmt.setString(6, finishedAt == null ? null : instantTransformer.serialize(finishedAt));
             }
         );
 
@@ -135,7 +143,7 @@ final class SqlPlayerQuestRepository implements PlayerQuestRepository {
         ) > 0;
     }
 
-    private static class Loader implements RepositoryUtils.Loader<PlayerQuest> {
+    private class Loader implements RepositoryUtils.Loader<PlayerQuest> {
         @Override
         public PlayerQuest create(Record record) throws SQLException {
             return new PlayerQuest(
@@ -143,7 +151,8 @@ final class SqlPlayerQuestRepository implements PlayerQuestRepository {
                 record.getInt("QUEST_ID"),
                 record.getInt("STEP_ID"),
                 record.getInt("FINISHED") != 0,
-                record.getIntArray("VALIDATED_OBJECTIVES", ',')
+                record.getIntArray("VALIDATED_OBJECTIVES", ','),
+                record.nullableUnserialize("FINISHED_AT", instantTransformer)
             );
         }
 

@@ -82,18 +82,29 @@ public final class NpcQuestMarkers {
             }
 
             for (Response response : question.responses(player)) {
-                for (Action action : response.actions()) {
-                    if (action instanceof StartQuest) {
-                        return true;
-                    }
+                if (startsQuest(response, player, questions)) {
+                    return true;
+                }
+            }
+        }
 
-                    if (action instanceof NextQuestion) {
-                        final NpcQuestion next = ((NextQuestion) action).next(player);
+        return false;
+    }
 
-                        if (next != null) {
-                            questions.add(next);
-                        }
-                    }
+    /**
+     * Check if the response starts a quest, and add its next question to the questions to check
+     */
+    private boolean startsQuest(Response response, ExplorationPlayer player, Deque<NpcQuestion> questions) {
+        for (Action action : response.actions()) {
+            if (action instanceof StartQuest && ((StartQuest) action).startable(player)) {
+                return true;
+            }
+
+            if (action instanceof NextQuestion) {
+                final NpcQuestion next = ((NextQuestion) action).next(player);
+
+                if (next != null) {
+                    questions.add(next);
                 }
             }
         }
