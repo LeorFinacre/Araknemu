@@ -28,6 +28,7 @@ import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.Action;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.ActionFactory;
 import org.apache.commons.lang3.StringUtils;
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -52,6 +53,19 @@ public final class NextQuestion implements Action {
     @Override
     public boolean check(ExplorationPlayer player) {
         return questions().stream().anyMatch(question -> question.check(player));
+    }
+
+    /**
+     * Get the question which will be displayed to the player (the first one whose condition is satisfied)
+     *
+     * @return The question, or null if no question is available
+     */
+    public @Nullable NpcQuestion next(ExplorationPlayer player) {
+        return questions().stream()
+            .filter(question -> question.check(player))
+            .findFirst()
+            .orElse(null)
+        ;
     }
 
     @Override

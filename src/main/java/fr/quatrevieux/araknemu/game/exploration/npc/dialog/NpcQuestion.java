@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.exploration.npc.dialog;
 
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.Question;
+import fr.quatrevieux.araknemu.game.condition.PlayerCondition;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.parameter.ParametersResolver;
 import org.checkerframework.common.value.qual.MinLen;
@@ -35,11 +36,17 @@ public final class NpcQuestion {
     private final Question entity;
     private final Collection<Response> responses;
     private final ParametersResolver parametersResolver;
+    private final PlayerCondition condition;
 
-    public NpcQuestion(Question entity, Collection<Response> responses, ParametersResolver parametersResolver) {
+    public NpcQuestion(Question entity, Collection<Response> responses, ParametersResolver parametersResolver, PlayerCondition condition) {
         this.entity = entity;
         this.responses = responses;
         this.parametersResolver = parametersResolver;
+        this.condition = condition;
+    }
+
+    public NpcQuestion(Question entity, Collection<Response> responses, ParametersResolver parametersResolver) {
+        this(entity, responses, parametersResolver, PlayerCondition.TRUE);
     }
 
     /**
@@ -56,7 +63,7 @@ public final class NpcQuestion {
      * @return true if the question is available, or false for ask the next one
      */
     public boolean check(ExplorationPlayer player) {
-        return true;
+        return condition.check(player.player());
     }
 
     /**

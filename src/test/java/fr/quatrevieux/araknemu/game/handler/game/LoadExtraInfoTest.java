@@ -35,6 +35,8 @@ import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.Passage;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.PassageService;
 import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
+import fr.quatrevieux.araknemu.game.exploration.npc.NpcSprite;
+import fr.quatrevieux.araknemu.game.quest.QuestService;
 import fr.quatrevieux.araknemu.network.game.out.game.ObjectFrame;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
@@ -71,7 +73,7 @@ class LoadExtraInfoTest extends FightBaseCase {
     public void setUp() throws Exception {
         super.setUp();
 
-        handler = new LoadExtraInfo(container.get(FightService.class), container.get(GroundItemService.class), container.get(InteractiveObjectService.class), container.get(PassageService.class), container.get(HouseService.class), container.get(ChestService.class), container.get(MountParkService.class));
+        handler = new LoadExtraInfo(container.get(FightService.class), container.get(GroundItemService.class), container.get(InteractiveObjectService.class), container.get(PassageService.class), container.get(HouseService.class), container.get(ChestService.class), container.get(MountParkService.class), container.get(QuestService.class));
         dataSet.pushMaps().pushSubAreas().pushAreas();
         login();
         explorationPlayer();
@@ -326,7 +328,8 @@ class LoadExtraInfoTest extends FightBaseCase {
             new AddSprites(
                 Arrays.asList(
                     player.sprite(),
-                    container.get(NpcService.class).get(472).sprite()
+                    // The template quest marker is not displayed : the npc offers no quest
+                    new NpcSprite(container.get(NpcService.class).get(472), -1)
                 )
             ),
             new FightsCount(0),

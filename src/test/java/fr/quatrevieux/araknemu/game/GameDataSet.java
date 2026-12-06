@@ -42,6 +42,9 @@ import fr.quatrevieux.araknemu.data.world.entity.environment.HouseChest;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.job.CraftRecipe;
+import fr.quatrevieux.araknemu.data.world.entity.quest.Quest;
+import fr.quatrevieux.araknemu.data.world.entity.quest.QuestObjective;
+import fr.quatrevieux.araknemu.data.world.entity.quest.QuestStep;
 import fr.quatrevieux.araknemu.data.world.entity.job.JobSkill;
 import fr.quatrevieux.araknemu.data.world.entity.job.JobTool;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTrigger;
@@ -264,6 +267,63 @@ public class GameDataSet extends TestingDataSet {
         );
 
         return recipe;
+    }
+
+    public Quest pushQuest(Quest quest) throws ContainerException, SQLException {
+        use(Quest.class);
+
+        connection.prepare(
+            "INSERT INTO QUEST (QUEST_ID, STEPS) VALUES (?, ?)",
+            stmt -> {
+                stmt.setInt(1, quest.id());
+                stmt.setString(2, Arrays.stream(quest.steps()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return quest;
+    }
+
+    public QuestStep pushQuestStep(QuestStep step) throws ContainerException, SQLException {
+        use(QuestStep.class);
+
+        connection.prepare(
+            "INSERT INTO QUEST_STEP (STEP_ID, OBJECTIVES, EXPERIENCE, KAMAS, ITEMS, EMOTES, JOBS, SPELLS, SEQUENTIAL) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, step.id());
+                stmt.setString(2, Arrays.stream(step.objectives()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
+                stmt.setLong(3, step.experience());
+                stmt.setLong(4, step.kamas());
+                stmt.setString(5, step.items().entrySet().stream().map(e -> e.getKey() + ":" + e.getValue()).collect(Collectors.joining(",")));
+                stmt.setString(6, Arrays.stream(step.emotes()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
+                stmt.setString(7, Arrays.stream(step.jobs()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
+                stmt.setString(8, Arrays.stream(step.spells()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
+                stmt.setInt(9, step.sequential() ? 1 : 0);
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return step;
+    }
+
+    public QuestObjective pushQuestObjective(QuestObjective objective) throws ContainerException, SQLException {
+        use(QuestObjective.class);
+
+        connection.prepare(
+            "INSERT INTO QUEST_OBJECTIVE (OBJECTIVE_ID, OBJECTIVE_TYPE, PARAMETERS, CONDITIONS) VALUES (?, ?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, objective.id());
+                stmt.setInt(2, objective.type());
+                stmt.setString(3, String.join(",", objective.parameters()));
+                stmt.setString(4, objective.condition());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return objective;
     }
 
     public JobSkill pushJobSkill(JobSkill skill) throws ContainerException, SQLException {

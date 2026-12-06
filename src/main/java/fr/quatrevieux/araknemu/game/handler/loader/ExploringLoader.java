@@ -88,6 +88,7 @@ import fr.quatrevieux.araknemu.game.handler.waypoint.TravelByZaapi;
 import fr.quatrevieux.araknemu.game.party.PartyService;
 import fr.quatrevieux.araknemu.game.player.PlayerService;
 import fr.quatrevieux.araknemu.game.player.energy.EnergyService;
+import fr.quatrevieux.araknemu.game.quest.QuestService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 
 /**
@@ -105,14 +106,15 @@ public final class ExploringLoader implements Loader {
                 container.get(PassageService.class),
                 container.get(HouseService.class),
                 container.get(ChestService.class),
-                container.get(MountParkService.class)
+                container.get(MountParkService.class),
+                container.get(QuestService.class)
             ),
             new CancelGameAction(),
             new ReleaseSoul(container.get(EnergyService.class)),
             new ListFights(container.get(FightService.class)),
             new ShowFightDetails(container.get(FightService.class)),
             new ChangeOrientation(),
-            new StartDialog(),
+            new StartDialog(container.get(QuestService.class)),
             new StopDialog(),
             new PerformResponseAction(),
             new AskExchange(container.get(ExchangeFactory.class), container.get(PlayerStoreService.class)),

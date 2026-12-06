@@ -44,6 +44,7 @@ import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorReposito
 import fr.quatrevieux.araknemu.data.living.repository.player.MerchantRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerJobRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.PlayerQuestRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerSpellRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerWaypointRepository;
@@ -107,6 +108,11 @@ public final class SqlLivingRepositoriesModule implements ContainerModule {
         configurator.persist(
             PlayerJobRepository.class,
             container -> new SqlPlayerJobRepository(executor)
+        );
+
+        configurator.persist(
+            PlayerQuestRepository.class,
+            container -> new SqlPlayerQuestRepository(executor)
         );
 
         configurator.persist(

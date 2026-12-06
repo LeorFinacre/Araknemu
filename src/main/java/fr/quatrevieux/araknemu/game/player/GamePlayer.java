@@ -32,6 +32,7 @@ import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
 import fr.quatrevieux.araknemu.game.fight.spectator.Spectator;
 import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
 import fr.quatrevieux.araknemu.game.job.PlayerJobs;
+import fr.quatrevieux.araknemu.game.quest.PlayerQuests;
 import fr.quatrevieux.araknemu.game.player.emote.EmoteBook;
 import fr.quatrevieux.araknemu.game.player.experience.GamePlayerExperience;
 import fr.quatrevieux.araknemu.game.player.inventory.LoadedInventory;
@@ -64,6 +65,7 @@ public final class GamePlayer implements PlayerSessionScope {
     private final ContactList contacts;
     private final EmoteBook emotes;
     private final PlayerJobs jobs = new PlayerJobs();
+    private final PlayerQuests quests = new PlayerQuests();
 
     private final ListenerAggregate dispatcher = new DefaultListenerAggregate();
 
@@ -332,6 +334,13 @@ public final class GamePlayer implements PlayerSessionScope {
     @Pure
     public PlayerJobs jobs() {
         return jobs;
+    }
+
+    /**
+     * Get the quests started by the player
+     */
+    public PlayerQuests quests() {
+        return quests;
     }
 
     /**
