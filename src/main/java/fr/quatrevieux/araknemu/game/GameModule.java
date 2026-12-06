@@ -903,7 +903,8 @@ public final class GameModule implements ContainerModule {
                 container.get(CraftRecipeRepository.class),
                 container.get(JobService.class),
                 container.get(ItemService.class),
-                new RandomUtil()
+                new RandomUtil(),
+                ExecutorFactory.createSingleThread()
             )
         );
 

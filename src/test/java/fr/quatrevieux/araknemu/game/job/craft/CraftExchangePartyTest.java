@@ -40,19 +40,26 @@ import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeCreated;
 import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeLeaved;
 import fr.quatrevieux.araknemu.network.game.out.job.CraftIcon;
+import fr.quatrevieux.araknemu.network.game.out.job.CraftRepeat;
 import fr.quatrevieux.araknemu.network.game.out.job.CraftResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CraftExchangePartyTest extends GameBaseCase {
@@ -60,6 +67,9 @@ class CraftExchangePartyTest extends GameBaseCase {
     private JobService jobService;
     private CraftService craftService;
     private RandomUtil random;
+    private ScheduledExecutorService executor;
+    private List<Runnable> scheduled;
+    private ScheduledFuture<?> future;
     private GameJob job;
     private JobSkill skill;
     private InventoryEntry plank;
@@ -86,7 +96,14 @@ class CraftExchangePartyTest extends GameBaseCase {
         player = explorationPlayer();
         jobService = new JobService(container.get(PlayerJobRepository.class), container.get(JobSkillRepository.class), container.get(JobToolRepository.class));
         random = new RandomUtil();
-        craftService = new CraftService(container.get(CraftRecipeRepository.class), jobService, container.get(ItemService.class), random);
+        scheduled = new ArrayList<>();
+        future = Mockito.mock(ScheduledFuture.class);
+        executor = Mockito.mock(ScheduledExecutorService.class);
+        Mockito.doAnswer(invocation -> {
+            scheduled.add(invocation.getArgument(0));
+            return future;
+        }).when(executor).schedule(Mockito.any(Runnable.class), Mockito.eq((long) CraftService.REPEAT_DELAY), Mockito.eq(TimeUnit.MILLISECONDS));
+        craftService = new CraftService(container.get(CraftRecipeRepository.class), jobService, container.get(ItemService.class), random, executor);
         job = jobService.learn(player.player(), Job.LUMBERJACK);
         skill = new JobSkill(101, 2, 0, 1);
 
@@ -285,6 +302,204 @@ class CraftExchangePartyTest extends GameBaseCase {
         assertEquals(90003, craftService.recipe(101, ingredients).itemTemplateId());
         assertNull(craftService.recipe(102, ingredients));
         assertNull(craftService.recipe(101, Collections.singletonMap(90001, 2)));
+    }
+
+    @Test
+    void repeat() {
+        craftOnce();
+
+        party().repeat(1);
+        assertEquals(1, scheduled.size());
+        assertEquals(1, count(90003));
+
+        runScheduled();
+
+        assertEquals(2, count(90003));
+        assertEquals(1, plank.quantity());
+        assertEquals(1, nail.quantity());
+        requestStack.assertOne(CraftRepeat.progress(0));
+        requestStack.assertOne(CraftResult.success(90003));
+        requestStack.assertLast(CraftRepeat.finished());
+        assertTrue(scheduled.isEmpty());
+    }
+
+    @Test
+    void repeatShouldStopWhenIngredientsAreMissing() {
+        craftOnce();
+
+        party().repeat(5);
+        runScheduled();
+        assertEquals(2, count(90003));
+        requestStack.assertOne(CraftRepeat.progress(4));
+
+        requestStack.clear();
+        runScheduled();
+
+        assertEquals(2, count(90003));
+        requestStack.assertAll(CraftRepeat.missingIngredients());
+        assertTrue(scheduled.isEmpty());
+    }
+
+    @Test
+    void repeatAfterInvalidRecipe() {
+        open();
+        dialog().item(plank.id(), 1);
+        dialog().accept();
+        requestStack.clear();
+
+        party().repeat(2);
+
+        requestStack.assertAll(CraftRepeat.invalidRecipe());
+        assertTrue(scheduled.isEmpty());
+        assertEquals(4, plank.quantity());
+    }
+
+    @Test
+    void repeatWithoutCraft() {
+        open();
+
+        party().repeat(2);
+
+        requestStack.assertAll(CraftRepeat.invalidRecipe());
+        assertTrue(scheduled.isEmpty());
+    }
+
+    @Test
+    void repeatWithInvalidCount() {
+        craftOnce();
+
+        party().repeat(0);
+
+        requestStack.assertEmpty();
+        assertTrue(scheduled.isEmpty());
+    }
+
+    @Test
+    void stopRepeat() {
+        craftOnce();
+        party().repeat(1);
+
+        party().stopRepeat();
+        requestStack.assertAll(CraftRepeat.interrupted());
+        Mockito.verify(future).cancel(false);
+
+        requestStack.clear();
+        runScheduled();
+
+        requestStack.assertEmpty();
+        assertEquals(1, count(90003));
+    }
+
+    @Test
+    void stopRepeatWithoutRepeat() {
+        open();
+
+        party().stopRepeat();
+
+        requestStack.assertEmpty();
+    }
+
+    @Test
+    void itemAndAcceptAreIgnoredDuringRepeat() {
+        craftOnce();
+        party().repeat(1);
+
+        dialog().item(plank.id(), 2);
+        dialog().accept();
+
+        requestStack.assertEmpty();
+        assertEquals(1, count(90003));
+    }
+
+    @Test
+    void leaveShouldStopRepeat() {
+        craftOnce();
+        party().repeat(1);
+
+        dialog().leave();
+        Mockito.verify(future).cancel(false);
+
+        requestStack.clear();
+        runScheduled();
+
+        requestStack.assertEmpty();
+        assertEquals(1, count(90003));
+    }
+
+    @Test
+    void replay() {
+        craftOnce();
+
+        party().replay();
+
+        requestStack.assertAll(
+            "EMKO+" + plank.id() + "|2",
+            "EMKO+" + nail.id() + "|1"
+        );
+
+        dialog().accept();
+        assertEquals(2, count(90003));
+    }
+
+    @Test
+    void replayShouldBeIgnoredIfTheTableIsNotEmpty() {
+        craftOnce();
+        dialog().item(other.id(), 1);
+        requestStack.clear();
+
+        party().replay();
+
+        requestStack.assertEmpty();
+    }
+
+    @Test
+    void replayShouldBeIgnoredWithoutEnoughIngredients() {
+        craftOnce();
+        plank.remove(2);
+        requestStack.clear();
+
+        party().replay();
+
+        requestStack.assertEmpty();
+    }
+
+    @Test
+    void replayWithoutCraft() {
+        open();
+
+        party().replay();
+
+        requestStack.assertEmpty();
+    }
+
+    @Test
+    void current() {
+        assertThrows(IllegalArgumentException.class, () -> CraftExchangeParty.current(player));
+
+        open();
+
+        assertSame(party(), CraftExchangeParty.current(player));
+    }
+
+    /**
+     * Craft one item with a 100% chance, and clear the request stack
+     */
+    private void craftOnce() {
+        jobService.addExperience(player.player(), job, JobExperience.min(40));
+        open();
+
+        dialog().item(plank.id(), 2);
+        dialog().item(nail.id(), 1);
+        dialog().accept();
+        requestStack.clear();
+    }
+
+    private CraftExchangeParty party() {
+        return (CraftExchangeParty) dialog().party();
+    }
+
+    private void runScheduled() {
+        scheduled.remove(0).run();
     }
 
     private void open() {

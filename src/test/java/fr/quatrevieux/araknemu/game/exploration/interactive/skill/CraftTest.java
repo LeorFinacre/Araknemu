@@ -83,7 +83,7 @@ class CraftTest extends GameBaseCase {
             executor
         );
         jobService = new JobService(container.get(PlayerJobRepository.class), container.get(JobSkillRepository.class), container.get(JobToolRepository.class));
-        craftService = new CraftService(container.get(CraftRecipeRepository.class), jobService, container.get(ItemService.class), new RandomUtil());
+        craftService = new CraftService(container.get(CraftRecipeRepository.class), jobService, container.get(ItemService.class), new RandomUtil(), executor);
         skill = new Craft(new JobSkill(101, 2, 0, 1), jobService, craftService);
         requestStack.clear();
     }

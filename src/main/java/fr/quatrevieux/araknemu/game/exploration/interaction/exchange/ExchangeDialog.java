@@ -69,4 +69,11 @@ public final class ExchangeDialog implements ExchangeInteraction, Accaptable {
     public void item(int itemEntryId, int quantity) {
         exchange.item(itemEntryId, quantity);
     }
+
+    /**
+     * Get the exchange party of the player
+     */
+    public ExchangeParty party() {
+        return exchange;
+    }
 }

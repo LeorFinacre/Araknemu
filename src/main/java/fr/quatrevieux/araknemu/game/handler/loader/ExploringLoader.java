@@ -58,6 +58,9 @@ import fr.quatrevieux.araknemu.game.handler.exchange.AcceptExchange;
 import fr.quatrevieux.araknemu.game.handler.exchange.AskExchange;
 import fr.quatrevieux.araknemu.game.handler.exchange.LeaveExchange;
 import fr.quatrevieux.araknemu.game.handler.exchange.StartExchange;
+import fr.quatrevieux.araknemu.game.handler.exchange.craft.RepeatCraft;
+import fr.quatrevieux.araknemu.game.handler.exchange.craft.ReplayCraft;
+import fr.quatrevieux.araknemu.game.handler.exchange.craft.StopRepeatCraft;
 import fr.quatrevieux.araknemu.game.handler.exchange.movement.SetExchangeItems;
 import fr.quatrevieux.araknemu.game.handler.exchange.movement.SetExchangeKamas;
 import fr.quatrevieux.araknemu.game.handler.exchange.store.BuyItem;
@@ -118,6 +121,9 @@ public final class ExploringLoader implements Loader {
             new SetExchangeKamas(),
             new SetExchangeItems(),
             new AcceptExchange(),
+            new RepeatCraft(),
+            new StopRepeatCraft(),
+            new ReplayCraft(),
             new BuyItem(),
             new SendMerchantModeTax(container.get(MerchantService.class), container.get(GameConfiguration.class).economy()),
             new EnableMerchantMode(container.get(MerchantService.class)),

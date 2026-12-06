@@ -36,24 +36,34 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
  * Handle the crafts : recipes and workshops
  */
 public final class CraftService {
+    /**
+     * Delay between two crafts of a repeated craft, in milliseconds
+     */
+    public static final int REPEAT_DELAY = 500;
+
     private final CraftRecipeRepository repository;
     private final JobService jobService;
     private final ItemService itemService;
     private final RandomUtil random;
+    private final ScheduledExecutorService executor;
 
     private @MonotonicNonNull Map<Integer, List<CraftRecipe>> recipes;
 
-    public CraftService(CraftRecipeRepository repository, JobService jobService, ItemService itemService, RandomUtil random) {
+    public CraftService(CraftRecipeRepository repository, JobService jobService, ItemService itemService, RandomUtil random, ScheduledExecutorService executor) {
         this.repository = repository;
         this.jobService = jobService;
         this.itemService = itemService;
         this.random = random;
+        this.executor = executor;
     }
 
     /**
@@ -126,5 +136,12 @@ public final class CraftService {
         }
 
         return recipes = loaded;
+    }
+
+    /**
+     * Schedule the next craft of a repeated craft
+     */
+    ScheduledFuture<?> scheduleRepeat(Runnable craft) {
+        return executor.schedule(craft, REPEAT_DELAY, TimeUnit.MILLISECONDS);
     }
 }
