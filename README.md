@@ -2,6 +2,116 @@
 
 A simple and modular open source Dofus 1.29 server emulator, implementing only base features.
 
+## What's new in this fork
+
+Features added on top of the base server (see [Features](#features) for the original ones).
+Each feature is configurable when it makes sense (see `config.ini.dist`), and covered by automated tests.
+
+### Social
+
+- **Friends and enemies**: contact lists stored per account, with a notification when a friend joins the game (can be disabled)
+- **Party**: invite, accept or refuse, leave, kick (leader only), leader transfer, up to 8 members (configurable)
+    - Follow a member, "follow me all", locate the members with the compass
+- **Player information** ("whois"): account pseudo and current area of a player
+- **Emotes**: learn and play emotes, emote pedestals, faster life regeneration while sitting
+
+### Guilds
+
+- Guild creation, members, ranks and rights, guild panel, admin commands (`guildcreate`, `guildxp`)
+- Part of the PvM fights experience shared with the guild
+- **Tax collectors**: placement, rest delay on the sub area after removal, collected experience, kamas and items on PvM fights, wandering on the map, harvest by the members
+- **Tax collector attacks**: registration of the defenders, preparation countdown, loot shared between the attackers
+
+### Economy and items
+
+- **Merchant mode**: player store, offline merchant sprite with a bag showing the sold items, sales summary at the next login, tax and maximum merchants per map
+- **Ground items**: drop items from the inventory, pick them up by walking on the cell, removed after a delay
+- **Houses**: buy and sell (the seller receives the kamas in its bank, even offline), lock code, visits
+- **House chests**: storage with its own lock code, content sent to the seller bank when the house is sold
+- **Mount parks**: owned by guilds, buy and sell, listed on the guild panel, minimal guild age to buy one
+- Admin command `kamas` to add or remove kamas of a player
+
+### World
+
+- **Interactive objects**: wells, cave passages, skill registry used by the other features
+- **Zaaps and zaapis**: discovered on use, travel cost by distance, save position
+- **Aggressive monsters**: a monster group attacks the players entering its aggression area (admin command `aggression` to toggle it)
+- The player stops on the cell before a targeted monster group
+- **Monster group stars**: bonus over time on experience and drops, kept when the monsters win, admin command `stars`
+- **Archmonsters**: random replacement of a monster when a group is generated, only one alive per species on the server
+
+### Player
+
+- **Energy**: loss on defeat, tomb and ghost at 0 energy, cemeteries and phoenix statues, recovery offline (faster in taverns, temples and own house) and with items, admin command `energy`
+- **Auras** at level 100 and 200
+- **Party only fight** option for the team leader
+
+### Jobs (in progress, branch `feat/Jobs`)
+
+- Learn jobs from the job masters, job tools, job experience and pods bonus, admin command `job`
+- **Harvest**: quantity, duration and experience by job level, random respawn delay per resource, full inventory check, fishing range of the rod
+- **Craft**: workshops and recipes, slots and success chance by job level, failed craft and invalid recipe lose the ingredients, experience for the recipes adapted to the job level
+- **Repeated craft**: repeat the last recipe, stop it, put back the last ingredients
+
+## Roadmap
+
+What remains to do, by theme.
+
+### Jobs
+
+- [x] Foundation, job masters and tools
+- [x] Harvest
+- [x] Simple craft
+- [x] Repeated craft
+- [ ] Public mode (craft for other players)
+- [ ] Harvest bonuses
+- [ ] Specializations and smithmagic
+- [ ] Resource protectors (fight and bag of 50 resources)
+- [ ] Moving fish shoals
+- [ ] Harvest duration exceptions (silver, gold)
+- [ ] Job scrolls (job experience items)
+- [ ] Missing job master NPCs, tool shops and inaccessible workshops (data)
+- [ ] Merge into `master`
+
+### Social
+
+- [ ] Spouse in the friend list
+- [ ] Join a friend
+- [ ] Party chat channel
+- [ ] Party members live updates (life, level...) and alignment in the members list
+
+### Guilds
+
+- [ ] Guild creation with the guildalogemme
+- [ ] Members limit
+- [ ] Alignment and last connection in the members list
+- [ ] Guild houses
+
+### Houses and mount parks
+
+- [ ] Kick a visitor from the house
+- [ ] Hearth potion
+- [ ] Missing houses (indoor maps) and mount parks (data)
+- [ ] Mounts, and the mount park access
+
+### Monsters
+
+- [ ] Moving monster group attacking an idle player
+- [ ] Aggression when a player arrives on the map
+- [ ] Aggression of aligned monsters
+- [ ] Soul stones (archmonsters capture)
+
+### Player
+
+- [ ] Alignment (also needed by the zaapis price, aligned monsters and the party list)
+- [ ] Pets (branch `feat/Pets`)
+
+### World
+
+- [ ] Conquest information on the world map
+- [ ] Remaining emote pedestals and passages (e.g. Sufokia)
+- [ ] NPC dialogs data repair (only the job dialogs are repaired)
+
 ## Getting started
 
 These instructions will get you a copy of the project up and running on your local machine for development and testing purposes.
