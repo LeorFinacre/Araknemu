@@ -53,6 +53,15 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Craft**: workshops and recipes, slots and success chance by job level, failed craft and invalid recipe lose the ingredients, experience for the recipes adapted to the job level
 - **Repeated craft**: repeat the last recipe, stop it, put back the last ingredients
 
+### Quests
+
+- Quests book with the steps and objectives, rewards (experience, kamas, items, emotes, jobs, spells), admin command `quest`
+- Quests started and objectives validated from the NPC dialogs, NPC questions depending on the player and the quests state
+- Objectives validated automatically: talk to a NPC, bring or show items, discover a map or an area, win a fight against monsters
+- Race objectives, ordered objectives, "talk again" objective available once the others are done
+- Green "!" over the NPCs which offer a quest to the player
+- Incarnam quests wired to their NPCs (dialogs rebuilt from the 1.29 texts)
+
 ## Roadmap
 
 What remains to do, by theme.
@@ -71,6 +80,17 @@ What remains to do, by theme.
 - [ ] Harvest duration exceptions (silver, gold)
 - [ ] Job scrolls (job experience items)
 - [ ] Missing job master NPCs, tool shops and inaccessible workshops (data)
+
+### Quests
+
+- [x] Quest engine, quests book and admin command
+- [x] NPC dialogs, automatic objectives and quest markers
+- [x] Incarnam quests
+- [ ] Fight started by a NPC (Incarnam quest 191, and the monster of the quest 193)
+- [ ] Friend condition (Incarnam quest 189)
+- [ ] Experience given by a dialog answer
+- [ ] Compass flag of the objectives
+- [ ] Quests of the other areas (NPC dialogs data)
 
 ### Social
 
@@ -107,7 +127,7 @@ What remains to do, by theme.
 
 - [ ] Conquest information on the world map
 - [ ] Remaining emote pedestals and passages (e.g. Sufokia)
-- [ ] NPC dialogs data repair (only the job dialogs are repaired)
+- [ ] NPC dialogs data repair (only the job and Incarnam dialogs are repaired)
 
 ## Getting started
 
