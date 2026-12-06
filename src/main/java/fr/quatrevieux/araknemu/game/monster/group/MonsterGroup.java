@@ -185,7 +185,15 @@ public final class MonsterGroup implements ExplorationCreature {
             return null;
         }
 
-        return handler.startFight(this, player);
+        final Fight fight = handler.startFight(this, player);
+
+        // The player joins the fight in the fight thread : the actions sent with the move (like the use of a resource
+        // under the group) must not be started meanwhile
+        if (fight != null) {
+            player.interactions().stop();
+        }
+
+        return fight;
     }
 
     /**
