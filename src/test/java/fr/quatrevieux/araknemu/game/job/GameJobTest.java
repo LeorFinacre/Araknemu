@@ -147,6 +147,35 @@ class GameJobTest {
     }
 
     @Test
+    void craftSuccessChanceByIngredients() {
+        assertEquals(50, job(0).craftSuccessChance(1));
+        assertEquals(50, job(0).craftSuccessChance(2));
+        assertEquals(100, job(JobExperience.min(40)).craftSuccessChance(3));
+        assertEquals(69, job(JobExperience.min(40)).craftSuccessChance(4));
+        assertEquals(69, job(JobExperience.min(40)).craftSuccessChance(5));
+        assertEquals(100, job(JobExperience.min(100)).craftSuccessChance(6));
+        assertEquals(99, job(JobExperience.min(100)).craftSuccessChance(8));
+    }
+
+    @Test
+    void craftExperience() {
+        assertEquals(1, job(0).craftExperience(1));
+        assertEquals(10, job(0).craftExperience(2));
+        assertEquals(0, job(0).craftExperience(3));
+        assertEquals(0, job(JobExperience.min(10)).craftExperience(1));
+        assertEquals(25, job(JobExperience.min(10)).craftExperience(3));
+        assertEquals(10, job(JobExperience.min(59)).craftExperience(2));
+        assertEquals(0, job(JobExperience.min(60)).craftExperience(2));
+        assertEquals(50, job(JobExperience.min(20)).craftExperience(4));
+        assertEquals(100, job(JobExperience.min(40)).craftExperience(5));
+        assertEquals(250, job(JobExperience.min(60)).craftExperience(6));
+        assertEquals(500, job(JobExperience.min(80)).craftExperience(7));
+        assertEquals(0, job(JobExperience.min(80)).craftExperience(3));
+        assertEquals(0, job(JobExperience.min(100)).craftExperience(8));
+        assertEquals(0, job(JobExperience.min(99)).craftExperience(8));
+    }
+
+    @Test
     void podsBonus() {
         assertEquals(5, job(0).podsBonus());
         assertEquals(50, job(JobExperience.min(10)).podsBonus());

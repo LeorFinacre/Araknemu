@@ -100,6 +100,7 @@ import fr.quatrevieux.araknemu.data.world.entity.environment.House;
 import fr.quatrevieux.araknemu.data.world.entity.environment.HouseChest;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
+import fr.quatrevieux.araknemu.data.world.entity.job.CraftRecipe;
 import fr.quatrevieux.araknemu.data.world.entity.job.JobSkill;
 import fr.quatrevieux.araknemu.data.world.entity.job.JobTool;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MountPark;
@@ -127,6 +128,7 @@ import fr.quatrevieux.araknemu.data.world.repository.environment.HouseChestRepos
 import fr.quatrevieux.araknemu.data.world.repository.environment.HouseRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.InteractiveObjectTemplateRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.CraftRecipeRepository;
 import fr.quatrevieux.araknemu.data.world.repository.job.JobSkillRepository;
 import fr.quatrevieux.araknemu.data.world.repository.job.JobToolRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MountParkRepository;
@@ -350,6 +352,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(PlayerSpell.class, PlayerSpellRepository.class)
             .declare(PlayerJob.class, PlayerJobRepository.class)
             .declare(JobSkill.class, JobSkillRepository.class)
+            .declare(CraftRecipe.class, CraftRecipeRepository.class)
             .declare(JobTool.class, JobToolRepository.class)
             .declare(PlayerWaypoint.class, PlayerWaypointRepository.class)
             .declare(HouseOwner.class, HouseOwnerRepository.class)

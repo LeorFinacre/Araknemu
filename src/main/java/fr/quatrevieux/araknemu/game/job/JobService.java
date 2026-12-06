@@ -199,6 +199,17 @@ public final class JobService implements EventsSubscriber {
     }
 
     /**
+     * Get all the craft skills of the jobs (i.e. skills which are not harvest skills)
+     */
+    public List<JobSkill> craftSkills() {
+        return skills().values().stream()
+            .flatMap(List::stream)
+            .filter(skill -> !skill.harvest())
+            .collect(Collectors.toList())
+        ;
+    }
+
+    /**
      * Get the learned job which uses the given item as tool
      *
      * @param player The player

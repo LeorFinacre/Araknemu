@@ -41,6 +41,7 @@ import fr.quatrevieux.araknemu.data.world.entity.environment.House;
 import fr.quatrevieux.araknemu.data.world.entity.environment.HouseChest;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
+import fr.quatrevieux.araknemu.data.world.entity.job.CraftRecipe;
 import fr.quatrevieux.araknemu.data.world.entity.job.JobSkill;
 import fr.quatrevieux.araknemu.data.world.entity.job.JobTool;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTrigger;
@@ -246,6 +247,23 @@ public class GameDataSet extends TestingDataSet {
         );
 
         return tool;
+    }
+
+    public CraftRecipe pushCraftRecipe(CraftRecipe recipe) throws ContainerException, SQLException {
+        use(CraftRecipe.class);
+
+        connection.prepare(
+            "INSERT INTO CRAFT_RECIPE (SKILL_ID, ITEM_TEMPLATE_ID, INGREDIENTS) VALUES (?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, recipe.skillId());
+                stmt.setInt(2, recipe.itemTemplateId());
+                stmt.setString(3, recipe.ingredients().entrySet().stream().map(e -> e.getKey() + ":" + e.getValue()).collect(Collectors.joining(",")));
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return recipe;
     }
 
     public JobSkill pushJobSkill(JobSkill skill) throws ContainerException, SQLException {

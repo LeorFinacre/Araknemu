@@ -32,6 +32,20 @@ import java.util.stream.Collectors;
  * A job learned by a player
  */
 public final class GameJob {
+    /**
+     * Experience of a successful craft, by number of ingredients : [experience, min level, max level (excluded)]
+     * No experience is given at level 100
+     */
+    private static final int[][] CRAFT_EXPERIENCE = {
+        {1, 1, 10},
+        {10, 1, 60},
+        {25, 10, 80},
+        {50, 20, 100},
+        {100, 40, 100},
+        {250, 60, 100},
+        {500, 80, 100},
+    };
+
     private final Job job;
     private final PlayerJob entity;
     private final List<JobSkill> skills;
@@ -121,6 +135,38 @@ public final class GameJob {
         }
 
         return 54 + (level / 10 - 1) * 5;
+    }
+
+    /**
+     * The success chance, in percent, of a craft with the given number of ingredients
+     * A recipe which lets at least two free slots always succeeds, otherwise {@link GameJob#craftSuccessChance()} is used
+     *
+     * @param ingredients The number of different ingredients of the recipe
+     */
+    public @Positive int craftSuccessChance(int ingredients) {
+        if (ingredients <= craftSlots() - 2) {
+            return 100;
+        }
+
+        return craftSuccessChance();
+    }
+
+    /**
+     * The job experience gained by a successful craft
+     * Only the recipes adapted to the job level give experience, and no experience is given at level 100
+     *
+     * @param ingredients The number of different ingredients of the recipe
+     */
+    @SuppressWarnings("index") // The rows of CRAFT_EXPERIENCE always have 3 values
+    public @NonNegative int craftExperience(int ingredients) {
+        if (ingredients < 1 || ingredients > CRAFT_EXPERIENCE.length) {
+            return 0;
+        }
+
+        final int[] row = CRAFT_EXPERIENCE[ingredients - 1];
+        final int level = level();
+
+        return level >= row[1] && level < row[2] ? row[0] : 0;
     }
 
     /**

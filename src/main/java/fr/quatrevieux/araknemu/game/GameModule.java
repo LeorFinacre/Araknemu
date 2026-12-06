@@ -85,6 +85,7 @@ import fr.quatrevieux.araknemu.data.world.repository.environment.npc.ResponseAct
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemSetRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTypeRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.CraftRecipeRepository;
 import fr.quatrevieux.araknemu.data.world.repository.job.JobSkillRepository;
 import fr.quatrevieux.araknemu.data.world.repository.job.JobToolRepository;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterGroupDataRepository;
@@ -139,6 +140,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validato
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.ValidateRestrictedDirections;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.ValidateWalkableWithPassages;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectService;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.Craft;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.DrawWater;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.EnterHouse;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.Harvest;
@@ -314,6 +316,7 @@ import fr.quatrevieux.araknemu.game.item.factory.ResourceFactory;
 import fr.quatrevieux.araknemu.game.item.factory.UsableFactory;
 import fr.quatrevieux.araknemu.game.item.factory.WeaponFactory;
 import fr.quatrevieux.araknemu.game.item.factory.WearableFactory;
+import fr.quatrevieux.araknemu.game.job.craft.CraftService;
 import fr.quatrevieux.araknemu.game.job.JobService;
 import fr.quatrevieux.araknemu.game.monster.MonsterService;
 import fr.quatrevieux.araknemu.game.monster.archmonster.ArchmonsterService;
@@ -348,6 +351,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Module for game service
@@ -734,9 +738,12 @@ public final class GameModule implements ContainerModule {
                     new ManageMountParkSale(ManageMountParkSale.SELL, container.get(MountParkService.class)),
                     new ManageMountParkSale(ManageMountParkSale.CHANGE_PRICE, container.get(MountParkService.class)),
                 },
-                () -> container.get(JobService.class).harvestSkills().stream()
-                    .map(skill -> new Harvest(skill, container.get(JobService.class), container.get(ItemService.class), new RandomUtil()))
-                    .collect(Collectors.toList())
+                () -> Stream.concat(
+                    container.get(JobService.class).harvestSkills().stream()
+                        .map(skill -> new Harvest(skill, container.get(JobService.class), container.get(ItemService.class), new RandomUtil())),
+                    container.get(CraftService.class).skills().stream()
+                        .map(skill -> new Craft(skill, container.get(JobService.class), container.get(CraftService.class)))
+                ).collect(Collectors.toList())
             )
         );
 
@@ -887,6 +894,16 @@ public final class GameModule implements ContainerModule {
                 container.get(PlayerJobRepository.class),
                 container.get(JobSkillRepository.class),
                 container.get(JobToolRepository.class)
+            )
+        );
+
+        configurator.persist(
+            CraftService.class,
+            container -> new CraftService(
+                container.get(CraftRecipeRepository.class),
+                container.get(JobService.class),
+                container.get(ItemService.class),
+                new RandomUtil()
             )
         );
 
