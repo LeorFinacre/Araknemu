@@ -74,6 +74,40 @@ class QuestActionsTest extends GameBaseCase {
     }
 
     @Test
+    void startQuestOngoing() {
+        StartQuest action = (StartQuest) new StartQuest.Factory(service).create(new ResponseAction(1, "START_QUEST", "3, ongoing"));
+
+        assertTrue(action.check(player));
+        assertTrue(action.startable(player));
+        action.apply(player);
+        assertTrue(player.player().quests().has(3));
+
+        // Available again while the quest is not finished, without starting it again
+        assertTrue(action.check(player));
+        assertFalse(action.startable(player));
+        action.apply(player);
+
+        player.player().quests().get(3).entity().setFinished(true);
+        assertFalse(action.check(player));
+    }
+
+    @Test
+    void startQuestCheckOnly() {
+        StartQuest action = (StartQuest) new StartQuest.Factory(service).create(new ResponseAction(1, "START_QUEST", "3,ongoing,check"));
+
+        assertTrue(action.check(player));
+        assertTrue(action.startable(player));
+        action.apply(player);
+        assertFalse(player.player().quests().has(3));
+
+        service.start(player.player(), 3);
+        assertTrue(action.check(player));
+
+        player.player().quests().get(3).entity().setFinished(true);
+        assertFalse(action.check(player));
+    }
+
+    @Test
     void validateTalkObjective() {
         ValidateQuestObjective.Factory factory = new ValidateQuestObjective.Factory(service);
         Action action = factory.create(new ResponseAction(1, "QUEST_OBJ", "100"));

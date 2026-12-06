@@ -26,6 +26,7 @@ import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.Action;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import org.junit.jupiter.api.BeforeEach;
+import fr.quatrevieux.araknemu.network.game.out.info.ItemInformation;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -67,6 +68,8 @@ class AddObjectTest extends GameBaseCase {
     @Test
     void applyWithQuantity() {
         factory.create(new ResponseAction(1, "ADD_OBJECT", "2411,3")).apply(player);
+
+        requestStack.assertLast(ItemInformation.obtained(3, 2411));
 
         assertEquals(3, player.inventory().stream().filter(e -> e.item().template().id() == 2411).mapToInt(InventoryEntry::quantity).sum());
     }

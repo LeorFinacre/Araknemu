@@ -46,7 +46,7 @@ public final class QuestConditions {
      */
     public static ConditionParser register(ConditionParser parser) {
         return parser
-            .register("QA", condition((player, id) -> !player.quests().has(id)))
+            .register("QA", condition((player, id) -> player.quests().canStart(id)))
             .register("QO", condition((player, id) -> {
                 final GameQuest quest = player.quests().get(id);
 

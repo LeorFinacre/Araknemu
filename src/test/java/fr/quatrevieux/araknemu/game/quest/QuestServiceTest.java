@@ -33,6 +33,7 @@ import fr.quatrevieux.araknemu.network.game.out.info.Information;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -172,6 +173,58 @@ class QuestServiceTest extends GameBaseCase {
     }
 
     @Test
+    void repeatableQuest() {
+        service.start(player, 5);
+        assertTrue(service.validate(player, 120));
+
+        GameQuest quest = player.quests().get(5);
+
+        assertTrue(quest.finished());
+        assertNotNull(quest.entity().finishedAt());
+        assertNotNull(container.get(PlayerQuestRepository.class).get(quest.entity()).finishedAt());
+
+        // The delay is not elapsed
+        assertFalse(quest.restartable());
+        assertFalse(player.quests().canStart(5));
+        assertThrows(QuestException.class, () -> service.start(player, 5));
+
+        quest.entity().setFinishedAt(Instant.now().minusSeconds(3601));
+        assertTrue(quest.restartable());
+        assertTrue(player.quests().canStart(5));
+        requestStack.clear();
+
+        GameQuest restarted = service.start(player, 5);
+
+        assertSame(restarted, player.quests().get(5));
+        assertFalse(restarted.finished());
+        assertNull(restarted.entity().finishedAt());
+        assertEquals(12, restarted.stepId());
+        assertFalse(restarted.validated(120));
+        assertFalse(container.get(PlayerQuestRepository.class).get(restarted.entity()).finished());
+        requestStack.assertLast(new Information(54, 5));
+    }
+
+    @Test
+    void notRepeatableQuestCannotBeStartedAgain() {
+        service.start(player, 3);
+        player.quests().get(3).entity().setFinished(true);
+        player.quests().get(3).entity().setFinishedAt(Instant.now().minusSeconds(100000));
+
+        assertFalse(player.quests().get(3).restartable());
+        assertFalse(player.quests().canStart(3));
+        assertThrows(QuestException.class, () -> service.start(player, 3));
+    }
+
+    @Test
+    void repeatableQuestFinishedWithoutDateCanBeStartedAgain() throws Exception {
+        container.get(PlayerQuestRepository.class).add(new PlayerQuest(player.id(), 5, 12, true, new int[0]));
+        service.listeners()[0].on(new PlayerLoaded(player));
+
+        assertTrue(player.quests().get(5).restartable());
+        assertTrue(player.quests().canStart(5));
+    }
+
+    @Test
     void forget() {
         assertFalse(service.forget(player, 3));
 
@@ -211,5 +264,10 @@ class QuestServiceTest extends GameBaseCase {
         dataSet.pushQuestObjective(new QuestObjective(100, QuestObjective.TALK, new String[] {"472"}));
         dataSet.pushQuestObjective(new QuestObjective(101, QuestObjective.BRING_ITEM, new String[] {"472", "284", "3"}));
         dataSet.pushQuestObjective(new QuestObjective(102, QuestObjective.TALK_AGAIN, new String[] {"472"}));
+
+        // Repeatable quest, every hour
+        dataSet.pushQuest(new Quest(5, new int[] {12}, 3600));
+        dataSet.pushQuestStep(new QuestStep(12, new int[] {120}, 0, 0, new LinkedHashMap<>(), new int[0], new int[0], new int[0]));
+        dataSet.pushQuestObjective(new QuestObjective(120, QuestObjective.TALK, new String[] {"472"}));
     }
 }

@@ -19,6 +19,10 @@
 
 package fr.quatrevieux.araknemu.data.living.entity.player;
 
+import org.checkerframework.checker.nullness.qual.Nullable;
+
+import java.time.Instant;
+
 /**
  * A quest started by a player
  */
@@ -28,13 +32,19 @@ public final class PlayerQuest {
     private int stepId;
     private boolean finished;
     private int[] validatedObjectives;
+    private @Nullable Instant finishedAt;
 
     public PlayerQuest(int playerId, int questId, int stepId, boolean finished, int[] validatedObjectives) {
+        this(playerId, questId, stepId, finished, validatedObjectives, null);
+    }
+
+    public PlayerQuest(int playerId, int questId, int stepId, boolean finished, int[] validatedObjectives, @Nullable Instant finishedAt) {
         this.playerId = playerId;
         this.questId = questId;
         this.stepId = stepId;
         this.finished = finished;
         this.validatedObjectives = validatedObjectives;
+        this.finishedAt = finishedAt;
     }
 
     public PlayerQuest(int playerId, int questId, int stepId) {
@@ -77,5 +87,16 @@ public final class PlayerQuest {
 
     public void setValidatedObjectives(int[] validatedObjectives) {
         this.validatedObjectives = validatedObjectives;
+    }
+
+    /**
+     * The date when the quest has been finished, or null if not finished (or finished before this date was stored)
+     */
+    public @Nullable Instant finishedAt() {
+        return finishedAt;
+    }
+
+    public void setFinishedAt(@Nullable Instant finishedAt) {
+        this.finishedAt = finishedAt;
     }
 }

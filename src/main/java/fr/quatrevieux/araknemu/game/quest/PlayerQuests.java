@@ -47,6 +47,15 @@ public final class PlayerQuests {
         return quests.containsKey(questId);
     }
 
+    /**
+     * Check if the quest can be started : never started, or finished and repeatable after its delay
+     */
+    public synchronized boolean canStart(int questId) {
+        final GameQuest quest = quests.get(questId);
+
+        return quest == null || quest.restartable();
+    }
+
     synchronized void add(GameQuest quest) {
         quests.put(quest.id(), quest);
     }

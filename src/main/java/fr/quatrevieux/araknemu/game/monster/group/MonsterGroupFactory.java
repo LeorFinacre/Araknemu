@@ -20,12 +20,16 @@
 package fr.quatrevieux.araknemu.game.monster.group;
 
 import fr.arakne.utils.maps.constant.Direction;
+import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupData;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
+import fr.quatrevieux.araknemu.game.monster.Monster;
 import fr.quatrevieux.araknemu.game.monster.environment.LivingMonsterGroupPosition;
 import fr.quatrevieux.araknemu.game.monster.group.generator.MonsterListGenerator;
 import org.checkerframework.checker.index.qual.NonNegative;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
@@ -54,6 +58,27 @@ public final class MonsterGroupFactory {
         this.generator = generator;
         this.bonusPerHour = bonusPerHour;
         this.maxBonus = maxBonus;
+    }
+
+    /**
+     * Create a monster group which is not on a map, for a fight started by a script (like a npc dialog)
+     * The group has no bonus, and no teleport position after the fight
+     *
+     * @param monsters The monsters of the group
+     * @param cell The cell of the group (the fight flag)
+     */
+    public MonsterGroup createStandalone(List<Monster> monsters, ExplorationMapCell cell) {
+        return new MonsterGroup(
+            null,
+            lastGroupId.incrementAndGet(),
+            monsters,
+            Direction.SOUTH_EAST,
+            cell,
+            new Position(0, 0),
+            Instant.now(),
+            0,
+            0
+        );
     }
 
     /**

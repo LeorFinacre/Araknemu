@@ -112,7 +112,7 @@ public final class SqlLivingRepositoriesModule implements ContainerModule {
 
         configurator.persist(
             PlayerQuestRepository.class,
-            container -> new SqlPlayerQuestRepository(executor)
+            container -> new SqlPlayerQuestRepository(executor, container.get(InstantTransformer.class))
         );
 
         configurator.persist(

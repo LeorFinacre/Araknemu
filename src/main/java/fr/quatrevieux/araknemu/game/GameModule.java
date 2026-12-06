@@ -178,11 +178,15 @@ import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.PassageService;
 import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.DialogService;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.exchange.DoplonTrade;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.exchange.OpenBank;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.job.LearnJob;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.object.AddObject;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.object.RemoveObject;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.fight.StartMonsterFight;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.quest.StartQuest;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.reward.GiveExperience;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.reward.GiveKamas;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.quest.ValidateQuestObjective;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.teleport.GoToAstrub;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.parameter.BankCostResolver;
@@ -1110,6 +1114,9 @@ public final class GameModule implements ContainerModule {
                         new OpenBank.Factory(container.get(BankService.class)),
                         new StartQuest.Factory(container.get(QuestService.class)),
                         new ValidateQuestObjective.Factory(container.get(QuestService.class)),
+                        new GiveExperience.Factory(),
+                        new GiveKamas.Factory(),
+                        new StartMonsterFight.Factory(container.get(MonsterService.class), container.get(MonsterGroupFactory.class), container.get(FightService.class)),
                     },
                     container.get(ParametersResolver.class),
                     container.get(ConditionParser.class),
@@ -1118,6 +1125,9 @@ public final class GameModule implements ContainerModule {
 
                 // The job learning action can display the next question, so it needs the dialog service
                 service.registerActionFactory(new LearnJob.Factory(container.get(JobService.class), service));
+
+                // The doploons exchange displays a question when the player has not enough doploons
+                service.registerActionFactory(new DoplonTrade.Factory(container.get(ItemService.class), service));
 
                 return service;
             }
@@ -1250,6 +1260,7 @@ public final class GameModule implements ContainerModule {
             ItemFactory.class,
             container -> new DefaultItemFactory(
                 new ResourceFactory(container.get(EffectToSpecialMapping.class)),
+                new ResourceFactory(SuperType.QUEST, container.get(EffectToSpecialMapping.class)),
                 new UsableFactory(
                     container.get(EffectToUseMapping.class),
                     container.get(EffectToSpecialMapping.class)

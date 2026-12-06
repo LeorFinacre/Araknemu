@@ -273,10 +273,11 @@ public class GameDataSet extends TestingDataSet {
         use(Quest.class);
 
         connection.prepare(
-            "INSERT INTO QUEST (QUEST_ID, STEPS) VALUES (?, ?)",
+            "INSERT INTO QUEST (QUEST_ID, STEPS, REPEAT_DELAY) VALUES (?, ?, ?)",
             stmt -> {
                 stmt.setInt(1, quest.id());
                 stmt.setString(2, Arrays.stream(quest.steps()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
+                stmt.setInt(3, quest.repeatDelay());
 
                 return stmt.executeUpdate();
             }

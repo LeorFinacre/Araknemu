@@ -23,31 +23,68 @@ import fr.quatrevieux.araknemu.data.world.entity.environment.npc.ResponseAction;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.Action;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.ActionFactory;
+import fr.quatrevieux.araknemu.game.quest.GameQuest;
 import fr.quatrevieux.araknemu.game.quest.QuestService;
 
 /**
  * Start a quest
  * The response is available only if the quest is not already started
  *
- * Arguments : the quest id
+ * Arguments : the quest id, followed by ",ongoing" to keep the response available while the quest is not finished
+ * (the quest is started only once, like for a fight which can be started again after a defeat)
  */
 public final class StartQuest implements Action {
     private final QuestService service;
     private final int questId;
+    private final boolean ongoing;
+    private final boolean checkOnly;
 
     public StartQuest(QuestService service, int questId) {
+        this(service, questId, false);
+    }
+
+    /**
+     * @param ongoing Keep the response available while the quest is not finished
+     */
+    public StartQuest(QuestService service, int questId, boolean ongoing) {
+        this(service, questId, ongoing, false);
+    }
+
+    /**
+     * @param ongoing Keep the response available while the quest is not finished
+     * @param checkOnly Only check if the quest can be started, without starting it (ex: the quest is started by the next question)
+     */
+    public StartQuest(QuestService service, int questId, boolean ongoing, boolean checkOnly) {
         this.service = service;
         this.questId = questId;
+        this.ongoing = ongoing;
+        this.checkOnly = checkOnly;
     }
 
     @Override
     public boolean check(ExplorationPlayer player) {
-        return service.quest(questId) != null && !player.player().quests().has(questId);
+        if (service.quest(questId) == null) {
+            return false;
+        }
+
+        final GameQuest quest = player.player().quests().get(questId);
+
+        return quest == null || quest.restartable() || (ongoing && !quest.finished());
+    }
+
+    /**
+     * Check if the quest can be started by the player (i.e. exists and not already started, or repeatable)
+     * Unlike {@link StartQuest#check(ExplorationPlayer)}, an ongoing quest is never startable
+     */
+    public boolean startable(ExplorationPlayer player) {
+        return service.quest(questId) != null && player.player().quests().canStart(questId);
     }
 
     @Override
     public void apply(ExplorationPlayer player) {
-        service.start(player.player(), questId);
+        if (!checkOnly && player.player().quests().canStart(questId)) {
+            service.start(player.player(), questId);
+        }
     }
 
     public static final class Factory implements ActionFactory {
@@ -64,7 +101,17 @@ public final class StartQuest implements Action {
 
         @Override
         public Action create(ResponseAction entity) {
-            return new StartQuest(service, Integer.parseInt(entity.arguments().trim()));
+            // Arguments : questId[,ongoing][,check]
+            final String[] arguments = entity.arguments().trim().split(",");
+            boolean ongoing = false;
+            boolean checkOnly = false;
+
+            for (int i = 1; i < arguments.length; ++i) {
+                ongoing |= "ongoing".equalsIgnoreCase(arguments[i].trim());
+                checkOnly |= "check".equalsIgnoreCase(arguments[i].trim());
+            }
+
+            return new StartQuest(service, Integer.parseInt(arguments[0].trim()), ongoing, checkOnly);
         }
     }
 }
