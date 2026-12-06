@@ -179,6 +179,16 @@ public final class InteractiveObject {
     }
 
     /**
+     * Execute a task after a delay
+     *
+     * @param task The task to execute
+     * @param delay The delay in milliseconds
+     */
+    public void schedule(Runnable task, long delay) {
+        executor.schedule(task, delay, TimeUnit.MILLISECONDS);
+    }
+
+    /**
      * Get the packet for display the current object state to a player who joins the map
      * The used state is displayed with its static frame, to not replay the use animation (like a falling tree)
      */

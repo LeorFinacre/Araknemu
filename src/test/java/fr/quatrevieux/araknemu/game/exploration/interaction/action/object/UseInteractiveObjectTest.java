@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.exploration.interaction.action.object;
 
 import fr.arakne.utils.value.helper.RandomUtil;
+import fr.arakne.utils.maps.constant.Direction;
 import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
@@ -119,6 +120,48 @@ class UseInteractiveObjectTest extends GameBaseCase {
         assertTrue(player.interactions().busy());
         assertFalse(object.available());
         requestStack.assertLast("GA1;501;" + player.id() + ";267,1500,4");
+    }
+
+    @Test
+    void startShouldWaitForTheAuraLoadingWhenFacingSouth() throws Exception {
+        dataSet.pushExperience();
+        player.player().properties().experience().add(10000000000L);
+        player.move(player.map().get(281), Direction.SOUTH);
+        requestStack.clear();
+
+        player.interactions().push(new UseInteractiveObject(player, object, skill));
+
+        assertTrue(player.interactions().busy());
+        assertFalse(object.available());
+        requestStack.assertNotContainsPrefix("GA1;501");
+
+        Thread.sleep(UseInteractiveObject.AURA_LOADING_DELAY + 100);
+        requestStack.assertLast("GA1;501;" + player.id() + ";267,1500,4");
+    }
+
+    @Test
+    void startWithoutAuraFacingSouthShouldNotWait() {
+        player.move(player.map().get(281), Direction.SOUTH);
+        requestStack.clear();
+
+        player.interactions().push(new UseInteractiveObject(player, object, skill));
+
+        requestStack.assertLast("GA1;501;" + player.id() + ";267,1500,4");
+    }
+
+    @Test
+    void cancelDuringTheAuraLoading() throws Exception {
+        dataSet.pushExperience();
+        player.player().properties().experience().add(10000000000L);
+        player.move(player.map().get(281), Direction.SOUTH);
+        player.interactions().push(new UseInteractiveObject(player, object, skill));
+        requestStack.clear();
+
+        player.interactions().cancel(1, null);
+        Thread.sleep(UseInteractiveObject.AURA_LOADING_DELAY + 100);
+
+        requestStack.assertNotContainsPrefix("GA1;501");
+        assertTrue(object.available());
     }
 
     @Test
