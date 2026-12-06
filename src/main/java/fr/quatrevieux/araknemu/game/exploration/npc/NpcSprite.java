@@ -29,9 +29,19 @@ import fr.quatrevieux.araknemu.game.world.creature.Sprite;
  */
 public final class NpcSprite implements Sprite {
     private final GameNpc npc;
+    private final int extraClip;
+
+    /**
+     * @param npc The npc
+     * @param extraClip The extra clip to display over the npc (like a quest marker), or -1 for none
+     */
+    public NpcSprite(GameNpc npc, int extraClip) {
+        this.npc = npc;
+        this.extraClip = extraClip;
+    }
 
     public NpcSprite(GameNpc npc) {
-        this.npc = npc;
+        this(npc, npc.template().extraClip());
     }
 
     @Override
@@ -77,7 +87,7 @@ public final class NpcSprite implements Sprite {
             npc.template().gender().ordinal() + ";" +
             npc.template().colors().toHexString(";") + ";" +
             npc.template().accessories() + ";" +
-            (npc.template().extraClip() != -1 ? npc.template().extraClip() : "") + ";" +
+            (extraClip != -1 ? extraClip : "") + ";" +
             npc.template().customArtwork()
         ;
     }

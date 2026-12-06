@@ -59,7 +59,8 @@ final class SqlQuestStepRepository implements QuestStepRepository {
                     "ITEMS TEXT NOT NULL," +
                     "EMOTES TEXT NOT NULL," +
                     "JOBS TEXT NOT NULL," +
-                    "SPELLS TEXT NOT NULL" +
+                    "SPELLS TEXT NOT NULL," +
+                    "SEQUENTIAL INTEGER NOT NULL DEFAULT 0" +
                 ")"
             );
         } catch (SQLException e) {
@@ -108,7 +109,8 @@ final class SqlQuestStepRepository implements QuestStepRepository {
                 parseItems(record.getString("ITEMS")),
                 record.getIntArray("EMOTES", ','),
                 record.getIntArray("JOBS", ','),
-                record.getIntArray("SPELLS", ',')
+                record.getIntArray("SPELLS", ','),
+                record.getBoolean("SEQUENTIAL")
             );
         }
 

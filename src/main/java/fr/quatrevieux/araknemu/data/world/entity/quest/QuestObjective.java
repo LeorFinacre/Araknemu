@@ -45,18 +45,39 @@ public final class QuestObjective {
     public static final int BRING_ITEM = 3;
 
     /**
-     * Go back to see a NPC. Parameters : npc template
+     * Discover a map. Parameters : map id
+     */
+    public static final int DISCOVER_MAP = 4;
+
+    /**
+     * Discover a sub area. Parameters : sub area id
+     */
+    public static final int DISCOVER_AREA = 5;
+
+    /**
+     * Defeat monsters in a single fight. Parameters : monster template, quantity
+     */
+    public static final int KILL_MONSTERS_IN_FIGHT = 6;
+
+    /**
+     * Go back to see a NPC, once all the other objectives of the step are validated. Parameters : npc template
      */
     public static final int TALK_AGAIN = 9;
 
     private final int id;
     private final int type;
     private final String[] parameters;
+    private final String condition;
 
-    public QuestObjective(int id, int type, String[] parameters) {
+    public QuestObjective(int id, int type, String[] parameters, String condition) {
         this.id = id;
         this.type = type;
         this.parameters = parameters;
+        this.condition = condition;
+    }
+
+    public QuestObjective(int id, int type, String[] parameters) {
+        this(id, type, parameters, "");
     }
 
     public int id() {
@@ -75,5 +96,15 @@ public final class QuestObjective {
      */
     public String[] parameters() {
         return parameters;
+    }
+
+    /**
+     * The condition the player must satisfy for the objective to be part of its quest step, like the player race
+     * An empty condition is always satisfied
+     *
+     * @see fr.quatrevieux.araknemu.game.condition.ConditionParser
+     */
+    public String condition() {
+        return condition;
     }
 }

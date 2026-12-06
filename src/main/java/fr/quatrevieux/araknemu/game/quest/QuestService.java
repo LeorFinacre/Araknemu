@@ -19,40 +19,52 @@
 
 package fr.quatrevieux.araknemu.game.quest;
 
-import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
 import fr.quatrevieux.araknemu.core.event.EventsSubscriber;
 import fr.quatrevieux.araknemu.core.event.Listener;
-import fr.quatrevieux.araknemu.data.constant.Emote;
-import fr.quatrevieux.araknemu.data.constant.Job;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerQuest;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerQuestRepository;
+import fr.quatrevieux.araknemu.data.world.entity.environment.npc.ResponseAction;
 import fr.quatrevieux.araknemu.data.world.entity.quest.Quest;
 import fr.quatrevieux.araknemu.data.world.entity.quest.QuestObjective;
 import fr.quatrevieux.araknemu.data.world.entity.quest.QuestStep;
+import fr.quatrevieux.araknemu.data.world.repository.environment.npc.ResponseActionRepository;
 import fr.quatrevieux.araknemu.data.world.repository.quest.QuestObjectiveRepository;
 import fr.quatrevieux.araknemu.data.world.repository.quest.QuestRepository;
 import fr.quatrevieux.araknemu.data.world.repository.quest.QuestStepRepository;
-import fr.quatrevieux.araknemu.game.item.ItemService;
-import fr.quatrevieux.araknemu.game.job.JobException;
-import fr.quatrevieux.araknemu.game.job.JobService;
+import fr.quatrevieux.araknemu.game.condition.ConditionParser;
+import fr.quatrevieux.araknemu.game.condition.PlayerCondition;
+import fr.quatrevieux.araknemu.game.condition.PlayerConditions;
+import fr.quatrevieux.araknemu.game.exploration.event.ExplorationPlayerCreated;
+import fr.quatrevieux.araknemu.game.fight.fighter.event.PlayerFighterCreated;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.event.PlayerLoaded;
-import fr.quatrevieux.araknemu.game.player.spell.SpellBook;
-import fr.quatrevieux.araknemu.game.spell.SpellLevels;
-import fr.quatrevieux.araknemu.game.spell.SpellService;
+import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
+import fr.quatrevieux.araknemu.game.quest.event.QuestStateChanged;
+import fr.quatrevieux.araknemu.game.quest.listener.RefreshNpcQuestMarkers;
+import fr.quatrevieux.araknemu.game.quest.listener.ValidateFightObjectives;
+import fr.quatrevieux.araknemu.game.quest.listener.ValidateMapObjectives;
 import fr.quatrevieux.araknemu.network.game.out.info.Information;
-import org.checkerframework.checker.index.qual.Positive;
+import fr.quatrevieux.araknemu.network.game.out.info.ItemInformation;
+import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
  * Handle the quests : start, objectives validation, steps rewards
+ *
+ * The objectives of a step can have a condition (like the player race) : an objective is applicable only if the
+ * player satisfies its condition, and only the applicable objectives must be validated to complete the step.
+ * The "go back to see" objectives can be validated only when all the other objectives of the step are validated.
  */
 public final class QuestService implements EventsSubscriber {
     /**
@@ -62,30 +74,40 @@ public final class QuestService implements EventsSubscriber {
     private static final int MESSAGE_UPDATED = 55;
     private static final int MESSAGE_FINISHED = 56;
 
+    /**
+     * The npc dialog action which validates an objective
+     */
+    private static final String DIALOG_VALIDATION_ACTION = "QUEST_OBJ";
+
     private final QuestRepository questRepository;
     private final QuestStepRepository stepRepository;
     private final QuestObjectiveRepository objectiveRepository;
     private final PlayerQuestRepository playerQuestRepository;
-    private final ItemService itemService;
-    private final SpellService spellService;
-    private final JobService jobService;
+    private final ResponseActionRepository responseActionRepository;
+    private final ConditionParser conditionParser;
+    private final QuestRewards rewards;
+    private final NpcQuestMarkers markers = new NpcQuestMarkers();
 
     private @MonotonicNonNull Map<Integer, Quest> quests;
     private @MonotonicNonNull Map<Integer, QuestStep> steps;
     private @MonotonicNonNull Map<Integer, QuestObjective> objectives;
+    private @MonotonicNonNull Map<Integer, PlayerCondition> conditions;
+    private @MonotonicNonNull Set<Integer> dialogObjectives;
 
-    public QuestService(QuestRepository questRepository, QuestStepRepository stepRepository, QuestObjectiveRepository objectiveRepository, PlayerQuestRepository playerQuestRepository, ItemService itemService, SpellService spellService, JobService jobService) {
+    public QuestService(QuestRepository questRepository, QuestStepRepository stepRepository, QuestObjectiveRepository objectiveRepository, PlayerQuestRepository playerQuestRepository, ResponseActionRepository responseActionRepository, ConditionParser conditionParser, QuestRewards rewards) {
         this.questRepository = questRepository;
         this.stepRepository = stepRepository;
         this.objectiveRepository = objectiveRepository;
         this.playerQuestRepository = playerQuestRepository;
-        this.itemService = itemService;
-        this.spellService = spellService;
-        this.jobService = jobService;
+        this.responseActionRepository = responseActionRepository;
+        this.conditionParser = conditionParser;
+        this.rewards = rewards;
     }
 
     @Override
     public Listener[] listeners() {
+        final QuestService service = this;
+
         return new Listener[] {
             new Listener<PlayerLoaded>() {
                 @Override
@@ -98,7 +120,37 @@ public final class QuestService implements EventsSubscriber {
                     return PlayerLoaded.class;
                 }
             },
+            new Listener<ExplorationPlayerCreated>() {
+                @Override
+                public void on(ExplorationPlayerCreated event) {
+                    event.player().dispatcher().add(new ValidateMapObjectives(event.player().player(), service));
+                    event.player().dispatcher().add(new RefreshNpcQuestMarkers(event.player(), markers));
+                }
+
+                @Override
+                public Class<ExplorationPlayerCreated> event() {
+                    return ExplorationPlayerCreated.class;
+                }
+            },
+            new Listener<PlayerFighterCreated>() {
+                @Override
+                public void on(PlayerFighterCreated event) {
+                    event.fighter().dispatcher().add(new ValidateFightObjectives(event.fighter(), service));
+                }
+
+                @Override
+                public Class<PlayerFighterCreated> event() {
+                    return PlayerFighterCreated.class;
+                }
+            },
         };
+    }
+
+    /**
+     * Get the npc quest markers
+     */
+    public NpcQuestMarkers markers() {
+        return markers;
     }
 
     /**
@@ -129,13 +181,29 @@ public final class QuestService implements EventsSubscriber {
     }
 
     /**
+     * Get the objectives of the step applicable to the player (i.e. the player satisfies their condition)
+     */
+    public List<QuestObjective> objectives(GamePlayer player, QuestStep step) {
+        final List<QuestObjective> applicable = new ArrayList<>();
+
+        for (int objectiveId : step.objectives()) {
+            final QuestObjective objective = objective(objectiveId);
+
+            if (objective != null && condition(objective).check(player)) {
+                applicable.add(objective);
+            }
+        }
+
+        return applicable;
+    }
+
+    /**
      * Start a quest : the player starts at its first step
      *
      * @throws QuestException When the quest does not exist, has no step, or is already started
      */
     public GameQuest start(GamePlayer player, int questId) {
         final Quest quest = quest(questId);
-
         final OptionalInt firstStep = quest == null ? OptionalInt.empty() : Arrays.stream(quest.steps()).findFirst();
 
         if (quest == null || !firstStep.isPresent()) {
@@ -151,6 +219,7 @@ public final class QuestService implements EventsSubscriber {
         player.quests().add(started);
         playerQuestRepository.add(started.entity());
         player.send(new Information(MESSAGE_STARTED, questId));
+        player.dispatch(new QuestStateChanged(started));
 
         return started;
     }
@@ -173,7 +242,7 @@ public final class QuestService implements EventsSubscriber {
     }
 
     /**
-     * Get the started and not finished quest of the player, whose current step contains the objective not yet validated
+     * Get the ongoing quest of the player whose current step contains the objective, not yet validated and applicable
      *
      * @return The quest, or null if the objective cannot be validated
      */
@@ -185,8 +254,16 @@ public final class QuestService implements EventsSubscriber {
 
             final QuestStep step = step(quest.stepId());
 
-            if (step != null && contains(step.objectives(), objectiveId)) {
-                return quest;
+            if (step == null) {
+                continue;
+            }
+
+            final List<QuestObjective> applicable = objectives(player, step);
+
+            for (QuestObjective objective : applicable) {
+                if (objective.id() == objectiveId && available(quest, step, objective, applicable)) {
+                    return quest;
+                }
             }
         }
 
@@ -194,7 +271,66 @@ public final class QuestService implements EventsSubscriber {
     }
 
     /**
-     * Validate an objective of the current step of a quest
+     * Get all the objectives of the player which can be validated
+     */
+    public List<QuestObjective> pendingObjectives(GamePlayer player) {
+        final List<QuestObjective> pending = new ArrayList<>();
+
+        for (GameQuest quest : player.quests().all()) {
+            final QuestStep step = quest.finished() ? null : step(quest.stepId());
+
+            if (step == null) {
+                continue;
+            }
+
+            final List<QuestObjective> applicable = objectives(player, step);
+
+            for (QuestObjective objective : applicable) {
+                if (!quest.validated(objective.id()) && available(quest, step, objective, applicable)) {
+                    pending.add(objective);
+                }
+            }
+        }
+
+        return pending;
+    }
+
+    /**
+     * Check if the objective can be completed : it's pending, and the player has the required items (for the "show" and "bring" objectives)
+     */
+    public boolean canComplete(GamePlayer player, int objectiveId) {
+        if (pending(player, objectiveId) == null) {
+            return false;
+        }
+
+        final QuestObjective objective = objective(objectiveId);
+
+        return objective == null || !requiresItems(objective) || PlayerConditions.quantity(player, itemId(objective)) >= quantity(objective);
+    }
+
+    /**
+     * Complete an objective : the items of a "bring" objective are removed, and the objective is validated
+     *
+     * @return false if the objective cannot be completed
+     *
+     * @see QuestService#canComplete(GamePlayer, int)
+     */
+    public boolean complete(GamePlayer player, int objectiveId) {
+        if (!canComplete(player, objectiveId)) {
+            return false;
+        }
+
+        final QuestObjective objective = objective(objectiveId);
+
+        if (objective != null && objective.type() == QuestObjective.BRING_ITEM) {
+            removeItems(player, itemId(objective), quantity(objective));
+        }
+
+        return validate(player, objectiveId);
+    }
+
+    /**
+     * Validate an objective of the current step of a quest, without checking the items
      * When all the objectives of the step are validated, the rewards are given, and the next step starts
      *
      * @return false if the objective cannot be validated
@@ -210,97 +346,125 @@ public final class QuestService implements EventsSubscriber {
 
         final QuestStep step = step(quest.stepId());
 
-        if (step != null && completed(quest, step)) {
-            reward(player, step);
+        if (step != null && completed(player, quest, step)) {
+            rewards.give(player, step);
 
             if (quest.next()) {
                 player.send(new Information(MESSAGE_FINISHED, quest.id()));
             } else {
                 player.send(new Information(MESSAGE_UPDATED, quest.id()));
             }
-        } else {
-            player.send(new Information(MESSAGE_UPDATED, quest.id()));
+
+            playerQuestRepository.add(quest.entity());
+            player.dispatch(new QuestStateChanged(quest));
+
+            return true;
         }
 
+        player.send(new Information(MESSAGE_UPDATED, quest.id()));
         playerQuestRepository.add(quest.entity());
 
         return true;
     }
 
-    private boolean completed(GameQuest quest, QuestStep step) {
-        for (int objective : step.objectives()) {
-            if (!quest.validated(objective)) {
-                return false;
-            }
-        }
+    /**
+     * The player talks to a npc : complete the npc objectives (go to see, go back to see, show items and bring items)
+     * The objectives validated by a dialog response are ignored
+     *
+     * @param player The player
+     * @param npcTemplateId The npc template id
+     */
+    public void talkTo(GamePlayer player, int npcTemplateId) {
+        final Set<Integer> validatedObjectives = new HashSet<>();
+        boolean validated;
 
-        return true;
+        // Validating an objective can make another one available (like a "go back to see" objective)
+        do {
+            validated = false;
+
+            for (QuestObjective objective : pendingObjectives(player)) {
+                if (isNpcObjective(objective) && intParameter(objective, 0, -1) == npcTemplateId && !validatedByDialog(objective.id())) {
+                    if (complete(player, objective.id())) {
+                        validated = true;
+                        validatedObjectives.add(objective.id());
+                    }
+                }
+            }
+        } while (validated);
+
+        player.quests().setValidatedOnTalk(validatedObjectives);
     }
 
     /**
-     * Give the rewards of a completed step
+     * Get an integer parameter of an objective
+     *
+     * @param objective The objective
+     * @param index The parameter index
+     * @param defaultValue Value to use when the parameter is missing or is not an integer
      */
-    private void reward(GamePlayer player, QuestStep step) {
-        if (step.experience() > 0) {
-            player.properties().experience().add(step.experience());
+    public static int intParameter(QuestObjective objective, @NonNegative int index, int defaultValue) {
+        final String[] parameters = objective.parameters();
+
+        if (index >= parameters.length) {
+            return defaultValue;
         }
-
-        final long kamas = step.kamas();
-
-        if (kamas > 0) {
-            player.inventory().addKamas(kamas);
-        }
-
-        for (Map.Entry<Integer, @Positive Integer> item : step.items().entrySet()) {
-            player.inventory().add(itemService.create(item.getKey()), item.getValue());
-        }
-
-        learnEmotes(player, step);
-        learnJobs(player, step);
-
-        for (int spellId : step.spells()) {
-            learnSpell(player, spellId);
-        }
-    }
-
-    private void learnEmotes(GamePlayer player, QuestStep step) {
-        for (int emoteId : step.emotes()) {
-            final Emote emote = Emote.byId(emoteId);
-
-            if (emote != null && !player.emotes().has(emote)) {
-                player.emotes().learn(emote);
-            }
-        }
-    }
-
-    private void learnJobs(GamePlayer player, QuestStep step) {
-        for (int jobId : step.jobs()) {
-            final Job job = Job.byId(jobId);
-
-            if (job != null && !player.jobs().has(job)) {
-                try {
-                    jobService.learn(player, job);
-                } catch (JobException e) {
-                    // The job cannot be learned (too many jobs...) : ignore the reward
-                }
-            }
-        }
-    }
-
-    private void learnSpell(GamePlayer player, int spellId) {
-        final SpellLevels spell;
 
         try {
-            spell = spellService.get(spellId);
-        } catch (EntityNotFoundException e) {
-            return;
+            return Integer.parseInt(parameters[index].trim());
+        } catch (NumberFormatException e) {
+            return defaultValue;
+        }
+    }
+
+    /**
+     * Check if the objective is validated by a npc dialog response, instead of when talking to the npc
+     */
+    private synchronized boolean validatedByDialog(int objectiveId) {
+        if (dialogObjectives == null) {
+            final Set<Integer> ids = new HashSet<>();
+
+            for (List<ResponseAction> actions : responseActionRepository.all().values()) {
+                for (ResponseAction action : actions) {
+                    if (DIALOG_VALIDATION_ACTION.equals(action.action())) {
+                        try {
+                            ids.add(Integer.parseInt(action.arguments().trim()));
+                        } catch (NumberFormatException e) {
+                            // Invalid argument : ignored
+                        }
+                    }
+                }
+            }
+
+            dialogObjectives = ids;
         }
 
-        final SpellBook spells = player.properties().spells();
+        return dialogObjectives.contains(objectiveId);
+    }
 
-        if (spells.canLearn(spell)) {
-            spells.learn(spell);
+    /**
+     * Check if the objective can be validated, regarding the other objectives :
+     * - a "go back to see" objective is available only when all the other objectives are validated
+     * - for a sequential step, only the first objective not yet validated is available
+     */
+    private static boolean available(GameQuest quest, QuestStep step, QuestObjective objective, List<QuestObjective> applicable) {
+        if (step.sequential()) {
+            return applicable.stream()
+                .filter(other -> !quest.validated(other.id()))
+                .findFirst()
+                .map(first -> first.id() == objective.id())
+                .orElse(false)
+            ;
         }
+
+        if (objective.type() != QuestObjective.TALK_AGAIN) {
+            return true;
+        }
+
+        return applicable.stream().allMatch(other -> other.id() == objective.id() || quest.validated(other.id()));
+    }
+
+    private boolean completed(GamePlayer player, GameQuest quest, QuestStep step) {
+        return objectives(player, step).stream().allMatch(objective -> quest.validated(objective.id()));
     }
 
     private void load(GamePlayer player) {
@@ -313,14 +477,76 @@ public final class QuestService implements EventsSubscriber {
         }
     }
 
-    private static boolean contains(int[] values, int value) {
-        for (int current : values) {
-            if (current == value) {
+    private synchronized PlayerCondition condition(QuestObjective objective) {
+        if (conditions == null) {
+            conditions = new HashMap<>();
+        }
+
+        return conditions.computeIfAbsent(objective.id(), id -> conditionParser.parse(objective.condition()));
+    }
+
+    private static boolean isNpcObjective(QuestObjective objective) {
+        switch (objective.type()) {
+            case QuestObjective.TALK:
+            case QuestObjective.SHOW_ITEM:
+            case QuestObjective.BRING_ITEM:
+            case QuestObjective.TALK_AGAIN:
                 return true;
+
+            default:
+                return false;
+        }
+    }
+
+    private static boolean requiresItems(QuestObjective objective) {
+        return objective.type() == QuestObjective.SHOW_ITEM || objective.type() == QuestObjective.BRING_ITEM;
+    }
+
+    /**
+     * The item template of a show or bring objective (second parameter)
+     */
+    private static int itemId(QuestObjective objective) {
+        return intParameter(objective, 1, 0);
+    }
+
+    /**
+     * The quantity of a show or bring objective (third parameter, 1 by default)
+     */
+    private static int quantity(QuestObjective objective) {
+        return Math.max(intParameter(objective, 2, 1), 1);
+    }
+
+    private static void removeItems(GamePlayer player, int itemId, int quantity) {
+        final List<InventoryEntry> entries = new ArrayList<>();
+
+        for (InventoryEntry entry : player.inventory()) {
+            if (entry.templateId() == itemId) {
+                entries.add(entry);
             }
         }
 
-        return false;
+        int remaining = quantity;
+
+        for (InventoryEntry entry : entries) {
+            final int toRemove = Math.min(entry.quantity(), remaining);
+
+            if (toRemove <= 0) {
+                continue;
+            }
+
+            entry.remove(toRemove);
+            remaining -= toRemove;
+
+            if (remaining <= 0) {
+                break;
+            }
+        }
+
+        final int removed = quantity - remaining;
+
+        if (removed > 0) {
+            player.send(ItemInformation.lost(removed, itemId));
+        }
     }
 
     private synchronized Map<Integer, Quest> quests() {

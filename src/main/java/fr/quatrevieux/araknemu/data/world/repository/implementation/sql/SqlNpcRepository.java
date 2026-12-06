@@ -57,7 +57,7 @@ final class SqlNpcRepository implements NpcRepository {
                     "MAP_ID INTEGER," +
                     "CELL_ID INTEGER," +
                     "ORIENTATION TINYINT(1)," +
-                    "QUESTIONS VARCHAR(32)" +
+                    "QUESTIONS VARCHAR(255)" +
                 ")"
             );
         } catch (SQLException e) {

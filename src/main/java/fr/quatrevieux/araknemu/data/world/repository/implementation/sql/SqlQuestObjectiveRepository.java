@@ -34,6 +34,7 @@ import java.util.Collection;
  * SQL implementation of the quest objective repository
  *
  * Parameters are stored as a list of values separated by a comma
+ * The condition uses the syntax of the player conditions (empty to be always applicable)
  */
 final class SqlQuestObjectiveRepository implements QuestObjectiveRepository {
     private final QueryExecutor executor;
@@ -51,7 +52,8 @@ final class SqlQuestObjectiveRepository implements QuestObjectiveRepository {
                 "CREATE TABLE QUEST_OBJECTIVE (" +
                     "OBJECTIVE_ID INTEGER PRIMARY KEY," +
                     "OBJECTIVE_TYPE INTEGER NOT NULL," +
-                    "PARAMETERS TEXT NOT NULL" +
+                    "PARAMETERS TEXT NOT NULL," +
+                    "CONDITIONS TEXT NOT NULL DEFAULT ''" +
                 ")"
             );
         } catch (SQLException e) {
@@ -97,7 +99,8 @@ final class SqlQuestObjectiveRepository implements QuestObjectiveRepository {
             return new QuestObjective(
                 record.getInt("OBJECTIVE_ID"),
                 record.getInt("OBJECTIVE_TYPE"),
-                parameters.isEmpty() ? new String[0] : parameters.split(",", -1)
+                parameters.isEmpty() ? new String[0] : parameters.split(",", -1),
+                record.getString("CONDITIONS")
             );
         }
 

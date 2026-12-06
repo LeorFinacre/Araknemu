@@ -26,6 +26,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.dialog.NpcDialog;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.npc.GameNpc;
 import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
+import fr.quatrevieux.araknemu.game.quest.QuestService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 import fr.quatrevieux.araknemu.network.game.in.dialog.CreateDialogRequest;
 import fr.quatrevieux.araknemu.network.game.out.basic.Noop;
@@ -34,6 +35,12 @@ import fr.quatrevieux.araknemu.network.game.out.basic.Noop;
  * Start a new dialog with NPC
  */
 public final class StartDialog extends AbstractExploringPacketHandler<CreateDialogRequest> {
+    private final QuestService quests;
+
+    public StartDialog(QuestService quests) {
+        this.quests = quests;
+    }
+
     @Override
     public void handle(GameSession session, ExplorationPlayer exploration, CreateDialogRequest packet) {
         final ExplorationMap map = exploration.map();
@@ -50,6 +57,8 @@ public final class StartDialog extends AbstractExploringPacketHandler<CreateDial
 
             @Override
             public Void onNpc(GameNpc npc) {
+                // Validate the quest objectives of the npc before choosing the question to display
+                quests.talkTo(exploration.player(), npc.templateId());
                 exploration.interactions().start(new NpcDialog(exploration, npc));
                 return null;
             }

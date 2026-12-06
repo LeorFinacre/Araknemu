@@ -76,9 +76,9 @@ class QuestActionsTest extends GameBaseCase {
     @Test
     void validateTalkObjective() {
         ValidateQuestObjective.Factory factory = new ValidateQuestObjective.Factory(service);
-        Action action = factory.create(new ResponseAction(1, "VALIDATE_QUEST_OBJECTIVE", "100"));
+        Action action = factory.create(new ResponseAction(1, "QUEST_OBJ", "100"));
 
-        assertEquals("VALIDATE_QUEST_OBJECTIVE", factory.type());
+        assertEquals("QUEST_OBJ", factory.type());
         assertFalse(action.check(player));
 
         service.start(player.player(), 3);

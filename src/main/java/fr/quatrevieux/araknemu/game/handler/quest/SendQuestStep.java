@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.handler.quest;
 
+import fr.quatrevieux.araknemu.data.world.entity.quest.QuestObjective;
 import fr.quatrevieux.araknemu.data.world.entity.quest.QuestStep;
 import fr.quatrevieux.araknemu.game.handler.AbstractPlayingPacketHandler;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
@@ -65,9 +66,9 @@ public final class SendQuestStep extends AbstractPlayingPacketHandler<QuestStepR
 
         final Map<Integer, Boolean> objectives = new LinkedHashMap<>();
 
-        for (int objective : step.objectives()) {
+        for (QuestObjective objective : service.objectives(player, step)) {
             // The previous steps are completed, and the next ones are not started
-            objectives.put(objective, index < current || (index == current && quest.validated(objective)));
+            objectives.put(objective.id(), index < current || (index == current && quest.validated(objective.id())));
         }
 
         session.send(new QuestStepDetail(quest.id(), step.id(), objectives, steps, index));

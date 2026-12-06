@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.admin.player;
 
 import fr.quatrevieux.araknemu.common.account.Permission;
+import fr.quatrevieux.araknemu.data.world.entity.quest.QuestObjective;
 import fr.quatrevieux.araknemu.data.world.entity.quest.QuestStep;
 import fr.quatrevieux.araknemu.game.admin.AbstractCommand;
 import fr.quatrevieux.araknemu.game.admin.AdminPerformer;
@@ -29,7 +30,6 @@ import fr.quatrevieux.araknemu.game.quest.QuestException;
 import fr.quatrevieux.araknemu.game.quest.QuestService;
 import org.kohsuke.args4j.Argument;
 
-import java.util.Arrays;
 import java.util.stream.Collectors;
 
 /**
@@ -124,8 +124,8 @@ public final class Quests extends AbstractCommand<Quests.Arguments> {
             }
 
             final QuestStep step = service.step(quest.stepId());
-            final String objectives = step == null ? "" : Arrays.stream(step.objectives())
-                .mapToObj(objective -> objective + (quest.validated(objective) ? " (validated)" : ""))
+            final String objectives = step == null ? "" : service.objectives(player, step).stream()
+                .map(objective -> objective.id() + (quest.validated(objective.id()) ? " (validated)" : ""))
                 .collect(Collectors.joining(", "))
             ;
 
@@ -142,8 +142,8 @@ public final class Quests extends AbstractCommand<Quests.Arguments> {
             return;
         }
 
-        for (int objective : step.objectives()) {
-            service.validate(player, objective);
+        for (QuestObjective objective : service.objectives(player, step)) {
+            service.validate(player, objective.id());
         }
 
         performer.success("The step {} of the quest {} is completed", step.id(), questId);

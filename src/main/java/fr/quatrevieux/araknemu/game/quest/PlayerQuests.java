@@ -23,14 +23,17 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The quests started by a player, in the order of start
  */
 public final class PlayerQuests {
     private final Map<Integer, GameQuest> quests = new LinkedHashMap<>();
+    private Set<Integer> validatedOnTalk = new HashSet<>();
 
     public synchronized Collection<GameQuest> all() {
         return Collections.unmodifiableCollection(quests.values());
@@ -50,5 +53,17 @@ public final class PlayerQuests {
 
     synchronized @Nullable GameQuest remove(int questId) {
         return quests.remove(questId);
+    }
+
+    /**
+     * Check if the objective has been validated when the player started to talk with the current npc
+     * Allows the npc to display a specific question
+     */
+    public synchronized boolean validatedOnTalk(int objectiveId) {
+        return validatedOnTalk.contains(objectiveId);
+    }
+
+    synchronized void setValidatedOnTalk(Set<Integer> objectives) {
+        validatedOnTalk = objectives;
     }
 }

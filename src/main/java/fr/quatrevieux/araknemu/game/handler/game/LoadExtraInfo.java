@@ -36,6 +36,7 @@ import fr.quatrevieux.araknemu.game.fight.state.PlacementState;
 import fr.quatrevieux.araknemu.game.fight.team.FightTeam;
 import fr.quatrevieux.araknemu.game.fight.team.TeamOptions;
 import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
+import fr.quatrevieux.araknemu.game.quest.QuestService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 import fr.quatrevieux.araknemu.network.game.in.game.AskExtraInfo;
 import fr.quatrevieux.araknemu.network.game.out.fight.FightOption;
@@ -61,8 +62,10 @@ public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtra
     private final HouseService houseService;
     private final ChestService chestService;
     private final MountParkService mountParkService;
+    private final QuestService questService;
 
-    public LoadExtraInfo(FightService fightService, GroundItemService groundItemService, InteractiveObjectService interactiveObjectService, PassageService passageService, HouseService houseService, ChestService chestService, MountParkService mountParkService) {
+    public LoadExtraInfo(FightService fightService, GroundItemService groundItemService, InteractiveObjectService interactiveObjectService, PassageService passageService, HouseService houseService, ChestService chestService, MountParkService mountParkService, QuestService questService) {
+        this.questService = questService;
         this.fightService = fightService;
         this.groundItemService = groundItemService;
         this.interactiveObjectService = interactiveObjectService;
@@ -80,7 +83,7 @@ public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtra
             throw new CloseImmediately("A map should be loaded before get extra info");
         }
 
-        session.send(new AddSprites(map.sprites()));
+        session.send(new AddSprites(questService.markers().sprites(map, exploration)));
 
         final Collection<GroundItem> groundItems = groundItemService.items(map);
 

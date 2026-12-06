@@ -154,6 +154,20 @@ public final class GameNpc implements ExplorationCreature {
         return exchangeFactoriesByType.get(type);
     }
 
+    /**
+     * Get the npc template id
+     */
+    public int templateId() {
+        return template.id();
+    }
+
+    /**
+     * Get the extra clip of the npc template (-1 for none)
+     */
+    public int extraClip() {
+        return template.extraClip();
+    }
+
     NpcTemplate template() {
         return template;
     }

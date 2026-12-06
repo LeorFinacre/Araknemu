@@ -289,7 +289,7 @@ public class GameDataSet extends TestingDataSet {
         use(QuestStep.class);
 
         connection.prepare(
-            "INSERT INTO QUEST_STEP (STEP_ID, OBJECTIVES, EXPERIENCE, KAMAS, ITEMS, EMOTES, JOBS, SPELLS) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO QUEST_STEP (STEP_ID, OBJECTIVES, EXPERIENCE, KAMAS, ITEMS, EMOTES, JOBS, SPELLS, SEQUENTIAL) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             stmt -> {
                 stmt.setInt(1, step.id());
                 stmt.setString(2, Arrays.stream(step.objectives()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
@@ -299,6 +299,7 @@ public class GameDataSet extends TestingDataSet {
                 stmt.setString(6, Arrays.stream(step.emotes()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
                 stmt.setString(7, Arrays.stream(step.jobs()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
                 stmt.setString(8, Arrays.stream(step.spells()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
+                stmt.setInt(9, step.sequential() ? 1 : 0);
 
                 return stmt.executeUpdate();
             }
@@ -311,11 +312,12 @@ public class GameDataSet extends TestingDataSet {
         use(QuestObjective.class);
 
         connection.prepare(
-            "INSERT INTO QUEST_OBJECTIVE (OBJECTIVE_ID, OBJECTIVE_TYPE, PARAMETERS) VALUES (?, ?, ?)",
+            "INSERT INTO QUEST_OBJECTIVE (OBJECTIVE_ID, OBJECTIVE_TYPE, PARAMETERS, CONDITIONS) VALUES (?, ?, ?, ?)",
             stmt -> {
                 stmt.setInt(1, objective.id());
                 stmt.setInt(2, objective.type());
                 stmt.setString(3, String.join(",", objective.parameters()));
+                stmt.setString(4, objective.condition());
 
                 return stmt.executeUpdate();
             }

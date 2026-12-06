@@ -108,6 +108,8 @@ import fr.quatrevieux.araknemu.game.account.generator.NameCheckerGenerator;
 import fr.quatrevieux.araknemu.game.account.generator.NameGenerator;
 import fr.quatrevieux.araknemu.game.account.generator.SimpleNameGenerator;
 import fr.quatrevieux.araknemu.game.activity.ActivityService;
+import fr.quatrevieux.araknemu.game.condition.ConditionParser;
+import fr.quatrevieux.araknemu.game.condition.PlayerConditions;
 import fr.quatrevieux.araknemu.game.chat.ChannelType;
 import fr.quatrevieux.araknemu.game.chat.ChatService;
 import fr.quatrevieux.araknemu.game.chat.channel.Channel;
@@ -340,6 +342,8 @@ import fr.quatrevieux.araknemu.game.player.experience.PlayerExperienceService;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryService;
 import fr.quatrevieux.araknemu.game.player.race.PlayerRaceService;
 import fr.quatrevieux.araknemu.game.player.spell.SpellBookService;
+import fr.quatrevieux.araknemu.game.quest.QuestConditions;
+import fr.quatrevieux.araknemu.game.quest.QuestRewards;
 import fr.quatrevieux.araknemu.game.quest.QuestService;
 import fr.quatrevieux.araknemu.game.spell.SpellService;
 import fr.quatrevieux.araknemu.game.spell.effect.SpellEffectService;
@@ -912,9 +916,20 @@ public final class GameModule implements ContainerModule {
                 container.get(QuestStepRepository.class),
                 container.get(QuestObjectiveRepository.class),
                 container.get(PlayerQuestRepository.class),
-                container.get(ItemService.class),
-                container.get(SpellService.class),
-                container.get(JobService.class)
+                container.get(ResponseActionRepository.class),
+                container.get(ConditionParser.class),
+                new QuestRewards(
+                    container.get(ItemService.class),
+                    container.get(SpellService.class),
+                    container.get(JobService.class)
+                )
+            )
+        );
+
+        configurator.persist(
+            ConditionParser.class,
+            container -> QuestConditions.register(
+                PlayerConditions.register(new ConditionParser(container.get(Logger.class)))
             )
         );
 
@@ -1097,6 +1112,7 @@ public final class GameModule implements ContainerModule {
                         new ValidateQuestObjective.Factory(container.get(QuestService.class)),
                     },
                     container.get(ParametersResolver.class),
+                    container.get(ConditionParser.class),
                     container.get(Logger.class)
                 );
 

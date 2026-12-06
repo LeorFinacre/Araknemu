@@ -23,6 +23,7 @@ import fr.quatrevieux.araknemu.data.world.entity.environment.npc.ResponseAction;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.Action;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -46,6 +47,13 @@ public final class Response {
      */
     public int id() {
         return id;
+    }
+
+    /**
+     * Get the actions of the response
+     */
+    public List<Action> actions() {
+        return Collections.unmodifiableList(actions);
     }
 
     /**

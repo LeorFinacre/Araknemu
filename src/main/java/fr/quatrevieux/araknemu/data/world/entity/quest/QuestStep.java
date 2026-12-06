@@ -37,9 +37,11 @@ public final class QuestStep {
     private final int[] emotes;
     private final int[] jobs;
     private final int[] spells;
+    private final boolean sequential;
 
-    public QuestStep(int id, int[] objectives, @NonNegative long experience, @NonNegative long kamas, Map<Integer, @Positive Integer> items, int[] emotes, int[] jobs, int[] spells) {
+    public QuestStep(int id, int[] objectives, @NonNegative long experience, @NonNegative long kamas, Map<Integer, @Positive Integer> items, int[] emotes, int[] jobs, int[] spells, boolean sequential) {
         this.id = id;
+        this.sequential = sequential;
         this.objectives = objectives;
         this.experience = experience;
         this.kamas = kamas;
@@ -49,8 +51,19 @@ public final class QuestStep {
         this.spells = spells;
     }
 
+    public QuestStep(int id, int[] objectives, @NonNegative long experience, @NonNegative long kamas, Map<Integer, @Positive Integer> items, int[] emotes, int[] jobs, int[] spells) {
+        this(id, objectives, experience, kamas, items, emotes, jobs, spells, false);
+    }
+
     public int id() {
         return id;
+    }
+
+    /**
+     * Check if the objectives must be validated in order : only the first objective not yet validated can be validated
+     */
+    public boolean sequential() {
+        return sequential;
     }
 
     /**
