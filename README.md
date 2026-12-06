@@ -96,8 +96,6 @@ What remains to do, by theme.
 
 ### Monsters
 
-- [ ] Moving monster group attacking an idle player
-- [ ] Aggression when a player arrives on the map
 - [ ] Aggression of aligned monsters
 - [ ] Soul stones (archmonsters capture)
 
