@@ -46,7 +46,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Auras** at level 100 and 200
 - **Party only fight** option for the team leader
 
-### Jobs (in progress, branch `feat/Jobs`)
+### Jobs (in progress)
 
 - Learn jobs from the job masters, job tools, job experience and pods bonus, admin command `job`
 - **Harvest**: quantity, duration and experience by job level, random respawn delay per resource, full inventory check, fishing range of the rod
@@ -71,7 +71,6 @@ What remains to do, by theme.
 - [ ] Harvest duration exceptions (silver, gold)
 - [ ] Job scrolls (job experience items)
 - [ ] Missing job master NPCs, tool shops and inaccessible workshops (data)
-- [ ] Merge into `master`
 
 ### Social
 
