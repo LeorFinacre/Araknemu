@@ -61,6 +61,14 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - Race objectives, ordered objectives, "talk again" objective available once the others are done
 - Green "!" over the NPCs which offer a quest to the player
 - Incarnam quests wired to their NPCs (dialogs rebuilt from the 1.29 texts)
+- Repeatable quests with a delay, fights started by a NPC, rewards depending on the player level
+
+### Dopeuls
+
+- Daily fight against the dopeul of each class temple, with a grade depending on the player level (levels 20 to 200)
+- Reward from the temple master: doploon of the class, kamas and experience depending on the player level
+- Doploons exchange with the temple masters: characteristic scrolls (each temple or this temple), special spell of the class, key ring, guildalogem
+- Temple merchants: sales and exchanges
 
 ## Roadmap
 
@@ -86,11 +94,24 @@ What remains to do, by theme.
 - [x] Quest engine, quests book and admin command
 - [x] NPC dialogs, automatic objectives and quest markers
 - [x] Incarnam quests
-- [ ] Fight started by a NPC (Incarnam quest 191, and the monster of the quest 193)
+- [x] Fight started by a NPC (dialog action `FIGHT`, Incarnam quests 191 and 193)
 - [ ] Friend condition (Incarnam quest 189)
-- [ ] Experience given by a dialog answer
+- [x] Experience and kamas given by a dialog answer
 - [ ] Compass flag of the objectives
 - [ ] Quests of the other areas (NPC dialogs data)
+
+### Dopeuls
+
+- [x] Fight against a monster started by a NPC, with a grade depending on the player level
+- [x] Repeatable quests with a delay (dopeul hunts : once every 23 hours)
+- [x] Rewards depending on the player level (dialog actions `ADD_XP` and `ADD_KAMAS`)
+- [x] Doploons exchange with the temple masters (dialog action `DOPLON_TRADE` : characteristic scrolls, special spell of the class, key ring, guildalogem)
+- [x] Quest items (doploons, keys...) can be created
+- [ ] Reset the characteristics to 0 against 1 doploon of the class (once per character, the scrolls are lost)
+- [ ] Forget a spell against 7 doploons of the class or 1 of each temple (client spell forget window `SF`)
+- [ ] Key ring : enter each dungeon once a week without key (the key ring is bought once, against 1 doploon)
+- [x] Data : dopeul monsters, the 12 temple masters and their dialogs, temple merchants (forget potions, exchanges)
+- [ ] "Fight each dopeul" quest (quest 470) and the "come back tomorrow" message of the masters
 
 ### Social
 
@@ -120,7 +141,8 @@ What remains to do, by theme.
 
 ### Player
 
-- [ ] Alignment (also needed by the zaapis price, aligned monsters and the party list)
+- [ ] Alignment (also needed by the zaapis price, aligned monsters and the party list) : honor, grades, wings, PvP aggression
+- [ ] Mercenary alignment (Seriane-Kerm clan) : wings and ranks are in the client, ranks given by the clan leaders with a command
 - [ ] Pets (branch `feat/Pets`)
 
 ### World
