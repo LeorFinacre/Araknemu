@@ -29,6 +29,8 @@ import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationService;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorAttackService;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
+import fr.quatrevieux.araknemu.game.handler.quest.SendQuestList;
+import fr.quatrevieux.araknemu.game.handler.quest.SendQuestStep;
 import fr.quatrevieux.araknemu.game.party.PartyService;
 import fr.quatrevieux.araknemu.game.player.PlayerService;
 import fr.quatrevieux.araknemu.game.handler.EnsureFightingOrSpectator;
@@ -60,6 +62,7 @@ import fr.quatrevieux.araknemu.game.handler.object.MoveObject;
 import fr.quatrevieux.araknemu.game.handler.object.RemoveObject;
 import fr.quatrevieux.araknemu.game.handler.spell.MoveSpell;
 import fr.quatrevieux.araknemu.game.handler.spell.UpgradeSpell;
+import fr.quatrevieux.araknemu.game.quest.QuestService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 
 /**
@@ -91,6 +94,8 @@ public final class PlayingLoader implements Loader {
             new BoostGuildSpell(container.get(TaxCollectorService.class)),
             new JoinTaxCollectorDefense(container.get(TaxCollectorService.class), container.get(TaxCollectorAttackService.class)),
             new LeaveTaxCollectorDefense(container.get(TaxCollectorService.class), container.get(TaxCollectorAttackService.class)),
+            new SendQuestList(),
+            new SendQuestStep(container.get(QuestService.class)),
             new SendContactList(container.get(OnlineContacts.class)),
             new AddContact(container.get(OnlineContacts.class)),
             new RemoveContact(container.get(OnlineContacts.class)),

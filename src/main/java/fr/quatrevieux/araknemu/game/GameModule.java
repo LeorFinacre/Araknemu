@@ -62,6 +62,7 @@ import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorItemRepo
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerJobRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.PlayerQuestRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerSpellRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerWaypointRepository;
@@ -88,6 +89,9 @@ import fr.quatrevieux.araknemu.data.world.repository.item.ItemTypeRepository;
 import fr.quatrevieux.araknemu.data.world.repository.job.CraftRecipeRepository;
 import fr.quatrevieux.araknemu.data.world.repository.job.JobSkillRepository;
 import fr.quatrevieux.araknemu.data.world.repository.job.JobToolRepository;
+import fr.quatrevieux.araknemu.data.world.repository.quest.QuestObjectiveRepository;
+import fr.quatrevieux.araknemu.data.world.repository.quest.QuestRepository;
+import fr.quatrevieux.araknemu.data.world.repository.quest.QuestStepRepository;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterGroupDataRepository;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterGroupPositionRepository;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterRewardItemRepository;
@@ -176,6 +180,8 @@ import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.exchange.OpenB
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.job.LearnJob;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.object.AddObject;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.object.RemoveObject;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.quest.StartQuest;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.quest.ValidateQuestObjective;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.teleport.GoToAstrub;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.parameter.BankCostResolver;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.parameter.GetterResolver;
@@ -334,6 +340,7 @@ import fr.quatrevieux.araknemu.game.player.experience.PlayerExperienceService;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryService;
 import fr.quatrevieux.araknemu.game.player.race.PlayerRaceService;
 import fr.quatrevieux.araknemu.game.player.spell.SpellBookService;
+import fr.quatrevieux.araknemu.game.quest.QuestService;
 import fr.quatrevieux.araknemu.game.spell.SpellService;
 import fr.quatrevieux.araknemu.game.spell.effect.SpellEffectService;
 import fr.quatrevieux.araknemu.network.game.GameExceptionConfigurator;
@@ -425,6 +432,7 @@ public final class GameModule implements ContainerModule {
                     container.get(EmoteService.class),
                     container.get(PlayerExperienceService.class),
                     container.get(JobService.class),
+                    container.get(QuestService.class),
                     container.get(FightService.class),
                     container.get(ExplorationService.class),
                     container.get(NpcService.class),
@@ -898,6 +906,19 @@ public final class GameModule implements ContainerModule {
         );
 
         configurator.persist(
+            QuestService.class,
+            container -> new QuestService(
+                container.get(QuestRepository.class),
+                container.get(QuestStepRepository.class),
+                container.get(QuestObjectiveRepository.class),
+                container.get(PlayerQuestRepository.class),
+                container.get(ItemService.class),
+                container.get(SpellService.class),
+                container.get(JobService.class)
+            )
+        );
+
+        configurator.persist(
             CraftService.class,
             container -> new CraftService(
                 container.get(CraftRecipeRepository.class),
@@ -1072,6 +1093,8 @@ public final class GameModule implements ContainerModule {
                         new RemoveObject.Factory(),
                         new AddObject.Factory(container.get(ItemService.class)),
                         new OpenBank.Factory(container.get(BankService.class)),
+                        new StartQuest.Factory(container.get(QuestService.class)),
+                        new ValidateQuestObjective.Factory(container.get(QuestService.class)),
                     },
                     container.get(ParametersResolver.class),
                     container.get(Logger.class)

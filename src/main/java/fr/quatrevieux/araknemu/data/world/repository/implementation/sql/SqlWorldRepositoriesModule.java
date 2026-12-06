@@ -56,6 +56,9 @@ import fr.quatrevieux.araknemu.data.world.repository.item.ItemSetRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTypeRepository;
 import fr.quatrevieux.araknemu.data.world.repository.job.CraftRecipeRepository;
+import fr.quatrevieux.araknemu.data.world.repository.quest.QuestObjectiveRepository;
+import fr.quatrevieux.araknemu.data.world.repository.quest.QuestRepository;
+import fr.quatrevieux.araknemu.data.world.repository.quest.QuestStepRepository;
 import fr.quatrevieux.araknemu.data.world.repository.job.JobSkillRepository;
 import fr.quatrevieux.araknemu.data.world.repository.job.JobToolRepository;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterGroupDataRepository;
@@ -132,6 +135,21 @@ public final class SqlWorldRepositoriesModule implements ContainerModule {
         configurator.persist(
             CraftRecipeRepository.class,
             container -> new SqlCraftRecipeRepository(executor)
+        );
+
+        configurator.persist(
+            QuestRepository.class,
+            container -> new SqlQuestRepository(executor)
+        );
+
+        configurator.persist(
+            QuestStepRepository.class,
+            container -> new SqlQuestStepRepository(executor)
+        );
+
+        configurator.persist(
+            QuestObjectiveRepository.class,
+            container -> new SqlQuestObjectiveRepository(executor)
         );
 
         configurator.persist(

@@ -105,6 +105,8 @@ import fr.quatrevieux.araknemu.network.game.in.object.ObjectDeleteRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectDropRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectMoveRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectUseRequest;
+import fr.quatrevieux.araknemu.network.game.in.quest.QuestListRequest;
+import fr.quatrevieux.araknemu.network.game.in.quest.QuestStepRequest;
 import fr.quatrevieux.araknemu.network.game.in.party.AcceptPartyInvitation;
 import fr.quatrevieux.araknemu.network.game.in.party.FollowMemberRequest;
 import fr.quatrevieux.araknemu.network.game.in.party.LeavePartyRequest;
@@ -214,6 +216,8 @@ public final class GameParserLoader implements ParserLoader {
             new JoinTaxCollectorDefenseRequest.Parser(),
             new LeaveTaxCollectorDefenseRequest.Parser(),
             new RefuseGuildInvitation.Parser(),
+            new QuestListRequest.Parser(),
+            new QuestStepRequest.Parser(),
             new AskContactList.Parser(ContactType.FRIEND),
             new AskContactList.Parser(ContactType.ENEMY),
             new AddContactRequest.Parser(ContactType.FRIEND),
