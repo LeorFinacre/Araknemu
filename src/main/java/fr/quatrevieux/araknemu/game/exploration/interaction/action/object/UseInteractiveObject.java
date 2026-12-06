@@ -51,7 +51,7 @@ public final class UseInteractiveObject implements BlockingAction {
 
     @Override
     public void start(ActionQueue queue) {
-        if (player.map() != object.map() || !Adjacency.adjacent(player.cell(), object.cell())) {
+        if (player.map() != object.map() || !inRange()) {
             player.send(GameActionResponse.NOOP);
             return;
         }
@@ -115,5 +115,18 @@ public final class UseInteractiveObject implements BlockingAction {
 
     public Skill skill() {
         return skill;
+    }
+
+    /**
+     * Check if the player can reach the object : on an adjacent cell, or in the range of the skill (like a fishing rod)
+     */
+    private boolean inRange() {
+        if (Adjacency.adjacent(player.cell(), object.cell())) {
+            return true;
+        }
+
+        final int range = skill.range(player, object);
+
+        return range > 1 && player.cell().coordinate().distance(object.cell()) <= range;
     }
 }

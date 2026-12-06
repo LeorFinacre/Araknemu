@@ -134,6 +134,32 @@ class UseInteractiveObjectTest extends GameBaseCase {
     }
 
     @Test
+    void startInRangeOfTheSkill() {
+        Skill rangeSkill = Mockito.mock(Skill.class);
+        Mockito.when(rangeSkill.range(player, object)).thenReturn(3);
+        Mockito.when(rangeSkill.start(player, object)).thenReturn(true);
+
+        player.changeCell(253);
+        requestStack.clear();
+
+        player.interactions().push(new UseInteractiveObject(player, object, rangeSkill));
+        Mockito.verify(rangeSkill).start(player, object);
+    }
+
+    @Test
+    void startOutOfRangeOfTheSkill() {
+        Skill rangeSkill = Mockito.mock(Skill.class);
+        Mockito.when(rangeSkill.range(player, object)).thenReturn(3);
+
+        player.changeCell(100);
+        requestStack.clear();
+
+        player.interactions().push(new UseInteractiveObject(player, object, rangeSkill));
+        Mockito.verify(rangeSkill, Mockito.never()).start(player, object);
+        requestStack.assertLast(GameActionResponse.NOOP);
+    }
+
+    @Test
     void argumentsWithToolAnimation() {
         Skill toolSkill = Mockito.mock(Skill.class);
         Mockito.when(toolSkill.duration(player, object)).thenReturn(3000);

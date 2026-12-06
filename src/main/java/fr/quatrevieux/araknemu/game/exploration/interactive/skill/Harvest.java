@@ -25,10 +25,13 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
 import fr.quatrevieux.araknemu.game.item.Item;
 import fr.quatrevieux.araknemu.game.item.ItemService;
+import fr.quatrevieux.araknemu.game.item.type.Weapon;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.InventoryException;
 import fr.quatrevieux.araknemu.game.job.GameJob;
 import fr.quatrevieux.araknemu.game.job.JobService;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
+import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
+import fr.quatrevieux.araknemu.game.player.inventory.slot.WeaponSlot;
 import fr.quatrevieux.araknemu.network.game.out.info.Information;
 import fr.quatrevieux.araknemu.network.game.out.info.QuantityGained;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -112,6 +115,17 @@ public final class Harvest implements Skill {
         final GameJob job = job(player.player());
 
         return job != null ? job.harvestDuration() : object.template().duration();
+    }
+
+    @Override
+    public int range(ExplorationPlayer player, InteractiveObject object) {
+        // The range of the tool, like a fishing rod
+        return player.inventory().bySlot(WeaponSlot.SLOT_ID)
+            .map(InventoryEntry::item)
+            .filter(Weapon.class::isInstance)
+            .map(item -> ((Weapon) item).info().range().max())
+            .orElse(1)
+        ;
     }
 
     @Override

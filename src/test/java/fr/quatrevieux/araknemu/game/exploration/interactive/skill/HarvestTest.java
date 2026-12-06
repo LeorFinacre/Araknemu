@@ -210,6 +210,16 @@ class HarvestTest extends GameBaseCase {
     }
 
     @Test
+    void rangeOfTheFishingRod() throws Exception {
+        dataSet.pushWeaponTemplates();
+        assertEquals(1, skill.range(player, object));
+
+        player.inventory().add(container.get(ItemService.class).create(88)).move(WeaponSlot.SLOT_ID, 1);
+
+        assertEquals(6, skill.range(player, object));
+    }
+
+    @Test
     void duration() throws Exception {
         assertEquals(0, skill.duration(player, object));
 
@@ -217,6 +227,7 @@ class HarvestTest extends GameBaseCase {
 
         assertEquals(12000, skill.duration(player, object));
         assertEquals(Skill.TOOL_ANIMATION, skill.animation(player, object));
+        assertEquals(1, skill.range(player, object));
     }
 
     private InventoryEntry learnAndEquip() throws Exception {

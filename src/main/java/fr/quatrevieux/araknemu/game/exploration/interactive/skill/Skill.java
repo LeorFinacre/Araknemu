@@ -95,4 +95,15 @@ public interface Skill {
     public default int animation(ExplorationPlayer player, InteractiveObject object) {
         return object.template().animation();
     }
+
+    /**
+     * The maximal distance, in cells, between the player and the object to use the skill
+     * By default, the player must be on an adjacent cell
+     *
+     * @param player The player who uses the skill
+     * @param object The used object
+     */
+    public default int range(ExplorationPlayer player, InteractiveObject object) {
+        return 1;
+    }
 }
