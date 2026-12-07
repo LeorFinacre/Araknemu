@@ -62,6 +62,14 @@ class SqlPlayerJobRepositoryTest extends GameBaseCase {
         assertEquals(1, job.playerId());
         assertEquals(2, job.jobId());
         assertEquals(150, job.experience());
+        assertEquals(0, job.options());
+        assertEquals(2, job.minSlots());
+
+        repository.add(new PlayerJob(1, 2, 150, 5, 4));
+        job = repository.get(new PlayerJob(1, 2));
+
+        assertEquals(5, job.options());
+        assertEquals(4, job.minSlots());
     }
 
     @Test

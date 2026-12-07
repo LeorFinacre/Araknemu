@@ -46,6 +46,8 @@ public final class GameJob {
         {500, 80, 100},
     };
 
+    private static final int OPTIONS_MASK = 7;
+
     private final Job job;
     private final PlayerJob entity;
     private final List<JobSkill> skills;
@@ -67,6 +69,31 @@ public final class GameJob {
 
     public PlayerJob entity() {
         return entity;
+    }
+
+    /**
+     * The crafter options, as bit flags : 1 = not free, 2 = free if the craft fails, 4 = the customer must give the resources
+     */
+    public int options() {
+        return entity.options();
+    }
+
+    /**
+     * The minimum number of ingredients of the recipes made for the other players
+     */
+    public int minSlots() {
+        return entity.minSlots();
+    }
+
+    /**
+     * Change the crafter options
+     *
+     * @param options The options flags. Unknown flags are ignored.
+     * @param minSlots The minimum number of ingredients, between 2 and the number of slots of the job
+     */
+    public void setOptions(int options, int minSlots) {
+        entity.setOptions(options & OPTIONS_MASK);
+        entity.setMinSlots(Math.max(PlayerJob.DEFAULT_MIN_SLOTS, Math.min(minSlots, craftSlots())));
     }
 
     /**

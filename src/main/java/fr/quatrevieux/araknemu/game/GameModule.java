@@ -162,6 +162,7 @@ import fr.quatrevieux.araknemu.game.exploration.interactive.skill.LockHouse;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageHouseSale;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageMountParkSale;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenChest;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenCrafterBook;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenZaap;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenZaapi;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.SaveZaapPosition;
@@ -794,12 +795,13 @@ public final class GameModule implements ContainerModule {
                     new ManageMountParkSale(ManageMountParkSale.SELL, container.get(MountParkService.class)),
                     new ManageMountParkSale(ManageMountParkSale.CHANGE_PRICE, container.get(MountParkService.class)),
                 },
-                () -> Stream.concat(
+                () -> Stream.of(
                     container.get(JobService.class).harvestSkills().stream()
-                        .map(skill -> new Harvest(skill, container.get(JobService.class), container.get(ItemService.class), new RandomUtil())),
+                        .map(skill -> (Skill) new Harvest(skill, container.get(JobService.class), container.get(ItemService.class), new RandomUtil())),
                     container.get(CraftService.class).skills().stream()
-                        .map(skill -> new Craft(skill, container.get(JobService.class), container.get(CraftService.class)))
-                ).collect(Collectors.toList())
+                        .map(skill -> (Skill) new Craft(skill, container.get(JobService.class), container.get(CraftService.class))),
+                    Stream.of((Skill) new OpenCrafterBook(container.get(CraftPublicModeService.class)))
+                ).flatMap(skills -> skills).collect(Collectors.toList())
             )
         );
 
@@ -995,7 +997,8 @@ public final class GameModule implements ContainerModule {
             container -> new CraftPublicModeService(
                 container.get(JobService.class),
                 container.get(CraftService.class),
-                container.get(InteractiveObjectService.class)
+                container.get(InteractiveObjectService.class),
+                container.get(PlayerService.class)
             )
         );
 

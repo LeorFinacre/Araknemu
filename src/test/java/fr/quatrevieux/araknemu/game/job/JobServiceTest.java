@@ -87,6 +87,7 @@ class JobServiceTest extends GameBaseCase {
         requestStack.assertAll(
             "JS|2;6~1~2~0~12000",
             "JX|2;1;0;0;50",
+            "JO0|0|2",
             Information.jobLearned(2)
         );
     }
@@ -98,6 +99,7 @@ class JobServiceTest extends GameBaseCase {
         requestStack.assertAll(
             "JS|16;11~2~0~0~50",
             "JX|16;1;0;0;50",
+            "JO0|0|2",
             Information.jobLearned(16)
         );
     }
@@ -228,7 +230,7 @@ class JobServiceTest extends GameBaseCase {
 
         new SendJobs(player, service).on(new GameJoined());
 
-        requestStack.assertAll("JS|2;6~1~2~0~12000", "JX|2;1;0;0;50");
+        requestStack.assertAll("JS|2;6~1~2~0~12000", "JX|2;1;0;0;50", "JO0|0|2");
     }
 
     @Test
@@ -306,7 +308,7 @@ class JobServiceTest extends GameBaseCase {
 
         new SendJobs(player, service).on(new GameJoined());
 
-        requestStack.assertAll("JS|2;6~1~2~0~12000", "JX|2;1;0;0;50", "OT2");
+        requestStack.assertAll("JS|2;6~1~2~0~12000", "JX|2;1;0;0;50", "JO0|0|2", "OT2");
     }
 
     @Test
