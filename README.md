@@ -111,7 +111,8 @@ What remains to do, by theme.
 - [ ] Forget a spell against 7 doploons of the class or 1 of each temple (client spell forget window `SF`)
 - [ ] Key ring : enter each dungeon once a week without key (the key ring is bought once, against 1 doploon)
 - [x] Data : dopeul monsters, the 12 temple masters and their dialogs, temple merchants (forget potions, exchanges)
-- [ ] "Fight each dopeul" quest (quest 470) and the "come back tomorrow" message of the masters
+- [x] "Fight each dopeul" quest (quest 470) : the 12 dopeuls in any order, then the reward from any master
+- [ ] "Come back tomorrow" message of the masters
 
 ### Social
 
