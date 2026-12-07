@@ -58,6 +58,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 
 - Learn jobs from the job masters, job tools, job experience and pods bonus, admin command `job`
 - **Harvest**: quantity, duration and experience by job level, random respawn delay per resource, full inventory check, fishing range of the rod
+- **Resource protectors**: a protector may attack the harvester at the end of a harvest (configurable chance, grade by job level), and drops a bag giving 50 resources
 - **Craft**: workshops and recipes, slots and success chance by job level, failed craft and invalid recipe lose the ingredients, experience for the recipes adapted to the job level
 - **Repeated craft**: repeat the last recipe, stop it, put back the last ingredients
 - **Public mode**: the crafter next to a workshop of his job, with his tool, can be asked by the other players (or invite them) for a secure craft
@@ -100,7 +101,7 @@ What remains to do, by theme.
 - [x] Craftsmen book
 - [ ] Harvest bonuses
 - [ ] Specializations and smithmagic
-- [ ] Resource protectors (fight and bag of 50 resources)
+- [x] Resource protectors (fight and bag of 50 resources)
 - [ ] Moving fish shoals
 - [ ] Harvest duration exceptions (silver, gold)
 - [ ] Job scrolls (job experience items)
