@@ -46,16 +46,48 @@ public final class GameMount {
     private final Mount entity;
     private final MountTemplate template;
     private final List<CharacteristicEffect> effects;
+    private final double gestationRate;
 
     /**
      * @param entity The mount data
      * @param template The mount model
      * @param effects The characteristics given by the mount at level 100
+     * @param gestationRate The gestation speed multiplier
      */
-    public GameMount(Mount entity, MountTemplate template, List<CharacteristicEffect> effects) {
+    public GameMount(Mount entity, MountTemplate template, List<CharacteristicEffect> effects, double gestationRate) {
         this.entity = entity;
         this.template = template;
         this.effects = effects;
+        this.gestationRate = gestationRate;
+    }
+
+    public GameMount(Mount entity, MountTemplate template, List<CharacteristicEffect> effects) {
+        this(entity, template, effects, 1.0);
+    }
+
+    /**
+     * The display size of the mount, in percent
+     * A young mount grows with its maturity : 50% at birth, 75% after a third of the maturity, and 100% after the half
+     * A wild mount is always displayed at 100%
+     */
+    public int size() {
+        if (entity.wild() || entity.maturity() * 2 > MAX_MATURITY) {
+            return 100;
+        }
+
+        return entity.maturity() * 3 > MAX_MATURITY ? 75 : 50;
+    }
+
+    /**
+     * Elapsed gestation time in hours, with the gestation rate
+     * Returns 0 if the mount is not fecundated
+     */
+    public double gestationTime() {
+        if (entity.fecundationDate() == 0) {
+            return 0;
+        }
+
+        return (double) (System.currentTimeMillis() - entity.fecundationDate()) / 3_600_000 * gestationRate;
     }
 
     public int id() {

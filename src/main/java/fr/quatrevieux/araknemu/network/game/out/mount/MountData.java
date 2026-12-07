@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.network.game.out.mount;
 import fr.quatrevieux.araknemu.data.living.entity.mount.Mount;
 import fr.quatrevieux.araknemu.game.item.effect.CharacteristicEffect;
 import fr.quatrevieux.araknemu.game.mount.GameMount;
+import fr.quatrevieux.araknemu.game.mount.MountBreedingService;
 import fr.quatrevieux.araknemu.game.mount.MountExperience;
 
 import java.util.stream.Collectors;
@@ -62,12 +63,23 @@ public final class MountData {
             entity.energy() + "," + GameMount.MAX_ENERGY + ":" +
             entity.serenity() + "," + GameMount.MIN_SERENITY + "," + GameMount.MAX_SERENITY + ":" +
             entity.love() + "," + GameMount.MAX_LOVE + ":" +
-            "-1:" + // fecundation
-            "0:" + // fecundable
+            fecundation(mount) + ":" +
+            (MountBreedingService.fecundable(entity) ? "10" : "0") + ":" +
             effects(mount) + ":" +
             entity.tiredness() + "," + GameMount.MAX_TIREDNESS + ":" +
             (entity.castrated() ? "-1" : Integer.toString(entity.reproductions())) + "," + GameMount.MAX_REPRODUCTIONS
         ;
+    }
+
+    /**
+     * Hours since the fecundation, with the gestation rate, or -1 if the mount is not fecundated
+     */
+    private static long fecundation(GameMount mount) {
+        if (mount.entity().fecundationDate() == 0) {
+            return -1;
+        }
+
+        return (long) mount.gestationTime() + 1;
     }
 
     private static String effects(GameMount mount) {

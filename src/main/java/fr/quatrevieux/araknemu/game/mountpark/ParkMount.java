@@ -46,6 +46,7 @@ public final class ParkMount implements ExplorationCreature {
         this.ownerName = ownerName;
         this.map = map;
         this.cell = cell;
+        mount.entity().setParkCell(cell);
         this.parkCells = parkCells;
         this.sprite = new ParkMountSprite(this);
     }
@@ -95,6 +96,7 @@ public final class ParkMount implements ExplorationCreature {
      */
     public void setCell(int cell) {
         this.cell = cell;
+        mount.entity().setParkCell(cell);
     }
 
     /**

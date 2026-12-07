@@ -50,6 +50,8 @@ import fr.quatrevieux.araknemu.game.handler.mount.RenameMount;
 import fr.quatrevieux.araknemu.game.handler.mount.RideMount;
 import fr.quatrevieux.araknemu.game.handler.mount.SetMountXpPercent;
 import fr.quatrevieux.araknemu.game.handler.mount.ShowMountDetails;
+import fr.quatrevieux.araknemu.game.handler.mountpark.ShowParkMountDetails;
+import fr.quatrevieux.araknemu.game.mountpark.ParkMountService;
 import fr.quatrevieux.araknemu.game.mount.MountService;
 import fr.quatrevieux.araknemu.game.handler.house.CloseKeyCode;
 import fr.quatrevieux.araknemu.game.handler.house.ConfirmHousePurchase;
@@ -175,6 +177,7 @@ public final class ExploringLoader implements Loader {
             new ManageHouseGuild(container.get(HouseService.class), container.get(GuildHouseService.class)),
             new TeleportToGuildHouse(container.get(GuildHouseService.class)),
             new ShowMountDetails(container.get(MountService.class)),
+            new ShowParkMountDetails(container.get(ParkMountService.class)),
             new RideMount(container.get(MountService.class)),
             new RenameMount(container.get(MountService.class)),
             new SetMountXpPercent(container.get(MountService.class)),

@@ -229,6 +229,27 @@ public final class GameConfiguration {
         return new EnergyConfiguration();
     }
 
+    /**
+     * Get the configuration for the mounts
+     */
+    public MountConfiguration mount() {
+        return new MountConfiguration();
+    }
+
+    public final class MountConfiguration {
+        /**
+         * Get the gestation speed multiplier of the mounts
+         * The value should be a positive decimal number.
+         * The gestation duration is divided by this value : use 60 to change the hours to minutes.
+         * Default value : 1.0
+         */
+        public double gestationRate() {
+            final double rate = pool.decimal("mount.rate.gestation", 1.0);
+
+            return rate > 0 ? rate : 1.0;
+        }
+    }
+
     public final class PlayerConfiguration {
         /**
          * The player name regex

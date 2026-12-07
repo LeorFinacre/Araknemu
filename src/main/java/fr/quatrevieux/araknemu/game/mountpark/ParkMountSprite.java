@@ -90,7 +90,7 @@ public final class ParkMountSprite implements Sprite {
             id() + ";" +
             name() + ";" +
             type().id() + ";" +
-            gfxId() + "^100;" +
+            gfxId() + "^" + gameMount.size() + ";" +
             mount.ownerName() + ";" +
             gameMount.level() + ";" +
             gameMount.entity().modelId()

@@ -26,6 +26,7 @@ import fr.quatrevieux.araknemu.game.exploration.mountpark.GameMountPark;
 import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
 import fr.quatrevieux.araknemu.game.mount.MountService;
+import fr.quatrevieux.araknemu.game.mount.MountBreedingService;
 import fr.quatrevieux.araknemu.game.mountpark.ParkMountService;
 
 /**
@@ -38,8 +39,10 @@ public final class OpenMountShed extends AbstractInstantSkill {
     private final MountParkService parkService;
     private final MountService mountService;
     private final ParkMountService parkMountService;
+    private final MountBreedingService breedingService;
 
-    public OpenMountShed(MountParkService parkService, MountService mountService, ParkMountService parkMountService) {
+    public OpenMountShed(MountParkService parkService, MountService mountService, ParkMountService parkMountService, MountBreedingService breedingService) {
+        this.breedingService = breedingService;
         this.parkService = parkService;
         this.mountService = mountService;
         this.parkMountService = parkMountService;
@@ -58,6 +61,7 @@ public final class OpenMountShed extends AbstractInstantSkill {
             return false;
         }
 
+        breedingService.giveBirth(player.player());
         player.interactions().start(new MountShedDialog(player, mountService, parkMountService, park));
 
         return true;

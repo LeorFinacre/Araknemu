@@ -44,6 +44,9 @@ public final class Mount {
     private boolean castrated;
     private @NonNegative int location;
     private @NonNegative int parkMapId = 0;
+    private int parkCell = -1;
+    private @NonNegative long fecundationDate = 0;
+    private int coupleId = 0;
     private boolean riding;
     private @NonNegative int xpPercent;
     private @NonNegative int energy;
@@ -214,6 +217,39 @@ public final class Mount {
     }
 
     /**
+     * The cell of the mount into the park, or -1 if not known (the mount appears in front of the door)
+     */
+    public int parkCell() {
+        return parkCell;
+    }
+
+    public void setParkCell(int parkCell) {
+        this.parkCell = parkCell;
+    }
+
+    /**
+     * The fecundation time, as unix timestamp in milliseconds, or 0 if the mount is not fecundated
+     */
+    public @NonNegative long fecundationDate() {
+        return fecundationDate;
+    }
+
+    public void setFecundationDate(@NonNegative long fecundationDate) {
+        this.fecundationDate = fecundationDate;
+    }
+
+    /**
+     * The mount id of the father of the coming babies, or 0 if the mount is not fecundated
+     */
+    public int coupleId() {
+        return coupleId;
+    }
+
+    public void setCoupleId(int coupleId) {
+        this.coupleId = coupleId;
+    }
+
+    /**
      * Does the owner rides the mount ?
      */
     public boolean riding() {
@@ -330,6 +366,9 @@ public final class Mount {
         final Mount mount = new Mount(id, serverId, ownerId, modelId, name, gender, level, experience, capacities, wild, castrated, location, riding, xpPercent, energy, maturity, serenity, love, stamina, tiredness, reproductions, ancestors);
 
         mount.setParkMapId(parkMapId);
+        mount.setParkCell(parkCell);
+        mount.setFecundationDate(fecundationDate);
+        mount.setCoupleId(coupleId);
 
         return mount;
     }
