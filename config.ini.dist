@@ -274,6 +274,9 @@ activity.monsters.respawnSpeedFactor = ${RESPAWN_SPEED_FACTOR:-1}
 ; > Only one archmonster of each species can be alive on the server
 ; > By default 10
 ;activity.monsters.archmonsterChance = 10
+; > The chance, in percent, that a resource protector attacks the harvester at the end of a harvest
+; > The harvest gives nothing, and the defeated protector drops a bag of resources. Set to 0 to disable the protectors
+;activity.resourceProtectorChance = 5
 ; > The minimum and maximum delays before an archmonster can respawn after its capture (with a soul stone)
 ; > An archmonster killed without capture is immediately available
 ; > By default 6h and 18h

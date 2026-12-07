@@ -29,6 +29,7 @@ import fr.quatrevieux.araknemu.game.item.type.Weapon;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.InventoryException;
 import fr.quatrevieux.araknemu.game.job.GameJob;
 import fr.quatrevieux.araknemu.game.job.JobService;
+import fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.WeaponSlot;
@@ -47,12 +48,14 @@ public final class Harvest implements Skill {
     private final JobService jobService;
     private final ItemService itemService;
     private final RandomUtil random;
+    private final ResourceProtectorService protectorService;
 
-    public Harvest(JobSkill skill, JobService jobService, ItemService itemService, RandomUtil random) {
+    public Harvest(JobSkill skill, JobService jobService, ItemService itemService, RandomUtil random, ResourceProtectorService protectorService) {
         this.skill = skill;
         this.jobService = jobService;
         this.itemService = itemService;
         this.random = random;
+        this.protectorService = protectorService;
     }
 
     @Override
@@ -84,6 +87,11 @@ public final class Harvest implements Skill {
         final GameJob job = job(gamePlayer);
 
         if (job == null) {
+            return;
+        }
+
+        // The protector of the resource attacks the harvester : the resource is lost
+        if (protectorService.attack(player, job, skill.harvestedItemId())) {
             return;
         }
 
