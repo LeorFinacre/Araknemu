@@ -60,6 +60,9 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Harvest**: quantity, duration and experience by job level, random respawn delay per resource, full inventory check, fishing range of the rod
 - **Craft**: workshops and recipes, slots and success chance by job level, failed craft and invalid recipe lose the ingredients, experience for the recipes adapted to the job level
 - **Repeated craft**: repeat the last recipe, stop it, put back the last ingredients
+- **Public mode**: the crafter next to a workshop of his job, with his tool, can be asked by the other players (or invite them) for a secure craft
+    - Both players put ingredients, the customer gives a payment, and a second payment only given if the craft succeeds
+    - The item goes to the customer, the experience and the payments to the crafter. An invalid recipe consumes nothing
 
 ### Quests
 
@@ -91,7 +94,7 @@ What remains to do, by theme.
 - [x] Marketplaces (Astrub, Bonta, Brâkmar, Pandala)
 - [x] Marketplace bot (configurable offer of resources and equipments)
 - [ ] Marketplace tax of 1% in the city of the player alignment (requires the alignments)
-- [ ] Public mode (craft for other players)
+- [x] Public mode (secure craft for other players)
 - [ ] Craftsmen book
 - [ ] Harvest bonuses
 - [ ] Specializations and smithmagic
