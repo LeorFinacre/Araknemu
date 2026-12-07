@@ -42,6 +42,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 ### Mounts
 
 - **Mounts**: certificates, shed of the mount parks (equip, unequip, certificate, free), riding from level 60 with the mount characteristics, rename, castrate, admin command `givemount`
+- **Mount parks access**: put the mounts of the shed into the park (capacity, guild right), displayed on the park map
 - **Mount inventory**: limited by the mount pods
 - **Mount experience**: percent of the fight experience given to the ridden mount, reduced by the level difference
 - **Capture** of the wild dragoturkeys: capture net and taming state of the spell "Apprivoisement de monture", the captured mount is equipped directly (configurable capture rate)
@@ -161,7 +162,7 @@ What remains to do, by theme.
 - [x] Hearth potion
 - [ ] Missing houses (indoor maps) and mount parks (data)
 - [x] Mounts: shed, riding, inventory, experience and capture
-- [ ] Mount park access
+- [x] Mount park access
 - [ ] Mount breeding
 
 ### Monsters
