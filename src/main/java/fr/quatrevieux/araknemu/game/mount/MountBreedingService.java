@@ -154,7 +154,7 @@ public final class MountBreedingService {
 
         if (entity.wild()) {
             // A wild mother leaves after the birth
-            owner.send(new Information(112, entity.name().isEmpty() ? "" : " " + entity.name()));
+            owner.send(new Information(112, " " + mother.name()));
             service.delete(mother);
             return;
         }
