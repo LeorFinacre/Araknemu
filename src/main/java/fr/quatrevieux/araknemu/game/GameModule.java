@@ -118,8 +118,10 @@ import fr.quatrevieux.araknemu.game.chat.channel.FightSpectatorChannel;
 import fr.quatrevieux.araknemu.game.chat.channel.FightTeamChannel;
 import fr.quatrevieux.araknemu.game.chat.channel.FloodGuardChannel;
 import fr.quatrevieux.araknemu.game.chat.channel.GlobalChannel;
+import fr.quatrevieux.araknemu.game.chat.channel.GuildChannel;
 import fr.quatrevieux.araknemu.game.chat.channel.MapChannel;
 import fr.quatrevieux.araknemu.game.chat.channel.NullChannel;
+import fr.quatrevieux.araknemu.game.chat.channel.PartyChannel;
 import fr.quatrevieux.araknemu.game.chat.channel.PrivateChannel;
 import fr.quatrevieux.araknemu.game.connector.ConnectorService;
 import fr.quatrevieux.araknemu.game.connector.RealmConnector;
@@ -809,6 +811,8 @@ public final class GameModule implements ContainerModule {
                     ),
                     new NullChannel(ChannelType.MEETIC),
                     new PrivateChannel(container.get(PlayerService.class)),
+                    new PartyChannel(container.get(PartyService.class)),
+                    new GuildChannel(container.get(GuildService.class), container.get(PlayerService.class)),
                     new FightChannel(),
                     new FightTeamChannel(),
                     new FightSpectatorChannel(ChannelType.FIGHT_TEAM),
