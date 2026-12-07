@@ -95,7 +95,7 @@ public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtra
             session.send(GroundItems.add(groundItems));
         }
 
-        sendMapObjects(session, map);
+        sendMapObjects(session, map, exploration);
 
         final Collection<Fight> fights = fightService.fightsByMap(map.id());
 
@@ -147,7 +147,7 @@ public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtra
      * Send the state of the interactive objects and passages which differ from the map data,
      * and the properties of the houses and mount park of the map
      */
-    private void sendMapObjects(GameSession session, ExplorationMap map) {
+    private void sendMapObjects(GameSession session, ExplorationMap map, ExplorationPlayer exploration) {
         for (InteractiveObject object : interactiveObjectService.all(map)) {
             if (!object.available()) {
                 session.send(object.frame());
@@ -158,7 +158,7 @@ public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtra
             session.send(packet);
         }
 
-        for (Object packet : houseService.packets(map.id())) {
+        for (Object packet : houseService.packets(map.id(), exploration.player())) {
             session.send(packet);
         }
 

@@ -23,6 +23,7 @@ import fr.quatrevieux.araknemu.core.di.Container;
 import fr.quatrevieux.araknemu.core.di.ContainerException;
 import fr.quatrevieux.araknemu.core.network.parser.PacketHandler;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeFactory;
+import fr.quatrevieux.araknemu.game.exploration.house.GuildHouseService;
 import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
 import fr.quatrevieux.araknemu.game.exploration.house.chest.ChestService;
 import fr.quatrevieux.araknemu.game.exploration.interaction.guild.GuildInvitationHandler;
@@ -37,6 +38,8 @@ import fr.quatrevieux.araknemu.game.handler.exchange.store.SendMerchantModeTax;
 import fr.quatrevieux.araknemu.game.handler.house.ChangeHouseSalePrice;
 import fr.quatrevieux.araknemu.game.handler.house.CloseHouseSale;
 import fr.quatrevieux.araknemu.game.handler.house.KickFromHouse;
+import fr.quatrevieux.araknemu.game.handler.house.ManageHouseGuild;
+import fr.quatrevieux.araknemu.game.handler.guild.TeleportToGuildHouse;
 import fr.quatrevieux.araknemu.game.handler.house.CloseKeyCode;
 import fr.quatrevieux.araknemu.game.handler.house.ConfirmHousePurchase;
 import fr.quatrevieux.araknemu.game.handler.house.ValidateKeyCode;
@@ -157,6 +160,8 @@ public final class ExploringLoader implements Loader {
             new ChangeHouseSalePrice(),
             new CloseHouseSale(),
             new KickFromHouse(container.get(HouseService.class)),
+            new ManageHouseGuild(container.get(HouseService.class), container.get(GuildHouseService.class)),
+            new TeleportToGuildHouse(container.get(GuildHouseService.class)),
             new ValidateKeyCode(),
             new CloseKeyCode(),
             new ConfirmMountParkPurchase(),

@@ -77,7 +77,7 @@ public final class HouseSaleDialog implements Interaction {
                 break;
 
             case HOUSE_LIMIT_REACHED:
-                player.send(PropertyError.cantOwnMoreHouses(HouseService.MAX_HOUSES_PER_ACCOUNT));
+                player.send(PropertyError.cantOwnMoreHouses(service.maxHousesPerAccount()));
                 break;
 
             case WRONG_PRICE:

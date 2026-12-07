@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.core.network.parser.PacketHandler;
 import fr.quatrevieux.araknemu.game.account.contact.OnlineContacts;
 import fr.quatrevieux.araknemu.game.chat.ChatService;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
+import fr.quatrevieux.araknemu.game.exploration.house.GuildHouseService;
 import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationService;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorAttackService;
@@ -91,7 +92,7 @@ public final class PlayingLoader implements Loader {
             new EnsureInactiveFight<>(new UpgradeSpell()),
             new MoveSpell(),
             new EnsureFightingOrSpectator(new LeaveFight(), new LeaveSpectatorFight()), // @todo ? how to handle this case
-            new SendGuildInformation(container.get(TaxCollectorService.class), container.get(MountParkService.class)),
+            new SendGuildInformation(container.get(TaxCollectorService.class), container.get(MountParkService.class), container.get(GuildHouseService.class)),
             new KickGuildMember(),
             new ChangeGuildMember(),
             new BoostGuildCharacteristic(container.get(TaxCollectorService.class)),

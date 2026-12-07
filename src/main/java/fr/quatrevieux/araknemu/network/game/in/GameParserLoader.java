@@ -103,6 +103,8 @@ import fr.quatrevieux.araknemu.network.game.in.guild.JoinTaxCollectorDefenseRequ
 import fr.quatrevieux.araknemu.network.game.in.guild.LeaveTaxCollectorDefenseRequest;
 import fr.quatrevieux.araknemu.network.game.in.house.BuyHouse;
 import fr.quatrevieux.araknemu.network.game.in.house.KickFromHouseRequest;
+import fr.quatrevieux.araknemu.network.game.in.house.HouseGuildRequest;
+import fr.quatrevieux.araknemu.network.game.in.guild.TeleportToGuildHouseRequest;
 import fr.quatrevieux.araknemu.network.game.in.house.LeaveHouseSale;
 import fr.quatrevieux.araknemu.network.game.in.house.LeaveKeyCode;
 import fr.quatrevieux.araknemu.network.game.in.house.SellHouse;
@@ -226,6 +228,8 @@ public final class GameParserLoader implements ParserLoader {
             new SellHouse.Parser(),
             new LeaveHouseSale.Parser(),
             new KickFromHouseRequest.Parser(),
+            new HouseGuildRequest.Parser(),
+            new TeleportToGuildHouseRequest.Parser(),
             new SendKeyCode.Parser(),
             new LeaveKeyCode.Parser(),
             new BuyMountPark.Parser(),

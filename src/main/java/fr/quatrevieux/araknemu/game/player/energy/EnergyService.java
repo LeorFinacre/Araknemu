@@ -448,7 +448,7 @@ public final class EnergyService implements EventsSubscriber {
             return 0;
         }
 
-        if (isRestPlace(player.position(), player.account().id())) {
+        if (isRestPlace(player.position(), player.account().id()) || houseService.guildRestPlace(player, player.position().map())) {
             perHour *= configuration.restRecoveryMultiplier();
         }
 

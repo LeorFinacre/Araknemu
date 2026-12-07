@@ -20,6 +20,8 @@
 package fr.quatrevieux.araknemu.network.game.out.house;
 
 import fr.quatrevieux.araknemu.game.exploration.house.GameHouse;
+import fr.quatrevieux.araknemu.game.guild.GameGuild;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 /**
  * Send the properties of a house : the owner and the sale state
@@ -28,13 +30,29 @@ import fr.quatrevieux.araknemu.game.exploration.house.GameHouse;
  */
 public final class HouseProperties {
     private final GameHouse house;
+    private final @Nullable GameGuild guild;
+
+    /**
+     * @param house The house
+     * @param guild The guild to display on the door, or null to not display any guild
+     */
+    public HouseProperties(GameHouse house, @Nullable GameGuild guild) {
+        this.house = house;
+        this.guild = guild;
+    }
 
     public HouseProperties(GameHouse house) {
-        this.house = house;
+        this(house, null);
     }
 
     @Override
     public String toString() {
-        return "hP" + house.id() + "|" + house.ownerPseudo() + ";" + (house.forSale() ? "1" : "0");
+        final String properties = "hP" + house.id() + "|" + house.ownerPseudo() + ";" + (house.forSale() ? "1" : "0");
+
+        if (guild == null) {
+            return properties;
+        }
+
+        return properties + ";" + guild.name() + ";" + HouseGuildInfos.emblem(guild);
     }
 }

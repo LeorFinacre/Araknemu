@@ -39,19 +39,24 @@ import fr.quatrevieux.araknemu.network.game.out.guild.NoGuildHouses;
 import fr.quatrevieux.araknemu.network.game.out.guild.TaxCollectorAttackers;
 import fr.quatrevieux.araknemu.network.game.out.guild.TaxCollectorDefenders;
 
+import fr.quatrevieux.araknemu.game.exploration.house.GuildHouseService;
+import fr.quatrevieux.araknemu.network.game.out.guild.GuildHouses;
+
 import java.util.Collection;
+import java.util.List;
 
 /**
  * Send information of a guild panel tab
- * Tax collectors, mount parks and houses are not yet implemented, so empty lists are sent
  */
 public final class SendGuildInformation extends AbstractPlayingPacketHandler<GuildInformationRequest> {
     private final TaxCollectorService taxCollectorService;
     private final MountParkService mountParkService;
+    private final GuildHouseService houseService;
 
-    public SendGuildInformation(TaxCollectorService taxCollectorService, MountParkService mountParkService) {
+    public SendGuildInformation(TaxCollectorService taxCollectorService, MountParkService mountParkService, GuildHouseService houseService) {
         this.taxCollectorService = taxCollectorService;
         this.mountParkService = mountParkService;
+        this.houseService = houseService;
     }
 
     @Override
@@ -86,12 +91,18 @@ public final class SendGuildInformation extends AbstractPlayingPacketHandler<Gui
                 break;
 
             case HOUSES:
-                player.send(new NoGuildHouses());
+                sendHouses(player, guild);
                 break;
 
             default:
                 // Leave tax collectors panel: nothing to do
         }
+    }
+
+    private void sendHouses(GamePlayer player, GameGuild guild) {
+        final List<GuildHouses.Entry> houses = houseService.guildHouses(guild);
+
+        player.send(houses.isEmpty() ? new NoGuildHouses() : new GuildHouses(houses));
     }
 
     private void sendTaxCollectors(GamePlayer player, GameGuild guild) {
