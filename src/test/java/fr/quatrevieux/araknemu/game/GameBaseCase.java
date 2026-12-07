@@ -111,6 +111,8 @@ import fr.quatrevieux.araknemu.data.world.entity.job.JobTool;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MountPark;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.Marketplace;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.MarketplaceRepository;
+import fr.quatrevieux.araknemu.data.world.entity.environment.npc.MarketplaceBotPrice;
+import fr.quatrevieux.araknemu.data.world.repository.environment.npc.MarketplaceBotPriceRepository;
 import fr.quatrevieux.araknemu.data.living.entity.marketplace.MarketplaceItem;
 import fr.quatrevieux.araknemu.data.living.repository.marketplace.MarketplaceItemRepository;
 import fr.quatrevieux.araknemu.data.world.entity.environment.Waypoint;
@@ -357,6 +359,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(HouseChest.class, HouseChestRepository.class)
             .declare(MountPark.class, MountParkRepository.class)
             .declare(Marketplace.class, MarketplaceRepository.class)
+            .declare(MarketplaceBotPrice.class, MarketplaceBotPriceRepository.class)
             .declare(SubArea.class, SubAreaRepository.class)
             .declare(ItemTemplate.class, ItemTemplateRepository.class)
             .declare(PlayerItem.class, PlayerItemRepository.class)
@@ -407,6 +410,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .use(PlayerStoreItem.class)
             .use(Merchant.class)
             .use(Marketplace.class)
+            .use(MarketplaceBotPrice.class)
             .use(MarketplaceItem.class)
         ;
 

@@ -53,6 +53,23 @@ class GameConfigurationTest extends GameBaseCase {
     }
 
     @Test
+    void marketplaceBotDefaults() {
+        GameConfiguration.MarketplaceBotConfiguration bot = configuration.marketplaceBot();
+
+        assertFalse(bot.enabled());
+        assertEquals(Duration.ofMinutes(30), bot.interval());
+        assertEquals(200, bot.maxLevel());
+        assertTrue(bot.equipments());
+        assertEquals(5, bot.linesPerType());
+        assertEquals(2, bot.lotsPerLine());
+        assertEquals(1, bot.priceRate());
+        assertEquals(.15, bot.priceVariation());
+        assertEquals(.05, bot.bulkDiscount());
+        assertTrue(bot.excludedTypes().isEmpty());
+        assertTrue(bot.excludedItems().isEmpty());
+    }
+
+    @Test
     void preload() {
         assertTrue(configuration.preload("bar"));
         assertTrue(configuration.preload("bar.baz"));

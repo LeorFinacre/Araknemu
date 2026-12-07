@@ -209,6 +209,13 @@ public final class GameConfiguration {
     }
 
     /**
+     * Get the marketplace bot configuration
+     */
+    public MarketplaceBotConfiguration marketplaceBot() {
+        return new MarketplaceBotConfiguration();
+    }
+
+    /**
      * Get the configuration for the fight system
      */
     public FightConfiguration fight() {
@@ -452,6 +459,107 @@ public final class GameConfiguration {
          */
         public Duration archmonsterMaxRespawnDelay() {
             return pool.duration("activity.monsters.archmonsterMaxRespawnDelay", Duration.ofHours(18));
+        }
+    }
+
+    public final class MarketplaceBotConfiguration {
+        /**
+         * Enable the marketplace bot, which puts items on sale on the marketplaces
+         * By default false
+         */
+        public boolean enabled() {
+            return pool.bool("marketplace.bot.enabled", false);
+        }
+
+        /**
+         * Interval between two refills of the marketplaces
+         * By default 30 minutes
+         */
+        public Duration interval() {
+            return pool.duration("marketplace.bot.interval", Duration.ofMinutes(30));
+        }
+
+        /**
+         * Maximum level of the items put on sale
+         * The maximum level of the marketplace is also applied
+         * By default 200
+         */
+        public @Positive int maxLevel() {
+            return pool.positiveInteger("marketplace.bot.maxLevel", 200);
+        }
+
+        /**
+         * Put equipments on sale (with random characteristics)
+         * By default true
+         */
+        public boolean equipments() {
+            return pool.bool("marketplace.bot.equipments", true);
+        }
+
+        /**
+         * Number of different items put on sale by the bot, for each item type of a marketplace
+         * By default 5
+         */
+        public @NonNegative int linesPerType() {
+            return pool.nonNegativeInteger("marketplace.bot.linesPerType", 5);
+        }
+
+        /**
+         * Number of lots put on sale for each item
+         * For resources, it's the number of different lot sizes (1, 10 or 100), for equipments the number of items
+         * By default 2
+         */
+        public @Positive int lotsPerLine() {
+            return pool.positiveInteger("marketplace.bot.lotsPerLine", 2);
+        }
+
+        /**
+         * Multiplier of the reference prices
+         * By default 1.0
+         */
+        public double priceRate() {
+            return pool.decimal("marketplace.bot.priceRate", 1d);
+        }
+
+        /**
+         * Random variation of the prices, around the reference price
+         * By default 0.15 (+/- 15%)
+         */
+        public double priceVariation() {
+            return pool.decimal("marketplace.bot.priceVariation", .15d);
+        }
+
+        /**
+         * Unit price discount for each bigger lot size
+         * By default 0.05 (lots of 10 are 5% cheaper, lots of 100 are 10% cheaper)
+         */
+        public double bulkDiscount() {
+            return pool.decimal("marketplace.bot.bulkDiscount", .05d);
+        }
+
+        /**
+         * Item types never put on sale, separated by a comma
+         * By default empty
+         */
+        public Set<Integer> excludedTypes() {
+            return integers("marketplace.bot.excludedTypes");
+        }
+
+        /**
+         * Item templates never put on sale, separated by a comma
+         * By default empty
+         */
+        public Set<Integer> excludedItems() {
+            return integers("marketplace.bot.excludedItems");
+        }
+
+        private Set<Integer> integers(String key) {
+            return Arrays.stream(StringUtils.split(pool.string(key, ""), ","))
+                .map(String::trim)
+                .filter(value -> !value.isEmpty())
+                .map(Integer::parseInt)
+                .collect(Collectors.toSet())
+            ;
         }
     }
 

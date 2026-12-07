@@ -50,6 +50,7 @@ import fr.quatrevieux.araknemu.data.world.entity.job.JobTool;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTrigger;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MountPark;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.Marketplace;
+import fr.quatrevieux.araknemu.data.world.entity.environment.npc.MarketplaceBotPrice;
 import fr.quatrevieux.araknemu.data.world.entity.environment.Waypoint;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.Area;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.SubArea;
@@ -447,6 +448,22 @@ public class GameDataSet extends TestingDataSet {
         pushHouseChest(new HouseChest(1, 66, new Position(10340, 150)));
         pushHouseChest(new HouseChest(2, 66, new Position(10340, 160)));
         pushHouseChest(new HouseChest(3, 67, new Position(10342, 150)));
+
+        return this;
+    }
+
+    public GameDataSet pushMarketplaceBotPrice(int itemTemplateId, long price) throws ContainerException, SQLException {
+        use(MarketplaceBotPrice.class);
+
+        connection.prepare(
+            "INSERT INTO MARKETPLACE_BOT_PRICE (ITEM_TEMPLATE_ID, PRICE) VALUES (?, ?)",
+            stmt -> {
+                stmt.setInt(1, itemTemplateId);
+                stmt.setLong(2, price);
+
+                return stmt.executeUpdate();
+            }
+        );
 
         return this;
     }

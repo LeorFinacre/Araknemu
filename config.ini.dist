@@ -300,6 +300,34 @@ activity.monsters.respawnSpeedFactor = ${RESPAWN_SPEED_FACTOR:-1}
 ; > Maximum number of different items stored into a house chest. Items stacked on a stored item are always accepted. Default: 80
 ;economy.houseChest.maxItems = 80
 
+; Marketplace bot
+; ---------------
+; > The bot puts resources and equipments on sale on the marketplaces, to simulate the offer of players on servers with a small population
+; > It never sells cheaper than the players, its kamas are destroyed, and its unsold items are removed when they expire
+; > Only the items of the table marketplace_bot_price can be put on sale, at a price around their reference price
+; > Enable the bot. Default: false
+;marketplace.bot.enabled = false
+; > Interval between two refills of the marketplaces. Default: 30m
+;marketplace.bot.interval = 30m
+; > Maximum level of the items put on sale (the maximum level of the marketplace is also applied). Default: 200
+;marketplace.bot.maxLevel = 200
+; > Put equipments on sale, with random characteristics. Default: true
+;marketplace.bot.equipments = true
+; > Number of different items put on sale for each item type of a marketplace. Default: 5
+;marketplace.bot.linesPerType = 5
+; > Number of lots for each item: different lot sizes (1, 10, 100) for resources, number of items for equipments. Default: 2
+;marketplace.bot.lotsPerLine = 2
+; > Multiplier of the reference prices. Default: 1.0
+;marketplace.bot.priceRate = 1.0
+; > Random variation of the prices around the reference price. Default: 0.15 (+/- 15%)
+;marketplace.bot.priceVariation = 0.15
+; > Unit price discount for each bigger lot size. Default: 0.05 (lots of 10 are 5% cheaper, lots of 100 are 10% cheaper)
+;marketplace.bot.bulkDiscount = 0.05
+; > Item types never put on sale, separated by a comma. Default: empty
+;marketplace.bot.excludedTypes =
+; > Item templates never put on sale, separated by a comma. Default: empty
+;marketplace.bot.excludedItems =
+
 ; Fight
 ; -----
 ; > The threads count for run fight actions and AI
