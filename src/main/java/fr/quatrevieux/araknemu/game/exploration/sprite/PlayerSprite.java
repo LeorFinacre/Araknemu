@@ -28,6 +28,7 @@ import fr.quatrevieux.araknemu.data.value.GuildEmblem;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.guild.GameGuild;
 import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
+import fr.quatrevieux.araknemu.game.mount.GameMount;
 import fr.quatrevieux.araknemu.game.player.sprite.SpriteSize;
 import fr.quatrevieux.araknemu.game.world.creature.Sprite;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -146,6 +147,8 @@ public final class PlayerSprite implements Sprite {
         final Emote emote = exploration.emote();
         final String emotePart = emote != null ? Integer.toString(emote.id()) : "";
         final int aura = aura(exploration.player().properties().experience().level());
+        final GameMount mount = exploration.player().mount();
+        final String mountPart = mount != null && mount.riding() ? Integer.toString(mount.entity().modelId()) : "";
         final String lastResult = constantPart;
 
         int newHash = 17 * id;
@@ -161,6 +164,7 @@ public final class PlayerSprite implements Sprite {
         newHash = 31 * newHash + guild.hashCode();
         newHash = 31 * newHash + emotePart.hashCode();
         newHash = 31 * newHash + aura;
+        newHash = 31 * newHash + mountPart.hashCode();
 
         if (lastResult != null && newHash == constPartHash) {
             return lastResult;
@@ -181,8 +185,8 @@ public final class PlayerSprite implements Sprite {
             emotePart + ";" + // Static emote
             ";" + // @todo emote timer
             guild + ";" +
-            Integer.toString(restrictions, 36) + ";"
-        // @todo mount
+            Integer.toString(restrictions, 36) + ";" +
+            mountPart
         ;
     }
 }

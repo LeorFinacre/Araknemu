@@ -535,6 +535,39 @@ public class GameDataSet extends TestingDataSet {
         return this;
     }
 
+    public fr.quatrevieux.araknemu.data.world.entity.mount.MountTemplate pushMountTemplate(fr.quatrevieux.araknemu.data.world.entity.mount.MountTemplate template) throws ContainerException, SQLException {
+        use(fr.quatrevieux.araknemu.data.world.entity.mount.MountTemplate.class);
+
+        connection.prepare(
+            "INSERT INTO MOUNT_TEMPLATE (MOUNT_ID, MOUNT_NAME, CERTIFICATE_ID) VALUES (?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, template.id());
+                stmt.setString(2, template.name());
+                stmt.setInt(3, template.certificateId());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return template;
+    }
+
+    /**
+     * Push mount templates and their certificates : a golden dragoturkey (model 18, vitality 50 and wisdom 40 at level 100),
+     * and a wild almond dragoturkey (model 1, without characteristics)
+     */
+    public GameDataSet pushMountTemplates() throws ContainerException, SQLException {
+        pushItemTemplate(new ItemTemplate(7817, 97, "Dragodinde Dorée", 1, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.ADD_VITALITY, 1, 50, 0, "1d50+0"),
+            new ItemTemplateEffectEntry(Effect.ADD_WISDOM, 1, 40, 0, "1d40+0")
+        ), 10, "", 0, "", 0));
+        pushItemTemplate(new ItemTemplate(7807, 97, "Dragodinde Amande Sauvage", 1, java.util.Collections.emptyList(), 10, "", 0, "", 0));
+        pushMountTemplate(new fr.quatrevieux.araknemu.data.world.entity.mount.MountTemplate(18, "Dragodinde Dorée", 7817));
+        pushMountTemplate(new fr.quatrevieux.araknemu.data.world.entity.mount.MountTemplate(1, "Dragodinde Amande Sauvage", 7807));
+
+        return this;
+    }
+
     public GameDataSet pushWellTemplate() throws ContainerException, SQLException {
         pushInteractiveObject(new InteractiveObjectTemplate(7519, "Puits", new int[] {102}, 1500, 120000, 4));
 

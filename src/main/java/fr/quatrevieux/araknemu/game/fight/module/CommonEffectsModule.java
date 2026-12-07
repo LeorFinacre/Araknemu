@@ -151,7 +151,7 @@ public final class CommonEffectsModule implements FightModule {
 
         handler.register(140, new SkipTurnHandler(fight));
         handler.register(149, new ChangeAppearanceHandler(fight));
-        handler.register(950, new PushStateHandler(fight));
+        handler.register(950, new PushStateHandler());
         handler.register(951, new RemoveStateHandler());
         handler.register(141, new KillHandler());
         handler.register(150, new InvisibilityHandler(fight));

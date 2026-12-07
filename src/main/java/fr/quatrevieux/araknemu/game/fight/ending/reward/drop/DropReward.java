@@ -34,6 +34,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Reward for drop
@@ -48,6 +49,8 @@ public final class DropReward implements FightReward {
     private @NonNegative long xp = 0;
     private @NonNegative long mountXp = 0;
     private @NonNegative long guildXp = 0;
+    private int capturedMount = -1;
+    private int capturedCertificate = -1;
     private @NonNegative int kamas = 0;
 
     public DropReward(RewardType type, Fighter fighter, Collection<DropRewardAction> actions) {
@@ -83,9 +86,10 @@ public final class DropReward implements FightReward {
             (xp() != 0 ? xp() : "") + ";" +
             (guildXp() != 0 ? guildXp() : "") + ";" +
             (mountXp() != 0 ? mountXp() : "") + ";" +
-            items.entrySet().stream()
-                .map(entry -> entry.getKey() + "~" + entry.getValue())
-                .collect(Collectors.joining(",")) + ";" +
+            Stream.concat(
+                items.entrySet().stream().map(entry -> entry.getKey() + "~" + entry.getValue()),
+                capturedCertificate > 0 ? Stream.of(capturedCertificate + "~1") : Stream.empty()
+            ).collect(Collectors.joining(",")) + ";" +
             (kamas() != 0 ? kamas() : "")
         ;
     }
@@ -140,6 +144,34 @@ public final class DropReward implements FightReward {
      */
     public void setXp(@NonNegative long xp) {
         this.xp = xp;
+    }
+
+    /**
+     * Get the model of the captured mount
+     *
+     * @return The mount model, or -1 if no mount is captured
+     */
+    public int capturedMount() {
+        return capturedMount;
+    }
+
+    /**
+     * Set the model of the captured mount
+     *
+     * @see DropReward#capturedMount()
+     */
+    public void setCapturedMount(int capturedMount) {
+        this.capturedMount = capturedMount;
+    }
+
+    /**
+     * Display the certificate of the captured mount on the rewards
+     * The certificate item is not given to the player
+     *
+     * @param capturedCertificate The certificate item template id
+     */
+    public void setCapturedCertificate(int capturedCertificate) {
+        this.capturedCertificate = capturedCertificate;
     }
 
     /**

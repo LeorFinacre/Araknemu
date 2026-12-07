@@ -39,6 +39,7 @@ import fr.quatrevieux.araknemu.data.world.repository.job.ResourceProtectorReposi
 import fr.quatrevieux.araknemu.data.world.repository.environment.InteractiveObjectTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTriggerRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MountParkRepository;
+import fr.quatrevieux.araknemu.data.world.repository.mount.MountTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.WaypointRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.AreaRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.SubAreaRepository;
@@ -193,6 +194,11 @@ public final class SqlWorldRepositoriesModule implements ContainerModule {
         configurator.persist(
             MountParkRepository.class,
             container -> new SqlMountParkRepository(executor)
+        );
+
+        configurator.persist(
+            MountTemplateRepository.class,
+            container -> new SqlMountTemplateRepository(executor)
         );
 
         configurator.persist(

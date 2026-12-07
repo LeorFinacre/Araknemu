@@ -134,7 +134,7 @@ class TaxCollectorExchangePartyTest extends GameBaseCase {
 
     @Test
     void askExchangeHandler() throws Exception {
-        new AskExchange(container.get(ExchangeFactory.class), container.get(PlayerStoreService.class), container.get(CraftPublicModeService.class)).handle(session, new ExchangeRequest(ExchangeType.COLLECTOR, taxCollector.id(), null));
+        new AskExchange(container.get(ExchangeFactory.class), container.get(PlayerStoreService.class), container.get(CraftPublicModeService.class), container.get(fr.quatrevieux.araknemu.game.mount.MountService.class)).handle(session, new ExchangeRequest(ExchangeType.COLLECTOR, taxCollector.id(), null));
 
         requestStack.assertOne(new ExchangeCreated(ExchangeType.COLLECTOR, taxCollector));
         assertTrue(taxCollector.harvested());

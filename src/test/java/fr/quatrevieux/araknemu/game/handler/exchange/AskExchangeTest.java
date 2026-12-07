@@ -65,7 +65,7 @@ class AskExchangeTest extends GameBaseCase {
 
         other.changeMap(player.map(), 123);
 
-        handler = new AskExchange(container.get(ExchangeFactory.class), container.get(PlayerStoreService.class), container.get(CraftPublicModeService.class));
+        handler = new AskExchange(container.get(ExchangeFactory.class), container.get(PlayerStoreService.class), container.get(CraftPublicModeService.class), container.get(fr.quatrevieux.araknemu.game.mount.MountService.class));
     }
 
     @Test

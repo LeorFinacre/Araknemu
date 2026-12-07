@@ -168,6 +168,7 @@ class GameConfigurationTest extends GameBaseCase {
 
         assertEquals(1.0, configuration.fight().xpRate());
         assertEquals(1.0, configuration.fight().dropRate());
+        assertEquals(1.0, configuration.fight().captureRate());
         assertEquals(10, configuration.fight().initialErosion());
         assertTrue(configuration.fight().scriptsEnabled());
         assertFalse(configuration.fight().scriptsHotReload());
