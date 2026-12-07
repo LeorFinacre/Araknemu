@@ -60,6 +60,7 @@ import fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.MountParkOwnerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorRepository;
+import fr.quatrevieux.araknemu.data.living.repository.marketplace.MarketplaceItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerJobRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerQuestRepository;
@@ -78,6 +79,7 @@ import fr.quatrevieux.araknemu.data.world.repository.environment.MountParkReposi
 import fr.quatrevieux.araknemu.data.world.repository.environment.WaypointRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.AreaRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.SubAreaRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.npc.MarketplaceRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.NpcExchangeRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.NpcRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.NpcTemplateRepository;
@@ -97,6 +99,7 @@ import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterGroupPositio
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterRewardItemRepository;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterRewardRepository;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterTemplateRepository;
+import fr.quatrevieux.araknemu.data.world.transformer.ItemEffectsTransformer;
 import fr.quatrevieux.araknemu.game.account.AccountService;
 import fr.quatrevieux.araknemu.game.account.CharactersService;
 import fr.quatrevieux.araknemu.game.account.TokenService;
@@ -129,6 +132,7 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationService;
 import fr.quatrevieux.araknemu.game.exploration.area.AreaService;
 import fr.quatrevieux.araknemu.game.exploration.exchange.DefaultExchangeFactory;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeFactory;
+import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeType;
 import fr.quatrevieux.araknemu.game.exploration.exchange.npc.NpcExchangeFactories;
 import fr.quatrevieux.araknemu.game.exploration.exchange.player.PlayerExchangeFactories;
 import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
@@ -172,6 +176,7 @@ import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.CellActi
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.teleport.Teleport;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.teleport.TeleportFactory;
 import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
+import fr.quatrevieux.araknemu.game.marketplace.MarketplaceService;
 import fr.quatrevieux.araknemu.game.exploration.waypoint.WaypointService;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.emote.LearnEmote;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.emote.LearnEmoteFactory;
@@ -422,6 +427,7 @@ public final class GameModule implements ContainerModule {
                     container.get(HouseService.class),
                     container.get(ChestService.class),
                     container.get(MountParkService.class),
+                    container.get(MarketplaceService.class),
 
                     container.get(GameBanIpSynchronizer.class),
                     container.get(SavingService.class)
@@ -458,6 +464,7 @@ public final class GameModule implements ContainerModule {
                     container.get(ChestService.class),
                     container.get(EnergyService.class),
                     container.get(MountParkService.class),
+                    container.get(MarketplaceService.class),
                     container.get(PartyService.class),
                     container.get(GroundItemService.class),
                     container.get(MerchantService.class),
@@ -579,6 +586,21 @@ public final class GameModule implements ContainerModule {
                 container.get(BankService.class),
                 container.get(ExplorationMapService.class),
                 container.get(GameConfiguration.class)
+            )
+        );
+
+        configurator.persist(
+            MarketplaceService.class,
+            container -> new MarketplaceService(
+                container.get(MarketplaceRepository.class),
+                container.get(MarketplaceItemRepository.class),
+                container.get(ItemEffectsTransformer.class),
+                container.get(ItemService.class),
+                container.get(AccountService.class),
+                container.get(BankService.class),
+                container.get(PlayerService.class),
+                container.get(ActivityService.class),
+                container.get(GameConfiguration.class).id()
             )
         );
 
@@ -1097,7 +1119,9 @@ public final class GameModule implements ContainerModule {
                 container.get(NpcRepository.class),
                 Arrays.asList(
                     container.get(NpcStoreService.class),
-                    container.get(NpcExchangeService.class)
+                    container.get(NpcExchangeService.class),
+                    container.get(MarketplaceService.class).provider(ExchangeType.HDV_SELL),
+                    container.get(MarketplaceService.class).provider(ExchangeType.HDV_BUY)
                 )
             )
         );

@@ -61,6 +61,11 @@ import fr.quatrevieux.araknemu.game.handler.exchange.StartExchange;
 import fr.quatrevieux.araknemu.game.handler.exchange.craft.RepeatCraft;
 import fr.quatrevieux.araknemu.game.handler.exchange.craft.ReplayCraft;
 import fr.quatrevieux.araknemu.game.handler.exchange.craft.StopRepeatCraft;
+import fr.quatrevieux.araknemu.game.handler.exchange.marketplace.BuyMarketplaceItem;
+import fr.quatrevieux.araknemu.game.handler.exchange.marketplace.ListMarketplaceLines;
+import fr.quatrevieux.araknemu.game.handler.exchange.marketplace.ListMarketplaceTemplates;
+import fr.quatrevieux.araknemu.game.handler.exchange.marketplace.SearchMarketplaceItem;
+import fr.quatrevieux.araknemu.game.handler.exchange.marketplace.SendMarketplaceAveragePrice;
 import fr.quatrevieux.araknemu.game.handler.exchange.movement.SetExchangeItems;
 import fr.quatrevieux.araknemu.game.handler.exchange.movement.SetExchangeKamas;
 import fr.quatrevieux.araknemu.game.handler.exchange.store.BuyItem;
@@ -122,6 +127,11 @@ public final class ExploringLoader implements Loader {
             new StartExchange(),
             new SetExchangeKamas(),
             new SetExchangeItems(),
+            new ListMarketplaceTemplates(),
+            new ListMarketplaceLines(),
+            new BuyMarketplaceItem(),
+            new SearchMarketplaceItem(),
+            new SendMarketplaceAveragePrice(),
             new AcceptExchange(),
             new RepeatCraft(),
             new StopRepeatCraft(),

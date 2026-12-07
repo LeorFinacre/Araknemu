@@ -49,6 +49,7 @@ import fr.quatrevieux.araknemu.data.world.entity.job.JobSkill;
 import fr.quatrevieux.araknemu.data.world.entity.job.JobTool;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTrigger;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MountPark;
+import fr.quatrevieux.araknemu.data.world.entity.environment.npc.Marketplace;
 import fr.quatrevieux.araknemu.data.world.entity.environment.Waypoint;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.Area;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.SubArea;
@@ -448,6 +449,26 @@ public class GameDataSet extends TestingDataSet {
         pushHouseChest(new HouseChest(3, 67, new Position(10342, 150)));
 
         return this;
+    }
+
+    public Marketplace pushMarketplace(Marketplace marketplace) throws ContainerException, SQLException {
+        use(Marketplace.class);
+
+        connection.prepare(
+            "INSERT INTO MARKETPLACE (NPC_TEMPLATE_ID, ITEM_TYPES, TAX, MAX_LEVEL, MAX_ITEMS, SELL_DURATION) VALUES (?, ?, ?, ?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, marketplace.npcTemplateId());
+                stmt.setString(2, Arrays.stream(marketplace.itemTypes()).mapToObj(String::valueOf).collect(Collectors.joining(",")));
+                stmt.setDouble(3, marketplace.tax());
+                stmt.setInt(4, marketplace.maxLevel());
+                stmt.setInt(5, marketplace.maxItems());
+                stmt.setInt(6, marketplace.sellDuration());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return marketplace;
     }
 
     public MountPark pushMountPark(MountPark park) throws ContainerException, SQLException {
