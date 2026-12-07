@@ -26,7 +26,6 @@ import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerItem;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerSpell;
 import fr.quatrevieux.araknemu.data.living.entity.account.AccountContact;
-import fr.quatrevieux.araknemu.data.living.entity.account.AccountContactSettings;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.chat.ChannelType;
@@ -92,7 +91,7 @@ class EnergyServiceTest extends GameBaseCase {
             .pushExperience()
             .use(PlayerItem.class)
             .use(PlayerSpell.class)
-            .use(AccountContact.class, AccountContactSettings.class)
+            .use(AccountContact.class)
         ;
 
         container.get(PlayerExperienceService.class).init(container.get(Logger.class));

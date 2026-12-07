@@ -20,9 +20,10 @@
 package fr.quatrevieux.araknemu.game.handler.contact;
 
 import fr.quatrevieux.araknemu.core.network.exception.CloseImmediately;
-import fr.quatrevieux.araknemu.data.living.entity.account.AccountContactSettings;
-import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactSettingsRepository;
+import fr.quatrevieux.araknemu.data.living.entity.account.Account;
+import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
+import fr.quatrevieux.araknemu.game.account.contact.ContactService;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.network.game.in.contact.SetNotifyOnConnectRequest;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,6 +40,9 @@ class SetNotifyOnConnectTest extends GameBaseCase {
     @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
+
+        dataSet.use(Account.class);
+        dataSet.push(new Account(-1, "toto", "", "bob")); // Session account
 
         handler = new SetNotifyOnConnect();
     }
@@ -69,9 +73,10 @@ class SetNotifyOnConnectTest extends GameBaseCase {
 
         requestStack.assertLast("FO-");
         assertFalse(
-            container.get(AccountContactSettingsRepository.class)
-                .get(new AccountContactSettings(player.account().id(), player.account().serverId()))
-                .notifyOnConnect()
+            container.get(AccountRepository.class)
+                .get(new Account(player.account().id()))
+                .settings()
+                .getBoolean(ContactService.NOTIFY_ON_CONNECT_SETTING, true)
         );
     }
 }

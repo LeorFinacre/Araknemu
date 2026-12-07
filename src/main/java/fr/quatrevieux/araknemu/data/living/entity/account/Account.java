@@ -39,8 +39,9 @@ public final class Account {
     private Set<Permission> permissions;
     private String question;
     private String answer;
+    private AccountSettings settings;
 
-    public Account(int id, String name, String password, String pseudo, Set<Permission> permissions, String question, String answer) {
+    public Account(int id, String name, String password, String pseudo, Set<Permission> permissions, String question, String answer, AccountSettings settings) {
         this.id = id;
         this.name = name;
         this.password = password;
@@ -48,6 +49,11 @@ public final class Account {
         this.permissions = permissions;
         this.question = question;
         this.answer = answer;
+        this.settings = settings;
+    }
+
+    public Account(int id, String name, String password, String pseudo, Set<Permission> permissions, String question, String answer) {
+        this(id, name, password, pseudo, permissions, question, answer, new AccountSettings());
     }
 
     public Account(int id, String name, String password, String pseudo) {
@@ -89,6 +95,13 @@ public final class Account {
     /**
      * Change the password
      */
+    /**
+     * The account settings, shared by all the game servers
+     */
+    public AccountSettings settings() {
+        return settings;
+    }
+
     public void setPassword(String password) {
         this.password = password;
     }
@@ -109,7 +122,8 @@ public final class Account {
             this.pseudo,
             this.permissions,
             this.question,
-            this.answer
+            this.answer,
+            this.settings
         );
     }
 

@@ -49,7 +49,6 @@ import fr.quatrevieux.araknemu.data.living.entity.BanIp;
 import fr.quatrevieux.araknemu.data.living.entity.account.Account;
 import fr.quatrevieux.araknemu.data.living.entity.account.AccountBank;
 import fr.quatrevieux.araknemu.data.living.entity.account.AccountContact;
-import fr.quatrevieux.araknemu.data.living.entity.account.AccountContactSettings;
 import fr.quatrevieux.araknemu.data.living.entity.account.Banishment;
 import fr.quatrevieux.araknemu.data.living.entity.account.BankItem;
 import fr.quatrevieux.araknemu.data.living.entity.account.ConnectionLog;
@@ -72,7 +71,6 @@ import fr.quatrevieux.araknemu.data.living.entity.player.PlayerWaypoint;
 import fr.quatrevieux.araknemu.data.living.repository.BanIpRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountBankRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactRepository;
-import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactSettingsRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BanishmentRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BankItemRepository;
@@ -397,7 +395,6 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(MonsterRewardItem.class, MonsterRewardItemRepository.class)
             .declare(AccountBank.class, AccountBankRepository.class)
             .declare(AccountContact.class, AccountContactRepository.class)
-            .declare(AccountContactSettings.class, AccountContactSettingsRepository.class)
             .declare(BankItem.class, BankItemRepository.class)
             .declare(NpcExchange.class, NpcExchangeRepository.class)
             .declare(Area.class, AreaRepository.class)
@@ -461,7 +458,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .use(PlayerSpell.class)
             .use(PlayerJob.class, JobSkill.class, JobTool.class)
             .use(PlayerQuest.class)
-            .use(AccountContact.class, AccountContactSettings.class)
+            .use(AccountContact.class)
         ;
 
         if (!session.isLogged()) {
@@ -561,7 +558,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .use(PlayerSpell.class)
             .use(PlayerJob.class, JobSkill.class, JobTool.class)
             .use(PlayerQuest.class)
-            .use(AccountContact.class, AccountContactSettings.class)
+            .use(AccountContact.class)
         ;
 
         container.get(PlayerExperienceService.class).init(container.get(Logger.class));
@@ -640,7 +637,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .use(PlayerSpell.class)
             .use(PlayerJob.class, JobSkill.class, JobTool.class)
             .use(PlayerQuest.class)
-            .use(AccountContact.class, AccountContactSettings.class)
+            .use(AccountContact.class)
         ;
 
         container.get(PlayerExperienceService.class).init(container.get(Logger.class));

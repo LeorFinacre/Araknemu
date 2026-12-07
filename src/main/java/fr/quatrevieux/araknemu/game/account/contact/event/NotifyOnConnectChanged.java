@@ -19,29 +19,20 @@
 
 package fr.quatrevieux.araknemu.game.account.contact.event;
 
-import fr.quatrevieux.araknemu.data.living.entity.account.AccountContactSettings;
-
 /**
  * Event triggered when the friend connection notification is enabled or disabled
  */
 public final class NotifyOnConnectChanged {
-    private final AccountContactSettings settings;
+    private final boolean enabled;
 
-    public NotifyOnConnectChanged(AccountContactSettings settings) {
-        this.settings = settings;
-    }
-
-    /**
-     * The new contact list settings
-     */
-    public AccountContactSettings settings() {
-        return settings;
+    public NotifyOnConnectChanged(boolean enabled) {
+        this.enabled = enabled;
     }
 
     /**
      * Is the notification enabled ?
      */
     public boolean enabled() {
-        return settings.notifyOnConnect();
+        return enabled;
     }
 }
