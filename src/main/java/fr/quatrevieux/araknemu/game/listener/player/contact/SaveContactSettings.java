@@ -20,22 +20,24 @@
 package fr.quatrevieux.araknemu.game.listener.player.contact;
 
 import fr.quatrevieux.araknemu.core.event.Listener;
-import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactSettingsRepository;
+import fr.quatrevieux.araknemu.game.account.GameAccount;
+import fr.quatrevieux.araknemu.game.account.contact.ContactService;
 import fr.quatrevieux.araknemu.game.account.contact.event.NotifyOnConnectChanged;
 
 /**
  * Save the contact list settings into the database
  */
 public final class SaveContactSettings implements Listener<NotifyOnConnectChanged> {
-    private final AccountContactSettingsRepository repository;
+    private final GameAccount account;
 
-    public SaveContactSettings(AccountContactSettingsRepository repository) {
-        this.repository = repository;
+    public SaveContactSettings(GameAccount account) {
+        this.account = account;
     }
 
     @Override
     public void on(NotifyOnConnectChanged event) {
-        repository.add(event.settings());
+        account.settings().set(ContactService.NOTIFY_ON_CONNECT_SETTING, event.enabled());
+        account.saveSettings();
     }
 
     @Override

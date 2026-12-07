@@ -33,7 +33,6 @@ import fr.quatrevieux.araknemu.core.network.util.DummyChannel;
 import fr.quatrevieux.araknemu.data.living.entity.account.Account;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.living.entity.account.AccountContact;
-import fr.quatrevieux.araknemu.data.living.entity.account.AccountContactSettings;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerItem;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerSpell;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
@@ -99,7 +98,7 @@ class PlayerServiceTest extends GameBaseCase {
 
         login();
         dataSet.use(PlayerItem.class);
-        dataSet.use(AccountContact.class, AccountContactSettings.class);
+        dataSet.use(AccountContact.class);
         dataSet
             .pushRaces()
             .pushSpells()

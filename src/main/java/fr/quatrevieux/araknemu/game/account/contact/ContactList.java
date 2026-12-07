@@ -22,7 +22,6 @@ package fr.quatrevieux.araknemu.game.account.contact;
 import fr.quatrevieux.araknemu.core.event.Dispatcher;
 import fr.quatrevieux.araknemu.data.constant.ContactType;
 import fr.quatrevieux.araknemu.data.living.entity.account.AccountContact;
-import fr.quatrevieux.araknemu.data.living.entity.account.AccountContactSettings;
 import fr.quatrevieux.araknemu.game.account.contact.event.ContactAdded;
 import fr.quatrevieux.araknemu.game.account.contact.event.ContactRemoved;
 import fr.quatrevieux.araknemu.game.account.contact.event.NotifyOnConnectChanged;
@@ -108,7 +107,7 @@ public final class ContactList implements Dispatcher {
         }
 
         this.notifyOnConnect = notifyOnConnect;
-        dispatch(new NotifyOnConnectChanged(new AccountContactSettings(accountId, serverId, notifyOnConnect)));
+        dispatch(new NotifyOnConnectChanged(notifyOnConnect));
     }
 
     @Override

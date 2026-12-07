@@ -19,9 +19,11 @@
 
 package fr.quatrevieux.araknemu.game.listener.player.contact;
 
-import fr.quatrevieux.araknemu.data.living.entity.account.AccountContactSettings;
-import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactSettingsRepository;
+import fr.quatrevieux.araknemu.data.living.entity.account.Account;
+import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
+import fr.quatrevieux.araknemu.game.account.contact.ContactService;
+import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.account.contact.event.NotifyOnConnectChanged;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,26 +34,30 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SaveContactSettingsTest extends GameBaseCase {
     private SaveContactSettings listener;
-    private AccountContactSettingsRepository repository;
+    private GamePlayer player;
 
     @Override
     @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
 
-        dataSet.use(AccountContactSettings.class);
+        dataSet.use(Account.class);
+        dataSet.push(new Account(-1, "toto", "", "bob")); // Session account
 
-        repository = container.get(AccountContactSettingsRepository.class);
-        listener = new SaveContactSettings(repository);
+        player = gamePlayer(true);
+        listener = new SaveContactSettings(player.account());
     }
 
     @Test
     void onNotifyOnConnectChanged() {
-        listener.on(new NotifyOnConnectChanged(new AccountContactSettings(1, 2, false)));
-        assertFalse(repository.get(new AccountContactSettings(1, 2)).notifyOnConnect());
+        AccountRepository repository = container.get(AccountRepository.class);
 
-        listener.on(new NotifyOnConnectChanged(new AccountContactSettings(1, 2, true)));
-        assertTrue(repository.get(new AccountContactSettings(1, 2)).notifyOnConnect());
+        listener.on(new NotifyOnConnectChanged(false));
+        assertFalse(player.account().settings().getBoolean(ContactService.NOTIFY_ON_CONNECT_SETTING, true));
+        assertFalse(repository.get(new Account(player.account().id())).settings().getBoolean(ContactService.NOTIFY_ON_CONNECT_SETTING, true));
+
+        listener.on(new NotifyOnConnectChanged(true));
+        assertTrue(repository.get(new Account(player.account().id())).settings().getBoolean(ContactService.NOTIFY_ON_CONNECT_SETTING, false));
     }
 
     @Test

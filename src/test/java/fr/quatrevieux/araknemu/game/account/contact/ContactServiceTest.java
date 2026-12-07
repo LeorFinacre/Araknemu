@@ -24,9 +24,7 @@ import fr.quatrevieux.araknemu.core.event.ListenerAggregate;
 import fr.quatrevieux.araknemu.data.constant.ContactType;
 import fr.quatrevieux.araknemu.data.living.entity.account.Account;
 import fr.quatrevieux.araknemu.data.living.entity.account.AccountContact;
-import fr.quatrevieux.araknemu.data.living.entity.account.AccountContactSettings;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactRepository;
-import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactSettingsRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
@@ -58,13 +56,12 @@ class ContactServiceTest extends GameBaseCase {
 
         dataSet
             .use(Account.class)
-            .use(AccountContact.class, AccountContactSettings.class)
+            .use(AccountContact.class)
         ;
 
         repository = container.get(AccountContactRepository.class);
         service = new ContactService(
             repository,
-            container.get(AccountContactSettingsRepository.class),
             container.get(AccountRepository.class),
             container.get(GameConfiguration.class).player()
         );
@@ -171,8 +168,7 @@ class ContactServiceTest extends GameBaseCase {
     void loadNotifyOnConnectStoredValue() {
         GameAccount account = session.account();
 
-        dataSet.push(new AccountContactSettings(account.id(), account.serverId(), false));
-        dataSet.push(new AccountContactSettings(account.id(), account.serverId() + 1, true)); // Other server
+        account.settings().set(ContactService.NOTIFY_ON_CONNECT_SETTING, false);
 
         assertFalse(service.load(session, account).notifyOnConnect());
     }
@@ -180,13 +176,13 @@ class ContactServiceTest extends GameBaseCase {
     @Test
     void functionalSetNotifyOnConnectShouldBePersisted() throws Exception {
         GamePlayer player = gamePlayer(true);
-        AccountContactSettingsRepository settingsRepository = container.get(AccountContactSettingsRepository.class);
-        AccountContactSettings key = new AccountContactSettings(player.account().id(), player.account().serverId());
+        AccountRepository accountRepository = container.get(AccountRepository.class);
+        Account key = new Account(player.account().id());
 
         player.contacts().setNotifyOnConnect(false);
-        assertFalse(settingsRepository.get(key).notifyOnConnect());
+        assertFalse(accountRepository.get(key).settings().getBoolean(ContactService.NOTIFY_ON_CONNECT_SETTING, true));
 
         player.contacts().setNotifyOnConnect(true);
-        assertTrue(settingsRepository.get(key).notifyOnConnect());
+        assertTrue(accountRepository.get(key).settings().getBoolean(ContactService.NOTIFY_ON_CONNECT_SETTING, false));
     }
 }

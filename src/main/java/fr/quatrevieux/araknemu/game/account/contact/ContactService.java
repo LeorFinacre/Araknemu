@@ -19,15 +19,12 @@
 
 package fr.quatrevieux.araknemu.game.account.contact;
 
-import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
 import fr.quatrevieux.araknemu.core.event.Dispatcher;
 import fr.quatrevieux.araknemu.core.event.EventsSubscriber;
 import fr.quatrevieux.araknemu.core.event.Listener;
 import fr.quatrevieux.araknemu.data.living.entity.account.Account;
 import fr.quatrevieux.araknemu.data.living.entity.account.AccountContact;
-import fr.quatrevieux.araknemu.data.living.entity.account.AccountContactSettings;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactRepository;
-import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactSettingsRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
@@ -47,14 +44,17 @@ import java.util.Map;
  * Service for handle account contacts (friends and enemies)
  */
 public final class ContactService implements EventsSubscriber {
+    /**
+     * Name of the account setting for the friend connection notification
+     */
+    public static final String NOTIFY_ON_CONNECT_SETTING = "notifyOnConnect";
+
     private final AccountContactRepository repository;
-    private final AccountContactSettingsRepository settingsRepository;
     private final AccountRepository accountRepository;
     private final GameConfiguration.PlayerConfiguration configuration;
 
-    public ContactService(AccountContactRepository repository, AccountContactSettingsRepository settingsRepository, AccountRepository accountRepository, GameConfiguration.PlayerConfiguration configuration) {
+    public ContactService(AccountContactRepository repository, AccountRepository accountRepository, GameConfiguration.PlayerConfiguration configuration) {
         this.repository = repository;
-        this.settingsRepository = settingsRepository;
         this.accountRepository = accountRepository;
         this.configuration = configuration;
     }
@@ -67,7 +67,7 @@ public final class ContactService implements EventsSubscriber {
                 public void on(PlayerLoaded event) {
                     event.player().dispatcher().add(new SaveContact(repository));
                     event.player().dispatcher().add(new DeleteContact(repository));
-                    event.player().dispatcher().add(new SaveContactSettings(settingsRepository));
+                    event.player().dispatcher().add(new SaveContactSettings(event.player().account()));
                     event.player().dispatcher().add(new SendNotifyOnConnectState(event.player()));
                 }
 
@@ -111,11 +111,7 @@ public final class ContactService implements EventsSubscriber {
      * The notification is enabled by default
      */
     private boolean loadNotifyOnConnect(GameAccount account) {
-        try {
-            return settingsRepository.get(new AccountContactSettings(account.id(), account.serverId())).notifyOnConnect();
-        } catch (EntityNotFoundException e) {
-            return true;
-        }
+        return account.settings().getBoolean(NOTIFY_ON_CONNECT_SETTING, true);
     }
 
     /**

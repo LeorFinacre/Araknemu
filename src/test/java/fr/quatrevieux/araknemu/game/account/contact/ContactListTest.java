@@ -210,8 +210,6 @@ class ContactListTest {
         NotifyOnConnectChanged event = (NotifyOnConnectChanged) events.get(0);
 
         assertFalse(event.enabled());
-        assertEquals(1, event.settings().accountId());
-        assertEquals(2, event.settings().serverId());
 
         list.setNotifyOnConnect(true);
 

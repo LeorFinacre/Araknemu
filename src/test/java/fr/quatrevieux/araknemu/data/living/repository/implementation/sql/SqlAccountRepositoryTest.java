@@ -150,6 +150,18 @@ class SqlAccountRepositoryTest extends DatabaseTestCase {
     }
 
     @Test
+    void saveSettings() {
+        Account account = repository.add(new Account(0, "other", "pass", "aaa", EnumSet.noneOf(Permission.class), "azerty", "uiop"));
+
+        assertTrue(repository.get(account).settings().values().isEmpty());
+
+        account.settings().set("notifyOnConnect", false);
+        repository.saveSettings(account);
+
+        assertFalse(repository.get(account).settings().getBoolean("notifyOnConnect", true));
+    }
+
+    @Test
     void findByIds() {
         Account account1 = repository.add(new Account(-1, "name", "pass", "pseudo", Collections.emptySet(), "", ""));
         Account account2 = repository.add(new Account(-1, "name2", "pass", "pseudo2", Collections.emptySet(), "", ""));
