@@ -32,6 +32,7 @@ import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
 import fr.quatrevieux.araknemu.game.guild.GuildRight;
 import fr.quatrevieux.araknemu.game.item.Item;
 import fr.quatrevieux.araknemu.game.item.ItemService;
+import fr.quatrevieux.araknemu.network.game.out.info.Error;
 import fr.quatrevieux.araknemu.network.game.out.mountpark.MountParkItems;
 import fr.quatrevieux.araknemu.util.Asserter;
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
@@ -49,6 +50,21 @@ import java.util.stream.Collectors;
  * Handle the breeding items placed into the mount parks
  */
 public final class ParkItemService {
+    /**
+     * Error "Impossible de modifier la structure des enclos publics."
+     */
+    public static final int PUBLIC_PARK_ERROR = 92;
+
+    /**
+     * Error "Impossible de modifier la structure d'un enclos qui ne vous appartient pas."
+     */
+    public static final int NOT_OWNER_ERROR = 93;
+
+    /**
+     * Error "L'enclos est plein pour le moment."
+     */
+    public static final int PARK_FULL_ERROR = 107;
+
     private final MountParkItemRepository repository;
     private final MountParkService parkService;
     private final ItemService itemService;
@@ -119,11 +135,16 @@ public final class ParkItemService {
         final ExplorationMap map = player.map();
         final GameMountPark park = map == null ? null : parkService.get(map.id());
 
-        if (map == null || park == null || !canArrange(player, park)) {
+        if (map == null || park == null || !checkArrange(player, park)) {
             return false;
         }
 
-        if (!isParkCell(park, cellId) || get(map.id(), cellId) != null || byMap(map.id()).size() >= park.itemCapacity()) {
+        if (!isParkCell(park, cellId) || get(map.id(), cellId) != null) {
+            return false;
+        }
+
+        if (byMap(map.id()).size() >= park.itemCapacity()) {
+            player.send(new Error(PARK_FULL_ERROR));
             return false;
         }
 
@@ -153,7 +174,7 @@ public final class ParkItemService {
         final GameMountPark park = map == null ? null : parkService.get(map.id());
         final MountParkItem parkItem = map == null ? null : get(map.id(), cellId);
 
-        if (map == null || park == null || parkItem == null || !canArrange(player, park)) {
+        if (map == null || park == null || parkItem == null || !checkArrange(player, park)) {
             return false;
         }
 
@@ -207,6 +228,23 @@ public final class ParkItemService {
         final GameGuildMember member = player.player().guildMember();
 
         return member != null && park.ownedBy(member.guild().id()) && member.can(GuildRight.ARRANGE_MOUNT_PARK);
+    }
+
+    /**
+     * Check if the player can place or remove items into the park, and send the error otherwise
+     */
+    private static boolean checkArrange(ExplorationPlayer player, GameMountPark park) {
+        if (park.isPublic()) {
+            player.send(new Error(PUBLIC_PARK_ERROR));
+            return false;
+        }
+
+        if (!canArrange(player, park)) {
+            player.send(new Error(NOT_OWNER_ERROR));
+            return false;
+        }
+
+        return true;
     }
 
     private static boolean isParkCell(GameMountPark park, int cellId) {

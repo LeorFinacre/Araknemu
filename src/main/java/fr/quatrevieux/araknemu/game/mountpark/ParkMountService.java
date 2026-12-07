@@ -24,12 +24,15 @@ import fr.arakne.utils.maps.path.Decoder;
 import fr.arakne.utils.maps.path.Path;
 import fr.arakne.utils.maps.path.PathStep;
 import fr.arakne.utils.value.helper.RandomUtil;
+import fr.quatrevieux.araknemu.game.mount.MountBreedingService;
 import fr.quatrevieux.araknemu.network.game.out.game.ObjectExternalFrame;
+import fr.quatrevieux.araknemu.network.game.out.mountpark.ParkMountEmote;
 import fr.quatrevieux.araknemu.util.ExecutorFactory;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import fr.quatrevieux.araknemu.data.living.entity.mountpark.MountParkItem;
 import fr.quatrevieux.araknemu.game.PreloadableService;
+import fr.quatrevieux.araknemu.game.event.GameStopped;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
 import fr.quatrevieux.araknemu.game.exploration.map.event.CreatureMoving;
 import fr.quatrevieux.araknemu.game.listener.map.mountpark.MoveParkMountOnEmote;
@@ -88,15 +91,31 @@ public final class ParkMountService implements EventsSubscriber, PreloadableServ
     public static final int ITEM_ANIMATION_FRAME = 2;
 
     /**
-     * Delay in milliseconds before playing the item animation : the time for the mount to arrive
+     * Delay in milliseconds before playing the reproduction animation : the time for the mount to arrive
      */
     public static final int ITEM_ANIMATION_DELAY = 1500;
+
+    /**
+     * Margin in milliseconds added to the move duration before playing the item animation
+     */
+    public static final int ITEM_ANIMATION_MARGIN = 200;
+
+    /**
+     * The emote animation played by the mounts during the reproduction
+     */
+    public static final int REPRODUCTION_EMOTE = 4;
+
+    /**
+     * The rest emote animation, played by a tired mount in front of an item
+     */
+    public static final int REST_EMOTE = 19;
 
     private final MountService mountService;
     private final MountRepository repository;
     private final PlayerRepository playerRepository;
     private final MountParkRepository parkRepository;
     private final ParkItemService itemService;
+    private final MountBreedingService breedingService;
     private final GameConfiguration configuration;
     private final RandomUtil random = new RandomUtil();
     private final ScheduledExecutorService executor = ExecutorFactory.createSingleThread();
@@ -104,7 +123,8 @@ public final class ParkMountService implements EventsSubscriber, PreloadableServ
     private final Map<Integer, ParkMount> mounts = new ConcurrentHashMap<>();
     private @MonotonicNonNull Map<Integer, List<Mount>> stored;
 
-    public ParkMountService(MountService mountService, MountRepository repository, PlayerRepository playerRepository, MountParkRepository parkRepository, ParkItemService itemService, GameConfiguration configuration) {
+    public ParkMountService(MountService mountService, MountRepository repository, PlayerRepository playerRepository, MountParkRepository parkRepository, ParkItemService itemService, MountBreedingService breedingService, GameConfiguration configuration) {
+        this.breedingService = breedingService;
         this.itemService = itemService;
         this.mountService = mountService;
         this.repository = repository;
@@ -136,6 +156,18 @@ public final class ParkMountService implements EventsSubscriber, PreloadableServ
                 @Override
                 public Class<MapLoaded> event() {
                     return MapLoaded.class;
+                }
+            },
+            new Listener<GameStopped>() {
+                @Override
+                public void on(GameStopped event) {
+                    executor.shutdownNow();
+                    saveAll();
+                }
+
+                @Override
+                public Class<GameStopped> event() {
+                    return GameStopped.class;
                 }
             },
         };
@@ -197,6 +229,7 @@ public final class ParkMountService implements EventsSubscriber, PreloadableServ
         mount.entity().setLocation(Mount.LOCATION_PARK);
         mount.entity().setParkMapId(map.id());
         mount.entity().setRiding(false);
+        mount.entity().setParkCell(-1);
         mountService.save(mount);
 
         display(map, park.mountCell(), park.cells(), mount, owner.name());
@@ -220,6 +253,7 @@ public final class ParkMountService implements EventsSubscriber, PreloadableServ
 
         mount.entity().setLocation(Mount.LOCATION_SHED);
         mount.entity().setParkMapId(0);
+        mount.entity().setParkCell(-1);
         mountService.save(mount);
 
         return mount;
@@ -287,6 +321,10 @@ public final class ParkMountService implements EventsSubscriber, PreloadableServ
                 break;
             }
 
+            if (mateOn(mount, next)) {
+                break;
+            }
+
             final MountParkItem item = itemService.get(map.id(), next.id());
 
             if (item != null) {
@@ -303,17 +341,67 @@ public final class ParkMountService implements EventsSubscriber, PreloadableServ
             map.dispatch(new CreatureMoving(mount, path));
         }
 
-        if (blocking != null) {
-            touchAround(mount, current, blocking);
+        // The items are used only at the end of a move
+        if (path.size() > 1) {
+            endMove(mount, current, moveDirection, blocking, path.size() - 1);
         }
+    }
+
+    /**
+     * The mount has moved : it uses the items around it if it is stopped by an item
+     *
+     * @param blocking The item which has stopped the mount, or null if the mount has walked the whole distance
+     */
+    private void endMove(ParkMount mount, ExplorationMapCell cell, Direction direction, @Nullable MountParkItem blocking, int steps) {
+        final ExplorationMap map = mount.map();
+        final MountParkItem front = blocking != null ? blocking : new Decoder<>(map).nextCellByDirection(cell, direction)
+            .map(next -> itemService.get(map.id(), next.id()))
+            .orElse(null)
+        ;
+
+        if (front != null) {
+            touchAround(mount, cell, front, moveDuration(direction, steps));
+        }
+    }
+
+    /**
+     * Duration of the move on the client, in milliseconds
+     * The client walks a diagonal cell in about 500ms, an horizontal cell in about 760ms, and a vertical cell in about 450ms
+     */
+    private static long moveDuration(Direction direction, int steps) {
+        final long stepDuration;
+
+        switch (direction) {
+            case EAST:
+            case WEST:
+                stepDuration = 760;
+                break;
+
+            case NORTH:
+            case SOUTH:
+                stepDuration = 450;
+                break;
+
+            default:
+                stepDuration = 500;
+        }
+
+        return stepDuration * steps + ITEM_ANIMATION_MARGIN;
     }
 
     /**
      * The mount is stopped by an item : it touches all the items around it
      * So items placed in U around the mount are all used at the same time
      */
-    private void touchAround(ParkMount mount, ExplorationMapCell cell, MountParkItem blocking) {
+    private void touchAround(ParkMount mount, ExplorationMapCell cell, MountParkItem blocking, long delay) {
         final ExplorationMap map = mount.map();
+
+        // A tired mount refuses to use the items : it shows the rest animation
+        if (mount.mount().entity().tiredness() >= GameMount.MAX_TIREDNESS) {
+            executor.schedule(() -> map.send(new ParkMountEmote(mount.id(), REST_EMOTE)), delay, TimeUnit.MILLISECONDS);
+            return;
+        }
+
         final Decoder<ExplorationMapCell> decoder = new Decoder<>(map);
         final List<MountParkItem> items = new ArrayList<>();
         final List<Integer> touched = new ArrayList<>();
@@ -337,7 +425,7 @@ public final class ParkMountService implements EventsSubscriber, PreloadableServ
 
         // Play the items animation when the mount is arrived
         for (int touchedCell : touched) {
-            executor.schedule(() -> map.send(new ObjectExternalFrame(touchedCell, ITEM_ANIMATION_FRAME)), ITEM_ANIMATION_DELAY, TimeUnit.MILLISECONDS);
+            executor.schedule(() -> map.send(new ObjectExternalFrame(touchedCell, ITEM_ANIMATION_FRAME)), delay, TimeUnit.MILLISECONDS);
         }
     }
 
@@ -354,9 +442,17 @@ public final class ParkMountService implements EventsSubscriber, PreloadableServ
             return false;
         }
 
+        final int size = mount.size();
+
         type.touch(mount.entity(), item.durability() > 0 ? item.maxDurability() : 0);
         mountService.save(mount);
         itemService.wear(parkMount.map(), item);
+
+        // The mount has grown : display it again
+        if (mount.size() != size) {
+            parkMount.map().remove(parkMount);
+            parkMount.map().add(parkMount);
+        }
 
         return true;
     }
@@ -386,8 +482,69 @@ public final class ParkMountService implements EventsSubscriber, PreloadableServ
         }
     }
 
+    /**
+     * Try to mate with the mount on the given cell
+     *
+     * @return true if the mounts have mated
+     */
+    private boolean mateOn(ParkMount mount, ExplorationMapCell cell) {
+        final ParkMount other = mountAt(mount.map(), cell.id());
+
+        return other != null && mate(mount, other);
+    }
+
+    /**
+     * Get the mount on the given cell of the park
+     */
+    private @Nullable ParkMount mountAt(ExplorationMap map, int cell) {
+        for (ParkMount mount : mounts.values()) {
+            if (mount.map() == map && mount.cell().id() == cell) {
+                return mount;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Two mounts meet : the female is fecundated if both are fecundable
+     * The reproduction animation is played on both mounts
+     *
+     * @return true if the mounts have mated
+     */
+    private boolean mate(ParkMount mount, ParkMount other) {
+        if (!breedingService.mate(mount.mount(), other.mount())) {
+            return false;
+        }
+
+        final ExplorationMap map = mount.map();
+
+        executor.schedule(
+            () -> {
+                map.send(new ParkMountEmote(mount.id(), REPRODUCTION_EMOTE));
+                map.send(new ParkMountEmote(other.id(), REPRODUCTION_EMOTE));
+            },
+            ITEM_ANIMATION_DELAY,
+            TimeUnit.MILLISECONDS
+        );
+
+        return true;
+    }
+
+    /**
+     * Save the cells of the mounts into the parks
+     * The cells are not saved on each move, so they are saved when the server stops
+     */
+    private void saveAll() {
+        for (ParkMount mount : mounts.values()) {
+            mountService.save(mount.mount());
+        }
+    }
+
     private void display(ExplorationMap map, int mountCell, int[] cells, GameMount mount, String ownerName) {
-        final ParkMount parkMount = new ParkMount(mount, ownerName, map, cell(map, mountCell, cells), cells);
+        final int savedCell = mount.entity().parkCell();
+        final int cell = savedCell >= 0 && savedCell < map.size() && free(map, savedCell) ? savedCell : cell(map, mountCell, cells);
+        final ParkMount parkMount = new ParkMount(mount, ownerName, map, cell, cells);
 
         mounts.put(mount.id(), parkMount);
         map.add(parkMount);

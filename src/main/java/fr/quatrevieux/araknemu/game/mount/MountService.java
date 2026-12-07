@@ -195,6 +195,45 @@ public final class MountService implements PreloadableService, EventsSubscriber 
     }
 
     /**
+     * Create a baby mount, born into the shed of the owner
+     *
+     * @param owner The owner of the mother
+     * @param modelId The model of the baby
+     * @param ancestors The ancestors of the baby
+     * @param capacities The capacities of the baby
+     */
+    public GameMount breed(GamePlayer owner, int modelId, String ancestors, String capacities) {
+        final MountTemplate template = template(modelId);
+
+        final Mount entity = repository.add(new Mount(
+            -1,
+            configuration.id(),
+            owner.id(),
+            template.id(),
+            "",
+            random.rand(0, 1),
+            1,
+            0,
+            capacities,
+            false,
+            false,
+            Mount.LOCATION_SHED,
+            false,
+            0,
+            0,
+            0,
+            random.rand(0, GameMount.MAX_SERENITY - GameMount.MIN_SERENITY) + GameMount.MIN_SERENITY,
+            0,
+            0,
+            0,
+            0,
+            ancestors
+        ));
+
+        return create(entity, template);
+    }
+
+    /**
      * Get a mount of the player
      *
      * @return The mount, or null if not found or not owned by the player
@@ -477,7 +516,7 @@ public final class MountService implements PreloadableService, EventsSubscriber 
     }
 
     private GameMount create(Mount entity, MountTemplate template) {
-        return new GameMount(entity, template, effects.computeIfAbsent(template.id(), id -> loadEffects(template)));
+        return new GameMount(entity, template, effects.computeIfAbsent(template.id(), id -> loadEffects(template)), configuration.mount().gestationRate());
     }
 
     private List<CharacteristicEffect> loadEffects(MountTemplate template) {

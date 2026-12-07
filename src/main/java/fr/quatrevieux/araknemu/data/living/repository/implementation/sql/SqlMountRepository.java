@@ -71,6 +71,9 @@ final class SqlMountRepository implements MountRepository {
                     "REPRODUCTIONS INTEGER," +
                     "ANCESTORS VARCHAR(255)," +
                     "PARK_MAP_ID INTEGER NOT NULL DEFAULT 0," +
+                    "PARK_CELL INTEGER NOT NULL DEFAULT -1," +
+                    "FECUNDATION_DATE BIGINT NOT NULL DEFAULT 0," +
+                    "COUPLE_ID INTEGER NOT NULL DEFAULT 0," +
                     "UNIQUE (MOUNT_ID, SERVER_ID)" +
                 ")"
             );
@@ -93,7 +96,7 @@ final class SqlMountRepository implements MountRepository {
     @Override
     public Mount add(Mount entity) throws RepositoryException {
         return utils.update(
-            "INSERT INTO MOUNT (SERVER_ID, OWNER_ID, MODEL_ID, NAME, GENDER, LEVEL, EXPERIENCE, CAPACITIES, WILD, CASTRATED, LOCATION, RIDING, XP_PERCENT, ENERGY, MATURITY, SERENITY, LOVE, STAMINA, TIREDNESS, REPRODUCTIONS, ANCESTORS, PARK_MAP_ID) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO MOUNT (SERVER_ID, OWNER_ID, MODEL_ID, NAME, GENDER, LEVEL, EXPERIENCE, CAPACITIES, WILD, CASTRATED, LOCATION, RIDING, XP_PERCENT, ENERGY, MATURITY, SERENITY, LOVE, STAMINA, TIREDNESS, REPRODUCTIONS, ANCESTORS, PARK_MAP_ID, PARK_CELL, FECUNDATION_DATE, COUPLE_ID) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             stmt -> {
                 stmt.setInt(1, entity.serverId());
                 stmt.setInt(2, entity.ownerId());
@@ -117,6 +120,9 @@ final class SqlMountRepository implements MountRepository {
                 stmt.setInt(20, entity.reproductions());
                 stmt.setString(21, entity.ancestors());
                 stmt.setInt(22, entity.parkMapId());
+                stmt.setInt(23, entity.parkCell());
+                stmt.setLong(24, entity.fecundationDate());
+                stmt.setInt(25, entity.coupleId());
             },
             entity
         );
@@ -125,7 +131,7 @@ final class SqlMountRepository implements MountRepository {
     @Override
     public void save(Mount entity) {
         utils.update(
-            "UPDATE MOUNT SET OWNER_ID = ?, MODEL_ID = ?, NAME = ?, GENDER = ?, LEVEL = ?, EXPERIENCE = ?, CAPACITIES = ?, WILD = ?, CASTRATED = ?, LOCATION = ?, RIDING = ?, XP_PERCENT = ?, ENERGY = ?, MATURITY = ?, SERENITY = ?, LOVE = ?, STAMINA = ?, TIREDNESS = ?, REPRODUCTIONS = ?, ANCESTORS = ?, PARK_MAP_ID = ? WHERE MOUNT_ID = ? AND SERVER_ID = ?",
+            "UPDATE MOUNT SET OWNER_ID = ?, MODEL_ID = ?, NAME = ?, GENDER = ?, LEVEL = ?, EXPERIENCE = ?, CAPACITIES = ?, WILD = ?, CASTRATED = ?, LOCATION = ?, RIDING = ?, XP_PERCENT = ?, ENERGY = ?, MATURITY = ?, SERENITY = ?, LOVE = ?, STAMINA = ?, TIREDNESS = ?, REPRODUCTIONS = ?, ANCESTORS = ?, PARK_MAP_ID = ?, PARK_CELL = ?, FECUNDATION_DATE = ?, COUPLE_ID = ? WHERE MOUNT_ID = ? AND SERVER_ID = ?",
             stmt -> {
                 stmt.setInt(1, entity.ownerId());
                 stmt.setInt(2, entity.modelId());
@@ -148,8 +154,11 @@ final class SqlMountRepository implements MountRepository {
                 stmt.setInt(19, entity.reproductions());
                 stmt.setString(20, entity.ancestors());
                 stmt.setInt(21, entity.parkMapId());
-                stmt.setInt(22, entity.id());
-                stmt.setInt(23, entity.serverId());
+                stmt.setInt(22, entity.parkCell());
+                stmt.setLong(23, entity.fecundationDate());
+                stmt.setInt(24, entity.coupleId());
+                stmt.setInt(25, entity.id());
+                stmt.setInt(26, entity.serverId());
             }
         );
     }
@@ -237,6 +246,9 @@ final class SqlMountRepository implements MountRepository {
             );
 
             mount.setParkMapId(record.getNonNegativeInt("PARK_MAP_ID"));
+            mount.setParkCell(record.getInt("PARK_CELL"));
+            mount.setFecundationDate(record.getNonNegativeLong("FECUNDATION_DATE"));
+            mount.setCoupleId(record.getInt("COUPLE_ID"));
 
             return mount;
         }

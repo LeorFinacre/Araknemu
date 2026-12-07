@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.mountpark;
 
+import fr.quatrevieux.araknemu.game.exploration.mountpark.GameMountPark;
 import fr.arakne.utils.maps.constant.Direction;
 import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.living.entity.account.Account;
@@ -169,6 +170,7 @@ class ParkItemServiceTest extends GameBaseCase {
         player.changeMap(container.get(fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService.class).load(10540), 200);
 
         assertFalse(service.place(player, item(7590), 250));
+        requestStack.assertLast("Im192;");
     }
 
     @Test
@@ -195,7 +197,7 @@ class ParkItemServiceTest extends GameBaseCase {
      */
     private int walkableCell() {
         for (int cell = 100; cell < 400; ++cell) {
-            if (player.map().get(cell).walkable() && player.map().get(cell + 1).walkable() && player.map().get(cell + 2).walkable()) {
+            if (player.map().get(cell).walkable() && player.map().get(cell + 1).walkable() && player.map().get(cell + 2).walkable() && player.map().get(cell + 15).walkable() && player.map().get(cell + 30).walkable()) {
                 return cell;
             }
         }
@@ -204,9 +206,9 @@ class ParkItemServiceTest extends GameBaseCase {
     }
 
     @Test
-    void mountTouchesItem() {
+    void mountTouchesItem() throws InterruptedException {
         int cell = walkableCell();
-        container.get(MountParkItemRepository.class).add(new MountParkItem(10300, configuration.id(), cell + 1, 7590, 100, 100));
+        container.get(MountParkItemRepository.class).add(new MountParkItem(10300, configuration.id(), cell + 2, 7590, 100, 100));
 
         MountService mountService = container.get(MountService.class);
         ParkMountService parkMountService = container.get(ParkMountService.class);
@@ -217,16 +219,32 @@ class ParkItemServiceTest extends GameBaseCase {
 
         parkMountService.move(parkMount, Direction.EAST, 3, true);
 
-        assertEquals(cell, parkMount.cell().id());
+        assertEquals(cell + 1, parkMount.cell().id());
         assertEquals(1, mountService.find(mount.id()).entity().maturity());
         assertEquals(1, mountService.find(mount.id()).entity().tiredness());
-        assertEquals(99, service.get(10300, cell + 1).durability());
-        requestStack.assertLast("GDO+" + (cell + 1) + ";7590;1;99;100");
+        assertEquals(99, service.get(10300, cell + 2).durability());
+        requestStack.assertLast("GDO+" + (cell + 2) + ";7590;1;99;100");
+
+        // No move : the item is not used
+        parkMountService.move(parkMount, Direction.EAST, 1, true);
+        assertEquals(cell + 1, parkMount.cell().id());
+        assertEquals(99, service.get(10300, cell + 2).durability());
+
+        // Move of one cell, which stops in front of the item : the item is used
+        parkMount.setCell(cell);
+        parkMountService.move(parkMount, Direction.EAST, 1, true);
+        assertEquals(cell + 1, parkMount.cell().id());
+        assertEquals(98, service.get(10300, cell + 2).durability());
 
         // Tired mount
+        parkMount.setCell(cell);
         mount.entity().setTiredness(240);
         parkMountService.move(parkMount, Direction.EAST, 3, true);
-        assertEquals(99, service.get(10300, cell + 1).durability());
+        assertEquals(98, service.get(10300, cell + 2).durability());
+
+        // The rest animation is played when the mount is arrived
+        Thread.sleep(ParkMountService.ITEM_ANIMATION_MARGIN + 800);
+        requestStack.assertLast("eUK" + parkMount.id() + "|19");
     }
 
     @Test
@@ -324,9 +342,9 @@ class ParkItemServiceTest extends GameBaseCase {
         MountParkItemRepository repository = container.get(MountParkItemRepository.class);
 
         // Items placed in U around the mount : the blocking item in south east, and the items on the sides
-        repository.add(new MountParkItem(10300, configuration.id(), cell + 15, 7590, 100, 100));
-        repository.add(new MountParkItem(10300, configuration.id(), cell + 14, 7590, 100, 100));
-        repository.add(new MountParkItem(10300, configuration.id(), cell - 14, 7590, 100, 100));
+        repository.add(new MountParkItem(10300, configuration.id(), cell + 30, 7590, 100, 100));
+        repository.add(new MountParkItem(10300, configuration.id(), cell + 29, 7590, 100, 100));
+        repository.add(new MountParkItem(10300, configuration.id(), cell + 1, 7590, 100, 100));
 
         MountService mountService = container.get(MountService.class);
         ParkMountService parkMountService = container.get(ParkMountService.class);
@@ -335,11 +353,86 @@ class ParkItemServiceTest extends GameBaseCase {
 
         parkMountService.move(parkMount, Direction.SOUTH_EAST, 3, true);
 
-        assertEquals(cell, parkMount.cell().id());
+        assertEquals(cell + 15, parkMount.cell().id());
         assertEquals(3, mountService.find(mount.id()).entity().maturity());
         assertEquals(3, mountService.find(mount.id()).entity().tiredness());
-        assertEquals(99, service.get(10300, cell + 15).durability());
-        assertEquals(99, service.get(10300, cell + 14).durability());
-        assertEquals(99, service.get(10300, cell - 14).durability());
+        assertEquals(99, service.get(10300, cell + 30).durability());
+        assertEquals(99, service.get(10300, cell + 29).durability());
+        assertEquals(99, service.get(10300, cell + 1).durability());
+    }
+
+    @Test
+    void fecundableMountsMateWhenTheyMeet() {
+        int cell = walkableCell();
+        MountService mountService = container.get(MountService.class);
+        ParkMountService parkMountService = container.get(ParkMountService.class);
+        GameMount male = mountService.create(player.player(), 18, false);
+        GameMount female = mountService.create(player.player(), 18, false);
+
+        for (GameMount mount : new GameMount[] {male, female}) {
+            mount.entity().setGender(mount == male ? 0 : 1);
+            mount.entity().setLevel(5);
+            mount.entity().setLove(10000);
+            mount.entity().setStamina(10000);
+            mountService.save(mount);
+        }
+
+        ParkMount maleSprite = new ParkMount(male, "Bob", player.map(), cell, new int[0]);
+        fr.quatrevieux.araknemu.game.exploration.mountpark.GameMountPark park = new fr.quatrevieux.araknemu.game.exploration.mountpark.GameMountPark(new fr.quatrevieux.araknemu.data.world.entity.environment.MountPark(10300, 5, 5, 0, cell + 15, new int[0]), null, null);
+        parkMountService.put(player.map(), park, female, player.player());
+
+        parkMountService.move(maleSprite, Direction.SOUTH_EAST, 3, true);
+
+        assertEquals(cell, maleSprite.cell().id());
+        assertTrue(mountService.find(female.id()).entity().fecundationDate() > 0);
+        assertEquals(male.id(), mountService.find(female.id()).entity().coupleId());
+        assertEquals(1, mountService.find(male.id()).entity().reproductions());
+    }
+
+    @Test
+    void parkCellIsKept() {
+        int cell = walkableCell();
+        MountService mountService = container.get(MountService.class);
+        ParkMountService parkMountService = container.get(ParkMountService.class);
+        GameMount mount = mountService.create(player.player(), 18, true);
+
+        ParkMount parkMount = new ParkMount(mount, "Bob", player.map(), cell, new int[0]);
+        assertEquals(cell, mount.entity().parkCell());
+
+        parkMountService.move(parkMount, Direction.EAST, 1, true);
+        assertEquals(parkMount.cell().id(), mount.entity().parkCell());
+    }
+
+    @Test
+    void showParkMountDetails() throws Exception {
+        int cell = walkableCell();
+        MountService mountService = container.get(MountService.class);
+        ParkMountService parkMountService = container.get(ParkMountService.class);
+        GameMount mount = mountService.create(player.player(), 18, true);
+        fr.quatrevieux.araknemu.game.exploration.mountpark.GameMountPark park = new fr.quatrevieux.araknemu.game.exploration.mountpark.GameMountPark(new fr.quatrevieux.araknemu.data.world.entity.environment.MountPark(10300, 5, 5, 0, cell, new int[0]), null, null);
+        parkMountService.put(player.map(), park, mount, player.player());
+        requestStack.clear();
+
+        fr.quatrevieux.araknemu.game.handler.mountpark.ShowParkMountDetails handler = new fr.quatrevieux.araknemu.game.handler.mountpark.ShowParkMountDetails(parkMountService);
+        handler.handle(session, new fr.quatrevieux.araknemu.network.game.in.mountpark.ParkMountDetailsRequest(fr.quatrevieux.araknemu.game.world.creature.Sprite.Type.MOUNT_PARK.toSpriteId(mount.id())));
+
+        requestStack.assertLast(new fr.quatrevieux.araknemu.network.game.out.mount.MountDetails(mount));
+
+        assertThrows(fr.quatrevieux.araknemu.core.network.exception.ErrorPacket.class, () -> handler.handle(session, new fr.quatrevieux.araknemu.network.game.in.mountpark.ParkMountDetailsRequest(-1)));
+    }
+
+    @Test
+    void cannotPlaceWhenParkIsFull() {
+        GameMountPark park = container.get(MountParkService.class).get(10300);
+
+        for (int i = 0; i < park.itemCapacity(); ++i) {
+            container.get(MountParkItemRepository.class).add(new MountParkItem(10300, configuration.id(), 400 + i, 7590, 100, 100));
+        }
+
+        ParkItemService other = new ParkItemService(container.get(MountParkItemRepository.class), container.get(MountParkService.class), container.get(ItemService.class), configuration);
+        requestStack.clear();
+
+        assertFalse(other.place(player, item(7590), 250));
+        requestStack.assertLast("Im1107;");
     }
 }

@@ -164,6 +164,7 @@ import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageHouseSal
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageMountParkSale;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenMountShed;
 import fr.quatrevieux.araknemu.game.mount.MountService;
+import fr.quatrevieux.araknemu.game.mount.MountBreedingService;
 import fr.quatrevieux.araknemu.game.mountpark.ParkItemService;
 import fr.quatrevieux.araknemu.game.mountpark.ParkMountService;
 import fr.quatrevieux.araknemu.data.living.repository.mountpark.MountParkItemRepository;
@@ -631,7 +632,15 @@ public final class GameModule implements ContainerModule {
                 container.get(PlayerRepository.class),
                 container.get(MountParkRepository.class),
                 container.get(ParkItemService.class),
+                container.get(MountBreedingService.class),
                 container.get(GameConfiguration.class)
+            )
+        );
+
+        configurator.persist(
+            MountBreedingService.class,
+            container -> new MountBreedingService(
+                container.get(MountService.class)
             )
         );
 
@@ -860,7 +869,7 @@ public final class GameModule implements ContainerModule {
                     new ManageMountParkSale(ManageMountParkSale.BUY, container.get(MountParkService.class)),
                     new ManageMountParkSale(ManageMountParkSale.SELL, container.get(MountParkService.class)),
                     new ManageMountParkSale(ManageMountParkSale.CHANGE_PRICE, container.get(MountParkService.class)),
-                    new OpenMountShed(container.get(MountParkService.class), container.get(MountService.class), container.get(ParkMountService.class)),
+                    new OpenMountShed(container.get(MountParkService.class), container.get(MountService.class), container.get(ParkMountService.class), container.get(MountBreedingService.class)),
                 },
                 () -> Stream.of(
                     container.get(JobService.class).harvestSkills().stream()

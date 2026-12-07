@@ -212,7 +212,7 @@ class MountShedDialogTest extends GameBaseCase {
     @Test
     void skill() throws Exception {
         executor = Executors.newSingleThreadScheduledExecutor();
-        OpenMountShed skill = new OpenMountShed(container.get(MountParkService.class), service, container.get(ParkMountService.class));
+        OpenMountShed skill = new OpenMountShed(container.get(MountParkService.class), service, container.get(ParkMountService.class), container.get(fr.quatrevieux.araknemu.game.mount.MountBreedingService.class));
         dataSet.use(fr.quatrevieux.araknemu.data.living.entity.guild.MountParkOwner.class).use(fr.quatrevieux.araknemu.data.living.entity.guild.Guild.class);
         container.get(MountParkService.class).init(container.get(Logger.class));
         InteractiveObjectTemplate template = new InteractiveObjectTemplate(6763, "Enclos", new int[] {175, 177, 178, 176}, 0, 0, 0);
@@ -320,6 +320,7 @@ class MountShedDialogTest extends GameBaseCase {
             container.get(fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository.class),
             container.get(fr.quatrevieux.araknemu.data.world.repository.environment.MountParkRepository.class),
             container.get(fr.quatrevieux.araknemu.game.mountpark.ParkItemService.class),
+            container.get(fr.quatrevieux.araknemu.game.mount.MountBreedingService.class),
             container.get(fr.quatrevieux.araknemu.game.GameConfiguration.class)
         );
 
