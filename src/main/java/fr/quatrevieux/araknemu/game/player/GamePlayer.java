@@ -31,6 +31,7 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
 import fr.quatrevieux.araknemu.game.fight.spectator.Spectator;
 import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
+import fr.quatrevieux.araknemu.game.mount.GameMount;
 import fr.quatrevieux.araknemu.game.job.PlayerJobs;
 import fr.quatrevieux.araknemu.game.quest.PlayerQuests;
 import fr.quatrevieux.araknemu.game.player.emote.EmoteBook;
@@ -71,6 +72,7 @@ public final class GamePlayer implements PlayerSessionScope {
 
     private PlayerSessionScope scope;
     private @Nullable GameGuildMember guildMember;
+    private @Nullable GameMount mount;
 
     @SuppressWarnings({"assignment", "argument"})
     public GamePlayer(GameAccount account, Player entity, GamePlayerRace race, GameSession session, PlayerService service, LoadedInventory inventory, SpellBook spells, GamePlayerExperience experience, ContactList contacts) {
@@ -363,6 +365,33 @@ public final class GamePlayer implements PlayerSessionScope {
      *
      * @return The member, or null if the player has no guild
      */
+    /**
+     * Get the equipped mount
+     *
+     * @return The mount, or null if the player has no equipped mount
+     */
+    public @Nullable GameMount mount() {
+        return mount;
+    }
+
+    /**
+     * Change the equipped mount
+     *
+     * @param mount The new mount, or null to unequip the mount
+     */
+    public void setMount(@Nullable GameMount mount) {
+        this.mount = mount;
+    }
+
+    /**
+     * Does the player rides its mount ?
+     */
+    public boolean riding() {
+        final GameMount mount = this.mount;
+
+        return mount != null && mount.riding();
+    }
+
     public @Nullable GameGuildMember guildMember() {
         return guildMember;
     }

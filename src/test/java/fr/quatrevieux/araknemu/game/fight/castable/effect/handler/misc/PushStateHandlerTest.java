@@ -31,6 +31,7 @@ import fr.quatrevieux.araknemu.game.spell.effect.area.CellArea;
 import fr.quatrevieux.araknemu.game.spell.effect.target.SpellEffectTarget;
 import fr.quatrevieux.araknemu.network.game.out.fight.action.ActionEffect;
 import org.junit.jupiter.api.BeforeEach;
+import fr.quatrevieux.araknemu.network.game.out.fight.AddBuff;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
@@ -57,7 +58,7 @@ class PushStateHandlerTest extends FightBaseCase {
 
         target.move(fight.map().get(123));
 
-        handler = new PushStateHandler(fight);
+        handler = new PushStateHandler();
 
         requestStack.clear();
     }
@@ -97,7 +98,7 @@ class PushStateHandlerTest extends FightBaseCase {
         FightCastScope scope = makeCastScope(caster, spell, effect, target.cell());
         handler.buff(scope, scope.effects().get(0));
 
-        requestStack.assertAll(ActionEffect.addState(target, 4));
+        requestStack.assertAll(ActionEffect.addState(target, 4), new AddBuff(target.buffs().stream().findFirst().get()));
         assertTrue(target.states().has(4));
 
         // Skip 2 turns
@@ -126,7 +127,7 @@ class PushStateHandlerTest extends FightBaseCase {
         FightCastScope scope = makeCastScope(caster, spell, effect, caster.cell());
         handler.buff(scope, scope.effects().get(0));
 
-        requestStack.assertAll(ActionEffect.addState(caster, 4));
+        requestStack.assertAll(ActionEffect.addState(caster, 4), "GIE0;1;0;;4;null;2;0");
         assertTrue(caster.states().has(4));
 
         // Skip 2 turns
@@ -139,5 +140,57 @@ class PushStateHandlerTest extends FightBaseCase {
 
         fight.turnList().current().ifPresent(FightTurn::stop);
         assertFalse(caster.states().has(4));
+    }
+
+    @Test
+    void buffDispelledShouldRemoveState() {
+        SpellEffect effect = Mockito.mock(SpellEffect.class);
+        Spell spell = Mockito.mock(Spell.class);
+        SpellConstraints constraints = Mockito.mock(SpellConstraints.class);
+
+        Mockito.when(effect.area()).thenReturn(new CellArea());
+        Mockito.when(effect.target()).thenReturn(SpellEffectTarget.DEFAULT);
+        Mockito.when(effect.duration()).thenReturn(2);
+        Mockito.when(effect.special()).thenReturn(4);
+        Mockito.when(spell.constraints()).thenReturn(constraints);
+        Mockito.when(constraints.freeCell()).thenReturn(false);
+
+        FightCastScope scope = makeCastScope(caster, spell, effect, target.cell());
+        handler.buff(scope, scope.effects().get(0));
+        assertTrue(target.states().has(4));
+
+        target.buffs().removeAll();
+        assertFalse(target.states().has(4));
+    }
+
+    @Test
+    void stateCarriedByAnotherBuffShouldBeKept() {
+        SpellEffect effect = Mockito.mock(SpellEffect.class);
+        SpellEffect longer = Mockito.mock(SpellEffect.class);
+        Spell spell = Mockito.mock(Spell.class);
+        SpellConstraints constraints = Mockito.mock(SpellConstraints.class);
+
+        for (SpellEffect e : new SpellEffect[] {effect, longer}) {
+            Mockito.when(e.area()).thenReturn(new CellArea());
+            Mockito.when(e.target()).thenReturn(SpellEffectTarget.DEFAULT);
+            Mockito.when(e.special()).thenReturn(4);
+        }
+
+        Mockito.when(effect.duration()).thenReturn(1);
+        Mockito.when(longer.duration()).thenReturn(3);
+        Mockito.when(spell.constraints()).thenReturn(constraints);
+        Mockito.when(constraints.freeCell()).thenReturn(false);
+
+        FightCastScope scope = makeCastScope(caster, spell, effect, target.cell());
+        handler.buff(scope, scope.effects().get(0));
+        FightCastScope scope2 = makeCastScope(caster, spell, longer, target.cell());
+        handler.buff(scope2, scope2.effects().get(0));
+
+        // Skip 1 turn of the target
+        fight.turnList().current().ifPresent(FightTurn::stop);
+        fight.turnList().current().ifPresent(FightTurn::stop);
+
+        assertTrue(target.buffs().stream().count() == 1);
+        assertTrue(target.states().has(4));
     }
 }

@@ -201,6 +201,7 @@ public final class PlayerFighter extends AbstractPlayableFighter implements Play
         return closeCombat = player.inventory()
             .bySlot(WeaponSlot.SLOT_ID)
             .map(InventoryEntry::item)
+            .filter(Weapon.class::isInstance)
             .map(Weapon.class::cast)
             .<Castable>map(weapon -> new CastableWeapon(player.race().weaponAbility(weapon.type()), weapon))
             .orElseGet(player.race()::closeCombat)

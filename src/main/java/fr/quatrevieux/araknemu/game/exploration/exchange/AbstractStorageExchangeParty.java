@@ -53,7 +53,7 @@ public abstract class AbstractStorageExchangeParty<E extends ItemEntry> implemen
     }
 
     @Override
-    public final ExchangeType type() {
+    public ExchangeType type() {
         return ExchangeType.BANK;
     }
 
@@ -150,7 +150,7 @@ public abstract class AbstractStorageExchangeParty<E extends ItemEntry> implemen
      *
      * @throws InventoryException When the item cannot be added
      */
-    protected void checkCapacity(Item item) throws InventoryException {
+    protected void checkCapacity(Item item, @Positive int quantity) throws InventoryException {
         // No limit by default
     }
 
@@ -192,7 +192,7 @@ public abstract class AbstractStorageExchangeParty<E extends ItemEntry> implemen
         final int actualQuantity = Math.min(entry.quantity(), quantity);
 
         if (actualQuantity > 0) {
-            checkCapacity(entry.item());
+            checkCapacity(entry.item(), actualQuantity);
             entry.remove(actualQuantity);
             storage.add(entry.item(), actualQuantity);
         }

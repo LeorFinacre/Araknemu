@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.exchange.AbstractStorageExchangeParty;
 import fr.quatrevieux.araknemu.game.item.Item;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.InventoryException;
+import org.checkerframework.checker.index.qual.Positive;
 
 /**
  * Exchange party for store items into a house chest
@@ -51,7 +52,7 @@ public final class ChestExchangeParty extends AbstractStorageExchangeParty<Chest
     }
 
     @Override
-    protected void checkCapacity(Item item) throws InventoryException {
+    protected void checkCapacity(Item item, @Positive int quantity) throws InventoryException {
         inventory.checkCapacity(item);
     }
 }

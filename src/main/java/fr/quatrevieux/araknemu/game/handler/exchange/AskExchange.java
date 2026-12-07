@@ -29,6 +29,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.marketplace
 import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.store.OrganizeStoreDialog;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
+import fr.quatrevieux.araknemu.game.mount.MountService;
 import fr.quatrevieux.araknemu.game.player.store.PlayerStoreService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 import fr.quatrevieux.araknemu.network.game.in.exchange.ExchangeRequest;
@@ -41,11 +42,13 @@ public final class AskExchange extends AbstractExploringPacketHandler<ExchangeRe
     private final ExchangeFactory factory;
     private final PlayerStoreService storeService;
     private final CraftPublicModeService craftPublicModeService;
+    private final MountService mountService;
 
-    public AskExchange(ExchangeFactory factory, PlayerStoreService storeService, CraftPublicModeService craftPublicModeService) {
+    public AskExchange(ExchangeFactory factory, PlayerStoreService storeService, CraftPublicModeService craftPublicModeService, MountService mountService) {
         this.factory = factory;
         this.storeService = storeService;
         this.craftPublicModeService = craftPublicModeService;
+        this.mountService = mountService;
     }
 
     @Override
@@ -57,9 +60,7 @@ public final class AskExchange extends AbstractExploringPacketHandler<ExchangeRe
         }
 
         try {
-            // Organize the store of the player : there is no target
-            if (packet.type() == ExchangeType.PLAYER_STORE_SELL && !packet.id().isPresent()) {
-                exploration.interactions().start(new OrganizeStoreDialog(exploration, storeService.load(exploration.id())));
+            if (startWithoutTarget(exploration, packet)) {
                 return;
             }
 
@@ -101,6 +102,35 @@ public final class AskExchange extends AbstractExploringPacketHandler<ExchangeRe
         }
 
         exploration.interactions().start(craftPublicModeService.request(exploration, (ExplorationPlayer) target, packet.type(), packet.cell().orElse(-1)));
+    }
+
+    /**
+     * Start the exchanges without target
+     *
+     * @return true if the exchange is started
+     */
+    private boolean startWithoutTarget(ExplorationPlayer exploration, ExchangeRequest packet) {
+        if (packet.id().isPresent()) {
+            return false;
+        }
+
+        switch (packet.type()) {
+            // Organize the store of the player
+            case PLAYER_STORE_SELL:
+                exploration.interactions().start(new OrganizeStoreDialog(exploration, storeService.load(exploration.id())));
+                return true;
+
+            // Open the inventory of the equipped mount
+            case MOUNT:
+                if (!mountService.openInventory(exploration)) {
+                    throw new IllegalStateException("The player has no equipped mount");
+                }
+
+                return true;
+
+            default:
+                return false;
+        }
     }
 
     @Override

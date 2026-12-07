@@ -40,6 +40,14 @@ import fr.quatrevieux.araknemu.game.handler.house.CloseHouseSale;
 import fr.quatrevieux.araknemu.game.handler.house.KickFromHouse;
 import fr.quatrevieux.araknemu.game.handler.house.ManageHouseGuild;
 import fr.quatrevieux.araknemu.game.handler.guild.TeleportToGuildHouse;
+import fr.quatrevieux.araknemu.game.handler.mount.CastrateMount;
+import fr.quatrevieux.araknemu.game.handler.mount.FreeMount;
+import fr.quatrevieux.araknemu.game.handler.mount.MoveShedMount;
+import fr.quatrevieux.araknemu.game.handler.mount.RenameMount;
+import fr.quatrevieux.araknemu.game.handler.mount.RideMount;
+import fr.quatrevieux.araknemu.game.handler.mount.SetMountXpPercent;
+import fr.quatrevieux.araknemu.game.handler.mount.ShowMountDetails;
+import fr.quatrevieux.araknemu.game.mount.MountService;
 import fr.quatrevieux.araknemu.game.handler.house.CloseKeyCode;
 import fr.quatrevieux.araknemu.game.handler.house.ConfirmHousePurchase;
 import fr.quatrevieux.araknemu.game.handler.house.ValidateKeyCode;
@@ -131,7 +139,7 @@ public final class ExploringLoader implements Loader {
             new StartDialog(container.get(QuestService.class)),
             new StopDialog(),
             new PerformResponseAction(),
-            new AskExchange(container.get(ExchangeFactory.class), container.get(PlayerStoreService.class), container.get(CraftPublicModeService.class)),
+            new AskExchange(container.get(ExchangeFactory.class), container.get(PlayerStoreService.class), container.get(CraftPublicModeService.class), container.get(MountService.class)),
             new LeaveExchange(),
             new StartExchange(),
             new SetExchangeKamas(),
@@ -162,6 +170,13 @@ public final class ExploringLoader implements Loader {
             new KickFromHouse(container.get(HouseService.class)),
             new ManageHouseGuild(container.get(HouseService.class), container.get(GuildHouseService.class)),
             new TeleportToGuildHouse(container.get(GuildHouseService.class)),
+            new ShowMountDetails(container.get(MountService.class)),
+            new RideMount(container.get(MountService.class)),
+            new RenameMount(container.get(MountService.class)),
+            new SetMountXpPercent(container.get(MountService.class)),
+            new FreeMount(container.get(MountService.class)),
+            new CastrateMount(container.get(MountService.class)),
+            new MoveShedMount(),
             new ValidateKeyCode(),
             new CloseKeyCode(),
             new ConfirmMountParkPurchase(),

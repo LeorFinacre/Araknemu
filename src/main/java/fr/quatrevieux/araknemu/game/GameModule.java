@@ -162,6 +162,15 @@ import fr.quatrevieux.araknemu.game.exploration.interactive.skill.LockChest;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.LockHouse;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageHouseSale;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageMountParkSale;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenMountShed;
+import fr.quatrevieux.araknemu.game.mount.MountService;
+import fr.quatrevieux.araknemu.data.living.repository.mount.MountItemRepository;
+import fr.quatrevieux.araknemu.data.living.repository.mount.MountRepository;
+import fr.quatrevieux.araknemu.data.world.repository.mount.MountTemplateRepository;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.AddMountExperience;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.CaptureMount;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmMountCaptureProvider;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmMountXpProvider;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenChest;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenCrafterBook;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenZaap;
@@ -434,6 +443,7 @@ public final class GameModule implements ContainerModule {
                     container.get(HouseService.class),
                     container.get(ChestService.class),
                     container.get(MountParkService.class),
+                    container.get(MountService.class),
                     container.get(MarketplaceService.class),
                     container.get(MarketplaceBot.class),
 
@@ -473,6 +483,7 @@ public final class GameModule implements ContainerModule {
                     container.get(ChestService.class),
                     container.get(EnergyService.class),
                     container.get(MountParkService.class),
+                    container.get(MountService.class),
                     container.get(MarketplaceService.class),
                     container.get(CraftPublicModeService.class),
                     container.get(PartyService.class),
@@ -594,6 +605,19 @@ public final class GameModule implements ContainerModule {
                 container.get(ExplorationMapService.class),
                 container.get(HouseService.class),
                 container.get(ChestService.class)
+            )
+        );
+
+        configurator.persist(
+            MountService.class,
+            container -> new MountService(
+                container.get(MountTemplateRepository.class),
+                container.get(MountRepository.class),
+                container.get(MountItemRepository.class),
+                container.get(ItemTemplateRepository.class),
+                container.get(ItemService.class),
+                container.get(EffectToCharacteristicMapping.class),
+                container.get(GameConfiguration.class)
             )
         );
 
@@ -809,6 +833,7 @@ public final class GameModule implements ContainerModule {
                     new ManageMountParkSale(ManageMountParkSale.BUY, container.get(MountParkService.class)),
                     new ManageMountParkSale(ManageMountParkSale.SELL, container.get(MountParkService.class)),
                     new ManageMountParkSale(ManageMountParkSale.CHANGE_PRICE, container.get(MountParkService.class)),
+                    new OpenMountShed(container.get(MountParkService.class), container.get(MountService.class)),
                 },
                 () -> Stream.of(
                     container.get(JobService.class).harvestSkills().stream()
@@ -1362,7 +1387,8 @@ public final class GameModule implements ContainerModule {
                 new WearableFactory(SuperType.SHIELD, container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class)),
                 new WearableFactory(SuperType.HELMET, container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class)),
                 new WearableFactory(SuperType.MANTLE, container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class)),
-                new WearableFactory(SuperType.DOFUS, container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class))
+                new WearableFactory(SuperType.DOFUS, container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class)),
+                new WearableFactory(SuperType.CAPTURE_WEAPON, container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class))
             )
         );
 
@@ -1395,13 +1421,15 @@ public final class GameModule implements ContainerModule {
                 new PvmRewardsGenerator(
                     // Issue #192 (https://github.com/Arakne/Araknemu/issues/192) : Perform SynchronizeLife before AddExperience
                     // to ensure that level up (which trigger restore life) is performed after life synchronisation
-                    Arrays.asList(new SynchronizeLife(), new AddExperience(), new AddGuildExperience(), new AddKamas(), new AddItems(container.get(ItemService.class), container.get(Logger.class))),
+                    Arrays.asList(new SynchronizeLife(), new AddExperience(), new AddGuildExperience(), new AddMountExperience(() -> container.get(MountService.class)), new CaptureMount(() -> container.get(MountService.class)), new AddKamas(), new AddItems(container.get(ItemService.class), container.get(Logger.class))),
                     Arrays.asList(new SetDead(), new LoseEnergy(() -> container.get(EnergyService.class), LoseEnergy.PVM, container.get(GameConfiguration.class).energy().lossRate()), new ReturnToSavePosition()),
                     Arrays.asList(
                         new PvmXpProvider(container.get(GameConfiguration.class).fight().xpRate()),
                         new PvmGuildXpProvider(),
+                        new PvmMountXpProvider(),
                         new PvmKamasProvider(),
                         new PvmItemDropProvider(container.get(GameConfiguration.class).fight().dropRate()),
+                        new PvmMountCaptureProvider(PvmMountCaptureProvider.WILD_MOUNTS, container.get(GameConfiguration.class).fight().captureRate()),
                         new PvmEndFightActionProvider()
                     ),
                     Arrays.asList(
