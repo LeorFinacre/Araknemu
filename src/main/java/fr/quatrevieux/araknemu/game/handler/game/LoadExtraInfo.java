@@ -30,6 +30,7 @@ import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectSer
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.PassageService;
 import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
+import fr.quatrevieux.araknemu.game.mountpark.ParkItemService;
 import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.FightService;
 import fr.quatrevieux.araknemu.game.fight.state.PlacementState;
@@ -65,8 +66,10 @@ public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtra
     private final MountParkService mountParkService;
     private final QuestService questService;
     private final CraftPublicModeService craftPublicModeService;
+    private final ParkItemService parkItemService;
 
-    public LoadExtraInfo(FightService fightService, GroundItemService groundItemService, InteractiveObjectService interactiveObjectService, PassageService passageService, HouseService houseService, ChestService chestService, MountParkService mountParkService, QuestService questService, CraftPublicModeService craftPublicModeService) {
+    public LoadExtraInfo(FightService fightService, GroundItemService groundItemService, InteractiveObjectService interactiveObjectService, PassageService passageService, HouseService houseService, ChestService chestService, MountParkService mountParkService, QuestService questService, CraftPublicModeService craftPublicModeService, ParkItemService parkItemService) {
+        this.parkItemService = parkItemService;
         this.questService = questService;
         this.craftPublicModeService = craftPublicModeService;
         this.fightService = fightService;
@@ -170,6 +173,12 @@ public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtra
 
         if (mountPark != null) {
             session.send(mountPark);
+        }
+
+        final Object parkItems = parkItemService.packet(map.id());
+
+        if (parkItems != null) {
+            session.send(parkItems);
         }
     }
 

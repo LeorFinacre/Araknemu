@@ -29,6 +29,7 @@ import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
 import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
 import fr.quatrevieux.araknemu.game.item.type.UsableItem;
 import fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService;
+import fr.quatrevieux.araknemu.game.mountpark.ParkItemService;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.network.game.GameSession;
@@ -44,10 +45,12 @@ import org.checkerframework.checker.nullness.util.NullnessUtil;
 public final class UseObject extends AbstractExploringPacketHandler<ObjectUseRequest> {
     private final ResourceProtectorService protectorService;
     private final HouseService houseService;
+    private final ParkItemService parkItemService;
 
-    public UseObject(ResourceProtectorService protectorService, HouseService houseService) {
+    public UseObject(ResourceProtectorService protectorService, HouseService houseService, ParkItemService parkItemService) {
         this.protectorService = protectorService;
         this.houseService = houseService;
+        this.parkItemService = parkItemService;
     }
 
     @Override
@@ -68,6 +71,12 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
 
         if (entry.templateId() == HouseService.HEARTH_POTION) {
             consume(session, entry, houseService.hearth(exploration));
+            return;
+        }
+
+        // Breeding item : placed on the target cell of the mount park
+        if (parkItemService.isBreedingItem(entry.item())) {
+            consume(session, entry, packet.isTarget() && parkItemService.place(exploration, entry.item(), packet.cell()));
             return;
         }
 

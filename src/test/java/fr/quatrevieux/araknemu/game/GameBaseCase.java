@@ -380,6 +380,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(HouseChestStorage.class, HouseChestStorageRepository.class)
             .declare(HouseChestItem.class, HouseChestItemRepository.class)
             .declare(MountParkOwner.class, MountParkOwnerRepository.class)
+            .declare(fr.quatrevieux.araknemu.data.living.entity.mountpark.MountParkItem.class, fr.quatrevieux.araknemu.data.living.repository.mountpark.MountParkItemRepository.class)
             .declare(fr.quatrevieux.araknemu.data.living.entity.mount.Mount.class, fr.quatrevieux.araknemu.data.living.repository.mount.MountRepository.class)
             .declare(fr.quatrevieux.araknemu.data.living.entity.mount.MountItem.class, fr.quatrevieux.araknemu.data.living.repository.mount.MountItemRepository.class)
             .declare(fr.quatrevieux.araknemu.data.world.entity.mount.MountTemplate.class, fr.quatrevieux.araknemu.data.world.repository.mount.MountTemplateRepository.class)

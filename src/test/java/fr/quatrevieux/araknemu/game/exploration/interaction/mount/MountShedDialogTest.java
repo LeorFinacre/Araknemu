@@ -319,6 +319,7 @@ class MountShedDialogTest extends GameBaseCase {
             container.get(fr.quatrevieux.araknemu.data.living.repository.mount.MountRepository.class),
             container.get(fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository.class),
             container.get(fr.quatrevieux.araknemu.data.world.repository.environment.MountParkRepository.class),
+            container.get(fr.quatrevieux.araknemu.game.mountpark.ParkItemService.class),
             container.get(fr.quatrevieux.araknemu.game.GameConfiguration.class)
         );
 

@@ -43,6 +43,8 @@ import fr.quatrevieux.araknemu.game.handler.guild.TeleportToGuildHouse;
 import fr.quatrevieux.araknemu.game.handler.mount.CastrateMount;
 import fr.quatrevieux.araknemu.game.handler.mount.FreeMount;
 import fr.quatrevieux.araknemu.game.handler.mount.MoveParkMount;
+import fr.quatrevieux.araknemu.game.handler.mountpark.RemoveParkItem;
+import fr.quatrevieux.araknemu.game.mountpark.ParkItemService;
 import fr.quatrevieux.araknemu.game.handler.mount.MoveShedMount;
 import fr.quatrevieux.araknemu.game.handler.mount.RenameMount;
 import fr.quatrevieux.araknemu.game.handler.mount.RideMount;
@@ -130,7 +132,8 @@ public final class ExploringLoader implements Loader {
                 container.get(ChestService.class),
                 container.get(MountParkService.class),
                 container.get(QuestService.class),
-                container.get(CraftPublicModeService.class)
+                container.get(CraftPublicModeService.class),
+                container.get(ParkItemService.class)
             ),
             new CancelGameAction(),
             new ReleaseSoul(container.get(EnergyService.class)),
@@ -179,6 +182,7 @@ public final class ExploringLoader implements Loader {
             new CastrateMount(container.get(MountService.class)),
             new MoveShedMount(),
             new MoveParkMount(),
+            new RemoveParkItem(container.get(ParkItemService.class)),
             new ValidateKeyCode(),
             new CloseKeyCode(),
             new ConfirmMountParkPurchase(),

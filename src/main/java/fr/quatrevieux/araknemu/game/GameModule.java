@@ -164,7 +164,9 @@ import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageHouseSal
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageMountParkSale;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenMountShed;
 import fr.quatrevieux.araknemu.game.mount.MountService;
+import fr.quatrevieux.araknemu.game.mountpark.ParkItemService;
 import fr.quatrevieux.araknemu.game.mountpark.ParkMountService;
+import fr.quatrevieux.araknemu.data.living.repository.mountpark.MountParkItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.mount.MountItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.mount.MountRepository;
 import fr.quatrevieux.araknemu.data.world.repository.mount.MountTemplateRepository;
@@ -445,6 +447,7 @@ public final class GameModule implements ContainerModule {
                     container.get(ChestService.class),
                     container.get(MountParkService.class),
                     container.get(MountService.class),
+                    container.get(ParkMountService.class),
                     container.get(MarketplaceService.class),
                     container.get(MarketplaceBot.class),
 
@@ -611,12 +614,23 @@ public final class GameModule implements ContainerModule {
         );
 
         configurator.persist(
+            ParkItemService.class,
+            container -> new ParkItemService(
+                container.get(MountParkItemRepository.class),
+                container.get(MountParkService.class),
+                container.get(ItemService.class),
+                container.get(GameConfiguration.class)
+            )
+        );
+
+        configurator.persist(
             ParkMountService.class,
             container -> new ParkMountService(
                 container.get(MountService.class),
                 container.get(MountRepository.class),
                 container.get(PlayerRepository.class),
                 container.get(MountParkRepository.class),
+                container.get(ParkItemService.class),
                 container.get(GameConfiguration.class)
             )
         );
