@@ -12,6 +12,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Friends and enemies**: contact lists stored per account, with a notification when a friend joins the game (can be disabled)
 - **Party**: invite, accept or refuse, leave, kick (leader only), leader transfer, up to 8 members (configurable)
     - Follow a member, "follow me all", locate the members with the compass
+- **Chat channels**: party and guild channels, in exploration and in fight
 - **Player information** ("whois"): account pseudo and current area of a player
 - **Emotes**: learn and play emotes, emote pedestals, faster life regeneration while sitting
 
@@ -118,7 +119,9 @@ What remains to do, by theme.
 
 - [ ] Spouse in the friend list
 - [ ] Join a friend
-- [ ] Party chat channel
+- [x] Party chat channel
+- [x] Guild chat channel
+- [ ] Alignment chat channel (requires the alignments)
 - [ ] Party members live updates (life, level...) and alignment in the members list
 
 ### Guilds
