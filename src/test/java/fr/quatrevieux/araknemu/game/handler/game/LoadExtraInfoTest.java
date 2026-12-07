@@ -74,7 +74,7 @@ class LoadExtraInfoTest extends FightBaseCase {
     public void setUp() throws Exception {
         super.setUp();
 
-        handler = new LoadExtraInfo(container.get(FightService.class), container.get(GroundItemService.class), container.get(InteractiveObjectService.class), container.get(PassageService.class), container.get(HouseService.class), container.get(ChestService.class), container.get(MountParkService.class), container.get(QuestService.class), container.get(CraftPublicModeService.class));
+        handler = new LoadExtraInfo(container.get(FightService.class), container.get(GroundItemService.class), container.get(InteractiveObjectService.class), container.get(PassageService.class), container.get(HouseService.class), container.get(ChestService.class), container.get(MountParkService.class), container.get(QuestService.class), container.get(CraftPublicModeService.class), container.get(fr.quatrevieux.araknemu.game.mountpark.ParkItemService.class));
         dataSet.pushMaps().pushSubAreas().pushAreas();
         login();
         explorationPlayer();
@@ -174,6 +174,7 @@ class LoadExtraInfoTest extends FightBaseCase {
             .pushMountParks()
             .use(HouseOwner.class)
             .use(MountParkOwner.class)
+            .use(fr.quatrevieux.araknemu.data.living.entity.mountpark.MountParkItem.class)
         ;
         container.get(HouseService.class).init(container.get(Logger.class));
         container.get(MountParkService.class).init(container.get(Logger.class));

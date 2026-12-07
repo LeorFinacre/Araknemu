@@ -35,16 +35,18 @@ public final class ParkMount implements ExplorationCreature {
     private final GameMount mount;
     private final String ownerName;
     private final ExplorationMap map;
-    private final int cell;
+    private final int[] parkCells;
+    private volatile int cell;
     private final Direction orientation = Direction.SOUTH_EAST;
     private final Sprite sprite;
 
     @SuppressWarnings({"assignment", "argument"})
-    public ParkMount(GameMount mount, String ownerName, ExplorationMap map, int cell) {
+    public ParkMount(GameMount mount, String ownerName, ExplorationMap map, int cell, int[] parkCells) {
         this.mount = mount;
         this.ownerName = ownerName;
         this.map = map;
         this.cell = cell;
+        this.parkCells = parkCells;
         this.sprite = new ParkMountSprite(this);
     }
 
@@ -86,6 +88,35 @@ public final class ParkMount implements ExplorationCreature {
      */
     public String ownerName() {
         return ownerName;
+    }
+
+    /**
+     * Change the cell of the mount, after a move
+     */
+    public void setCell(int cell) {
+        this.cell = cell;
+    }
+
+    /**
+     * Check if the cell is inside the park
+     * If the cells of the park are not known, all the walkable cells are accepted
+     */
+    public boolean inPark(ExplorationMapCell cell) {
+        if (!cell.walkable()) {
+            return false;
+        }
+
+        if (parkCells.length == 0) {
+            return true;
+        }
+
+        for (int parkCell : parkCells) {
+            if (parkCell == cell.id()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

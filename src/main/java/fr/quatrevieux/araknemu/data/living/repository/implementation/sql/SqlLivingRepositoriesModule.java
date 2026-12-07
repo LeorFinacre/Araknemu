@@ -39,6 +39,7 @@ import fr.quatrevieux.araknemu.data.living.repository.account.HouseOwnerReposito
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildMemberRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.MountParkOwnerRepository;
+import fr.quatrevieux.araknemu.data.living.repository.mountpark.MountParkItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.mount.MountItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.mount.MountRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorItemRepository;
@@ -144,6 +145,11 @@ public final class SqlLivingRepositoriesModule implements ContainerModule {
         configurator.persist(
             MountParkOwnerRepository.class,
             container -> new SqlMountParkOwnerRepository(executor)
+        );
+
+        configurator.persist(
+            MountParkItemRepository.class,
+            container -> new SqlMountParkItemRepository(executor)
         );
 
         configurator.persist(

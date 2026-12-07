@@ -19,7 +19,21 @@
 
 package fr.quatrevieux.araknemu.game.mountpark;
 
+import fr.arakne.utils.maps.constant.Direction;
+import fr.arakne.utils.maps.path.Decoder;
+import fr.arakne.utils.maps.path.Path;
+import fr.arakne.utils.maps.path.PathStep;
 import fr.arakne.utils.value.helper.RandomUtil;
+import fr.quatrevieux.araknemu.network.game.out.game.ObjectExternalFrame;
+import fr.quatrevieux.araknemu.util.ExecutorFactory;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import fr.quatrevieux.araknemu.data.living.entity.mountpark.MountParkItem;
+import fr.quatrevieux.araknemu.game.PreloadableService;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
+import fr.quatrevieux.araknemu.game.exploration.map.event.CreatureMoving;
+import fr.quatrevieux.araknemu.game.listener.map.mountpark.MoveParkMountOnEmote;
+import org.apache.logging.log4j.Logger;
 import fr.quatrevieux.araknemu.core.event.EventsSubscriber;
 import fr.quatrevieux.araknemu.core.event.Listener;
 import fr.quatrevieux.araknemu.data.living.entity.mount.Mount;
@@ -35,11 +49,12 @@ import fr.quatrevieux.araknemu.game.exploration.mountpark.GameMountPark;
 import fr.quatrevieux.araknemu.game.mount.GameMount;
 import fr.quatrevieux.araknemu.game.mount.MountService;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
-import fr.quatrevieux.araknemu.util.Asserter;
+import org.checkerframework.checker.index.qual.IndexFor;
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -51,18 +66,46 @@ import java.util.stream.Collectors;
 /**
  * Handle the mounts stored into the mount parks
  */
-public final class ParkMountService implements EventsSubscriber {
+public final class ParkMountService implements EventsSubscriber, PreloadableService {
+    /**
+     * The move distance of the random moves
+     */
+    public static final int RANDOM_MOVE_DISTANCE = 3;
+
+    /**
+     * Interval in seconds between two random move checks
+     */
+    public static final int RANDOM_MOVE_INTERVAL = 5;
+
+    /**
+     * Chance, in percent, for a mount to move at each check : one move every 15 to 20 seconds on average
+     */
+    public static final int RANDOM_MOVE_CHANCE = 30;
+
+    /**
+     * The frame of the breeding item played when a mount touches it
+     */
+    public static final int ITEM_ANIMATION_FRAME = 2;
+
+    /**
+     * Delay in milliseconds before playing the item animation : the time for the mount to arrive
+     */
+    public static final int ITEM_ANIMATION_DELAY = 1500;
+
     private final MountService mountService;
     private final MountRepository repository;
     private final PlayerRepository playerRepository;
     private final MountParkRepository parkRepository;
+    private final ParkItemService itemService;
     private final GameConfiguration configuration;
     private final RandomUtil random = new RandomUtil();
+    private final ScheduledExecutorService executor = ExecutorFactory.createSingleThread();
 
     private final Map<Integer, ParkMount> mounts = new ConcurrentHashMap<>();
     private @MonotonicNonNull Map<Integer, List<Mount>> stored;
 
-    public ParkMountService(MountService mountService, MountRepository repository, PlayerRepository playerRepository, MountParkRepository parkRepository, GameConfiguration configuration) {
+    public ParkMountService(MountService mountService, MountRepository repository, PlayerRepository playerRepository, MountParkRepository parkRepository, ParkItemService itemService, GameConfiguration configuration) {
+        this.itemService = itemService;
         this.mountService = mountService;
         this.repository = repository;
         this.playerRepository = playerRepository;
@@ -71,11 +114,22 @@ public final class ParkMountService implements EventsSubscriber {
     }
 
     @Override
+    public void preload(Logger logger) {
+        executor.scheduleAtFixedRate(() -> moveRandomly(logger), RANDOM_MOVE_INTERVAL, RANDOM_MOVE_INTERVAL, TimeUnit.SECONDS);
+    }
+
+    @Override
+    public String name() {
+        return "mountpark.mounts";
+    }
+
+    @Override
     public Listener[] listeners() {
         return new Listener[] {
             new Listener<MapLoaded>() {
                 @Override
                 public void on(MapLoaded event) {
+                    event.map().dispatcher().add(new MoveParkMountOnEmote(ParkMountService.this));
                     load(event.map());
                 }
 
@@ -172,6 +226,142 @@ public final class ParkMountService implements EventsSubscriber {
     }
 
     /**
+     * Move randomly all the stored mounts, in a diagonal direction
+     */
+    public void moveAll() {
+        for (ParkMount mount : mounts.values()) {
+            moveRandomly(mount);
+        }
+    }
+
+    /**
+     * Move a mount in a random diagonal direction, of 1 to 3 cells
+     */
+    public void moveRandomly(ParkMount mount) {
+        move(mount, random.of(Arrays.asList(Direction.restrictedDirections())), random.rand(1, RANDOM_MOVE_DISTANCE), true);
+    }
+
+    /**
+     * Periodic random moves : each mount has a chance to move, so the mounts do not move all together
+     */
+    private void moveRandomly(Logger logger) {
+        try {
+            for (ParkMount mount : mounts.values()) {
+                if (random.bool(RANDOM_MOVE_CHANCE)) {
+                    moveRandomly(mount);
+                }
+            }
+        } catch (RuntimeException e) {
+            // Keep the periodic task alive
+            logger.error("Failed to move the park mounts", e);
+        }
+    }
+
+    /**
+     * Move a mount into the park, in a straight line
+     * The mount stops at the limit of the park, or when it touches a breeding item.
+     * A tired mount (240 points) cannot touch the items anymore.
+     *
+     * @param mount The mount to move
+     * @param direction The direction
+     * @param distance The maximum number of cells
+     * @param forward true to move in the given direction, false to move in the opposite direction
+     */
+    public void move(ParkMount mount, Direction direction, int distance, boolean forward) {
+        final Direction moveDirection = forward ? direction : direction.opposite();
+        final ExplorationMap map = mount.map();
+        final Decoder<ExplorationMapCell> decoder = new Decoder<>(map);
+        final Path<ExplorationMapCell> path = new Path<>(decoder);
+
+        ExplorationMapCell current = mount.cell();
+        MountParkItem blocking = null;
+
+        // The start step must have a different direction than the next steps :
+        // the encoder compresses the steps with the same direction, and the start cell would be lost
+        path.add(new PathStep<>(current, moveDirection.opposite()));
+
+        for (int i = 0; i < distance; ++i) {
+            final ExplorationMapCell next = decoder.nextCellByDirection(current, moveDirection).orElse(null);
+
+            if (next == null || !mount.inPark(next)) {
+                break;
+            }
+
+            final MountParkItem item = itemService.get(map.id(), next.id());
+
+            if (item != null) {
+                blocking = item;
+                break;
+            }
+
+            path.add(new PathStep<>(next, moveDirection));
+            current = next;
+        }
+
+        if (path.size() > 1) {
+            mount.setCell(current.id());
+            map.dispatch(new CreatureMoving(mount, path));
+        }
+
+        if (blocking != null) {
+            touchAround(mount, current, blocking);
+        }
+    }
+
+    /**
+     * The mount is stopped by an item : it touches all the items around it
+     * So items placed in U around the mount are all used at the same time
+     */
+    private void touchAround(ParkMount mount, ExplorationMapCell cell, MountParkItem blocking) {
+        final ExplorationMap map = mount.map();
+        final Decoder<ExplorationMapCell> decoder = new Decoder<>(map);
+        final List<MountParkItem> items = new ArrayList<>();
+        final List<Integer> touched = new ArrayList<>();
+
+        items.add(blocking);
+
+        for (Direction direction : Direction.restrictedDirections()) {
+            final ExplorationMapCell around = decoder.nextCellByDirection(cell, direction).orElse(null);
+            final MountParkItem item = around == null ? null : itemService.get(map.id(), around.id());
+
+            if (item != null && item != blocking) {
+                items.add(item);
+            }
+        }
+
+        for (MountParkItem item : items) {
+            if (touch(mount, item)) {
+                touched.add(item.cellId());
+            }
+        }
+
+        // Play the items animation when the mount is arrived
+        for (int touchedCell : touched) {
+            executor.schedule(() -> map.send(new ObjectExternalFrame(touchedCell, ITEM_ANIMATION_FRAME)), ITEM_ANIMATION_DELAY, TimeUnit.MILLISECONDS);
+        }
+    }
+
+    /**
+     * The mount touches a breeding item : apply the item effect, and wear the item
+     *
+     * @return true if the mount has touched the item, false if it is too tired
+     */
+    private boolean touch(ParkMount parkMount, MountParkItem item) {
+        final BreedingItemType type = BreedingItemType.byItem(item.itemTemplateId());
+        final GameMount mount = parkMount.mount();
+
+        if (type == null || mount.entity().tiredness() >= GameMount.MAX_TIREDNESS) {
+            return false;
+        }
+
+        type.touch(mount.entity(), item.durability() > 0 ? item.maxDurability() : 0);
+        mountService.save(mount);
+        itemService.wear(parkMount.map(), item);
+
+        return true;
+    }
+
+    /**
      * Display the mounts stored into the loaded park map
      */
     private void load(ExplorationMap map) {
@@ -197,29 +387,50 @@ public final class ParkMountService implements EventsSubscriber {
     }
 
     private void display(ExplorationMap map, int mountCell, int[] cells, GameMount mount, String ownerName) {
-        final ParkMount parkMount = new ParkMount(mount, ownerName, map, cell(map, mountCell, cells));
+        final ParkMount parkMount = new ParkMount(mount, ownerName, map, cell(map, mountCell, cells), cells);
 
         mounts.put(mount.id(), parkMount);
         map.add(parkMount);
     }
 
     /**
-     * Get a random cell of the park, or the mount cell if the park cells are not known
+     * Get the cell where the mount appears : the mount cell of the park, in front of the door
+     * If the cell is blocked by a breeding item, the nearest free cell of the park is used
      */
     private int cell(ExplorationMap map, int mountCell, int[] cells) {
-        final List<Integer> walkable = new ArrayList<>();
+        if (mountCell < 0 || mountCell >= map.size()) {
+            return 0;
+        }
+
+        if (free(map, mountCell)) {
+            return mountCell;
+        }
+
+        final ExplorationMapCell spawn = map.get(mountCell);
+        int nearest = mountCell;
+        int nearestDistance = Integer.MAX_VALUE;
 
         for (int cell : cells) {
-            if (cell >= 0 && cell < map.size() && map.get(cell).walkable()) {
-                walkable.add(cell);
+            if (cell < 0 || cell >= map.size() || !free(map, cell)) {
+                continue;
+            }
+
+            final int distance = spawn.coordinate().distance(map.get(cell));
+
+            if (distance < nearestDistance) {
+                nearest = cell;
+                nearestDistance = distance;
             }
         }
 
-        if (!walkable.isEmpty()) {
-            return walkable.get(random.rand(0, Asserter.castNonNegative(walkable.size() - 1)));
-        }
+        return nearest;
+    }
 
-        return mountCell < map.size() ? mountCell : 0;
+    /**
+     * Check if the cell is walkable, and not blocked by a breeding item
+     */
+    private boolean free(ExplorationMap map, @IndexFor("#1") int cell) {
+        return map.get(cell).walkable() && itemService.get(map.id(), cell) == null;
     }
 
     private String ownerName(int ownerId) {
