@@ -40,4 +40,12 @@ public interface MountRepository extends MutableRepository<Mount> {
      * @param ownerId The owner player id
      */
     public Collection<Mount> byOwner(int serverId, int ownerId);
+
+    /**
+     * Get all the mounts at the given location
+     *
+     * @param serverId The server id
+     * @param location The location. Use constants Mount.LOCATION_*
+     */
+    public Collection<Mount> byLocation(int serverId, int location);
 }

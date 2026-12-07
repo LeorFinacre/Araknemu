@@ -43,6 +43,7 @@ public final class Mount {
     private boolean wild;
     private boolean castrated;
     private @NonNegative int location;
+    private @NonNegative int parkMapId = 0;
     private boolean riding;
     private @NonNegative int xpPercent;
     private @NonNegative int energy;
@@ -201,6 +202,18 @@ public final class Mount {
     }
 
     /**
+     * The map of the mount park where the mount is stored
+     * Only relevant for the location {@link Mount#LOCATION_PARK}
+     */
+    public @NonNegative int parkMapId() {
+        return parkMapId;
+    }
+
+    public void setParkMapId(@NonNegative int parkMapId) {
+        this.parkMapId = parkMapId;
+    }
+
+    /**
      * Does the owner rides the mount ?
      */
     public boolean riding() {
@@ -314,6 +327,10 @@ public final class Mount {
      * Create a copy of the entity with a new id
      */
     public Mount withId(int id) {
-        return new Mount(id, serverId, ownerId, modelId, name, gender, level, experience, capacities, wild, castrated, location, riding, xpPercent, energy, maturity, serenity, love, stamina, tiredness, reproductions, ancestors);
+        final Mount mount = new Mount(id, serverId, ownerId, modelId, name, gender, level, experience, capacities, wild, castrated, location, riding, xpPercent, energy, maturity, serenity, love, stamina, tiredness, reproductions, ancestors);
+
+        mount.setParkMapId(parkMapId);
+
+        return mount;
     }
 }

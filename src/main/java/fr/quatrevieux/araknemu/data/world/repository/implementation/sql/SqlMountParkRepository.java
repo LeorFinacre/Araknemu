@@ -50,7 +50,9 @@ final class SqlMountParkRepository implements MountParkRepository {
                     "MAP_ID INTEGER PRIMARY KEY," +
                     "MOUNT_CAPACITY INTEGER NOT NULL," +
                     "ITEM_CAPACITY INTEGER NOT NULL," +
-                    "PRICE BIGINT NOT NULL" +
+                    "PRICE BIGINT NOT NULL," +
+                    "MOUNT_CELL INTEGER NOT NULL DEFAULT 0," +
+                    "CELLS TEXT NOT NULL DEFAULT ''" +
                 ")"
             );
         } catch (SQLException e) {
@@ -95,7 +97,9 @@ final class SqlMountParkRepository implements MountParkRepository {
                 record.getNonNegativeInt("MAP_ID"),
                 record.getNonNegativeInt("MOUNT_CAPACITY"),
                 record.getNonNegativeInt("ITEM_CAPACITY"),
-                record.getNonNegativeLong("PRICE")
+                record.getNonNegativeLong("PRICE"),
+                record.getNonNegativeInt("MOUNT_CELL"),
+                record.getIntArray("CELLS", ';')
             );
         }
 

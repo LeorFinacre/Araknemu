@@ -47,6 +47,20 @@ public final class GameMountPark {
     }
 
     /**
+     * The cell where the mounts appear when they are put into the park
+     */
+    public @NonNegative int mountCell() {
+        return entity.mountCell();
+    }
+
+    /**
+     * The cells inside the park
+     */
+    public int[] cells() {
+        return entity.cells();
+    }
+
+    /**
      * The maximum number of mounts in the park
      */
     public @NonNegative int mountCapacity() {

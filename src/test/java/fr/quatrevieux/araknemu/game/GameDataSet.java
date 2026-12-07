@@ -511,12 +511,14 @@ public class GameDataSet extends TestingDataSet {
         use(MountPark.class);
 
         connection.prepare(
-            "INSERT INTO MOUNT_PARK (MAP_ID, MOUNT_CAPACITY, ITEM_CAPACITY, PRICE) VALUES (?, ?, ?, ?)",
+            "INSERT INTO MOUNT_PARK (MAP_ID, MOUNT_CAPACITY, ITEM_CAPACITY, PRICE, MOUNT_CELL, CELLS) VALUES (?, ?, ?, ?, ?, ?)",
             stmt -> {
                 stmt.setInt(1, park.mapId());
                 stmt.setInt(2, park.mountCapacity());
                 stmt.setInt(3, park.itemCapacity());
                 stmt.setLong(4, park.price());
+                stmt.setInt(5, park.mountCell());
+                stmt.setString(6, java.util.Arrays.stream(park.cells()).mapToObj(Integer::toString).collect(java.util.stream.Collectors.joining(";")));
 
                 return stmt.executeUpdate();
             }
@@ -529,7 +531,7 @@ public class GameDataSet extends TestingDataSet {
      * Push mount parks : a private park on map 10300 at 5000 kamas, and a public park on map 10540
      */
     public GameDataSet pushMountParks() throws ContainerException, SQLException {
-        pushMountPark(new MountPark(10300, 5, 10, 5000));
+        pushMountPark(new MountPark(10300, 5, 10, 5000, 250, new int[] {250, 251}));
         pushMountPark(new MountPark(10540, 500, 10, 0));
 
         return this;

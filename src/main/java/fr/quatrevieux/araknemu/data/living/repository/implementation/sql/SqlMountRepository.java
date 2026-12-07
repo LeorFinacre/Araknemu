@@ -70,10 +70,12 @@ final class SqlMountRepository implements MountRepository {
                     "TIREDNESS INTEGER," +
                     "REPRODUCTIONS INTEGER," +
                     "ANCESTORS VARCHAR(255)," +
+                    "PARK_MAP_ID INTEGER NOT NULL DEFAULT 0," +
                     "UNIQUE (MOUNT_ID, SERVER_ID)" +
                 ")"
             );
             executor.query("CREATE INDEX IDX_MOUNT_OWNER ON MOUNT (SERVER_ID, OWNER_ID)");
+            executor.query("CREATE INDEX IDX_MOUNT_LOCATION ON MOUNT (SERVER_ID, LOCATION)");
         } catch (SQLException e) {
             throw new RepositoryException(e);
         }
@@ -91,7 +93,7 @@ final class SqlMountRepository implements MountRepository {
     @Override
     public Mount add(Mount entity) throws RepositoryException {
         return utils.update(
-            "INSERT INTO MOUNT (SERVER_ID, OWNER_ID, MODEL_ID, NAME, GENDER, LEVEL, EXPERIENCE, CAPACITIES, WILD, CASTRATED, LOCATION, RIDING, XP_PERCENT, ENERGY, MATURITY, SERENITY, LOVE, STAMINA, TIREDNESS, REPRODUCTIONS, ANCESTORS) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO MOUNT (SERVER_ID, OWNER_ID, MODEL_ID, NAME, GENDER, LEVEL, EXPERIENCE, CAPACITIES, WILD, CASTRATED, LOCATION, RIDING, XP_PERCENT, ENERGY, MATURITY, SERENITY, LOVE, STAMINA, TIREDNESS, REPRODUCTIONS, ANCESTORS, PARK_MAP_ID) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             stmt -> {
                 stmt.setInt(1, entity.serverId());
                 stmt.setInt(2, entity.ownerId());
@@ -114,6 +116,7 @@ final class SqlMountRepository implements MountRepository {
                 stmt.setInt(19, entity.tiredness());
                 stmt.setInt(20, entity.reproductions());
                 stmt.setString(21, entity.ancestors());
+                stmt.setInt(22, entity.parkMapId());
             },
             entity
         );
@@ -122,7 +125,7 @@ final class SqlMountRepository implements MountRepository {
     @Override
     public void save(Mount entity) {
         utils.update(
-            "UPDATE MOUNT SET OWNER_ID = ?, MODEL_ID = ?, NAME = ?, GENDER = ?, LEVEL = ?, EXPERIENCE = ?, CAPACITIES = ?, WILD = ?, CASTRATED = ?, LOCATION = ?, RIDING = ?, XP_PERCENT = ?, ENERGY = ?, MATURITY = ?, SERENITY = ?, LOVE = ?, STAMINA = ?, TIREDNESS = ?, REPRODUCTIONS = ?, ANCESTORS = ? WHERE MOUNT_ID = ? AND SERVER_ID = ?",
+            "UPDATE MOUNT SET OWNER_ID = ?, MODEL_ID = ?, NAME = ?, GENDER = ?, LEVEL = ?, EXPERIENCE = ?, CAPACITIES = ?, WILD = ?, CASTRATED = ?, LOCATION = ?, RIDING = ?, XP_PERCENT = ?, ENERGY = ?, MATURITY = ?, SERENITY = ?, LOVE = ?, STAMINA = ?, TIREDNESS = ?, REPRODUCTIONS = ?, ANCESTORS = ?, PARK_MAP_ID = ? WHERE MOUNT_ID = ? AND SERVER_ID = ?",
             stmt -> {
                 stmt.setInt(1, entity.ownerId());
                 stmt.setInt(2, entity.modelId());
@@ -144,8 +147,9 @@ final class SqlMountRepository implements MountRepository {
                 stmt.setInt(18, entity.tiredness());
                 stmt.setInt(19, entity.reproductions());
                 stmt.setString(20, entity.ancestors());
-                stmt.setInt(21, entity.id());
-                stmt.setInt(22, entity.serverId());
+                stmt.setInt(21, entity.parkMapId());
+                stmt.setInt(22, entity.id());
+                stmt.setInt(23, entity.serverId());
             }
         );
     }
@@ -183,6 +187,17 @@ final class SqlMountRepository implements MountRepository {
     }
 
     @Override
+    public Collection<Mount> byLocation(int serverId, int location) {
+        return utils.findAll(
+            "SELECT * FROM MOUNT WHERE SERVER_ID = ? AND LOCATION = ?",
+            stmt -> {
+                stmt.setInt(1, serverId);
+                stmt.setInt(2, location);
+            }
+        );
+    }
+
+    @Override
     public Collection<Mount> byOwner(int serverId, int ownerId) {
         return utils.findAll(
             "SELECT * FROM MOUNT WHERE SERVER_ID = ? AND OWNER_ID = ?",
@@ -196,7 +211,7 @@ final class SqlMountRepository implements MountRepository {
     private static class Loader implements RepositoryUtils.Loader<Mount> {
         @Override
         public Mount create(Record record) throws SQLException {
-            return new Mount(
+            final Mount mount = new Mount(
                 record.getInt("MOUNT_ID"),
                 record.getInt("SERVER_ID"),
                 record.getInt("OWNER_ID"),
@@ -220,6 +235,10 @@ final class SqlMountRepository implements MountRepository {
                 record.getNonNegativeInt("REPRODUCTIONS"),
                 record.getString("ANCESTORS")
             );
+
+            mount.setParkMapId(record.getNonNegativeInt("PARK_MAP_ID"));
+
+            return mount;
         }
 
         @Override
