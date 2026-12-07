@@ -38,6 +38,7 @@ import fr.quatrevieux.araknemu.network.game.out.info.Information;
 import fr.quatrevieux.araknemu.network.game.out.job.JobError;
 import fr.quatrevieux.araknemu.network.game.out.job.JobLevelUp;
 import fr.quatrevieux.araknemu.network.game.out.job.JobRemoved;
+import fr.quatrevieux.araknemu.network.game.out.job.JobOptions;
 import fr.quatrevieux.araknemu.network.game.out.job.JobSkills;
 import fr.quatrevieux.araknemu.network.game.out.job.JobToolEquipped;
 import fr.quatrevieux.araknemu.network.game.out.job.JobXp;
@@ -121,6 +122,7 @@ public final class JobService implements EventsSubscriber {
 
         player.send(new JobSkills(learned));
         player.send(new JobXp(learned));
+        player.send(new JobOptions(player.jobs().index(learned), learned));
         player.send(Information.jobLearned(job.id()));
 
         if (currentJob(player) == learned) {
@@ -154,6 +156,21 @@ public final class JobService implements EventsSubscriber {
         if (wasCurrent) {
             player.send(new JobToolEquipped(currentJob(player)));
         }
+    }
+
+    /**
+     * Change the crafter options of the job, and save them
+     *
+     * @param player The job owner
+     * @param job The job to change
+     * @param options The options flags
+     * @param minSlots The minimum number of ingredients
+     */
+    public void changeOptions(GamePlayer player, GameJob job, int options, int minSlots) {
+        job.setOptions(options, minSlots);
+        repository.add(job.entity());
+
+        player.send(new JobOptions(player.jobs().index(job), job));
     }
 
     /**

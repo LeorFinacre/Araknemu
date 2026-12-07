@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.game.job.GameJob;
 import fr.quatrevieux.araknemu.game.job.JobService;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.event.GameJoined;
+import fr.quatrevieux.araknemu.network.game.out.job.JobOptions;
 import fr.quatrevieux.araknemu.network.game.out.job.JobSkills;
 import fr.quatrevieux.araknemu.network.game.out.job.JobToolEquipped;
 import fr.quatrevieux.araknemu.network.game.out.job.JobXp;
@@ -48,6 +49,12 @@ public final class SendJobs implements Listener<GameJoined> {
 
         player.send(new JobSkills(player.jobs().all()));
         player.send(new JobXp(player.jobs().all()));
+
+        int index = 0;
+
+        for (GameJob job : player.jobs().all()) {
+            player.send(new JobOptions(index++, job));
+        }
 
         final GameJob current = service.currentJob(player);
 

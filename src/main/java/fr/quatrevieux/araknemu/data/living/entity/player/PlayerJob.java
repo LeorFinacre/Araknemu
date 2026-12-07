@@ -25,14 +25,31 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * A job learned by a player
  */
 public final class PlayerJob {
+    public static final int DEFAULT_MIN_SLOTS = 2;
+
     private final int playerId;
     private final int jobId;
     private @NonNegative long experience;
+    private int options;
+    private int minSlots;
 
-    public PlayerJob(int playerId, int jobId, @NonNegative long experience) {
+    /**
+     * @param playerId The player
+     * @param jobId The job
+     * @param experience The job experience
+     * @param options The crafter options, as bit flags (see the craftsmen book)
+     * @param minSlots The minimum number of ingredients of the recipes made for the other players
+     */
+    public PlayerJob(int playerId, int jobId, @NonNegative long experience, int options, int minSlots) {
         this.playerId = playerId;
         this.jobId = jobId;
         this.experience = experience;
+        this.options = options;
+        this.minSlots = minSlots;
+    }
+
+    public PlayerJob(int playerId, int jobId, @NonNegative long experience) {
+        this(playerId, jobId, experience, 0, DEFAULT_MIN_SLOTS);
     }
 
     public PlayerJob(int playerId, int jobId) {
@@ -61,5 +78,21 @@ public final class PlayerJob {
 
     public void setExperience(@NonNegative long experience) {
         this.experience = experience;
+    }
+
+    public int options() {
+        return options;
+    }
+
+    public void setOptions(int options) {
+        this.options = options;
+    }
+
+    public int minSlots() {
+        return minSlots;
+    }
+
+    public void setMinSlots(int minSlots) {
+        this.minSlots = minSlots;
     }
 }

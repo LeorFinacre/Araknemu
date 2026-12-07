@@ -53,6 +53,29 @@ class PlayerJobsTest {
     }
 
     @Test
+    void indexShouldKeepTheOrderOfTheClient() {
+        PlayerJobs jobs = new PlayerJobs();
+        GameJob miner = new GameJob(Job.MINER, new PlayerJob(1, 24), Collections.emptyList());
+        GameJob jeweller = new GameJob(Job.JEWELLER, new PlayerJob(1, 16), Collections.emptyList());
+        GameJob lumberjack = new GameJob(Job.LUMBERJACK, new PlayerJob(1, 2), Collections.emptyList());
+
+        jobs.add(miner);
+        jobs.add(jeweller);
+        jobs.add(lumberjack);
+
+        assertEquals(0, jobs.index(miner));
+        assertEquals(2, jobs.index(lumberjack));
+        assertSame(jeweller, jobs.byIndex(1));
+        assertNull(jobs.byIndex(3));
+        assertNull(jobs.byIndex(-1));
+
+        jobs.remove(Job.JEWELLER);
+
+        assertEquals(1, jobs.index(lumberjack));
+        assertEquals(-1, jobs.index(jeweller));
+    }
+
+    @Test
     void baseAndSpecializations() {
         PlayerJobs jobs = new PlayerJobs();
         GameJob miner = new GameJob(Job.MINER, new PlayerJob(1, 24), Collections.emptyList());

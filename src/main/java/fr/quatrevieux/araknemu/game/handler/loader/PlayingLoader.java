@@ -61,7 +61,10 @@ import fr.quatrevieux.araknemu.game.party.PartyMemberLocator;
 import fr.quatrevieux.araknemu.game.handler.object.MoveObject;
 import fr.quatrevieux.araknemu.game.handler.object.RemoveObject;
 import fr.quatrevieux.araknemu.game.handler.spell.MoveSpell;
+import fr.quatrevieux.araknemu.game.handler.job.SetJobOptions;
 import fr.quatrevieux.araknemu.game.handler.spell.UpgradeSpell;
+import fr.quatrevieux.araknemu.game.job.JobService;
+import fr.quatrevieux.araknemu.game.job.craft.CraftPublicModeService;
 import fr.quatrevieux.araknemu.game.quest.QuestService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 
@@ -73,6 +76,7 @@ public final class PlayingLoader implements Loader {
     @SuppressWarnings("unchecked")
     public PacketHandler<GameSession, ?>[] load(Container container) throws ContainerException {
         return new PacketHandler[] {
+            new SetJobOptions(container.get(JobService.class), container.get(CraftPublicModeService.class)),
             new CreateGame(
                 container.get(ExplorationService.class)
             ),

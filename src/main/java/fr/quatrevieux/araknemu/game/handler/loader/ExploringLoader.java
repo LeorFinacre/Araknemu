@@ -59,6 +59,7 @@ import fr.quatrevieux.araknemu.game.handler.exchange.AskExchange;
 import fr.quatrevieux.araknemu.game.handler.exchange.LeaveExchange;
 import fr.quatrevieux.araknemu.game.handler.exchange.StartExchange;
 import fr.quatrevieux.araknemu.game.handler.exchange.craft.RepeatCraft;
+import fr.quatrevieux.araknemu.game.handler.exchange.craft.ListCrafters;
 import fr.quatrevieux.araknemu.game.handler.exchange.craft.ToggleCraftPublicMode;
 import fr.quatrevieux.araknemu.game.handler.exchange.movement.SetExchangePayment;
 import fr.quatrevieux.araknemu.game.job.craft.CraftPublicModeService;
@@ -133,6 +134,7 @@ public final class ExploringLoader implements Loader {
             new SetExchangeItems(),
             new SetExchangePayment(),
             new ToggleCraftPublicMode(container.get(CraftPublicModeService.class)),
+            new ListCrafters(),
             new ListMarketplaceTemplates(),
             new ListMarketplaceLines(),
             new BuyMarketplaceItem(),

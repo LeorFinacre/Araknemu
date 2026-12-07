@@ -25,6 +25,8 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.creature.ExplorationCreature;
 import fr.quatrevieux.araknemu.game.exploration.event.ExplorationPlayerCreated;
 import fr.quatrevieux.araknemu.game.exploration.event.MapJoined;
+import fr.quatrevieux.araknemu.game.exploration.event.StopExploration;
+import fr.quatrevieux.araknemu.game.player.PlayerService;
 import fr.quatrevieux.araknemu.game.exploration.event.CellChanged;
 import fr.quatrevieux.araknemu.game.exploration.interaction.event.PlayerMoveFinished;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.Adjacency;
@@ -40,6 +42,7 @@ import fr.quatrevieux.araknemu.game.player.inventory.event.EquipmentChanged;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.WeaponSlot;
 import fr.quatrevieux.araknemu.network.game.out.job.CraftPublicMode;
 import fr.quatrevieux.araknemu.network.game.out.job.CrafterReference;
+import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.ArrayList;
@@ -56,11 +59,14 @@ public final class CraftPublicModeService implements EventsSubscriber {
     private final JobService jobService;
     private final CraftService craftService;
     private final InteractiveObjectService interactiveObjectService;
+    private final PlayerService playerService;
+    private @MonotonicNonNull CrafterBook book;
 
-    public CraftPublicModeService(JobService jobService, CraftService craftService, InteractiveObjectService interactiveObjectService) {
+    public CraftPublicModeService(JobService jobService, CraftService craftService, InteractiveObjectService interactiveObjectService, PlayerService playerService) {
         this.jobService = jobService;
         this.craftService = craftService;
         this.interactiveObjectService = interactiveObjectService;
+        this.playerService = playerService;
     }
 
     @Override
@@ -83,6 +89,7 @@ public final class CraftPublicModeService implements EventsSubscriber {
                 public void on(ExplorationPlayerCreated event) {
                     event.player().dispatcher().add(new RefreshOnMapJoined(event.player()));
                     event.player().dispatcher().add(new RefreshOnToolChanged(event.player()));
+                    event.player().dispatcher().add(new RemoveFromBook(event.player()));
                 }
 
                 @Override
@@ -191,6 +198,20 @@ public final class CraftPublicModeService implements EventsSubscriber {
         final List<Integer> skills = skills(player);
 
         map.send(skills.isEmpty() ? CraftPublicMode.notCrafter(player.id()) : CraftPublicMode.crafter(player.id(), skills));
+        book().update(player);
+    }
+
+    /**
+     * Get the craftsmen book
+     */
+    public synchronized CrafterBook book() {
+        CrafterBook book = this.book;
+
+        if (book == null) {
+            this.book = book = new CrafterBook(this, playerService);
+        }
+
+        return book;
     }
 
     /**
@@ -289,6 +310,27 @@ public final class CraftPublicModeService implements EventsSubscriber {
         @Override
         public Class<CellChanged> event() {
             return CellChanged.class;
+        }
+    }
+
+    /**
+     * Remove the player from the craftsmen book when he leaves the exploration (disconnected or in fight)
+     */
+    private final class RemoveFromBook implements Listener<StopExploration> {
+        private final ExplorationPlayer player;
+
+        private RemoveFromBook(ExplorationPlayer player) {
+            this.player = player;
+        }
+
+        @Override
+        public void on(StopExploration event) {
+            book().remove(player);
+        }
+
+        @Override
+        public Class<StopExploration> event() {
+            return StopExploration.class;
         }
     }
 

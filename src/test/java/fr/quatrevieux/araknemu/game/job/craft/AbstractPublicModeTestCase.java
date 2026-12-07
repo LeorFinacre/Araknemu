@@ -34,6 +34,7 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectService;
 import fr.quatrevieux.araknemu.game.item.ItemService;
+import fr.quatrevieux.araknemu.game.player.PlayerService;
 import fr.quatrevieux.araknemu.game.job.GameJob;
 import fr.quatrevieux.araknemu.data.constant.Job;
 import fr.quatrevieux.araknemu.game.job.JobService;
@@ -101,7 +102,7 @@ public abstract class AbstractPublicModeTestCase extends GameBaseCase {
             new InteractiveObject(player.map().get(268), new InteractiveObjectTemplate(1, "Frene", new int[] {6}, 0, 0, 0), executor)
         ));
 
-        service = new CraftPublicModeService(jobService, craftService, interactiveObjectService);
+        service = new CraftPublicModeService(jobService, craftService, interactiveObjectService, container.get(PlayerService.class));
         requestStack.clear();
     }
 

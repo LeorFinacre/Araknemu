@@ -26,16 +26,17 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
  * The jobs learned by a player
  */
 public final class PlayerJobs {
-    private final Map<Job, GameJob> jobs = new ConcurrentHashMap<>();
+    // The order of the jobs is the order of the client : the job options use the index of the job
+    private final Map<Job, GameJob> jobs = Collections.synchronizedMap(new LinkedHashMap<>());
     private volatile boolean publicMode = false;
 
     /**
@@ -57,7 +58,29 @@ public final class PlayerJobs {
      * Get all the learned jobs
      */
     public Collection<GameJob> all() {
-        return Collections.unmodifiableCollection(jobs.values());
+        synchronized (jobs) {
+            return Collections.unmodifiableList(new ArrayList<>(jobs.values()));
+        }
+    }
+
+    /**
+     * Get the index of the job, as known by the client
+     *
+     * @return The index, or -1 if the job is not learned
+     */
+    public int index(GameJob job) {
+        return new ArrayList<>(all()).indexOf(job);
+    }
+
+    /**
+     * Get a job by its index, as known by the client
+     *
+     * @return The job, or null if the index is invalid
+     */
+    public @Nullable GameJob byIndex(int index) {
+        final List<GameJob> all = new ArrayList<>(all());
+
+        return index >= 0 && index < all.size() ? all.get(index) : null;
     }
 
     /**
@@ -82,14 +105,14 @@ public final class PlayerJobs {
      * Get the learned base jobs (i.e. not specializations)
      */
     public List<GameJob> base() {
-        return jobs.values().stream().filter(job -> !job.job().specialization()).collect(Collectors.toList());
+        return all().stream().filter(job -> !job.job().specialization()).collect(Collectors.toList());
     }
 
     /**
      * Get the learned specializations (smithmagic)
      */
     public List<GameJob> specializations() {
-        return jobs.values().stream().filter(job -> job.job().specialization()).collect(Collectors.toCollection(ArrayList::new));
+        return all().stream().filter(job -> job.job().specialization()).collect(Collectors.toCollection(ArrayList::new));
     }
 
     /**
@@ -116,7 +139,7 @@ public final class PlayerJobs {
     public @NonNegative int podsBonus() {
         int bonus = 0;
 
-        for (GameJob job : jobs.values()) {
+        for (GameJob job : all()) {
             bonus += job.podsBonus();
         }
 

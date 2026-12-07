@@ -65,7 +65,7 @@ class DefaultExchangeFactoryTest extends GameBaseCase {
         ExplorationPlayer player = explorationPlayer();
         ExplorationPlayer other = makeOtherExplorationPlayer();
 
-        assertThrows(IllegalArgumentException.class, () -> factory.create(ExchangeType.UNKNOWN_14, player, other));
+        assertThrows(IllegalArgumentException.class, () -> factory.create(ExchangeType.CRAFTERS_BOOK, player, other));
     }
 
     @Test

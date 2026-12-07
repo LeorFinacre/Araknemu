@@ -62,6 +62,8 @@ import fr.quatrevieux.araknemu.network.game.in.exchange.marketplace.MarketplaceS
 import fr.quatrevieux.araknemu.network.game.in.exchange.marketplace.MarketplaceTemplatesRequest;
 import fr.quatrevieux.araknemu.network.game.in.exchange.movement.ItemsMovement;
 import fr.quatrevieux.araknemu.network.game.in.exchange.movement.PaymentMovement;
+import fr.quatrevieux.araknemu.network.game.in.exchange.CrafterListRequest;
+import fr.quatrevieux.araknemu.network.game.in.job.ChangeJobOptions;
 import fr.quatrevieux.araknemu.network.game.in.job.CraftPublicModeRequest;
 import fr.quatrevieux.araknemu.network.game.in.exchange.movement.KamasMovement;
 import fr.quatrevieux.araknemu.network.game.in.exchange.store.AskMerchantMode;
@@ -185,6 +187,8 @@ public final class GameParserLoader implements ParserLoader {
             new ItemsMovement.Parser(),
             new PaymentMovement.Parser(),
             new CraftPublicModeRequest.Parser(),
+            new CrafterListRequest.Parser(),
+            new ChangeJobOptions.Parser(),
             new MarketplaceTemplatesRequest.Parser(),
             new MarketplaceLinesRequest.Parser(),
             new MarketplaceBuyRequest.Parser(),

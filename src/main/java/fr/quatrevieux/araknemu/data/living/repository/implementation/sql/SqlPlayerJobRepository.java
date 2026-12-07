@@ -51,6 +51,8 @@ final class SqlPlayerJobRepository implements PlayerJobRepository {
                     "PLAYER_ID INTEGER," +
                     "JOB_ID INTEGER," +
                     "EXPERIENCE BIGINT NOT NULL DEFAULT 0," +
+                    "OPTIONS INTEGER NOT NULL DEFAULT 0," +
+                    "MIN_SLOTS INTEGER NOT NULL DEFAULT 2," +
                     "PRIMARY KEY (PLAYER_ID, JOB_ID)" +
                 ")"
             );
@@ -79,11 +81,13 @@ final class SqlPlayerJobRepository implements PlayerJobRepository {
     @Override
     public PlayerJob add(PlayerJob entity) throws RepositoryException {
         utils.update(
-            "REPLACE INTO PLAYER_JOB (PLAYER_ID, JOB_ID, EXPERIENCE) VALUES (?, ?, ?)",
+            "REPLACE INTO PLAYER_JOB (PLAYER_ID, JOB_ID, EXPERIENCE, OPTIONS, MIN_SLOTS) VALUES (?, ?, ?, ?, ?)",
             stmt -> {
                 stmt.setInt(1, entity.playerId());
                 stmt.setInt(2, entity.jobId());
                 stmt.setLong(3, entity.experience());
+                stmt.setInt(4, entity.options());
+                stmt.setInt(5, entity.minSlots());
             }
         );
 
@@ -133,7 +137,9 @@ final class SqlPlayerJobRepository implements PlayerJobRepository {
             return new PlayerJob(
                 record.getInt("PLAYER_ID"),
                 record.getInt("JOB_ID"),
-                record.getNonNegativeLong("EXPERIENCE")
+                record.getNonNegativeLong("EXPERIENCE"),
+                record.getInt("OPTIONS"),
+                record.getInt("MIN_SLOTS")
             );
         }
 
