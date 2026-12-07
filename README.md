@@ -63,6 +63,8 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Public mode**: the crafter next to a workshop of his job, with his tool, can be asked by the other players (or invite them) for a secure craft
     - Both players put ingredients, the customer gives a payment, and a second payment only given if the craft succeeds
     - The item goes to the customer, the experience and the payments to the crafter. An invalid recipe consumes nothing
+- **Craftsmen book**: list of the online crafters in public mode by job (level, position, in workshop, appearance), updated live
+- **Job options**: crafter options (not free, free if failed, resources needed) and minimum slots, saved and shown in the craftsmen book
 
 ### Quests
 
@@ -95,7 +97,7 @@ What remains to do, by theme.
 - [x] Marketplace bot (configurable offer of resources and equipments)
 - [ ] Marketplace tax of 1% in the city of the player alignment (requires the alignments)
 - [x] Public mode (secure craft for other players)
-- [ ] Craftsmen book
+- [x] Craftsmen book
 - [ ] Harvest bonuses
 - [ ] Specializations and smithmagic
 - [ ] Resource protectors (fight and bag of 50 resources)
