@@ -338,6 +338,7 @@ import fr.quatrevieux.araknemu.game.item.factory.UsableFactory;
 import fr.quatrevieux.araknemu.game.item.factory.WeaponFactory;
 import fr.quatrevieux.araknemu.game.item.factory.WearableFactory;
 import fr.quatrevieux.araknemu.game.job.craft.CraftService;
+import fr.quatrevieux.araknemu.game.job.craft.CraftPublicModeService;
 import fr.quatrevieux.araknemu.game.job.JobService;
 import fr.quatrevieux.araknemu.game.monster.MonsterService;
 import fr.quatrevieux.araknemu.game.monster.archmonster.ArchmonsterService;
@@ -468,6 +469,7 @@ public final class GameModule implements ContainerModule {
                     container.get(EnergyService.class),
                     container.get(MountParkService.class),
                     container.get(MarketplaceService.class),
+                    container.get(CraftPublicModeService.class),
                     container.get(PartyService.class),
                     container.get(GroundItemService.class),
                     container.get(MerchantService.class),
@@ -985,6 +987,15 @@ public final class GameModule implements ContainerModule {
                 container.get(ItemService.class),
                 new RandomUtil(),
                 ExecutorFactory.createSingleThread()
+            )
+        );
+
+        configurator.persist(
+            CraftPublicModeService.class,
+            container -> new CraftPublicModeService(
+                container.get(JobService.class),
+                container.get(CraftService.class),
+                container.get(InteractiveObjectService.class)
             )
         );
 

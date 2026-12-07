@@ -37,6 +37,7 @@ import fr.quatrevieux.araknemu.game.fight.team.FightTeam;
 import fr.quatrevieux.araknemu.game.fight.team.TeamOptions;
 import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
 import fr.quatrevieux.araknemu.game.quest.QuestService;
+import fr.quatrevieux.araknemu.game.job.craft.CraftPublicModeService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 import fr.quatrevieux.araknemu.network.game.in.game.AskExtraInfo;
 import fr.quatrevieux.araknemu.network.game.out.fight.FightOption;
@@ -63,9 +64,11 @@ public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtra
     private final ChestService chestService;
     private final MountParkService mountParkService;
     private final QuestService questService;
+    private final CraftPublicModeService craftPublicModeService;
 
-    public LoadExtraInfo(FightService fightService, GroundItemService groundItemService, InteractiveObjectService interactiveObjectService, PassageService passageService, HouseService houseService, ChestService chestService, MountParkService mountParkService, QuestService questService) {
+    public LoadExtraInfo(FightService fightService, GroundItemService groundItemService, InteractiveObjectService interactiveObjectService, PassageService passageService, HouseService houseService, ChestService chestService, MountParkService mountParkService, QuestService questService, CraftPublicModeService craftPublicModeService) {
         this.questService = questService;
+        this.craftPublicModeService = craftPublicModeService;
         this.fightService = fightService;
         this.groundItemService = groundItemService;
         this.interactiveObjectService = interactiveObjectService;
@@ -84,6 +87,7 @@ public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtra
         }
 
         session.send(new AddSprites(questService.markers().sprites(map, exploration)));
+        sendCrafters(session, map, exploration);
 
         final Collection<GroundItem> groundItems = groundItemService.items(map);
 
@@ -128,6 +132,15 @@ public final class LoadExtraInfo extends AbstractExploringPacketHandler<AskExtra
         session.send(new FightsCount(fights.size()));
 
         session.send(new MapReady());
+    }
+
+    /**
+     * Send the crafters of the map in public mode : must be sent after the sprites
+     */
+    private void sendCrafters(GameSession session, ExplorationMap map, ExplorationPlayer exploration) {
+        for (Object crafter : craftPublicModeService.packets(map, exploration)) {
+            session.send(crafter);
+        }
     }
 
     /**

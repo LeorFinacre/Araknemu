@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.handler.game;
 
+import fr.quatrevieux.araknemu.game.job.craft.CraftPublicModeService;
 import fr.quatrevieux.araknemu.data.living.entity.account.HouseChestStorage;
 import fr.quatrevieux.araknemu.data.living.entity.account.HouseOwner;
 import fr.quatrevieux.araknemu.data.living.entity.guild.MountParkOwner;
@@ -73,7 +74,7 @@ class LoadExtraInfoTest extends FightBaseCase {
     public void setUp() throws Exception {
         super.setUp();
 
-        handler = new LoadExtraInfo(container.get(FightService.class), container.get(GroundItemService.class), container.get(InteractiveObjectService.class), container.get(PassageService.class), container.get(HouseService.class), container.get(ChestService.class), container.get(MountParkService.class), container.get(QuestService.class));
+        handler = new LoadExtraInfo(container.get(FightService.class), container.get(GroundItemService.class), container.get(InteractiveObjectService.class), container.get(PassageService.class), container.get(HouseService.class), container.get(ChestService.class), container.get(MountParkService.class), container.get(QuestService.class), container.get(CraftPublicModeService.class));
         dataSet.pushMaps().pushSubAreas().pushAreas();
         login();
         explorationPlayer();
