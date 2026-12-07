@@ -44,7 +44,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Mounts**: certificates, shed of the mount parks (equip, unequip, certificate, free), riding from level 60 with the mount characteristics, rename, castrate, admin command `givemount`
 - **Mount parks access**: put the mounts of the shed into the park (capacity, guild right), displayed on the park map
 - **Breeding items**: placed into the guild parks (capacity, guild right, resistance), unbreakable items in the public parks, mounts walking into the parks, attracted or pushed by the emotes, gauges changed by the items
-- **Mount breeding**: details of the park mounts, fecundable mounts mating when they meet into the park, gestation by generation (configurable gestation rate), births when the shed is opened with inherited model, ancestors and capacities, babies growing with their maturity, tired mounts refusing the breeding items
+- **Mount breeding**: details of the park mounts, fecundable mounts mating when they meet into the park, gestation by generation (configurable gestation rate), births when the shed is opened with inherited model (captured wild parents cross as their domestic model), ancestors and capacities, babies growing with their maturity, tired mounts refusing the breeding items
 - **Mount inventory**: limited by the mount pods
 - **Mount experience**: percent of the fight experience given to the ridden mount, reduced by the level difference
 - **Capture** of the wild dragoturkeys: capture net and taming state of the spell "Apprivoisement de monture", the captured mount is equipped directly (configurable capture rate)
