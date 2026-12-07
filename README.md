@@ -34,7 +34,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
     - Never cheaper than the players, its kamas are destroyed, unsold items removed when they expire
     - Configurable: interval, maximum item level, equipments, offer size, prices, excluded item types and items
 - **Ground items**: drop items from the inventory, pick them up by walking on the cell, removed after a delay
-- **Houses**: buy and sell (the seller receives the kamas in its bank, even offline), lock code, visits, kick a visitor, hearth potion, all the indoor maps of the houses
+- **Houses**: buy and sell (the seller receives the kamas in its bank, even offline), lock code, visits, kick a visitor, hearth potion, all the indoor maps of the houses, guild houses (sharing, rights, emblem on the door, guild houses list with their skills, teleport with the guild hearth potion, rest), configurable number of houses per account
 - **House chests**: storage with its own lock code, content sent to the seller bank when the house is sold
 - **Mount parks**: owned by guilds, buy and sell, listed on the guild panel, minimal guild age to buy one
 - Admin command `kamas` to add or remove kamas of a player
@@ -146,7 +146,7 @@ What remains to do, by theme.
 - [ ] Guild creation with the guildalogemme
 - [ ] Members limit
 - [ ] Alignment and last connection in the members list
-- [ ] Guild houses
+- [x] Guild houses
 
 ### Houses and mount parks
 
