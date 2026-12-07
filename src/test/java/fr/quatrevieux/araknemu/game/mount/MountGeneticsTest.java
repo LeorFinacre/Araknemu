@@ -72,6 +72,28 @@ class MountGeneticsTest {
     }
 
     @Test
+    void modelWithWildParentShouldUseTheDomesticModel() {
+        Mount wildAmande = mount(1, ",,,,,,,,,,,,,", "");
+        Mount doree = mount(18, ",,,,,,,,,,,,,", "");
+
+        assertEquals(20, genetics.model(wildAmande, wildAmande));
+        assertEquals(10, genetics.model(mount(6, "", ""), mount(6, "", "")));
+        assertEquals(18, genetics.model(mount(74, "", ""), doree));
+
+        List<Integer> crossing = Arrays.asList(18, 20, 33);
+        boolean crossed = false;
+
+        for (int i = 0; i < 100; ++i) {
+            int model = genetics.model(doree, wildAmande);
+
+            assertTrue(crossing.contains(model));
+            crossed = crossed || model == 33;
+        }
+
+        assertTrue(crossed);
+    }
+
+    @Test
     void babiesAndCapacities() {
         Mount simple = mount(10, "", "");
         Mount reproductive = mount(10, "", "3");

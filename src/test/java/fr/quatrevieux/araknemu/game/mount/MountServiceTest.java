@@ -119,7 +119,8 @@ class MountServiceTest extends GameBaseCase {
         assertFalse(mount.entity().wild());
         assertFalse(mount.riding());
         assertTrue(mount.mountable());
-        assertEquals("", mount.name());
+        assertEquals("", mount.entity().name());
+        assertEquals("SansNom", mount.name());
 
         GameMount wild = service.create(player.player(), 1, true);
 

@@ -34,6 +34,11 @@ import java.util.List;
  */
 public final class GameMount {
     public static final int MAX_MATURITY = 1000;
+
+    /**
+     * The name displayed for a mount which is not named
+     */
+    public static final String DEFAULT_NAME = "SansNom";
     public static final int MAX_ENERGY = 1000;
     public static final int MIN_SERENITY = -10000;
     public static final int MAX_SERENITY = 10000;
@@ -103,10 +108,12 @@ public final class GameMount {
     }
 
     /**
-     * The name of the mount. Empty if not named
+     * The name of the mount, or {@link GameMount#DEFAULT_NAME} if not named
      */
     public String name() {
-        return entity.name();
+        final String name = entity.name();
+
+        return name.isEmpty() ? DEFAULT_NAME : name;
     }
 
     public @Positive int level() {

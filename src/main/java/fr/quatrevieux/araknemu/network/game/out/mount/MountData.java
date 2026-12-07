@@ -51,7 +51,7 @@ public final class MountData {
             entity.modelId() + ":" +
             entity.ancestors() + ":" +
             entity.capacities() + ":" +
-            entity.name() + ":" +
+            mount.name() + ":" +
             entity.gender() + ":" +
             entity.experience() + "," + MountExperience.min(mount.level()) + "," + MountExperience.next(mount.level()) + ":" +
             mount.level() + ":" +

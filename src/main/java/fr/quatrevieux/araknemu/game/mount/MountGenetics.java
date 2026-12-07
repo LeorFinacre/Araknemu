@@ -52,6 +52,12 @@ public final class MountGenetics {
     private static final int ANCESTORS_COUNT = 14;
     private static final int ROUSSE_MODEL = 10;
 
+    /**
+     * The wild models (captured mounts) are considered as their domestic model for the reproduction
+     * "Amande Sauvage" gives "Amande", "Rousse Sauvage" gives "Rousse", and "Dorée Sauvage" gives "Dorée"
+     */
+    private static final Map<Integer, Integer> WILD_MODELS = Map.of(1, 20, 6, ROUSSE_MODEL, 74, 18);
+
     private static final Map<Long, Integer> CROSSINGS = new HashMap<>();
     private static final Map<Integer, Integer> GENERATIONS = new HashMap<>();
 
@@ -174,7 +180,7 @@ public final class MountGenetics {
             ancestors(father, choice);
             ancestors(mother, choice);
 
-            return choice.isEmpty() ? min : choice.get();
+            return choice.isEmpty() ? min : normalize(choice.get());
         }
 
         return random.of(Arrays.asList(min, max, crossed));
@@ -312,7 +318,11 @@ public final class MountGenetics {
     }
 
     private static int normalize(int modelId) {
-        return modelId == PRUNE_MODEL ? ROUSSE_MODEL : modelId;
+        if (modelId == PRUNE_MODEL) {
+            return ROUSSE_MODEL;
+        }
+
+        return WILD_MODELS.getOrDefault(modelId, modelId);
     }
 
     private static long key(int min, int max) {
