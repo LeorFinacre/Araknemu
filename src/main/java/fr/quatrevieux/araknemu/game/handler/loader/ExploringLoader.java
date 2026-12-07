@@ -42,6 +42,7 @@ import fr.quatrevieux.araknemu.game.handler.house.ManageHouseGuild;
 import fr.quatrevieux.araknemu.game.handler.guild.TeleportToGuildHouse;
 import fr.quatrevieux.araknemu.game.handler.mount.CastrateMount;
 import fr.quatrevieux.araknemu.game.handler.mount.FreeMount;
+import fr.quatrevieux.araknemu.game.handler.mount.MoveParkMount;
 import fr.quatrevieux.araknemu.game.handler.mount.MoveShedMount;
 import fr.quatrevieux.araknemu.game.handler.mount.RenameMount;
 import fr.quatrevieux.araknemu.game.handler.mount.RideMount;
@@ -177,6 +178,7 @@ public final class ExploringLoader implements Loader {
             new FreeMount(container.get(MountService.class)),
             new CastrateMount(container.get(MountService.class)),
             new MoveShedMount(),
+            new MoveParkMount(),
             new ValidateKeyCode(),
             new CloseKeyCode(),
             new ConfirmMountParkPurchase(),

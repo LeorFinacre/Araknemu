@@ -112,6 +112,7 @@ import fr.quatrevieux.araknemu.network.game.in.mount.MountXpPercentRequest;
 import fr.quatrevieux.araknemu.network.game.in.mount.RenameMountRequest;
 import fr.quatrevieux.araknemu.network.game.in.mount.RideMountRequest;
 import fr.quatrevieux.araknemu.network.game.in.mount.ShedMovementRequest;
+import fr.quatrevieux.araknemu.network.game.in.mount.ParkMovementRequest;
 import fr.quatrevieux.araknemu.network.game.in.house.LeaveHouseSale;
 import fr.quatrevieux.araknemu.network.game.in.house.LeaveKeyCode;
 import fr.quatrevieux.araknemu.network.game.in.house.SellHouse;
@@ -244,6 +245,7 @@ public final class GameParserLoader implements ParserLoader {
             new FreeMountRequest.Parser(),
             new CastrateMountRequest.Parser(),
             new ShedMovementRequest.Parser(),
+            new ParkMovementRequest.Parser(),
             new SendKeyCode.Parser(),
             new LeaveKeyCode.Parser(),
             new BuyMountPark.Parser(),

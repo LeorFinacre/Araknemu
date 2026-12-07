@@ -75,4 +75,15 @@ class MountRequestsTest {
         assertThrows(ParsePacketException.class, () -> new ShedMovementRequest.Parser().parse("C"));
         assertThrows(ParsePacketException.class, () -> new ShedMovementRequest.Parser().parse("Cab"));
     }
+
+    @Test
+    void parkMovement() {
+        fr.quatrevieux.araknemu.network.game.in.mount.ParkMovementRequest.Parser parser = new fr.quatrevieux.araknemu.network.game.in.mount.ParkMovementRequest.Parser();
+
+        assertEquals("Ef", parser.code());
+        assertEquals('p', parser.parse("p12").action());
+        assertEquals(12, parser.parse("p12").id());
+        assertThrows(fr.quatrevieux.araknemu.core.network.parser.ParsePacketException.class, () -> parser.parse("p"));
+        assertThrows(fr.quatrevieux.araknemu.core.network.parser.ParsePacketException.class, () -> parser.parse("pa"));
+    }
 }

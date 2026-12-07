@@ -164,6 +164,7 @@ import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageHouseSal
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageMountParkSale;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenMountShed;
 import fr.quatrevieux.araknemu.game.mount.MountService;
+import fr.quatrevieux.araknemu.game.mountpark.ParkMountService;
 import fr.quatrevieux.araknemu.data.living.repository.mount.MountItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.mount.MountRepository;
 import fr.quatrevieux.araknemu.data.world.repository.mount.MountTemplateRepository;
@@ -484,6 +485,7 @@ public final class GameModule implements ContainerModule {
                     container.get(EnergyService.class),
                     container.get(MountParkService.class),
                     container.get(MountService.class),
+                    container.get(ParkMountService.class),
                     container.get(MarketplaceService.class),
                     container.get(CraftPublicModeService.class),
                     container.get(PartyService.class),
@@ -605,6 +607,17 @@ public final class GameModule implements ContainerModule {
                 container.get(ExplorationMapService.class),
                 container.get(HouseService.class),
                 container.get(ChestService.class)
+            )
+        );
+
+        configurator.persist(
+            ParkMountService.class,
+            container -> new ParkMountService(
+                container.get(MountService.class),
+                container.get(MountRepository.class),
+                container.get(PlayerRepository.class),
+                container.get(MountParkRepository.class),
+                container.get(GameConfiguration.class)
             )
         );
 
@@ -833,7 +846,7 @@ public final class GameModule implements ContainerModule {
                     new ManageMountParkSale(ManageMountParkSale.BUY, container.get(MountParkService.class)),
                     new ManageMountParkSale(ManageMountParkSale.SELL, container.get(MountParkService.class)),
                     new ManageMountParkSale(ManageMountParkSale.CHANGE_PRICE, container.get(MountParkService.class)),
-                    new OpenMountShed(container.get(MountParkService.class), container.get(MountService.class)),
+                    new OpenMountShed(container.get(MountParkService.class), container.get(MountService.class), container.get(ParkMountService.class)),
                 },
                 () -> Stream.of(
                     container.get(JobService.class).harvestSkills().stream()

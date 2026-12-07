@@ -26,6 +26,7 @@ import fr.quatrevieux.araknemu.game.exploration.mountpark.GameMountPark;
 import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
 import fr.quatrevieux.araknemu.game.mount.MountService;
+import fr.quatrevieux.araknemu.game.mountpark.ParkMountService;
 
 /**
  * Open the shed of a mount park
@@ -36,10 +37,12 @@ public final class OpenMountShed extends AbstractInstantSkill {
 
     private final MountParkService parkService;
     private final MountService mountService;
+    private final ParkMountService parkMountService;
 
-    public OpenMountShed(MountParkService parkService, MountService mountService) {
+    public OpenMountShed(MountParkService parkService, MountService mountService, ParkMountService parkMountService) {
         this.parkService = parkService;
         this.mountService = mountService;
+        this.parkMountService = parkMountService;
     }
 
     @Override
@@ -55,7 +58,7 @@ public final class OpenMountShed extends AbstractInstantSkill {
             return false;
         }
 
-        player.interactions().start(new MountShedDialog(player, mountService));
+        player.interactions().start(new MountShedDialog(player, mountService, parkMountService, park));
 
         return true;
     }

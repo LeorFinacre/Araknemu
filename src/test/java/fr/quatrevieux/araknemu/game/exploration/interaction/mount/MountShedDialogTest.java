@@ -30,6 +30,12 @@ import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.mount.GameMount;
 import fr.quatrevieux.araknemu.game.mount.MountService;
+import fr.quatrevieux.araknemu.data.world.entity.environment.MountPark;
+import fr.quatrevieux.araknemu.game.exploration.map.event.MapLoaded;
+import fr.quatrevieux.araknemu.game.exploration.mountpark.GameMountPark;
+import fr.quatrevieux.araknemu.game.mountpark.ParkMount;
+import fr.quatrevieux.araknemu.game.mountpark.ParkMountService;
+import fr.quatrevieux.araknemu.game.world.creature.Sprite;
 import fr.quatrevieux.araknemu.game.player.experience.PlayerExperienceService;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.network.game.out.mount.MountData;
@@ -77,7 +83,11 @@ class MountShedDialogTest extends GameBaseCase {
     }
 
     private MountShedDialog open() {
-        MountShedDialog dialog = new MountShedDialog(player, service);
+        return open(new GameMountPark(new MountPark(10300, 5, 10, 5000, 250, new int[] {250, 251}), null, null));
+    }
+
+    private MountShedDialog open(GameMountPark park) {
+        MountShedDialog dialog = new MountShedDialog(player, service, container.get(ParkMountService.class), park);
         player.interactions().start(dialog);
 
         return dialog;
@@ -202,7 +212,7 @@ class MountShedDialogTest extends GameBaseCase {
     @Test
     void skill() throws Exception {
         executor = Executors.newSingleThreadScheduledExecutor();
-        OpenMountShed skill = new OpenMountShed(container.get(MountParkService.class), service);
+        OpenMountShed skill = new OpenMountShed(container.get(MountParkService.class), service, container.get(ParkMountService.class));
         dataSet.use(fr.quatrevieux.araknemu.data.living.entity.guild.MountParkOwner.class).use(fr.quatrevieux.araknemu.data.living.entity.guild.Guild.class);
         container.get(MountParkService.class).init(container.get(Logger.class));
         InteractiveObjectTemplate template = new InteractiveObjectTemplate(6763, "Enclos", new int[] {175, 177, 178, 176}, 0, 0, 0);
@@ -220,5 +230,109 @@ class MountShedDialogTest extends GameBaseCase {
         // Not a park
         player.changeMap(container.get(fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService.class).load(10340), 200);
         assertFalse(skill.start(player, new InteractiveObject(player.map().get(200), template, executor)));
+    }
+
+    @Test
+    void toParkAndBackToShed() {
+        GameMount mount = inShed();
+        MountShedDialog dialog = open();
+        int spriteId = Sprite.Type.MOUNT_PARK.toSpriteId(mount.id());
+
+        assertTrue(dialog.moveInPark(MountShedDialog.TO_PARK, mount.id()));
+        requestStack.assertOne("Ee-" + mount.id());
+        requestStack.assertOne("Ef+" + MountData.serialize(mount));
+        assertTrue(player.map().has(spriteId));
+        assertTrue(player.map().creature(spriteId).cell().id() == 250 || player.map().creature(spriteId).cell().id() == 251);
+
+        GameMount stored = service.find(mount.id());
+        assertEquals(Mount.LOCATION_PARK, stored.entity().location());
+        assertEquals(10300, stored.entity().parkMapId());
+
+        // Listed in the park part of the dialog
+        dialog.leave();
+        requestStack.clear();
+        dialog = open();
+        requestStack.assertLast("ECK16|~" + MountData.serialize(mount));
+
+        // Already in park
+        assertFalse(dialog.moveInPark(MountShedDialog.TO_PARK, mount.id()));
+
+        assertTrue(dialog.moveInPark(MountShedDialog.TO_SHED, mount.id()));
+        requestStack.assertOne("Ef-" + mount.id());
+        assertFalse(player.map().has(spriteId));
+        assertEquals(Mount.LOCATION_SHED, service.find(mount.id()).entity().location());
+        assertEquals(0, service.find(mount.id()).entity().parkMapId());
+
+        assertFalse(dialog.moveInPark(MountShedDialog.TO_SHED, mount.id()));
+        assertFalse(dialog.moveInPark('x', mount.id()));
+    }
+
+    @Test
+    void freeInPark() {
+        GameMount mount = inShed();
+        MountShedDialog dialog = open();
+
+        assertTrue(dialog.moveInPark(MountShedDialog.TO_PARK, mount.id()));
+        assertTrue(dialog.moveInPark(MountShedDialog.FREE_IN_PARK, mount.id()));
+
+        requestStack.assertLast("Ef-" + mount.id());
+        assertNull(service.find(mount.id()));
+        assertFalse(player.map().has(Sprite.Type.MOUNT_PARK.toSpriteId(mount.id())));
+    }
+
+    @Test
+    void parkFull() {
+        GameMount mount = inShed();
+        GameMount other = inShed();
+        MountShedDialog dialog = open(new GameMountPark(new MountPark(10300, 1, 10, 5000, 250, new int[0]), null, null));
+
+        assertTrue(dialog.moveInPark(MountShedDialog.TO_PARK, mount.id()));
+        assertEquals(250, player.map().creature(Sprite.Type.MOUNT_PARK.toSpriteId(mount.id())).cell().id());
+        assertFalse(dialog.moveInPark(MountShedDialog.TO_PARK, other.id()));
+    }
+
+    @Test
+    void cannotTakeMountOfOtherPlayerFromPark() throws Exception {
+        GameMount mount = inShed();
+        MountShedDialog dialog = open();
+        assertTrue(dialog.moveInPark(MountShedDialog.TO_PARK, mount.id()));
+        dialog.leave();
+
+        player = makeOtherExplorationPlayer();
+        player.changeMap(container.get(fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService.class).load(10300), 200);
+        dialog = open();
+
+        assertFalse(dialog.moveInPark(MountShedDialog.TO_SHED, mount.id()));
+        assertFalse(dialog.moveInPark(MountShedDialog.FREE_IN_PARK, mount.id()));
+    }
+
+    @Test
+    void storedMountsAreDisplayedWhenTheMapIsLoaded() throws Exception {
+        GameMount mount = service.create(player.player(), 18, false);
+        mount.entity().setName("Bob");
+        mount.entity().setLocation(Mount.LOCATION_PARK);
+        mount.entity().setParkMapId(10300);
+        service.save(mount);
+
+        ParkMountService parkService = new ParkMountService(
+            service,
+            container.get(fr.quatrevieux.araknemu.data.living.repository.mount.MountRepository.class),
+            container.get(fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository.class),
+            container.get(fr.quatrevieux.araknemu.data.world.repository.environment.MountParkRepository.class),
+            container.get(fr.quatrevieux.araknemu.game.GameConfiguration.class)
+        );
+
+        parkService.listeners()[0].on(new MapLoaded(player.map()));
+
+        int spriteId = Sprite.Type.MOUNT_PARK.toSpriteId(mount.id());
+        ParkMount parkMount = (ParkMount) player.map().creature(spriteId);
+
+        assertTrue(parkMount.cell().id() == 250 || parkMount.cell().id() == 251);
+        assertEquals(1, parkService.byOwner(player.player(), 10300).size());
+        assertEquals(parkMount.cell().id() + ";1;0;" + spriteId + ";Bob;-9;7002^100;" + player.player().name() + ";1;18", parkMount.sprite().toString());
+
+        // Loaded only once
+        parkService.listeners()[0].on(new MapLoaded(player.map()));
+        assertEquals(1, parkService.byMap(10300).size());
     }
 }

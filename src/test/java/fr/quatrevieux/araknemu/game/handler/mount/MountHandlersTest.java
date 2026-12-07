@@ -170,7 +170,7 @@ class MountHandlersTest extends GameBaseCase {
         mount.entity().setLocation(Mount.LOCATION_SHED);
         service.save(mount);
 
-        player.interactions().start(new MountShedDialog(player, service));
+        player.interactions().start(new MountShedDialog(player, service, container.get(fr.quatrevieux.araknemu.game.mountpark.ParkMountService.class), new fr.quatrevieux.araknemu.game.exploration.mountpark.GameMountPark(new fr.quatrevieux.araknemu.data.world.entity.environment.MountPark(10300, 5, 10, 5000), null, null)));
 
         assertThrows(ErrorPacket.class, () -> new MoveShedMount().handle(session, new ShedMovementRequest('g', 404)));
 

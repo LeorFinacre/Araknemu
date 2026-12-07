@@ -30,12 +30,34 @@ public final class MountPark {
     private final @NonNegative int mountCapacity;
     private final @NonNegative int itemCapacity;
     private final @NonNegative long price;
+    private final @NonNegative int mountCell;
+    private final int[] cells;
 
-    public MountPark(@NonNegative int mapId, @NonNegative int mountCapacity, @NonNegative int itemCapacity, @NonNegative long price) {
+    public MountPark(@NonNegative int mapId, @NonNegative int mountCapacity, @NonNegative int itemCapacity, @NonNegative long price, @NonNegative int mountCell, int[] cells) {
         this.mapId = mapId;
         this.mountCapacity = mountCapacity;
         this.itemCapacity = itemCapacity;
         this.price = price;
+        this.mountCell = mountCell;
+        this.cells = cells;
+    }
+
+    public MountPark(@NonNegative int mapId, @NonNegative int mountCapacity, @NonNegative int itemCapacity, @NonNegative long price) {
+        this(mapId, mountCapacity, itemCapacity, price, 0, new int[0]);
+    }
+
+    /**
+     * The cell where the mounts appear when they are put into the park
+     */
+    public @NonNegative int mountCell() {
+        return mountCell;
+    }
+
+    /**
+     * The cells inside the park
+     */
+    public int[] cells() {
+        return cells;
     }
 
     /**
