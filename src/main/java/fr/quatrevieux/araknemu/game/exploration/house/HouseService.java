@@ -19,6 +19,8 @@
 
 package fr.quatrevieux.araknemu.game.exploration.house;
 
+import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
+import fr.quatrevieux.araknemu.network.game.out.info.Information;
 import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
 import fr.quatrevieux.araknemu.core.event.Dispatcher;
 import fr.quatrevieux.araknemu.core.event.EventsSubscriber;
@@ -84,6 +86,11 @@ public final class HouseService implements PreloadableService, EventsSubscriber 
      */
     public static final String UNKNOWN_OWNER = "?";
 
+    /**
+     * Item template of the hearth potion : teleport the player to its house
+     */
+    public static final int HEARTH_POTION = 2542;
+
     private final HouseRepository repository;
     private final HouseOwnerRepository ownerRepository;
     private final AccountService accountService;
@@ -95,6 +102,7 @@ public final class HouseService implements PreloadableService, EventsSubscriber 
     private final Map<Integer, GameHouse> houses = new ConcurrentHashMap<>();
     private final Map<Position, GameHouse> housesByDoor = new ConcurrentHashMap<>();
     private final Map<Integer, List<GameHouse>> housesByMap = new ConcurrentHashMap<>();
+    private final Map<Integer, GameHouse> housesByIndoorMap = new ConcurrentHashMap<>();
 
     public HouseService(HouseRepository repository, HouseOwnerRepository ownerRepository, AccountService accountService, BankService bankService, ExplorationMapService mapService, GameConfiguration configuration, Dispatcher dispatcher) {
         this.repository = repository;
@@ -113,6 +121,7 @@ public final class HouseService implements PreloadableService, EventsSubscriber 
         houses.clear();
         housesByDoor.clear();
         housesByMap.clear();
+        housesByIndoorMap.clear();
 
         final Map<Integer, HouseOwner> owners = new HashMap<>();
 
@@ -129,6 +138,10 @@ public final class HouseService implements PreloadableService, EventsSubscriber 
             final GameHouse house = new GameHouse(entity, owner, owner == null ? "" : pseudo(accounts.get(owner.accountId())));
 
             houses.put(house.id(), house);
+
+            for (int map : house.indoorMaps()) {
+                housesByIndoorMap.put(map, house);
+            }
 
             for (Position door : house.doors()) {
                 housesByDoor.put(door, house);
@@ -192,6 +205,104 @@ public final class HouseService implements PreloadableService, EventsSubscriber 
      */
     public Collection<GameHouse> byMap(int mapId) {
         return Collections.unmodifiableCollection(housesByMap.getOrDefault(mapId, Collections.emptyList()));
+    }
+
+    /**
+     * Get the house which contains the given indoor map
+     *
+     * @return The house, or null if the map is not inside a house
+     */
+    public @Nullable GameHouse byIndoorMap(int mapId) {
+        return housesByIndoorMap.get(mapId);
+    }
+
+    /**
+     * Put a visitor out of the house of the owner
+     * The owner and the visitor must be on the same map, inside the house
+     *
+     * @return true if the visitor is put out
+     */
+    public boolean kick(ExplorationPlayer owner, ExplorationPlayer visitor) {
+        final ExplorationMap map = owner.map();
+
+        if (map == null || owner == visitor || visitor.map() != map) {
+            return false;
+        }
+
+        final GameHouse house = byIndoorMap(map.id());
+
+        if (house == null || !house.ownedBy(owner.account().id())) {
+            return false;
+        }
+
+        if (!exit(visitor, house)) {
+            return false;
+        }
+
+        visitor.send(new Information(18, owner.player().name()));
+
+        return true;
+    }
+
+    /**
+     * Teleport the player in its house, using a hearth potion
+     *
+     * @return true if the player is teleported
+     */
+    public boolean hearth(ExplorationPlayer player) {
+        final GameHouse house = byAccount(player.account().id());
+
+        if (house == null) {
+            player.send(new fr.quatrevieux.araknemu.network.game.out.info.Error(61));
+            return false;
+        }
+
+        return enter(player, house);
+    }
+
+    /**
+     * Teleport the player outside the house, next to its first door
+     *
+     * @return false if the door map cannot be loaded
+     */
+    public boolean exit(ExplorationPlayer player, GameHouse house) {
+        final Position[] doors = house.doors();
+
+        if (doors.length == 0) {
+            return false;
+        }
+
+        final Position door = doors[0];
+        final ExplorationMap map;
+
+        try {
+            map = mapService.load(door.map());
+        } catch (EntityNotFoundException e) {
+            return false;
+        }
+
+        if (door.cell() >= map.size()) {
+            return false;
+        }
+
+        final ExplorationMapCell doorCell = map.get(door.cell());
+        int target = door.cell();
+        int targetDistance = Integer.MAX_VALUE;
+
+        // The door cell is not walkable : use the nearest free cell
+        for (int cell = 0; cell < map.size(); ++cell) {
+            final ExplorationMapCell candidate = map.get(cell);
+            final int distance = doorCell.coordinate().distance(candidate);
+
+            if (distance > 0 && distance < targetDistance && candidate.free()) {
+                target = cell;
+                targetDistance = distance;
+            }
+        }
+
+        new TeleportationTarget(map, target).apply(player);
+
+        return true;
     }
 
     /**

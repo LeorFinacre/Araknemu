@@ -36,6 +36,7 @@ import fr.quatrevieux.araknemu.game.handler.exchange.store.EnableMerchantMode;
 import fr.quatrevieux.araknemu.game.handler.exchange.store.SendMerchantModeTax;
 import fr.quatrevieux.araknemu.game.handler.house.ChangeHouseSalePrice;
 import fr.quatrevieux.araknemu.game.handler.house.CloseHouseSale;
+import fr.quatrevieux.araknemu.game.handler.house.KickFromHouse;
 import fr.quatrevieux.araknemu.game.handler.house.CloseKeyCode;
 import fr.quatrevieux.araknemu.game.handler.house.ConfirmHousePurchase;
 import fr.quatrevieux.araknemu.game.handler.house.ValidateKeyCode;
@@ -155,6 +156,7 @@ public final class ExploringLoader implements Loader {
             new ConfirmHousePurchase(),
             new ChangeHouseSalePrice(),
             new CloseHouseSale(),
+            new KickFromHouse(container.get(HouseService.class)),
             new ValidateKeyCode(),
             new CloseKeyCode(),
             new ConfirmMountParkPurchase(),

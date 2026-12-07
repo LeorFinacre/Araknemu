@@ -483,7 +483,7 @@ public final class EnergyService implements EventsSubscriber {
             return false;
         }
 
-        return house.entrance().map() == mapId
+        return house.indoor(mapId)
             || chestService.byHouse(house).stream().anyMatch(chest -> chest.position().map() == mapId)
         ;
     }

@@ -294,6 +294,63 @@ class HouseServiceTest extends GameBaseCase {
     }
 
     @Test
+    void indoorMaps() throws Exception {
+        dataSet.pushHouse(new fr.quatrevieux.araknemu.data.world.entity.environment.House(90, new Position[] {new Position(10300, 100)}, new Position(10540, 200), 1000, new int[] {10540, 10300}));
+        service.init(container.get(Logger.class));
+
+        assertEquals(90, service.byIndoorMap(10300).id());
+        assertEquals(90, service.byIndoorMap(10540).id());
+        assertEquals(67, service.byIndoorMap(10342).id());
+        assertNull(service.byIndoorMap(404));
+        assertTrue(service.get(90).indoor(10300));
+        assertTrue(service.get(67).indoor(10342));
+        assertFalse(service.get(67).indoor(10300));
+    }
+
+    @Test
+    void kick() throws Exception {
+        dataSet.push(new HouseOwner(67, configuration.id(), player.account().id(), 0, ""));
+        service.init(container.get(Logger.class));
+
+        ExplorationPlayer visitor = makeOtherExplorationPlayer();
+        player.changeMap(container.get(fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService.class).load(10342), 200);
+        visitor.changeMap(player.map(), 210);
+
+        assertFalse(service.kick(visitor, player));
+        assertFalse(service.kick(player, player));
+        assertTrue(service.kick(player, visitor));
+
+        assertEquals(10300, visitor.position().map());
+        assertTrue(visitor.cell().id() != 225);
+        assertTrue(visitor.cell().walkable());
+    }
+
+    @Test
+    void kickOutsideTheHouse() throws Exception {
+        dataSet.push(new HouseOwner(67, configuration.id(), player.account().id(), 0, ""));
+        service.init(container.get(Logger.class));
+
+        ExplorationPlayer visitor = makeOtherExplorationPlayer();
+        visitor.changeMap(player.map(), 210);
+
+        assertFalse(service.kick(player, visitor));
+    }
+
+    @Test
+    void hearth() throws Exception {
+        service.init(container.get(Logger.class));
+
+        assertFalse(service.hearth(player));
+        requestStack.assertLast(new fr.quatrevieux.araknemu.network.game.out.info.Error(61));
+
+        dataSet.push(new HouseOwner(67, configuration.id(), player.account().id(), 0, ""));
+        service.init(container.get(Logger.class));
+
+        assertTrue(service.hearth(player));
+        assertEquals(new Position(10342, 200), player.position());
+    }
+
+    @Test
     void enterMapNotFound() throws Exception {
         dataSet.pushHouse(new fr.quatrevieux.araknemu.data.world.entity.environment.House(100, new Position[] {new Position(10300, 100)}, new Position(404, 100), 1000));
         service.init(container.get(Logger.class));

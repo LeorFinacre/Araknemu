@@ -52,7 +52,8 @@ final class SqlHouseRepository implements HouseRepository {
                     "DOORS VARCHAR(255) NOT NULL," +
                     "ENTRANCE_MAP_ID INTEGER NOT NULL," +
                     "ENTRANCE_CELL_ID INTEGER NOT NULL," +
-                    "PRICE BIGINT NOT NULL" +
+                    "PRICE BIGINT NOT NULL," +
+                    "INDOOR_MAPS VARCHAR(255) NOT NULL DEFAULT ''" +
                 ")"
             );
         } catch (SQLException e) {
@@ -100,13 +101,37 @@ final class SqlHouseRepository implements HouseRepository {
                     record.getNonNegativeInt("ENTRANCE_MAP_ID"),
                     record.getNonNegativeInt("ENTRANCE_CELL_ID")
                 ),
-                record.getNonNegativeLong("PRICE")
+                record.getNonNegativeLong("PRICE"),
+                parseMaps(record.getString("INDOOR_MAPS"))
             );
         }
 
         @Override
         public House fillKeys(House entity, ResultSet keys) {
             throw new RepositoryException("Read-only entity");
+        }
+
+        /**
+         * Parse the indoor maps
+         * The format is a list of maps ids separated by ","
+         */
+        private static int[] parseMaps(String value) throws SQLException {
+            if (value.trim().isEmpty()) {
+                return new int[0];
+            }
+
+            final String[] parts = value.split(",");
+            final int[] maps = new int[parts.length];
+
+            try {
+                for (int i = 0; i < parts.length; ++i) {
+                    maps[i] = Integer.parseInt(parts[i].trim());
+                }
+            } catch (NumberFormatException e) {
+                throw new SQLException("Invalid house indoor maps : " + value, e);
+            }
+
+            return maps;
         }
 
         /**
