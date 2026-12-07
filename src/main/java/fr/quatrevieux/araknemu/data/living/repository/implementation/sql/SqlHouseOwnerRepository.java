@@ -53,6 +53,8 @@ final class SqlHouseOwnerRepository implements HouseOwnerRepository {
                     "ACCOUNT_ID INTEGER NOT NULL," +
                     "SALE_PRICE BIGINT NOT NULL," +
                     "LOCK_CODE VARCHAR(8) NOT NULL," +
+                    "GUILD_ID INTEGER NOT NULL DEFAULT 0," +
+                    "GUILD_RIGHTS INTEGER NOT NULL DEFAULT 0," +
                     "PRIMARY KEY (HOUSE_ID, SERVER_ID)" +
                 ")"
             );
@@ -81,13 +83,15 @@ final class SqlHouseOwnerRepository implements HouseOwnerRepository {
     @Override
     public HouseOwner add(HouseOwner entity) throws RepositoryException {
         utils.update(
-            "REPLACE INTO HOUSE_OWNER (HOUSE_ID, SERVER_ID, ACCOUNT_ID, SALE_PRICE, LOCK_CODE) VALUES (?, ?, ?, ?, ?)",
+            "REPLACE INTO HOUSE_OWNER (HOUSE_ID, SERVER_ID, ACCOUNT_ID, SALE_PRICE, LOCK_CODE, GUILD_ID, GUILD_RIGHTS) VALUES (?, ?, ?, ?, ?, ?, ?)",
             stmt -> {
                 stmt.setInt(1, entity.houseId());
                 stmt.setInt(2, entity.serverId());
                 stmt.setInt(3, entity.accountId());
                 stmt.setLong(4, entity.salePrice());
                 stmt.setString(5, entity.lockCode());
+                stmt.setInt(6, entity.guildId());
+                stmt.setInt(7, entity.guildRights());
             }
         );
 
@@ -139,7 +143,9 @@ final class SqlHouseOwnerRepository implements HouseOwnerRepository {
                 record.getInt("SERVER_ID"),
                 record.getInt("ACCOUNT_ID"),
                 record.getNonNegativeLong("SALE_PRICE"),
-                record.getString("LOCK_CODE")
+                record.getString("LOCK_CODE"),
+                record.getInt("GUILD_ID"),
+                record.getInt("GUILD_RIGHTS")
             );
         }
 

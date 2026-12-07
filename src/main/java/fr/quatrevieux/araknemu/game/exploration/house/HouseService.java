@@ -19,7 +19,12 @@
 
 package fr.quatrevieux.araknemu.game.exploration.house;
 
+import fr.quatrevieux.araknemu.game.exploration.creature.ExplorationCreature;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
+import fr.quatrevieux.araknemu.game.guild.GameGuild;
+import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
+import fr.quatrevieux.araknemu.game.guild.GuildService;
+import org.checkerframework.checker.index.qual.Positive;
 import fr.quatrevieux.araknemu.network.game.out.info.Information;
 import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
 import fr.quatrevieux.araknemu.core.event.Dispatcher;
@@ -44,6 +49,7 @@ import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.listener.player.house.SendOwnedHouse;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.event.PlayerLoaded;
+import fr.quatrevieux.araknemu.network.game.out.guild.GuildGeneralInformation;
 import fr.quatrevieux.araknemu.network.game.out.house.HouseList;
 import fr.quatrevieux.araknemu.network.game.out.house.HouseLockState;
 import fr.quatrevieux.araknemu.network.game.out.house.HouseProperties;
@@ -65,11 +71,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * Handle houses : ownership, purchase, sale and lock
  */
 public final class HouseService implements PreloadableService, EventsSubscriber {
-    /**
-     * Maximum number of houses owned by an account
-     */
-    public static final int MAX_HOUSES_PER_ACCOUNT = 1;
-
     /**
      * Number of characters of the house lock code
      */
@@ -98,13 +99,14 @@ public final class HouseService implements PreloadableService, EventsSubscriber 
     private final ExplorationMapService mapService;
     private final GameConfiguration configuration;
     private final Dispatcher dispatcher;
+    private final GuildService guildService;
 
     private final Map<Integer, GameHouse> houses = new ConcurrentHashMap<>();
     private final Map<Position, GameHouse> housesByDoor = new ConcurrentHashMap<>();
     private final Map<Integer, List<GameHouse>> housesByMap = new ConcurrentHashMap<>();
     private final Map<Integer, GameHouse> housesByIndoorMap = new ConcurrentHashMap<>();
 
-    public HouseService(HouseRepository repository, HouseOwnerRepository ownerRepository, AccountService accountService, BankService bankService, ExplorationMapService mapService, GameConfiguration configuration, Dispatcher dispatcher) {
+    public HouseService(HouseRepository repository, HouseOwnerRepository ownerRepository, AccountService accountService, BankService bankService, ExplorationMapService mapService, GameConfiguration configuration, Dispatcher dispatcher, GuildService guildService) {
         this.repository = repository;
         this.ownerRepository = ownerRepository;
         this.accountService = accountService;
@@ -112,6 +114,7 @@ public final class HouseService implements PreloadableService, EventsSubscriber 
         this.mapService = mapService;
         this.configuration = configuration;
         this.dispatcher = dispatcher;
+        this.guildService = guildService;
     }
 
     @Override
@@ -321,6 +324,75 @@ public final class HouseService implements PreloadableService, EventsSubscriber 
     }
 
     /**
+     * Get all the houses owned by the given account
+     */
+    public List<GameHouse> allByAccount(int accountId) {
+        final List<GameHouse> owned = new ArrayList<>();
+
+        for (GameHouse house : houses.values()) {
+            if (house.ownedBy(accountId)) {
+                owned.add(house);
+            }
+        }
+
+        return owned;
+    }
+
+    /**
+     * Maximum number of houses owned by an account
+     *
+     * @see GameConfiguration.EconomyConfiguration#maxHousesPerAccount()
+     */
+    public @Positive int maxHousesPerAccount() {
+        return configuration.economy().maxHousesPerAccount();
+    }
+
+    /**
+     * Get all the houses shared with the given guild
+     */
+    public List<GameHouse> byGuild(int guildId) {
+        final List<GameHouse> shared = new ArrayList<>();
+
+        for (GameHouse house : houses.values()) {
+            if (guildId > 0 && house.guildId() == guildId) {
+                shared.add(house);
+            }
+        }
+
+        return shared;
+    }
+
+    /**
+     * Get the guild which shares the house
+     *
+     * @return The guild, or null if the house is not shared
+     */
+    public @Nullable GameGuild guild(GameHouse house) {
+        final int guildId = house.guildId();
+
+        return guildId > 0 ? guildService.get(guildId) : null;
+    }
+
+    /**
+     * Check if the player can rest in a house shared with its guild
+     */
+    public boolean guildRestPlace(GamePlayer player, int mapId) {
+        final GameGuildMember member = player.guildMember();
+
+        if (member == null) {
+            return false;
+        }
+
+        for (GameHouse house : byGuild(member.guild().id())) {
+            if (house.hasGuildRight(GuildHouseRight.RESPAWN) && house.indoor(mapId)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Buy a house
      *
      * The kamas are removed from the buyer, and credited on the bank of the previous owner (if any).
@@ -335,7 +407,7 @@ public final class HouseService implements PreloadableService, EventsSubscriber 
     public synchronized PurchaseResult buy(GameHouse house, GamePlayer buyer, long price) {
         final GameAccount account = buyer.account();
 
-        if (byAccount(account.id()) != null) {
+        if (allByAccount(account.id()).size() >= maxHousesPerAccount()) {
             return PurchaseResult.HOUSE_LIMIT_REACHED;
         }
 
@@ -350,7 +422,7 @@ public final class HouseService implements PreloadableService, EventsSubscriber 
         }
 
         final HouseOwner previous = house.owner();
-        final HouseOwner owner = new HouseOwner(house.id(), configuration.id(), account.id(), 0, "");
+        final HouseOwner owner = new HouseOwner(house.id(), configuration.id(), account.id(), 0, "", 0, 0);
 
         buyer.inventory().removeKamas(currentPrice);
         ownerRepository.add(owner);
@@ -438,17 +510,64 @@ public final class HouseService implements PreloadableService, EventsSubscriber 
     }
 
     /**
-     * Get the packets to send to a player who joins the given map
+     * Save the owner of the house, and send the house state to players on the maps of its doors
      */
-    public Collection<Object> packets(int mapId) {
+    void saveOwner(GameHouse house, HouseOwner owner) {
+        ownerRepository.add(owner);
+        refresh(house);
+    }
+
+    /**
+     * Get the packets to send to a player who joins the given map
+     *
+     * When the owner enters its house, the guild information are also sent, so the client
+     * displays the guild house configuration on the house menu
+     *
+     * @param mapId The map
+     * @param viewer The player who joins the map. Used to know if the guild emblem must be displayed.
+     */
+    public Collection<Object> packets(int mapId, @Nullable GamePlayer viewer) {
         final Collection<Object> packets = new ArrayList<>();
 
         for (GameHouse house : byMap(mapId)) {
-            packets.add(new HouseProperties(house));
+            packets.add(new HouseProperties(house, displayedGuild(house, viewer)));
             packets.add(new HouseLockState(house));
         }
 
+        if (viewer != null) {
+            final GameHouse indoor = byIndoorMap(mapId);
+            final GameGuildMember member = viewer.guildMember();
+
+            if (indoor != null && member != null && indoor.ownedBy(viewer.account().id())) {
+                packets.add(new GuildGeneralInformation(member.guild()));
+            }
+        }
+
         return packets;
+    }
+
+    /**
+     * Get the packets to send to a player who joins the given map, without guild emblems
+     */
+    public Collection<Object> packets(int mapId) {
+        return packets(mapId, null);
+    }
+
+    /**
+     * Get the guild to display on the door of the house for the given player
+     *
+     * @return The guild, or null if no guild must be displayed
+     */
+    public @Nullable GameGuild displayedGuild(GameHouse house, @Nullable GamePlayer viewer) {
+        final GameGuild guild = guild(house);
+
+        if (guild == null) {
+            return null;
+        }
+
+        final boolean member = viewer != null && house.sharedWith(viewer.guildMember());
+
+        return house.hasGuildRight(member ? GuildHouseRight.DOORSIGN_GUILD : GuildHouseRight.DOORSIGN_OTHERS) ? guild : null;
     }
 
     /**
@@ -470,7 +589,14 @@ public final class HouseService implements PreloadableService, EventsSubscriber 
                 continue;
             }
 
-            map.send(new HouseProperties(house));
+            for (ExplorationCreature creature : map.creatures()) {
+                if (creature instanceof ExplorationPlayer) {
+                    final ExplorationPlayer viewer = (ExplorationPlayer) creature;
+
+                    viewer.send(new HouseProperties(house, displayedGuild(house, viewer.player())));
+                }
+            }
+
             map.send(new HouseLockState(house));
         }
     }

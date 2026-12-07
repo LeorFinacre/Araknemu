@@ -136,6 +136,7 @@ import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeFactory;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeType;
 import fr.quatrevieux.araknemu.game.exploration.exchange.npc.NpcExchangeFactories;
 import fr.quatrevieux.araknemu.game.exploration.exchange.player.PlayerExchangeFactories;
+import fr.quatrevieux.araknemu.game.exploration.house.GuildHouseService;
 import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
 import fr.quatrevieux.araknemu.game.exploration.house.chest.ChestService;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.ActionFactory;
@@ -468,6 +469,7 @@ public final class GameModule implements ContainerModule {
                     container.get(GuildService.class),
                     container.get(TaxCollectorService.class),
                     container.get(HouseService.class),
+                    container.get(GuildHouseService.class),
                     container.get(ChestService.class),
                     container.get(EnergyService.class),
                     container.get(MountParkService.class),
@@ -555,7 +557,18 @@ public final class GameModule implements ContainerModule {
                 container.get(BankService.class),
                 container.get(ExplorationMapService.class),
                 container.get(GameConfiguration.class),
-                container.get(fr.quatrevieux.araknemu.core.event.Dispatcher.class)
+                container.get(fr.quatrevieux.araknemu.core.event.Dispatcher.class),
+                container.get(GuildService.class)
+            )
+        );
+
+        configurator.persist(
+            GuildHouseService.class,
+            container -> new GuildHouseService(
+                container.get(HouseService.class),
+                container.get(ExplorationMapService.class),
+                container.get(InteractiveObjectService.class),
+                container.get(GameConfiguration.class)
             )
         );
 

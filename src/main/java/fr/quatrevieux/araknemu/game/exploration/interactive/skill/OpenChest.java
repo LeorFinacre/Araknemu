@@ -48,7 +48,7 @@ public final class OpenChest extends AbstractInstantSkill {
     public boolean start(ExplorationPlayer player, InteractiveObject object) {
         final GameChest chest = service.get(object.map().id(), object.cell().id());
 
-        if (chest == null || !chest.house().owned() || player.interactions().busy()) {
+        if (chest == null || !chest.house().owned() || player.interactions().busy() || service.forbidden(chest, player)) {
             return false;
         }
 

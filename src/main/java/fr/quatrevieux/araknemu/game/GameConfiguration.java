@@ -626,6 +626,14 @@ public final class GameConfiguration {
         public @Positive int houseChestMaxItems() {
             return pool.positiveInteger("economy.houseChest.maxItems", 80);
         }
+
+        /**
+         * Maximum number of houses owned by an account
+         * Default: 1
+         */
+        public @Positive int maxHousesPerAccount() {
+            return pool.positiveInteger("economy.house.maxPerAccount", 1);
+        }
     }
 
     public final class GuildConfiguration {
@@ -721,6 +729,15 @@ public final class GameConfiguration {
          */
         public Duration mountParkMinAge() {
             return pool.duration("guild.mountPark.minAge", Duration.ofDays(60));
+        }
+
+        /**
+         * Minimal age of a guild to share a house
+         * Use 0 to disable
+         * Default: 2 months (60 days)
+         */
+        public Duration houseMinAge() {
+            return pool.duration("guild.house.minAge", Duration.ofDays(60));
         }
     }
 

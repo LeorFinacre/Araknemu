@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.data.living.entity.account.HouseOwner;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.data.world.entity.environment.House;
 import org.checkerframework.checker.index.qual.NonNegative;
+import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 /**
@@ -150,6 +151,68 @@ public final class GameHouse {
      *
      * @param code The code entered by the player
      */
+    /**
+     * Get the id of the guild which shares the house
+     *
+     * @return The guild id, or 0 if the house is not shared
+     */
+    public int guildId() {
+        return owner != null ? owner.guildId() : 0;
+    }
+
+    /**
+     * Get the rights given to the guild which shares the house
+     *
+     * @see GuildHouseRight
+     */
+    public int guildRights() {
+        final HouseOwner owner = this.owner;
+
+        return owner != null && owner.guildId() > 0 ? owner.guildRights() : 0;
+    }
+
+    /**
+     * Check if the house is shared with the guild of the given member
+     *
+     * @param member The guild member. Can be null if the player has no guild.
+     */
+    public boolean sharedWith(@Nullable GameGuildMember member) {
+        return member != null && guildId() > 0 && member.guild().id() == guildId();
+    }
+
+    /**
+     * Check if the given right is given to the guild which shares the house
+     *
+     * @param right The right to check. One of the {@link GuildHouseRight} constant.
+     */
+    public boolean hasGuildRight(int right) {
+        return (guildRights() & right) == right;
+    }
+
+    /**
+     * Check if the player can access without code to the house or its chests
+     * The owner always can, and the guild members can if the right is given
+     *
+     * @param accountId The account of the player
+     * @param member The guild member of the player
+     * @param allowRight The right allowing the guild members
+     */
+    public boolean freeAccess(int accountId, @Nullable GameGuildMember member, int allowRight) {
+        return ownedBy(accountId) || sharedWith(member) && hasGuildRight(allowRight);
+    }
+
+    /**
+     * Check if the access to the house or its chests is forbidden to the player
+     * Only players which are not the owner, nor a member of the guild, can be forbidden
+     *
+     * @param accountId The account of the player
+     * @param member The guild member of the player
+     * @param forbidRight The right forbidding the other players
+     */
+    public boolean forbidden(int accountId, @Nullable GameGuildMember member, int forbidRight) {
+        return !ownedBy(accountId) && !sharedWith(member) && hasGuildRight(forbidRight);
+    }
+
     public boolean checkCode(String code) {
         return owner != null && owner.lockCode().equals(code);
     }

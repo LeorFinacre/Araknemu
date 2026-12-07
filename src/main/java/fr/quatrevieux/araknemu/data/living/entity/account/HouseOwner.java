@@ -31,13 +31,21 @@ public final class HouseOwner {
     private final int accountId;
     private @NonNegative long salePrice;
     private String lockCode;
+    private int guildId;
+    private int guildRights;
 
-    public HouseOwner(int houseId, int serverId, int accountId, @NonNegative long salePrice, String lockCode) {
+    public HouseOwner(int houseId, int serverId, int accountId, @NonNegative long salePrice, String lockCode, int guildId, int guildRights) {
         this.houseId = houseId;
         this.serverId = serverId;
         this.accountId = accountId;
         this.salePrice = salePrice;
         this.lockCode = lockCode;
+        this.guildId = guildId;
+        this.guildRights = guildRights;
+    }
+
+    public HouseOwner(int houseId, int serverId, int accountId, @NonNegative long salePrice, String lockCode) {
+        this(houseId, serverId, accountId, salePrice, lockCode, 0, 0);
     }
 
     public int houseId() {
@@ -77,5 +85,32 @@ public final class HouseOwner {
 
     public void setLockCode(String lockCode) {
         this.lockCode = lockCode;
+    }
+
+    /**
+     * The guild which shares the house
+     * 0 if the house is not shared
+     */
+    public int guildId() {
+        return guildId;
+    }
+
+    /**
+     * The rights given to the guild which shares the house
+     * This value is a bit set of {@link fr.quatrevieux.araknemu.game.exploration.house.GuildHouseRight}
+     */
+    public int guildRights() {
+        return guildRights;
+    }
+
+    /**
+     * Share the house with a guild
+     *
+     * @param guildId The guild id. Use 0 to stop sharing the house.
+     * @param guildRights The rights given to the guild
+     */
+    public void setGuild(int guildId, int guildRights) {
+        this.guildId = guildId;
+        this.guildRights = guildRights;
     }
 }

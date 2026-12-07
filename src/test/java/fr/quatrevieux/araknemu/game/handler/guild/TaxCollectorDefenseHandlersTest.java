@@ -100,7 +100,7 @@ class TaxCollectorDefenseHandlersTest extends TaxCollectorAttackTestCase {
         attackService.defend(owner.player(), taxCollector);
         stackOf(owner.player()).clear();
 
-        new SendGuildInformation(service, container.get(MountParkService.class)).handle(sessionOf(owner.player()), owner.player(), new GuildInformationRequest(GuildInformationRequest.Type.TAX_COLLECTORS));
+        new SendGuildInformation(service, container.get(MountParkService.class), container.get(fr.quatrevieux.araknemu.game.exploration.house.GuildHouseService.class)).handle(sessionOf(owner.player()), owner.player(), new GuildInformationRequest(GuildInformationRequest.Type.TAX_COLLECTORS));
 
         stackOf(owner.player()).assertCount(3);
         stackOf(owner.player()).assertContains(GuildTaxCollectors.class);

@@ -28,6 +28,7 @@ import fr.quatrevieux.araknemu.data.world.entity.environment.HouseChest;
 import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.game.exploration.house.GuildHouseRight;
 import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
 import fr.quatrevieux.araknemu.game.exploration.house.chest.ChestService;
 import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.ExchangeDialog;
@@ -131,6 +132,28 @@ class ChestSkillsTest extends GameBaseCase {
         assertTrue(player.interactions().is(ChestCodeDialog.class));
         assertEquals(HouseCodeDialog.Mode.UNLOCK, player.interactions().get(ChestCodeDialog.class).mode());
         requestStack.assertLast("KCK0|8");
+    }
+
+    @Test
+    void openForbiddenToOthers() {
+        dataSet.push(new HouseOwner(66, configuration.id(), 404, 0, "", 5, GuildHouseRight.FORBID_CHESTS_OTHERS));
+        init(0, "");
+
+        assertFalse(new OpenChest(service).start(player, chest));
+        assertFalse(player.interactions().interacting());
+    }
+
+    @Test
+    void openLockedAsGuildMember() throws Exception {
+        dataSet.use(fr.quatrevieux.araknemu.data.living.entity.guild.Guild.class).use(fr.quatrevieux.araknemu.data.living.entity.guild.GuildMember.class);
+        fr.quatrevieux.araknemu.game.guild.GameGuild guild = container.get(fr.quatrevieux.araknemu.game.guild.GuildService.class)
+            .create(player.player(), "My Guild", new fr.quatrevieux.araknemu.data.value.GuildEmblem(1, 2, 3, 4));
+
+        dataSet.push(new HouseOwner(66, configuration.id(), 404, 0, "", guild.id(), GuildHouseRight.ALLOW_CHESTS_GUILD | GuildHouseRight.FORBID_CHESTS_OTHERS));
+        init(0, "1234____");
+
+        assertTrue(new OpenChest(service).start(player, chest));
+        assertTrue(player.interactions().interacting());
     }
 
     @Test

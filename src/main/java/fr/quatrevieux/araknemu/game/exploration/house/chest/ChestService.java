@@ -37,6 +37,7 @@ import fr.quatrevieux.araknemu.game.account.bank.Bank;
 import fr.quatrevieux.araknemu.game.account.bank.BankService;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.house.GameHouse;
+import fr.quatrevieux.araknemu.game.exploration.house.GuildHouseRight;
 import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
 import fr.quatrevieux.araknemu.game.exploration.house.event.HouseSold;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
@@ -63,6 +64,8 @@ import java.util.stream.Collectors;
  *
  * Chest access rules:
  * - the owner of the house can always open its chests
+ * - the members of the guild which shares the house can open the chests without code, if the right is given
+ * - the other players cannot open the chests if the house forbids it to the players which are not members of the guild
  * - a chest which is not locked can be opened by anyone
  * - a locked chest requires its code
  * - the chests of a house without owner cannot be opened
@@ -177,7 +180,17 @@ public final class ChestService implements PreloadableService, EventsSubscriber 
      * Check if the player can open the chest without entering its code
      */
     public boolean canOpenWithoutCode(GameChest chest, ExplorationPlayer player) {
-        return chest.house().ownedBy(player.account().id()) || !chest.locked();
+        return chest.house().freeAccess(player.account().id(), player.player().guildMember(), GuildHouseRight.ALLOW_CHESTS_GUILD)
+            || !chest.locked()
+        ;
+    }
+
+    /**
+     * Check if the access to the chest is forbidden to the player
+     * The house may forbid the access to its chests to the players which are not members of its guild
+     */
+    public boolean forbidden(GameChest chest, ExplorationPlayer player) {
+        return chest.house().forbidden(player.account().id(), player.player().guildMember(), GuildHouseRight.FORBID_CHESTS_OTHERS);
     }
 
     /**
@@ -189,7 +202,7 @@ public final class ChestService implements PreloadableService, EventsSubscriber 
      * @return false if the chest cannot be opened (house without owner, or chest used by another player)
      */
     public boolean open(GameChest chest, ExplorationPlayer player) {
-        if (!chest.house().owned()) {
+        if (!chest.house().owned() || forbidden(chest, player)) {
             return false;
         }
 

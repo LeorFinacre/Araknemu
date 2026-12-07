@@ -223,6 +223,8 @@ id = ${GAME_SERVER_ID:-1}
 ; > Minimal age of a guild to buy a mount park, in ISO-8601 duration format (e.g. P60D for 60 days, PT12H for 12 hours).
 ; > Use 0 to disable. Default: 2 months (P60D)
 ;guild.mountPark.minAge = P60D
+; > Minimal age of a guild to share a house, in ISO-8601 duration format. Use 0 to disable. Default: 2 months (P60D)
+;guild.house.minAge = P60D
 
 ; Party
 ; > Maximum number of members of a party. Default: 8
@@ -302,6 +304,8 @@ activity.monsters.respawnSpeedFactor = ${RESPAWN_SPEED_FACTOR:-1}
 ;economy.merchant.maxPerMap = 5
 ; > Maximum number of different items stored into a house chest. Items stacked on a stored item are always accepted. Default: 80
 ;economy.houseChest.maxItems = 80
+; > Maximum number of houses owned by an account. Default: 1
+;economy.house.maxPerAccount = 1
 
 ; Marketplace bot
 ; ---------------

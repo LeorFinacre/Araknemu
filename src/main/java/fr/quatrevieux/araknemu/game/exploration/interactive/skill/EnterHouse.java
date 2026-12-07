@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.game.exploration.interactive.skill;
 
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.house.GameHouse;
+import fr.quatrevieux.araknemu.game.exploration.house.GuildHouseRight;
+import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
 import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
 import fr.quatrevieux.araknemu.game.exploration.interaction.house.HouseCodeDialog;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
@@ -51,7 +53,14 @@ public final class EnterHouse extends AbstractInstantSkill {
             return false;
         }
 
-        if (!house.locked() || house.ownedBy(player.account().id())) {
+        final int accountId = player.account().id();
+        final GameGuildMember member = player.player().guildMember();
+
+        if (house.forbidden(accountId, member, GuildHouseRight.FORBID_DOOR_OTHERS)) {
+            return false;
+        }
+
+        if (!house.locked() || house.freeAccess(accountId, member, GuildHouseRight.ALLOW_DOOR_GUILD)) {
             return service.enter(player, house);
         }
 
