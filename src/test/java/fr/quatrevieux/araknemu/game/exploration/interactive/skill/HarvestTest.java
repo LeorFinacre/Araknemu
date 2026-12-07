@@ -41,6 +41,8 @@ import fr.quatrevieux.araknemu.network.game.out.info.QuantityGained;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService;
 
 import java.util.ArrayList;
 import java.util.concurrent.Executors;
@@ -58,6 +60,7 @@ class HarvestTest extends GameBaseCase {
     private InteractiveObject object;
     private JobService jobService;
     private Harvest skill;
+    private ResourceProtectorService protectorService;
 
     @Override
     @BeforeEach
@@ -79,7 +82,8 @@ class HarvestTest extends GameBaseCase {
             executor
         );
         jobService = new JobService(container.get(PlayerJobRepository.class), container.get(JobSkillRepository.class), container.get(JobToolRepository.class));
-        skill = new Harvest(new JobSkill(6, 2, 303, 1), jobService, container.get(ItemService.class), new RandomUtil());
+        protectorService = Mockito.mock(ResourceProtectorService.class);
+        skill = new Harvest(new JobSkill(6, 2, 303, 1), jobService, container.get(ItemService.class), new RandomUtil(), protectorService);
         requestStack.clear();
     }
 
@@ -115,7 +119,7 @@ class HarvestTest extends GameBaseCase {
     @Test
     void startLevelTooLow() throws Exception {
         learnAndEquip();
-        skill = new Harvest(new JobSkill(10, 2, 460, 30), jobService, container.get(ItemService.class), new RandomUtil());
+        skill = new Harvest(new JobSkill(10, 2, 460, 30), jobService, container.get(ItemService.class), new RandomUtil(), protectorService);
 
         assertFalse(skill.start(player, object));
         assertTrue(object.available());
@@ -170,6 +174,20 @@ class HarvestTest extends GameBaseCase {
 
         assertTrue(object.available());
         requestStack.assertLast(new ObjectFrame(267, InteractiveObject.STATE_RESPAWNING, true));
+    }
+
+    @Test
+    void endWithProtectorAttack() throws Exception {
+        learnAndEquip();
+        skill.start(player, object);
+        Mockito.when(protectorService.attack(Mockito.eq(player), Mockito.any(), Mockito.eq(303))).thenReturn(true);
+        requestStack.clear();
+
+        skill.end(player, object);
+
+        assertEquals(InteractiveObject.STATE_USED, object.state());
+        assertNull(resource());
+        assertEquals(0, player.player().jobs().get(Job.LUMBERJACK).experience());
     }
 
     @Test

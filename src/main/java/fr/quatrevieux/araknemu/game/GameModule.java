@@ -340,6 +340,8 @@ import fr.quatrevieux.araknemu.game.item.factory.WeaponFactory;
 import fr.quatrevieux.araknemu.game.item.factory.WearableFactory;
 import fr.quatrevieux.araknemu.game.job.craft.CraftService;
 import fr.quatrevieux.araknemu.game.job.craft.CraftPublicModeService;
+import fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService;
+import fr.quatrevieux.araknemu.data.world.repository.job.ResourceProtectorRepository;
 import fr.quatrevieux.araknemu.game.job.JobService;
 import fr.quatrevieux.araknemu.game.monster.MonsterService;
 import fr.quatrevieux.araknemu.game.monster.archmonster.ArchmonsterService;
@@ -797,11 +799,24 @@ public final class GameModule implements ContainerModule {
                 },
                 () -> Stream.of(
                     container.get(JobService.class).harvestSkills().stream()
-                        .map(skill -> (Skill) new Harvest(skill, container.get(JobService.class), container.get(ItemService.class), new RandomUtil())),
+                        .map(skill -> (Skill) new Harvest(skill, container.get(JobService.class), container.get(ItemService.class), new RandomUtil(), container.get(ResourceProtectorService.class))),
                     container.get(CraftService.class).skills().stream()
                         .map(skill -> (Skill) new Craft(skill, container.get(JobService.class), container.get(CraftService.class))),
                     Stream.of((Skill) new OpenCrafterBook(container.get(CraftPublicModeService.class)))
                 ).flatMap(skills -> skills).collect(Collectors.toList())
+            )
+        );
+
+        configurator.persist(
+            ResourceProtectorService.class,
+            container -> new ResourceProtectorService(
+                container.get(ResourceProtectorRepository.class),
+                container.get(MonsterService.class),
+                container.get(MonsterGroupFactory.class),
+                container.get(FightService.class),
+                container.get(ItemService.class),
+                container.get(GameConfiguration.class).activity(),
+                new RandomUtil()
             )
         );
 

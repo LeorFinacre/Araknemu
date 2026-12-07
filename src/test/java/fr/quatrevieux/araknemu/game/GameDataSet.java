@@ -452,6 +452,24 @@ public class GameDataSet extends TestingDataSet {
         return this;
     }
 
+    public GameDataSet pushResourceProtector(int monsterId, int resourceItemId, int bagItemId, int quantity) throws ContainerException, SQLException {
+        use(fr.quatrevieux.araknemu.data.world.entity.job.ResourceProtector.class);
+
+        connection.prepare(
+            "INSERT INTO RESOURCE_PROTECTOR (MONSTER_ID, RESOURCE_ITEM_ID, BAG_ITEM_ID, QUANTITY) VALUES (?, ?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, monsterId);
+                stmt.setInt(2, resourceItemId);
+                stmt.setInt(3, bagItemId);
+                stmt.setInt(4, quantity);
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return this;
+    }
+
     public GameDataSet pushMarketplaceBotPrice(int itemTemplateId, long price) throws ContainerException, SQLException {
         use(MarketplaceBotPrice.class);
 

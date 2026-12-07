@@ -446,6 +446,16 @@ public final class GameConfiguration {
         }
 
         /**
+         * The chance, in percent, that a resource protector attacks the harvester at the end of a harvest
+         * The harvest gives nothing, and the protector drops a bag of resources when defeated
+         * Set to 0 to disable the resource protectors
+         * By default 5%
+         */
+        public @IntRange(from = 0, to = 100) int resourceProtectorChance() {
+            return pool.percent("activity.resourceProtectorChance", 5);
+        }
+
+        /**
          * The minimum delay before an archmonster can respawn after its capture
          * By default 6 hours
          */

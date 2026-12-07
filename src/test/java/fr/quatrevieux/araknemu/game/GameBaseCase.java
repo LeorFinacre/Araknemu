@@ -360,6 +360,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(MountPark.class, MountParkRepository.class)
             .declare(Marketplace.class, MarketplaceRepository.class)
             .declare(MarketplaceBotPrice.class, MarketplaceBotPriceRepository.class)
+            .declare(fr.quatrevieux.araknemu.data.world.entity.job.ResourceProtector.class, fr.quatrevieux.araknemu.data.world.repository.job.ResourceProtectorRepository.class)
             .declare(SubArea.class, SubAreaRepository.class)
             .declare(ItemTemplate.class, ItemTemplateRepository.class)
             .declare(PlayerItem.class, PlayerItemRepository.class)
@@ -411,6 +412,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .use(Merchant.class)
             .use(Marketplace.class)
             .use(MarketplaceBotPrice.class)
+            .use(fr.quatrevieux.araknemu.data.world.entity.job.ResourceProtector.class)
             .use(MarketplaceItem.class)
         ;
 
