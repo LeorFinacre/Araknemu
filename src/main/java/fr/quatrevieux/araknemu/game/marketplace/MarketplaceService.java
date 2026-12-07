@@ -134,6 +134,15 @@ public final class MarketplaceService implements PreloadableService, EventsSubsc
     }
 
     /**
+     * Get all the marketplaces
+     */
+    public Collection<GameMarketplace> all() {
+        load();
+
+        return marketplaces.values();
+    }
+
+    /**
      * Get the marketplace held by the npc template
      *
      * @return The marketplace, or null if the npc do not hold a marketplace
@@ -325,6 +334,12 @@ public final class MarketplaceService implements PreloadableService, EventsSubsc
                     continue;
                 }
 
+                // Unsold items of the bot are destroyed
+                if (listing.accountId() == MarketplaceBot.ACCOUNT_ID) {
+                    itemRepository.delete(listing.entity());
+                    continue;
+                }
+
                 final Bank bank = bank(listing.accountId());
 
                 if (bank != null) {
@@ -375,6 +390,12 @@ public final class MarketplaceService implements PreloadableService, EventsSubsc
      * Credit the price of a sold item on the bank of the seller, and notify him
      */
     private void paySeller(MarketplaceListing listing) {
+        // The kamas of the sales of the bot are destroyed
+        if (listing.accountId() == MarketplaceBot.ACCOUNT_ID) {
+            itemRepository.delete(listing.entity());
+            return;
+        }
+
         final Bank bank = bank(listing.accountId());
 
         if (bank != null) {

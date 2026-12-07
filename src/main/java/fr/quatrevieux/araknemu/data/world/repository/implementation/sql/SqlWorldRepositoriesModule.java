@@ -34,6 +34,7 @@ import fr.quatrevieux.araknemu.data.world.repository.environment.HouseChestRepos
 import fr.quatrevieux.araknemu.data.world.repository.environment.HouseRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.MarketplaceRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.npc.MarketplaceBotPriceRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.InteractiveObjectTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTriggerRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MountParkRepository;
@@ -176,6 +177,11 @@ public final class SqlWorldRepositoriesModule implements ContainerModule {
         configurator.persist(
             MarketplaceRepository.class,
             container -> new SqlMarketplaceRepository(executor)
+        );
+
+        configurator.persist(
+            MarketplaceBotPriceRepository.class,
+            container -> new SqlMarketplaceBotPriceRepository(executor)
         );
 
         configurator.persist(

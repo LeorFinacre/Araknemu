@@ -80,6 +80,7 @@ import fr.quatrevieux.araknemu.data.world.repository.environment.WaypointReposit
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.AreaRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.SubAreaRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.MarketplaceRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.npc.MarketplaceBotPriceRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.NpcExchangeRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.NpcRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.NpcTemplateRepository;
@@ -177,6 +178,7 @@ import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.teleport
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.teleport.TeleportFactory;
 import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.marketplace.MarketplaceService;
+import fr.quatrevieux.araknemu.game.marketplace.MarketplaceBot;
 import fr.quatrevieux.araknemu.game.exploration.waypoint.WaypointService;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.emote.LearnEmote;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.emote.LearnEmoteFactory;
@@ -428,6 +430,7 @@ public final class GameModule implements ContainerModule {
                     container.get(ChestService.class),
                     container.get(MountParkService.class),
                     container.get(MarketplaceService.class),
+                    container.get(MarketplaceBot.class),
 
                     container.get(GameBanIpSynchronizer.class),
                     container.get(SavingService.class)
@@ -601,6 +604,17 @@ public final class GameModule implements ContainerModule {
                 container.get(PlayerService.class),
                 container.get(ActivityService.class),
                 container.get(GameConfiguration.class).id()
+            )
+        );
+
+        configurator.persist(
+            MarketplaceBot.class,
+            container -> new MarketplaceBot(
+                container.get(MarketplaceService.class),
+                container.get(MarketplaceBotPriceRepository.class),
+                container.get(ItemService.class),
+                container.get(GameConfiguration.class).marketplaceBot(),
+                container.get(ActivityService.class)
             )
         );
 
