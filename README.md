@@ -26,6 +26,9 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 ### Economy and items
 
 - **Merchant mode**: player store, offline merchant sprite with a bag showing the sold items, sales summary at the next login, tax and maximum merchants per map
+- **Marketplaces** ("hôtels de vente") of Astrub, Bonta, Brâkmar and Pandala: sell by lots of 1, 10 or 100 with a tax, categories, maximum level and items per account, buy the cheapest lot of a line, search and average price
+    - The price of a sold item is credited on the seller bank, unsold items go back to the bank after the sell duration, with a notification at the next login
+    - Astrub: items of level 20 max, 5 items per account, tax 5%, 72 hours; the other cities: 20 items, tax 2%, 2 weeks
 - **Ground items**: drop items from the inventory, pick them up by walking on the cell, removed after a delay
 - **Houses**: buy and sell (the seller receives the kamas in its bank, even offline), lock code, visits
 - **House chests**: storage with its own lock code, content sent to the seller bank when the house is sold
@@ -81,7 +84,10 @@ What remains to do, by theme.
 - [x] Harvest
 - [x] Simple craft
 - [x] Repeated craft
+- [x] Marketplaces (Astrub, Bonta, Brâkmar, Pandala)
+- [ ] Marketplace tax of 1% in the city of the player alignment (requires the alignments)
 - [ ] Public mode (craft for other players)
+- [ ] Craftsmen book
 - [ ] Harvest bonuses
 - [ ] Specializations and smithmagic
 - [ ] Resource protectors (fight and bag of 50 resources)
