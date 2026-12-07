@@ -9,7 +9,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 
 ### Social
 
-- **Friends and enemies**: contact lists stored per account, with a notification when a friend joins the game (can be disabled)
+- **Friends and enemies**: contact lists stored per account, with a notification when a friend joins the game (can be disabled, saved into the account settings shared by all the servers)
 - **Party**: invite, accept or refuse, leave, kick (leader only), leader transfer, up to 8 members (configurable)
     - Follow a member, "follow me all", locate the members with the compass
 - **Chat channels**: party and guild channels, in exploration and in fight
