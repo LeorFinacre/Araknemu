@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.game.handler.exchange;
 
 import fr.quatrevieux.araknemu.core.network.exception.ErrorPacket;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.game.exploration.creature.ExplorationCreature;
+import fr.quatrevieux.araknemu.game.job.craft.CraftPublicModeService;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeFactory;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeType;
 import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.marketplace.MarketplaceDialog;
@@ -38,10 +40,12 @@ import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeRequestError;
 public final class AskExchange extends AbstractExploringPacketHandler<ExchangeRequest> {
     private final ExchangeFactory factory;
     private final PlayerStoreService storeService;
+    private final CraftPublicModeService craftPublicModeService;
 
-    public AskExchange(ExchangeFactory factory, PlayerStoreService storeService) {
+    public AskExchange(ExchangeFactory factory, PlayerStoreService storeService, CraftPublicModeService craftPublicModeService) {
         this.factory = factory;
         this.storeService = storeService;
+        this.craftPublicModeService = craftPublicModeService;
     }
 
     @Override
@@ -64,6 +68,12 @@ public final class AskExchange extends AbstractExploringPacketHandler<ExchangeRe
                 exploration.interactions().get(MarketplaceDialog.class).leave();
             }
 
+            // Secure craft with a crafter in public mode : the cell is the craft skill
+            if (isSecureCraft(packet.type())) {
+                secureCraft(exploration, map, packet);
+                return;
+            }
+
             // @todo check creature type ?
             packet.id()
                 .map(map::creature)
@@ -74,6 +84,23 @@ public final class AskExchange extends AbstractExploringPacketHandler<ExchangeRe
         }
 
         // @todo handle cell
+    }
+
+    private static boolean isSecureCraft(ExchangeType type) {
+        return type == ExchangeType.MULTI_CRAFT_CRAFTER || type == ExchangeType.MULTI_CRAFT_CUSTOMER;
+    }
+
+    /**
+     * Ask a secure craft to a crafter in public mode, or invite a customer
+     */
+    private void secureCraft(ExplorationPlayer exploration, ExplorationMap map, ExchangeRequest packet) {
+        final ExplorationCreature target = map.creature(packet.id().orElseThrow(IllegalArgumentException::new));
+
+        if (!(target instanceof ExplorationPlayer)) {
+            throw new IllegalArgumentException("The target must be a player");
+        }
+
+        exploration.interactions().start(craftPublicModeService.request(exploration, (ExplorationPlayer) target, packet.type(), packet.cell().orElse(-1)));
     }
 
     @Override

@@ -59,6 +59,9 @@ import fr.quatrevieux.araknemu.game.handler.exchange.AskExchange;
 import fr.quatrevieux.araknemu.game.handler.exchange.LeaveExchange;
 import fr.quatrevieux.araknemu.game.handler.exchange.StartExchange;
 import fr.quatrevieux.araknemu.game.handler.exchange.craft.RepeatCraft;
+import fr.quatrevieux.araknemu.game.handler.exchange.craft.ToggleCraftPublicMode;
+import fr.quatrevieux.araknemu.game.handler.exchange.movement.SetExchangePayment;
+import fr.quatrevieux.araknemu.game.job.craft.CraftPublicModeService;
 import fr.quatrevieux.araknemu.game.handler.exchange.craft.ReplayCraft;
 import fr.quatrevieux.araknemu.game.handler.exchange.craft.StopRepeatCraft;
 import fr.quatrevieux.araknemu.game.handler.exchange.marketplace.BuyMarketplaceItem;
@@ -112,7 +115,8 @@ public final class ExploringLoader implements Loader {
                 container.get(HouseService.class),
                 container.get(ChestService.class),
                 container.get(MountParkService.class),
-                container.get(QuestService.class)
+                container.get(QuestService.class),
+                container.get(CraftPublicModeService.class)
             ),
             new CancelGameAction(),
             new ReleaseSoul(container.get(EnergyService.class)),
@@ -122,11 +126,13 @@ public final class ExploringLoader implements Loader {
             new StartDialog(container.get(QuestService.class)),
             new StopDialog(),
             new PerformResponseAction(),
-            new AskExchange(container.get(ExchangeFactory.class), container.get(PlayerStoreService.class)),
+            new AskExchange(container.get(ExchangeFactory.class), container.get(PlayerStoreService.class), container.get(CraftPublicModeService.class)),
             new LeaveExchange(),
             new StartExchange(),
             new SetExchangeKamas(),
             new SetExchangeItems(),
+            new SetExchangePayment(),
+            new ToggleCraftPublicMode(container.get(CraftPublicModeService.class)),
             new ListMarketplaceTemplates(),
             new ListMarketplaceLines(),
             new BuyMarketplaceItem(),

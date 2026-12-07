@@ -36,6 +36,22 @@ import java.util.stream.Collectors;
  */
 public final class PlayerJobs {
     private final Map<Job, GameJob> jobs = new ConcurrentHashMap<>();
+    private volatile boolean publicMode = false;
+
+    /**
+     * Is the public mode of the crafter enabled ?
+     * The other players can ask the crafter to craft for them when he's near a workshop
+     */
+    public boolean publicMode() {
+        return publicMode;
+    }
+
+    /**
+     * Enable or disable the public mode of the crafter
+     */
+    public void setPublicMode(boolean publicMode) {
+        this.publicMode = publicMode;
+    }
 
     /**
      * Get all the learned jobs

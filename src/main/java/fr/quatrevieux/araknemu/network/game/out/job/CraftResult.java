@@ -19,12 +19,21 @@
 
 package fr.quatrevieux.araknemu.network.game.out.job;
 
+import fr.quatrevieux.araknemu.data.transformer.Transformer;
+import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
+import fr.quatrevieux.araknemu.data.world.transformer.ItemEffectsTransformer;
+import fr.quatrevieux.araknemu.game.item.inventory.ItemEntry;
+
+import java.util.List;
+
 /**
  * Result of a craft, sent to the crafter
  *
  * The client displays itself the failure messages
  */
 public final class CraftResult {
+    private static final Transformer<List<ItemTemplateEffectEntry>> EFFECTS_TRANSFORMER = new ItemEffectsTransformer();
+
     private final String result;
 
     private CraftResult(String result) {
@@ -43,6 +52,26 @@ public final class CraftResult {
      */
     public static CraftResult success(int itemTemplateId) {
         return new CraftResult("K;" + itemTemplateId);
+    }
+
+    /**
+     * An item has been crafted by the current player for a customer (secure craft)
+     *
+     * @param crafted The crafted item
+     * @param customer The customer name
+     */
+    public static CraftResult successFor(ItemEntry crafted, String customer) {
+        return new CraftResult("K;" + crafted.templateId() + ";T" + customer + ";" + EFFECTS_TRANSFORMER.serialize(crafted.effects()));
+    }
+
+    /**
+     * An item has been crafted by a crafter for the current player (secure craft)
+     *
+     * @param crafted The crafted item
+     * @param crafter The crafter name
+     */
+    public static CraftResult successBy(ItemEntry crafted, String crafter) {
+        return new CraftResult("K;" + crafted.templateId() + ";B" + crafter + ";" + EFFECTS_TRANSFORMER.serialize(crafted.effects()));
     }
 
     /**

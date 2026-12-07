@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.guild.taxcollector;
 
+import fr.quatrevieux.araknemu.game.job.craft.CraftPublicModeService;
 import fr.quatrevieux.araknemu.data.living.entity.guild.Guild;
 import fr.quatrevieux.araknemu.data.living.entity.guild.GuildMember;
 import fr.quatrevieux.araknemu.data.living.entity.guild.TaxCollector;
@@ -133,7 +134,7 @@ class TaxCollectorExchangePartyTest extends GameBaseCase {
 
     @Test
     void askExchangeHandler() throws Exception {
-        new AskExchange(container.get(ExchangeFactory.class), container.get(PlayerStoreService.class)).handle(session, new ExchangeRequest(ExchangeType.COLLECTOR, taxCollector.id(), null));
+        new AskExchange(container.get(ExchangeFactory.class), container.get(PlayerStoreService.class), container.get(CraftPublicModeService.class)).handle(session, new ExchangeRequest(ExchangeType.COLLECTOR, taxCollector.id(), null));
 
         requestStack.assertOne(new ExchangeCreated(ExchangeType.COLLECTOR, taxCollector));
         assertTrue(taxCollector.harvested());

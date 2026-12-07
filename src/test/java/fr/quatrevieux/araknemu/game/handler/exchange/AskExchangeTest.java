@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.handler.exchange;
 
+import fr.quatrevieux.araknemu.game.job.craft.CraftPublicModeService;
 import fr.quatrevieux.araknemu.core.network.exception.CloseImmediately;
 import fr.quatrevieux.araknemu.core.network.exception.ErrorPacket;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
@@ -64,7 +65,7 @@ class AskExchangeTest extends GameBaseCase {
 
         other.changeMap(player.map(), 123);
 
-        handler = new AskExchange(container.get(ExchangeFactory.class), container.get(PlayerStoreService.class));
+        handler = new AskExchange(container.get(ExchangeFactory.class), container.get(PlayerStoreService.class), container.get(CraftPublicModeService.class));
     }
 
     @Test
@@ -75,6 +76,17 @@ class AskExchangeTest extends GameBaseCase {
 
         assertInstanceOf(InitiatorExchangeRequestDialog.class, player.interactions().get(Interaction.class));
         assertInstanceOf(TargetExchangeRequestDialog.class, other.interactions().get(Interaction.class));
+    }
+
+    @Test
+    void secureCraftRequest() throws Exception {
+        // The other player is not a crafter
+        assertThrows(ErrorPacket.class, () -> handler.handle(session, new ExchangeRequest(ExchangeType.MULTI_CRAFT_CUSTOMER, other.id(), 101)));
+        assertFalse(player.interactions().busy());
+
+        // Not a player
+        assertThrows(ErrorPacket.class, () -> handler.handle(session, new ExchangeRequest(ExchangeType.MULTI_CRAFT_CUSTOMER, -404, 101)));
+        assertThrows(ErrorPacket.class, () -> handler.handle(session, new ExchangeRequest(ExchangeType.MULTI_CRAFT_CRAFTER, null, 101)));
     }
 
     @Test
