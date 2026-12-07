@@ -394,13 +394,14 @@ public class GameDataSet extends TestingDataSet {
         }
 
         connection.prepare(
-            "INSERT INTO HOUSE (HOUSE_ID, DOORS, ENTRANCE_MAP_ID, ENTRANCE_CELL_ID, PRICE) VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO HOUSE (HOUSE_ID, DOORS, ENTRANCE_MAP_ID, ENTRANCE_CELL_ID, PRICE, INDOOR_MAPS) VALUES (?, ?, ?, ?, ?, ?)",
             stmt -> {
                 stmt.setInt(1, house.id());
                 stmt.setString(2, doors.toString());
                 stmt.setInt(3, house.entrance().map());
                 stmt.setInt(4, house.entrance().cell());
                 stmt.setLong(5, house.price());
+                stmt.setString(6, java.util.Arrays.stream(house.indoorMaps()).mapToObj(String::valueOf).collect(java.util.stream.Collectors.joining(",")));
 
                 return stmt.executeUpdate();
             }

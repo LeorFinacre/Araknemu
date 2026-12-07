@@ -19,6 +19,8 @@
 
 package fr.quatrevieux.araknemu.game.exploration.house;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
 import fr.quatrevieux.araknemu.data.living.entity.account.HouseOwner;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.data.world.entity.environment.House;
@@ -63,6 +65,35 @@ public final class GameHouse {
     /**
      * Check if the house has an owner
      */
+    public boolean indoor(int mapId) {
+        if (entity.entrance().map() == mapId) {
+            return true;
+        }
+
+        for (int indoorMap : entity.indoorMaps()) {
+            if (indoorMap == mapId) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Get all the maps inside the house (the entrance map is always included)
+     */
+    public Set<Integer> indoorMaps() {
+        final Set<Integer> maps = new LinkedHashSet<>();
+
+        maps.add(entity.entrance().map());
+
+        for (int map : entity.indoorMaps()) {
+            maps.add(map);
+        }
+
+        return maps;
+    }
+
     public boolean owned() {
         return owner != null;
     }
