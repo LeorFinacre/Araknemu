@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.game.handler.exchange.movement;
 
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.ExchangeDialog;
+import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.marketplace.MarketplaceSellDialog;
 import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.store.OrganizeStoreDialog;
 import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
 import fr.quatrevieux.araknemu.network.game.GameSession;
@@ -32,6 +33,11 @@ import fr.quatrevieux.araknemu.network.game.in.exchange.movement.ItemsMovement;
 public final class SetExchangeItems extends AbstractExploringPacketHandler<ItemsMovement> {
     @Override
     public void handle(GameSession session, ExplorationPlayer exploration, ItemsMovement packet) {
+        if (exploration.interactions().is(MarketplaceSellDialog.class)) {
+            exploration.interactions().get(MarketplaceSellDialog.class).item(packet.id(), packet.quantity(), packet.price());
+            return;
+        }
+
         if (exploration.interactions().is(OrganizeStoreDialog.class)) {
             exploration.interactions().get(OrganizeStoreDialog.class).item(packet.id(), packet.quantity(), packet.price());
             return;

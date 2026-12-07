@@ -49,6 +49,7 @@ import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerSpellRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerWaypointRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerStoreItemRepository;
+import fr.quatrevieux.araknemu.data.living.repository.marketplace.MarketplaceItemRepository;
 import fr.quatrevieux.araknemu.data.living.transformer.ChannelsTransformer;
 import fr.quatrevieux.araknemu.data.living.transformer.GuildEmblemTransformer;
 import fr.quatrevieux.araknemu.data.living.transformer.GuildSpellsTransformer;
@@ -218,6 +219,15 @@ public final class SqlLivingRepositoriesModule implements ContainerModule {
             container -> new SqlBanIpRepository(
                 executor,
                 container.get(IpAddressTransformer.class),
+                container.get(InstantTransformer.class)
+            )
+        );
+
+        configurator.persist(
+            MarketplaceItemRepository.class,
+            container -> new SqlMarketplaceItemRepository(
+                executor,
+                container.get(ItemEffectsTransformer.class),
                 container.get(InstantTransformer.class)
             )
         );

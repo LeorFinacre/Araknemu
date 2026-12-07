@@ -55,6 +55,11 @@ import fr.quatrevieux.araknemu.network.game.in.exchange.craft.ReplayCraftRequest
 import fr.quatrevieux.araknemu.network.game.in.exchange.craft.StopRepeatCraftRequest;
 import fr.quatrevieux.araknemu.network.game.in.exchange.ExchangeRequest;
 import fr.quatrevieux.araknemu.network.game.in.exchange.LeaveExchangeRequest;
+import fr.quatrevieux.araknemu.network.game.in.exchange.marketplace.MarketplaceAveragePriceRequest;
+import fr.quatrevieux.araknemu.network.game.in.exchange.marketplace.MarketplaceBuyRequest;
+import fr.quatrevieux.araknemu.network.game.in.exchange.marketplace.MarketplaceLinesRequest;
+import fr.quatrevieux.araknemu.network.game.in.exchange.marketplace.MarketplaceSearchRequest;
+import fr.quatrevieux.araknemu.network.game.in.exchange.marketplace.MarketplaceTemplatesRequest;
 import fr.quatrevieux.araknemu.network.game.in.exchange.movement.ItemsMovement;
 import fr.quatrevieux.araknemu.network.game.in.exchange.movement.KamasMovement;
 import fr.quatrevieux.araknemu.network.game.in.exchange.store.AskMerchantMode;
@@ -176,6 +181,11 @@ public final class GameParserLoader implements ParserLoader {
             new AcceptExchangeRequest.Parser(),
             new KamasMovement.Parser(),
             new ItemsMovement.Parser(),
+            new MarketplaceTemplatesRequest.Parser(),
+            new MarketplaceLinesRequest.Parser(),
+            new MarketplaceBuyRequest.Parser(),
+            new MarketplaceSearchRequest.Parser(),
+            new MarketplaceAveragePriceRequest.Parser(),
             new ExchangeReady.Parser(),
             new RepeatCraftRequest.Parser(),
             new StopRepeatCraftRequest.Parser(),

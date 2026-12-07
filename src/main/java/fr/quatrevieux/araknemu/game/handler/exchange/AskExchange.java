@@ -23,6 +23,7 @@ import fr.quatrevieux.araknemu.core.network.exception.ErrorPacket;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeFactory;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeType;
+import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.marketplace.MarketplaceDialog;
 import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.store.OrganizeStoreDialog;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
@@ -56,6 +57,11 @@ public final class AskExchange extends AbstractExploringPacketHandler<ExchangeRe
             if (packet.type() == ExchangeType.PLAYER_STORE_SELL && !packet.id().isPresent()) {
                 exploration.interactions().start(new OrganizeStoreDialog(exploration, storeService.load(exploration.id())));
                 return;
+            }
+
+            // Switch between the selling and buying windows of a marketplace : the current window must be closed by the client
+            if (exploration.interactions().is(MarketplaceDialog.class) && (packet.type() == ExchangeType.HDV_SELL || packet.type() == ExchangeType.HDV_BUY)) {
+                exploration.interactions().get(MarketplaceDialog.class).leave();
             }
 
             // @todo check creature type ?

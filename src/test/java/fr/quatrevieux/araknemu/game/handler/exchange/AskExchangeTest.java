@@ -22,6 +22,9 @@ package fr.quatrevieux.araknemu.game.handler.exchange;
 import fr.quatrevieux.araknemu.core.network.exception.CloseImmediately;
 import fr.quatrevieux.araknemu.core.network.exception.ErrorPacket;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
+import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.marketplace.MarketplaceSellDialog;
+import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.marketplace.MarketplaceBuyDialog;
+import fr.quatrevieux.araknemu.data.world.entity.environment.npc.Marketplace;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeFactory;
 import fr.quatrevieux.araknemu.game.player.store.PlayerStoreService;
@@ -34,6 +37,7 @@ import fr.quatrevieux.araknemu.game.exploration.npc.GameNpc;
 import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
 import fr.quatrevieux.araknemu.network.game.in.exchange.ExchangeRequest;
 import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeCreated;
+import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeLeaved;
 import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeRequested;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,6 +46,7 @@ import java.sql.SQLException;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AskExchangeTest extends GameBaseCase {
     private ExplorationPlayer player;
@@ -79,6 +84,31 @@ class AskExchangeTest extends GameBaseCase {
 
         assertFalse(player.interactions().busy());
         assertFalse(other.interactions().busy());
+    }
+
+    @Test
+    void switchBetweenMarketplaceWindows() throws Exception {
+        dataSet.pushNpcWithStore();
+        dataSet.pushMarketplace(new Marketplace(10001, new int[] {48}, 2, 200, 20, 336));
+
+        GameNpc npc = container.get(NpcService.class).get(10001);
+        player.map().add(npc);
+
+        handler.handle(session, new ExchangeRequest(ExchangeType.HDV_SELL, npc.id(), null));
+        assertTrue(player.interactions().is(MarketplaceSellDialog.class));
+        requestStack.assertOne(ExchangeCreated.withData(ExchangeType.HDV_SELL, "1,10,100;48;2;200;20;" + npc.id() + ";336"));
+
+        requestStack.clear();
+        handler.handle(session, new ExchangeRequest(ExchangeType.HDV_BUY, npc.id(), null));
+        assertTrue(player.interactions().is(MarketplaceBuyDialog.class));
+        requestStack.assertAll(
+            ExchangeLeaved.accepted(),
+            ExchangeCreated.withData(ExchangeType.HDV_BUY, "1,10,100;48;2;200;20;" + npc.id() + ";336")
+        );
+        requestStack.assertLast(ExchangeCreated.withData(ExchangeType.HDV_BUY, "1,10,100;48;2;200;20;" + npc.id() + ";336"));
+
+        handler.handle(session, new ExchangeRequest(ExchangeType.HDV_SELL, npc.id(), null));
+        assertTrue(player.interactions().is(MarketplaceSellDialog.class));
     }
 
     @Test
