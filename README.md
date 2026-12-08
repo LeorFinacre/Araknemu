@@ -201,7 +201,7 @@ What remains to do, by theme.
 ### World
 
 - [ ] Conquest information on the world map
-- [ ] Remaining emote pedestal (fear, Sufokia) and passages, Forgerons dungeon maps (hi pedestal)
+- [ ] Remaining passages (e.g. Sufokia) and Forgerons dungeon maps (hi emote pedestal)
 - [ ] NPC dialogs data repair (only the job and Incarnam dialogs are repaired)
 
 ## Getting started
