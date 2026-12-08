@@ -111,6 +111,7 @@ import fr.quatrevieux.araknemu.game.account.generator.NameCheckerGenerator;
 import fr.quatrevieux.araknemu.game.account.generator.NameGenerator;
 import fr.quatrevieux.araknemu.game.account.generator.SimpleNameGenerator;
 import fr.quatrevieux.araknemu.game.activity.ActivityService;
+import fr.quatrevieux.araknemu.game.chat.channel.AlignmentChannel;
 import fr.quatrevieux.araknemu.game.condition.ConditionParser;
 import fr.quatrevieux.araknemu.game.condition.PlayerConditions;
 import fr.quatrevieux.araknemu.game.chat.ChannelType;
@@ -953,6 +954,7 @@ public final class GameModule implements ContainerModule {
                     new PrivateChannel(container.get(PlayerService.class)),
                     new PartyChannel(container.get(PartyService.class)),
                     new GuildChannel(container.get(GuildService.class), container.get(PlayerService.class)),
+                    new AlignmentChannel(container.get(PlayerService.class)),
                     new FightChannel(),
                     new FightTeamChannel(),
                     new FightSpectatorChannel(ChannelType.FIGHT_TEAM),
