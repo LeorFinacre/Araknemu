@@ -30,6 +30,8 @@ import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationService;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorAttackService;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
+import fr.quatrevieux.araknemu.game.handler.alignment.SendConquestBalance;
+import fr.quatrevieux.araknemu.game.handler.alignment.SendConquestBonus;
 import fr.quatrevieux.araknemu.game.handler.quest.SendQuestList;
 import fr.quatrevieux.araknemu.game.handler.quest.SendQuestStep;
 import fr.quatrevieux.araknemu.game.party.PartyService;
@@ -100,6 +102,8 @@ public final class PlayingLoader implements Loader {
             new JoinTaxCollectorDefense(container.get(TaxCollectorService.class), container.get(TaxCollectorAttackService.class)),
             new LeaveTaxCollectorDefense(container.get(TaxCollectorService.class), container.get(TaxCollectorAttackService.class)),
             new SendQuestList(),
+            new SendConquestBonus(),
+            new SendConquestBalance(),
             new SendQuestStep(container.get(QuestService.class)),
             new SendContactList(container.get(OnlineContacts.class)),
             new AddContact(container.get(OnlineContacts.class)),

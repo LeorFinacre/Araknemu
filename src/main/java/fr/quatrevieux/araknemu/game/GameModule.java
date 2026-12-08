@@ -367,6 +367,7 @@ import fr.quatrevieux.araknemu.game.monster.group.generator.RandomMonsterListGen
 import fr.quatrevieux.araknemu.game.monster.reward.MonsterRewardService;
 import fr.quatrevieux.araknemu.game.player.PlayerService;
 import fr.quatrevieux.araknemu.game.player.emote.EmoteService;
+import fr.quatrevieux.araknemu.game.player.alignment.AlignmentService;
 import fr.quatrevieux.araknemu.game.player.energy.EnergyService;
 import fr.quatrevieux.araknemu.game.player.experience.PlayerExperienceService;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryService;
@@ -486,6 +487,7 @@ public final class GameModule implements ContainerModule {
                     container.get(GuildHouseService.class),
                     container.get(ChestService.class),
                     container.get(EnergyService.class),
+                    container.get(AlignmentService.class),
                     container.get(MountParkService.class),
                     container.get(MountService.class),
                     container.get(ParkMountService.class),
@@ -601,6 +603,11 @@ public final class GameModule implements ContainerModule {
                 container.get(ExplorationMapService.class),
                 container.get(GameConfiguration.class)
             )
+        );
+
+        configurator.persist(
+            AlignmentService.class,
+            container -> new AlignmentService()
         );
 
         configurator.persist(

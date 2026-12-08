@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.game.guild;
 
 import fr.arakne.utils.value.constant.Gender;
 import fr.arakne.utils.value.constant.Race;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.living.entity.guild.GuildMember;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.world.util.Sender;
@@ -54,6 +55,7 @@ public final class GameGuildMember implements Sender {
     private final Race race;
     private final Gender gender;
     private @Positive int level;
+    private Alignment alignment;
     private @Nullable GamePlayer player;
 
     /**
@@ -63,8 +65,10 @@ public final class GameGuildMember implements Sender {
      * @param race The character race
      * @param gender The character gender
      * @param level The character level, used when the character is offline
+     * @param alignment The character alignment, used when the character is offline
      */
-    public GameGuildMember(GameGuild guild, GuildMember entity, String name, Race race, Gender gender, @Positive int level) {
+    public GameGuildMember(GameGuild guild, GuildMember entity, String name, Race race, Gender gender, @Positive int level, Alignment alignment) {
+        this.alignment = alignment;
         this.guild = guild;
         this.entity = entity;
         this.name = name;
@@ -101,6 +105,15 @@ public final class GameGuildMember implements Sender {
         final GamePlayer player = this.player;
 
         return player != null ? player.properties().experience().level() : level;
+    }
+
+    /**
+     * The character alignment
+     */
+    public Alignment alignment() {
+        final GamePlayer player = this.player;
+
+        return player != null ? player.properties().alignment().side() : alignment;
     }
 
     /**
@@ -230,6 +243,7 @@ public final class GameGuildMember implements Sender {
      */
     void detach() {
         level = level();
+        alignment = alignment();
 
         final GamePlayer player = this.player;
 

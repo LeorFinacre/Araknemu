@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.fight.fighter.player;
 
 import fr.quatrevieux.araknemu.game.player.CharacterProperties;
+import fr.quatrevieux.araknemu.game.player.alignment.PlayerAlignment;
 import fr.quatrevieux.araknemu.game.player.energy.PlayerEnergy;
 import fr.quatrevieux.araknemu.game.player.experience.GamePlayerExperience;
 import fr.quatrevieux.araknemu.game.player.spell.SpellBook;
@@ -70,5 +71,10 @@ public final class PlayerFighterProperties implements CharacterProperties {
     @Override
     public PlayerEnergy energy() {
         return baseProperties.energy();
+    }
+
+    @Override
+    public PlayerAlignment alignment() {
+        return baseProperties.alignment();
     }
 }

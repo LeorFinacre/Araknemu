@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.fight.fighter.player;
 
+import fr.quatrevieux.araknemu.game.exploration.sprite.PlayerSprite;
 import fr.arakne.utils.maps.constant.Direction;
 import fr.quatrevieux.araknemu.data.constant.Characteristic;
 import fr.quatrevieux.araknemu.game.fight.FighterSprite;
@@ -83,7 +84,7 @@ public final class PlayerFighterSprite implements FighterSprite {
             spriteInfo.gfxId() + "^" + spriteInfo.size() + ";" +
             spriteInfo.gender().ordinal() + ";" +
             fighter.level() + ";" +
-            "0,0,0,0;" + // @todo alignment
+            alignmentPart() + ";" +
             spriteInfo.colors().toHexString(";") + ";" +
             spriteInfo.accessories() + ";" +
             fighter.life().current() + ";" +
@@ -99,6 +100,17 @@ public final class PlayerFighterSprite implements FighterSprite {
             fighter.team().number() + ";" +
             ";" // @todo mount
         ;
+    }
+
+    /**
+     * Alignment of the player, or not aligned for the other fighters (like doubles)
+     */
+    private String alignmentPart() {
+        if (fighter instanceof PlayerFighter playerFighter) {
+            return PlayerSprite.alignmentPart(playerFighter.player().properties().alignment(), fighter.level(), fighter.id());
+        }
+
+        return "0,0,0,0";
     }
 
     @Override

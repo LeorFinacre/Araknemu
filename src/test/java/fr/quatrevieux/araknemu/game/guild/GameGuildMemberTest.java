@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.game.guild;
 import fr.arakne.utils.value.constant.Gender;
 import fr.arakne.utils.value.constant.Race;
 import fr.quatrevieux.araknemu.data.living.entity.guild.Guild;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.living.entity.guild.GuildMember;
 import fr.quatrevieux.araknemu.data.value.GuildEmblem;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
@@ -50,12 +51,12 @@ class GameGuildMemberTest extends GameBaseCase {
 
     @Test
     void guild() {
-        assertSame(guild, new GameGuildMember(guild, new GuildMember(5), "Robert", Race.ENIRIPSA, Gender.FEMALE, 12).guild());
+        assertSame(guild, new GameGuildMember(guild, new GuildMember(5), "Robert", Race.ENIRIPSA, Gender.FEMALE, 12, Alignment.NEUTRAL).guild());
     }
 
     @Test
     void offline() {
-        GameGuildMember member = new GameGuildMember(guild, new GuildMember(5, 1, 3, GuildRight.INVITE.value(), 10, 150), "Robert", Race.ENIRIPSA, Gender.FEMALE, 12);
+        GameGuildMember member = new GameGuildMember(guild, new GuildMember(5, 1, 3, GuildRight.INVITE.value(), 10, 150), "Robert", Race.ENIRIPSA, Gender.FEMALE, 12, Alignment.NEUTRAL);
 
         assertEquals(5, member.id());
         assertEquals("Robert", member.name());
@@ -76,7 +77,7 @@ class GameGuildMemberTest extends GameBaseCase {
 
     @Test
     void bossHasAllRights() {
-        GameGuildMember member = new GameGuildMember(guild, new GuildMember(5, 1, 1, GuildRight.BOSS.value(), 0, 0), "Robert", Race.ENIRIPSA, Gender.FEMALE, 12);
+        GameGuildMember member = new GameGuildMember(guild, new GuildMember(5, 1, 1, GuildRight.BOSS.value(), 0, 0), "Robert", Race.ENIRIPSA, Gender.FEMALE, 12, Alignment.NEUTRAL);
 
         assertTrue(member.isBoss());
 
@@ -88,7 +89,7 @@ class GameGuildMemberTest extends GameBaseCase {
     @Test
     void attachAndDetach() throws Exception {
         GamePlayer player = gamePlayer();
-        GameGuildMember member = new GameGuildMember(guild, new GuildMember(player.id(), 1, 0, 0, 0, 0), "Bob", Race.FECA, Gender.MALE, 12);
+        GameGuildMember member = new GameGuildMember(guild, new GuildMember(player.id(), 1, 0, 0, 0, 0), "Bob", Race.FECA, Gender.MALE, 12, Alignment.NEUTRAL);
 
         member.attach(player);
 
@@ -105,5 +106,20 @@ class GameGuildMemberTest extends GameBaseCase {
         assertFalse(member.isOnline());
         assertNull(player.guildMember());
         assertEquals(50, member.level());
+    }
+
+    @Test
+    void alignment() throws Exception {
+        GamePlayer player = gamePlayer();
+        GameGuildMember member = new GameGuildMember(guild, new GuildMember(player.id(), 1, 0, 0, 0, 0), "Bob", Race.FECA, Gender.MALE, 12, Alignment.MERCENARY);
+
+        assertEquals(Alignment.MERCENARY, member.alignment());
+
+        member.attach(player);
+        player.properties().alignment().change(Alignment.BONTARIAN);
+        assertEquals(Alignment.BONTARIAN, member.alignment());
+
+        member.detach();
+        assertEquals(Alignment.BONTARIAN, member.alignment());
     }
 }

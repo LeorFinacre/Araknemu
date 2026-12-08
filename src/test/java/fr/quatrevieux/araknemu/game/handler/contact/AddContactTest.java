@@ -68,7 +68,7 @@ class AddContactTest extends GameBaseCase {
         handler.handle(session, new AddContactRequest(ContactType.FRIEND, new ContactTarget("account_10", true)));
 
         assertTrue(player.contacts().has(ContactType.FRIEND, other.account().id()));
-        requestStack.assertLast("FAKACCOUNT_10;1;PLAYER_10;1;-1;" + Race.CRA.ordinal() + ";0;" + (Race.CRA.ordinal() * 10));
+        requestStack.assertLast("FAKACCOUNT_10;1;PLAYER_10;1;0;" + Race.CRA.ordinal() + ";0;" + (Race.CRA.ordinal() * 10));
     }
 
     @Test

@@ -82,7 +82,7 @@ final class ContactFormat {
                 .append(';').append(player.isFighting() ? STATE_FIGHT : STATE_SOLO)
                 .append(';').append(player.name())
                 .append(';').append(player.properties().experience().level())
-                .append(';').append(NO_ALIGNMENT) // @todo send the alignment when implemented
+                .append(';').append(player.properties().alignment().side().id())
             ;
         } else {
             sb

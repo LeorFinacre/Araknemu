@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.data.living.entity.player;
 import fr.arakne.utils.value.Colors;
 import fr.arakne.utils.value.constant.Gender;
 import fr.arakne.utils.value.constant.Race;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.living.entity.WalletEntity;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.game.chat.ChannelType;
@@ -65,6 +66,10 @@ public final class Player implements WalletEntity {
     private @NonNegative long emotes;
     private @NonNegative int energy;
     private @Nullable Instant offlineSince;
+    private Alignment alignment = Alignment.NEUTRAL;
+    private @NonNegative int honor = 0;
+    private @NonNegative int dishonor = 0;
+    private boolean pvpEnabled = false;
 
     public Player(int id, int accountId, int serverId, String name, Race race, Gender gender, Colors colors, @Positive int level, MutableCharacteristics stats, Position position, Set<ChannelType> channels, @NonNegative int boostPoints, @NonNegative int spellPoints, @NonNegative int life, @NonNegative long experience, Position savedPosition, @NonNegative long kamas, @NonNegative long emotes, @NonNegative int energy, @Nullable Instant offlineSince) {
         this.id = id;
@@ -240,12 +245,56 @@ public final class Player implements WalletEntity {
     }
 
     /**
+     * The alignment of the player. Neutral by default
+     */
+    public Alignment alignment() {
+        return alignment;
+    }
+
+    public void setAlignment(Alignment alignment) {
+        this.alignment = alignment;
+    }
+
+    /**
+     * The honor points of the player, which give its grade
+     */
+    public @NonNegative int honor() {
+        return honor;
+    }
+
+    public void setHonor(@NonNegative int honor) {
+        this.honor = honor;
+    }
+
+    /**
+     * The dishonor points of the player
+     */
+    public @NonNegative int dishonor() {
+        return dishonor;
+    }
+
+    public void setDishonor(@NonNegative int dishonor) {
+        this.dishonor = dishonor;
+    }
+
+    /**
+     * Is the PvP mode (wings) enabled ?
+     */
+    public boolean pvpEnabled() {
+        return pvpEnabled;
+    }
+
+    public void setPvpEnabled(boolean pvpEnabled) {
+        this.pvpEnabled = pvpEnabled;
+    }
+
+    /**
      * Create a new player with new race
      *
      * @param newId The new race
      */
     public Player withId(int newId) {
-        return new Player(
+        final Player player = new Player(
             newId,
             accountId,
             serverId,
@@ -267,6 +316,13 @@ public final class Player implements WalletEntity {
             energy,
             offlineSince
         );
+
+        player.alignment = alignment;
+        player.honor = honor;
+        player.dishonor = dishonor;
+        player.pvpEnabled = pvpEnabled;
+
+        return player;
     }
 
     /**

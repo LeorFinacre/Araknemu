@@ -65,7 +65,7 @@ class PlayerFighterSpriteTest extends FightBaseCase {
     @Test
     void generate() {
         assertEquals(
-            "222;1;0;1;Bob;1;10^100x100;0;50;0,0,0,0;7b;1c8;315;,,,,;295;6;3;0;0;0;0;0;0;0;0;;",
+            "222;1;0;1;Bob;1;10^100x100;0;50;0,0,0,51;7b;1c8;315;,,,,;295;6;3;0;0;0;0;0;0;0;0;;",
             sprite.toString()
         );
     }
@@ -75,7 +75,7 @@ class PlayerFighterSpriteTest extends FightBaseCase {
         fighter.player().properties().characteristics().base().set(Characteristic.WISDOM, 100);
 
         assertEquals(
-            "222;1;0;1;Bob;1;10^100x100;0;50;0,0,0,0;7b;1c8;315;,,,,;295;6;3;0;0;0;0;0;25;25;0;;",
+            "222;1;0;1;Bob;1;10^100x100;0;50;0,0,0,51;7b;1c8;315;,,,,;295;6;3;0;0;0;0;0;25;25;0;;",
             sprite.toString()
         );
     }
@@ -88,7 +88,7 @@ class PlayerFighterSpriteTest extends FightBaseCase {
         fighter.life().kill(fighter);
 
         assertEquals(
-            "-1;1;0;1;Bob;1;10^100x100;0;50;0,0,0,0;7b;1c8;315;,,,,;0;6;3;0;0;0;0;0;0;0;0;;",
+            "-1;1;0;1;Bob;1;10^100x100;0;50;0,0,0,51;7b;1c8;315;,,,,;0;6;3;0;0;0;0;0;0;0;0;;",
             sprite.toString()
         );
     }
@@ -98,7 +98,7 @@ class PlayerFighterSpriteTest extends FightBaseCase {
         fighter.setHidden(fighter, true);
 
         assertEquals(
-            "-1;1;0;1;Bob;1;10^100x100;0;50;0,0,0,0;7b;1c8;315;,,,,;295;6;3;0;0;0;0;0;0;0;0;;",
+            "-1;1;0;1;Bob;1;10^100x100;0;50;0,0,0,51;7b;1c8;315;,,,,;295;6;3;0;0;0;0;0;0;0;0;;",
             sprite.toString()
         );
     }
