@@ -2,6 +2,208 @@
 
 A simple and modular open source Dofus 1.29 server emulator, implementing only base features.
 
+## What's new in this fork
+
+Features added on top of the base server (see [Features](#features) for the original ones).
+Each feature is configurable when it makes sense (see `config.ini.dist`), and covered by automated tests.
+
+### Social
+
+- **Friends and enemies**: contact lists stored per account, with a notification when a friend joins the game (can be disabled, saved into the account settings shared by all the servers)
+- **Marriage** with the priest of the Amakna chapel: wedding hats and rings, the priest asks the groom and the bride, divorce for 50000 kamas, spouse in the friends list
+- **Join the spouse** from the friends list: teleportation on outdoor maps of the same area at less than 10 maps, and compass to follow the spouse
+- **Guild creation** on the pedestal of the guild temple with a guildalogemme, and clickable map objects (the action is performed only when the object is clicked)
+- **Party**: invite, accept or refuse, leave, kick (leader only), leader transfer, up to 8 members (configurable)
+    - Follow a member, "follow me all", locate the members with the compass
+    - Live updates of the members in the party panel: life, level, characteristics and equipment
+- **Chat channels**: party, guild and alignment channels, in exploration and in fight
+    - Alignment channel: players of the same alignment only, forbidden to the neutral players and with dishonor points
+- **Player information** ("whois"): account pseudo and current area of a player
+- **Emotes**: learn and play emotes, faster life regeneration while sitting
+    - Emote pedestals learned by clicking them (applause, wave, anger, fear, weapon, cross arms; hi once the Forgerons dungeon is imported)
+    - Emotes taught by the dungeon exit NPCs: rest (Igloute, sandy dungeon), point (Maître Pandore, Pandikaze lair)
+
+### Guilds
+
+- Guild creation, members, ranks and rights, guild panel, admin commands (`guildcreate`, `guildxp`)
+- Part of the PvM fights experience shared with the guild
+- **Tax collectors**: placement, rest delay on the sub area after removal, collected experience, kamas and items on PvM fights, wandering on the map, harvest by the members
+- **Tax collector attacks**: registration of the defenders, preparation countdown, loot shared between the attackers
+
+### Economy and items
+
+- **Merchant mode**: player store, offline merchant sprite with a bag showing the sold items, sales summary at the next login, tax and maximum merchants per map
+- **Marketplaces** ("hôtels de vente") of Astrub, Bonta, Brâkmar and Pandala: sell by lots of 1, 10 or 100 with a tax, categories, maximum level and items per account, buy the cheapest lot of a line, search and average price
+    - The price of a sold item is credited on the seller bank, unsold items go back to the bank after the sell duration, with a notification at the next login
+    - Astrub: items of level 20 max, 5 items per account, tax 5%, 72 hours; the other cities: 20 items, tax 2%, 2 weeks
+- **Marketplace bot** (not on the official servers, disabled by default): keeps an offer of resources and equipments on the marketplaces for servers with a small population
+    - Reference prices table (market prices of the scroll resources, then estimated from the drops, harvests and crafts), random variation, cheaper big lots
+    - Never cheaper than the players, its kamas are destroyed, unsold items removed when they expire
+    - Configurable: interval, maximum item level, equipments, offer size, prices, excluded item types and items
+- **Ground items**: drop items from the inventory, pick them up by walking on the cell, removed after a delay
+- **Houses**: buy and sell (the seller receives the kamas in its bank, even offline), lock code, visits, kick a visitor, hearth potion, all the indoor maps of the houses, guild houses (sharing, rights, emblem on the door, guild houses list with their skills, teleport with the guild hearth potion, rest), configurable number of houses per account
+- **House chests**: storage with its own lock code, content sent to the seller bank when the house is sold
+- **Mount parks**: owned by guilds, buy and sell, listed on the guild panel, minimal guild age to buy one
+- Admin command `kamas` to add or remove kamas of a player
+
+### Mounts
+
+- **Mounts**: certificates, shed of the mount parks (equip, unequip, certificate, free), riding from level 60 with the mount characteristics, rename, castrate, admin command `givemount`
+- **Mount parks access**: put the mounts of the shed into the park (capacity, guild right), displayed on the park map
+- **Breeding items**: placed into the guild parks (capacity, guild right, resistance), unbreakable items in the public parks, mounts walking into the parks, attracted or pushed by the emotes, gauges changed by the items
+- **Mount breeding**: details of the park mounts, fecundable mounts mating when they meet into the park, gestation by generation (configurable gestation rate), births when the shed is opened with inherited model (captured wild parents cross as their domestic model), ancestors and capacities, babies growing with their maturity, tired mounts refusing the breeding items
+- **Mount inventory**: limited by the mount pods
+- **Mount experience**: percent of the fight experience given to the ridden mount, reduced by the level difference, increased by the buff of the spell "Apprivoisement de monture" if it is active at the end of the fight
+- **Capture** of the wild dragoturkeys: capture net and taming state of the spell "Apprivoisement de monture", the captured mount is equipped directly (configurable capture rate)
+
+### World
+
+- **Interactive objects**: wells, cave passages, skill registry used by the other features
+- **Zaaps and zaapis**: discovered on use, travel cost by distance, save position
+- **Aggressive monsters**: a monster group attacks the players entering its aggression area (admin command `aggression` to toggle it)
+- The player stops on the cell before a targeted monster group
+- **Monster group stars**: bonus over time on experience and drops, kept when the monsters win, admin command `stars`
+- **Archmonsters**: random replacement of a monster when a group is generated, only one alive per species on the server
+
+### Player
+
+- **Energy**: loss on defeat, tomb and ghost at 0 energy, cemeteries and phoenix statues, recovery offline (faster in taverns, temples and own house) and with items, admin command `energy`
+- **Auras** at level 100 and 200
+- **Party only fight** option for the team leader
+- **Alignments**: neutral, Bontarian, Brakmarian and Mercenary, honor and dishonor points, grades 1 to 10, wings enabled from the conquest window (honor lost when disabling them, except for the mercenaries), mercenaries with the wings disguised as the "Disciple Mercenaire", "Neophyte" specialization on the alignment panel, alignment icon on the friends and guild lists, admin commands `alignment` and `honor`
+    - Join Bonta or Brâkmar with the militia masters (10 "Epée de Boisaille" to Amayiro, 10 "Dagues de Boisaille" to Oto Mustam), become neutral again with Morrie Gane at the Amakna castle (cost by grade, refused with dishonor or less than 14 days after the last change)
+    - PvP aggression: honour won or lost depending on the grades, dishonor point when aggressing a neutral player or a player without PvP mode, teams restricted to compatible alignments, losers sent back to their save position
+    - Zaapis: 10 kamas instead of 20 for the players of the city alignment, forbidden to the enemy alignment and from 2 dishonor points
+
+### Jobs (in progress)
+
+- Learn jobs from the job masters, job tools, job experience and pods bonus, admin command `job`
+- **Harvest**: quantity, duration and experience by job level, random respawn delay per resource, full inventory check, fishing range of the rod
+- **Resource protectors**: a protector may attack the harvester at the end of a harvest (configurable chance, grade by job level), and drops a bag giving 50 resources
+- **Craft**: workshops and recipes, slots and success chance by job level, failed craft and invalid recipe lose the ingredients, experience for the recipes adapted to the job level
+- **Repeated craft**: repeat the last recipe, stop it, put back the last ingredients
+- **Public mode**: the crafter next to a workshop of his job, with his tool, can be asked by the other players (or invite them) for a secure craft
+    - Both players put ingredients, the customer gives a payment, and a second payment only given if the craft succeeds
+    - The item goes to the customer, the experience and the payments to the crafter. An invalid recipe consumes nothing
+- **Craftsmen book**: list of the online crafters in public mode by job (level, position, in workshop, appearance), updated live
+- **Job options**: crafter options (not free, free if failed, resources needed) and minimum slots, saved and shown in the craftsmen book
+
+### Quests
+
+- Quests book with the steps and objectives, rewards (experience, kamas, items, emotes, jobs, spells), admin command `quest`
+- Quests started and objectives validated from the NPC dialogs, NPC questions depending on the player and the quests state
+- Objectives validated automatically: talk to a NPC, bring or show items, discover a map or an area, win a fight against monsters
+- Race objectives, ordered objectives, "talk again" objective available once the others are done
+- Green "!" over the NPCs which offer a quest to the player
+- Incarnam quests wired to their NPCs (dialogs rebuilt from the 1.29 texts)
+- Repeatable quests with a delay, fights started by a NPC, rewards depending on the player level
+
+### Dopeuls
+
+- Daily fight against the dopeul of each class temple, with a grade depending on the player level (levels 20 to 200)
+- Reward from the temple master: doploon of the class, kamas and experience depending on the player level
+- Doploons exchange with the temple masters: characteristic scrolls (each temple or this temple), special spell of the class, key ring, guildalogem
+- Temple merchants: sales and exchanges
+
+## Roadmap
+
+What remains to do, by theme.
+
+### Jobs
+
+- [x] Foundation, job masters and tools
+- [x] Harvest
+- [x] Simple craft
+- [x] Repeated craft
+- [x] Marketplaces (Astrub, Bonta, Brâkmar, Pandala)
+- [x] Marketplace bot (configurable offer of resources and equipments)
+- [ ] Marketplace tax of 1% in the city of the player alignment (requires the alignments)
+- [x] Public mode (secure craft for other players)
+- [x] Craftsmen book
+- [ ] Harvest bonuses
+- [ ] Specializations and smithmagic
+- [x] Resource protectors (fight and bag of 50 resources)
+- [ ] Moving fish shoals
+- [ ] Harvest duration exceptions (silver, gold)
+- [ ] Job scrolls (job experience items)
+- [ ] Missing job master NPCs, tool shops and inaccessible workshops (data)
+
+### Quests
+
+- [x] Quest engine, quests book and admin command
+- [x] NPC dialogs, automatic objectives and quest markers
+- [x] Incarnam quests
+- [x] Fight started by a NPC (dialog action `FIGHT`, Incarnam quests 191 and 193)
+- [ ] Friend condition (Incarnam quest 189)
+- [x] Experience and kamas given by a dialog answer
+- [ ] Compass flag of the objectives
+- [ ] Quests of the other areas (NPC dialogs data)
+
+### Dopeuls
+
+- [x] Fight against a monster started by a NPC, with a grade depending on the player level
+- [x] Repeatable quests with a delay (dopeul hunts : once every 23 hours)
+- [x] Rewards depending on the player level (dialog actions `ADD_XP` and `ADD_KAMAS`)
+- [x] Doploons exchange with the temple masters (dialog action `DOPLON_TRADE` : characteristic scrolls, special spell of the class, key ring, guildalogem)
+- [x] Quest items (doploons, keys...) can be created
+- [ ] Reset the characteristics to 0 against 1 doploon of the class (once per character, the scrolls are lost)
+- [ ] Forget a spell against 7 doploons of the class or 1 of each temple (client spell forget window `SF`)
+- [ ] Key ring : enter each dungeon once a week without key (the key ring is bought once, against 1 doploon)
+- [x] Data : dopeul monsters, the 12 temple masters and their dialogs, temple merchants (forget potions, exchanges)
+- [x] "Fight each dopeul" quest (quest 470) : the 12 dopeuls in any order, then the reward from any master
+- [ ] "Come back tomorrow" message of the masters
+
+### Social
+
+- [x] Spouse in the friend list (marriage)
+- [x] Join a friend (the spouse, with the compass ; Incarnam instances are not applicable)
+- [x] Party chat channel
+- [x] Guild chat channel
+- [x] Alignment chat channel
+- [x] Party members live updates (life, level...)
+
+### Guilds
+
+- [x] Guild creation with the guildalogemme
+- [x] Alignment in the members list
+- [ ] Last connection in the members list
+- [x] Guild houses
+
+### Houses and mount parks
+
+- [x] Kick a visitor from the house
+- [x] Hearth potion
+- [ ] Missing houses (indoor maps)
+- [x] Mounts: shed, riding, inventory, experience and capture
+- [x] Missing mount parks (data)
+- [x] Mount park access
+- [x] Breeding items
+- [x] Mount breeding (reproduction, taming)
+
+### Monsters
+
+- [ ] Aggression of aligned monsters
+- [ ] Soul stones (archmonsters capture)
+
+### Player
+
+- [x] Alignment : honor, grades, wings, Neophyte specialization
+- [x] Join or leave an alignment with the NPCs
+- [x] PvP aggression
+- [x] Zaapis price and access depending on the alignment
+- [ ] Alignment uses of the PvP: aligned monsters, dishonor sanctions
+- [ ] Free change to the minority alignment with Morrie Gane (requires the conquest balance)
+- [ ] Orders and specializations (alignment level), conquest and prisms
+- [x] Mercenary alignment (Seriane-Kerm clan) : wings, grades, no honor lost when disabling the wings, "Disciple Mercenaire" appearance with the wings
+- [ ] Mercenary ranks given by the clan leaders with a command
+- [ ] Pets (branch `feat/Pets`)
+
+### World
+
+- [ ] Conquest information on the world map
+- [ ] Remaining passages (e.g. Sufokia) and Forgerons dungeon maps (hi emote pedestal)
+- [ ] NPC dialogs data repair (only the job and Incarnam dialogs are repaired)
+
 ## Getting started
 
 These instructions will get you a copy of the project up and running on your local machine for development and testing purposes.
@@ -59,6 +261,8 @@ Environment variables:
 | `FIGHT_THREADS`             | Number of threads used to execute fight actions and AI. The minimal value should be 2. A good value may be around 1 thread per 100 active fights.                                                                                                                                                                                                                                                                                                                                                                                                                           | `4`                                     |
 | `RATE_XP`                   | The experience gain multiplier. The value should be a positive decimal number.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `1.0`                                   |
 | `RATE_DROP`                 | The object drop multiplier. The value should be a positive decimal number. This value will modify the object drop chance, but not the maximum dropped items per monster nor minimal discernment requirement.                                                                                                                                                                                                                                                                                                                                                                | `1.0`                                   |
+| `RATE_CAPTURE`              | The mount capture multiplier. The value should be a positive decimal number. This value multiplies the capture chance of the capture nets, limited to 100%.                                                                                                                                                                                                                                                                                                                                                                                                                 | `1.0`                                   |
+| `RATE_GESTATION`            | The mount gestation speed multiplier. The value should be a positive decimal number. The gestation duration is divided by this value : use 60 to change the hours to minutes.                                                                                                                                                                                                                                                                                                                                                                                               | `1.0`                                   |
 | `AI_SCRIPT_PATH`            | The path where AI scripts are stored. This path must be relative to the docker image. If you want to define custom scripts, don't forget to declare a volume (e.g. `-v ./scripts:/srv/scripts`). If the path doesn't exists yet, it will be ignored.                                                                                                                                                                                                                                                                                                                        | `scripts/ai`                            |
 | `PRELOAD`                   | Enable data preloading or not. Values `1`, `true`, `yes`, `on` will enable preloading. Any other values will disable it. Disable preloading allows faster startup, and lower memory usage, but adds some performance penalty. It's advisable to enable it on production with long uptime, and disable it if the server is restarted regularly.                                                                                                                                                                                                                              | `true`                                  |
 | `ADMIN_COMMAND_SCRIPT_PATH` | Base path for admin command scripts. The following sub-directories should be used to declare commands on the respective scope : `account`, `player`, `debug`, `server`. Don't forget to declare a volume (e.g. `-v ./scripts:/srv/scripts`). If the path doesn't exists yet, it will be ignored.                                                                                                                                                                                                                                                                            | `scripts/commands`                      |

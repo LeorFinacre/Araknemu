@@ -22,21 +22,56 @@ package fr.quatrevieux.araknemu.game.handler.loader;
 import fr.quatrevieux.araknemu.core.di.Container;
 import fr.quatrevieux.araknemu.core.di.ContainerException;
 import fr.quatrevieux.araknemu.core.network.parser.PacketHandler;
+import fr.quatrevieux.araknemu.game.account.contact.OnlineContacts;
 import fr.quatrevieux.araknemu.game.chat.ChatService;
+import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
+import fr.quatrevieux.araknemu.game.exploration.house.GuildHouseService;
+import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationService;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorAttackService;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
+import fr.quatrevieux.araknemu.game.handler.alignment.SendConquestBalance;
+import fr.quatrevieux.araknemu.game.handler.alignment.SendConquestBonus;
+import fr.quatrevieux.araknemu.game.handler.quest.SendQuestList;
+import fr.quatrevieux.araknemu.game.handler.quest.SendQuestStep;
+import fr.quatrevieux.araknemu.game.party.PartyService;
+import fr.quatrevieux.araknemu.game.player.PlayerService;
 import fr.quatrevieux.araknemu.game.handler.EnsureFightingOrSpectator;
 import fr.quatrevieux.araknemu.game.handler.EnsureInactiveFight;
 import fr.quatrevieux.araknemu.game.handler.account.BoostCharacteristic;
+import fr.quatrevieux.araknemu.game.handler.basic.WhoIs;
 import fr.quatrevieux.araknemu.game.handler.chat.SaveSubscription;
 import fr.quatrevieux.araknemu.game.handler.chat.SendMessage;
 import fr.quatrevieux.araknemu.game.handler.chat.SpamCheckAttachment;
+import fr.quatrevieux.araknemu.game.handler.contact.AddContact;
+import fr.quatrevieux.araknemu.game.handler.contact.RemoveContact;
+import fr.quatrevieux.araknemu.game.handler.contact.SendContactList;
+import fr.quatrevieux.araknemu.game.handler.contact.FollowSpouse;
+import fr.quatrevieux.araknemu.game.handler.contact.SetNotifyOnConnect;
 import fr.quatrevieux.araknemu.game.handler.fight.LeaveFight;
 import fr.quatrevieux.araknemu.game.handler.fight.LeaveSpectatorFight;
 import fr.quatrevieux.araknemu.game.handler.game.CreateGame;
+import fr.quatrevieux.araknemu.game.handler.guild.BoostGuildCharacteristic;
+import fr.quatrevieux.araknemu.game.handler.guild.BoostGuildSpell;
+import fr.quatrevieux.araknemu.game.handler.guild.ChangeGuildMember;
+import fr.quatrevieux.araknemu.game.handler.guild.KickGuildMember;
+import fr.quatrevieux.araknemu.game.handler.guild.SendGuildInformation;
+import fr.quatrevieux.araknemu.game.handler.guild.JoinTaxCollectorDefense;
+import fr.quatrevieux.araknemu.game.handler.guild.LeaveTaxCollectorDefense;
+import fr.quatrevieux.araknemu.game.handler.party.FollowMember;
+import fr.quatrevieux.araknemu.game.handler.party.LeaveParty;
+import fr.quatrevieux.araknemu.game.handler.party.LocateMembers;
+import fr.quatrevieux.araknemu.game.party.PartyMemberLocator;
 import fr.quatrevieux.araknemu.game.handler.object.MoveObject;
 import fr.quatrevieux.araknemu.game.handler.object.RemoveObject;
 import fr.quatrevieux.araknemu.game.handler.spell.MoveSpell;
+import fr.quatrevieux.araknemu.game.handler.job.SetJobOptions;
 import fr.quatrevieux.araknemu.game.handler.spell.UpgradeSpell;
+import fr.quatrevieux.araknemu.game.job.JobService;
+import fr.quatrevieux.araknemu.game.job.craft.CraftPublicModeService;
+import fr.quatrevieux.araknemu.game.player.spouse.MarriageService;
+import fr.quatrevieux.araknemu.game.player.spouse.SpouseJoinService;
+import fr.quatrevieux.araknemu.game.quest.QuestService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 
 /**
@@ -47,6 +82,7 @@ public final class PlayingLoader implements Loader {
     @SuppressWarnings("unchecked")
     public PacketHandler<GameSession, ?>[] load(Container container) throws ContainerException {
         return new PacketHandler[] {
+            new SetJobOptions(container.get(JobService.class), container.get(CraftPublicModeService.class)),
             new CreateGame(
                 container.get(ExplorationService.class)
             ),
@@ -61,6 +97,26 @@ public final class PlayingLoader implements Loader {
             new EnsureInactiveFight<>(new UpgradeSpell()),
             new MoveSpell(),
             new EnsureFightingOrSpectator(new LeaveFight(), new LeaveSpectatorFight()), // @todo ? how to handle this case
+            new SendGuildInformation(container.get(TaxCollectorService.class), container.get(MountParkService.class), container.get(GuildHouseService.class)),
+            new KickGuildMember(),
+            new ChangeGuildMember(),
+            new BoostGuildCharacteristic(container.get(TaxCollectorService.class)),
+            new BoostGuildSpell(container.get(TaxCollectorService.class)),
+            new JoinTaxCollectorDefense(container.get(TaxCollectorService.class), container.get(TaxCollectorAttackService.class)),
+            new LeaveTaxCollectorDefense(container.get(TaxCollectorService.class), container.get(TaxCollectorAttackService.class)),
+            new SendQuestList(),
+            new SendConquestBonus(),
+            new SendConquestBalance(),
+            new SendQuestStep(container.get(QuestService.class)),
+            new SendContactList(container.get(OnlineContacts.class), container.get(MarriageService.class), container.get(SpouseJoinService.class)),
+            new AddContact(container.get(OnlineContacts.class)),
+            new RemoveContact(container.get(OnlineContacts.class)),
+            new SetNotifyOnConnect(),
+            new FollowSpouse(container.get(SpouseJoinService.class)),
+            new LeaveParty(container.get(PartyService.class)),
+            new FollowMember(container.get(PartyService.class)),
+            new LocateMembers(container.get(PartyService.class), container.get(PartyMemberLocator.class)),
+            new WhoIs(container.get(PlayerService.class), container.get(ExplorationMapService.class)),
         };
     }
 }

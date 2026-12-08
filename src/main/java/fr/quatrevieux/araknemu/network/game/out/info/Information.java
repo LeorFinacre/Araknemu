@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.network.game.out.info;
 
 import fr.quatrevieux.araknemu.data.constant.Characteristic;
+import fr.quatrevieux.araknemu.util.Escape;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.time.LocalDateTime;
@@ -38,6 +39,32 @@ public final class Information extends AbstractInformationMessage {
 
     public Information(int id, Object... arguments) {
         this(new Entry(id, arguments));
+    }
+
+    /**
+     * A job has been learned
+     *
+     * @param jobId The learned job
+     */
+    public static Information jobLearned(int jobId) {
+        return new Information(2, jobId);
+    }
+
+    /**
+     * Experience gained in a job
+     *
+     * @param experience The gained experience
+     * @param jobId The job
+     */
+    public static Information jobExperienceGained(long experience, int jobId) {
+        return new Information(17, experience, jobId);
+    }
+
+    /**
+     * The inventory is full : the harvested resources are lost
+     */
+    public static Information harvestLost() {
+        return new Information(144);
     }
 
     /**
@@ -107,6 +134,74 @@ public final class Information extends AbstractInformationMessage {
     }
 
     /**
+     * A new zaap has been memorized by the player
+     */
+    public static Information newZaap() {
+        return new Information(24);
+    }
+
+    /**
+     * Kamas have been earned
+     *
+     * @param kamas The earned kamas
+     */
+    public static Information kamasEarned(long kamas) {
+        return new Information(45, kamas);
+    }
+
+    /**
+     * Kamas have been lost
+     *
+     * @param kamas The lost kamas
+     */
+    public static Information kamasLost(long kamas) {
+        return new Information(46, kamas);
+    }
+
+    /**
+     * Dishonor points have been won
+     *
+     * @param points The won dishonor points
+     */
+    public static Information dishonorWon(int points) {
+        return new Information(75, points);
+    }
+
+    /**
+     * Energy points have been lost (after a lost fight)
+     *
+     * @param energy The lost energy points
+     */
+    public static Information energyLost(int energy) {
+        return new Information(34, energy);
+    }
+
+    /**
+     * Energy points have been recovered (using an item)
+     *
+     * @param energy The recovered energy points
+     */
+    public static Information energyRecovered(int energy) {
+        return new Information(7, energy);
+    }
+
+    /**
+     * Energy points have been recovered while resting (i.e. while offline)
+     *
+     * @param energy The recovered energy points
+     */
+    public static Information energyRecoveredByResting(int energy) {
+        return new Information(92, energy);
+    }
+
+    /**
+     * The ghost has been resurrected
+     */
+    public static Information resurrected() {
+        return new Information(33);
+    }
+
+    /**
      * The bank tax has been payed
      *
      * @param cost The kamas given by the player
@@ -170,6 +265,20 @@ public final class Information extends AbstractInformationMessage {
     }
 
     /**
+     * Only the members of the party of the leader can join the fight team
+     */
+    public static Information joinTeamPartyOnly() {
+        return new Information(93);
+    }
+
+    /**
+     * The members of all the parties can join the fight team
+     */
+    public static Information joinTeamAllParties() {
+        return new Information(94);
+    }
+
+    /**
      * The fight team has released join of new fighters
      */
     public static Information joinTeamReleased() {
@@ -188,5 +297,21 @@ public final class Information extends AbstractInformationMessage {
      */
     public static Information spectatorsAllowed() {
         return new Information(39);
+    }
+
+    /**
+     * A friend has joined the game
+     * The character name is displayed as a link which opens the player menu
+     *
+     * @param pseudo The friend account pseudo
+     * @param name The friend character name
+     */
+    public static Information friendConnected(String pseudo, String name) {
+        final String safeName = Escape.html(name);
+
+        return new Information(
+            143,
+            Escape.html(pseudo) + " (<b><a href='asfunction:onHref,ShowPlayerPopupMenu," + safeName + "'>" + safeName + "</a></b>)"
+        );
     }
 }

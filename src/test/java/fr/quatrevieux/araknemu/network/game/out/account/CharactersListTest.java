@@ -30,6 +30,7 @@ import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.account.AccountCharacter;
 import fr.quatrevieux.araknemu.game.account.AccountService;
 import fr.quatrevieux.araknemu.game.account.CharacterAccessories;
+import fr.quatrevieux.araknemu.game.world.creature.accessory.EmptyAccessories;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
 import org.junit.jupiter.api.Test;
 
@@ -84,6 +85,28 @@ class CharactersListTest extends GameBaseCase {
                                 new PlayerItem(1, 1, 23, null, 1, 7)
                             )
                         )
+                    )
+                )
+            ).toString()
+        );
+    }
+
+    @Test
+    void generateWithMerchant() throws ContainerException {
+        assertEquals(
+            "ALK123|1|5;name;15;90;-1;33;2b;;1;1;;;",
+            new CharactersList(
+                123,
+                Collections.singleton(
+                    new AccountCharacter(
+                        new GameAccount(
+                            new Account(12),
+                            container.get(AccountService.class),
+                            1
+                        ),
+                        new Player(5, 12, 1, "name", Race.CRA, Gender.MALE, new Colors(-1, 51, 43), 15, null),
+                        new EmptyAccessories(),
+                        true
                     )
                 )
             ).toString()

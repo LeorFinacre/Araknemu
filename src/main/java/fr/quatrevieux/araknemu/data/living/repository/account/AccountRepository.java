@@ -49,6 +49,13 @@ public interface AccountRepository extends MutableRepository<Account> {
     public void savePassword(Account account);
 
     /**
+     * Update the settings field of the account
+     *
+     * @param account Account to update
+     */
+    public void saveSettings(Account account);
+
+    /**
      * Find multiple accounts by ids
      * If an account id is not found, it will be ignored
      *

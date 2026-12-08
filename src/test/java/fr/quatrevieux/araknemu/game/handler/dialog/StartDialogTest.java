@@ -27,6 +27,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.dialog.NpcDialog;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.npc.GameNpc;
+import fr.quatrevieux.araknemu.game.quest.QuestService;
 import fr.quatrevieux.araknemu.network.game.in.dialog.CreateDialogRequest;
 import fr.quatrevieux.araknemu.network.game.out.dialog.DialogCreated;
 import fr.quatrevieux.araknemu.network.game.out.dialog.DialogQuestion;
@@ -60,7 +61,7 @@ class StartDialogTest extends GameBaseCase {
         player = explorationPlayer();
         player.changeMap(map, 123);
 
-        handler = new StartDialog();
+        handler = new StartDialog(container.get(QuestService.class));
         requestStack.clear();
     }
 

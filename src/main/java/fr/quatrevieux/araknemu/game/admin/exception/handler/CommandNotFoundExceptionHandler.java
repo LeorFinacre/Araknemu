@@ -61,7 +61,7 @@ public final class CommandNotFoundExceptionHandler implements ExceptionHandler.F
     private Optional<String> nearestCommandName(CommandParser.Arguments arguments) {
         return arguments.context().commands().stream()
             .map(Command::name)
-            .min(Comparator.comparingInt(name -> LevenshteinDistance.getDefaultInstance().apply(arguments.command(), name)))
+            .min(Comparator.<String>comparingInt(name -> LevenshteinDistance.getDefaultInstance().apply(arguments.command(), name)).thenComparing(Comparator.naturalOrder()))
         ;
     }
 

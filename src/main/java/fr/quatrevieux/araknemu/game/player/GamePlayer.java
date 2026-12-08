@@ -24,11 +24,17 @@ import fr.quatrevieux.araknemu.core.event.ListenerAggregate;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
+import fr.quatrevieux.araknemu.game.account.contact.ContactList;
 import fr.quatrevieux.araknemu.game.chat.ChannelSet;
 import fr.quatrevieux.araknemu.game.chat.ChannelType;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
 import fr.quatrevieux.araknemu.game.fight.spectator.Spectator;
+import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
+import fr.quatrevieux.araknemu.game.mount.GameMount;
+import fr.quatrevieux.araknemu.game.job.PlayerJobs;
+import fr.quatrevieux.araknemu.game.quest.PlayerQuests;
+import fr.quatrevieux.araknemu.game.player.emote.EmoteBook;
 import fr.quatrevieux.araknemu.game.player.experience.GamePlayerExperience;
 import fr.quatrevieux.araknemu.game.player.inventory.LoadedInventory;
 import fr.quatrevieux.araknemu.game.player.inventory.PlayerInventory;
@@ -37,6 +43,7 @@ import fr.quatrevieux.araknemu.game.player.spell.SpellBook;
 import fr.quatrevieux.araknemu.game.player.sprite.GamePlayerSpriteInfo;
 import fr.quatrevieux.araknemu.game.player.sprite.SpriteInfo;
 import fr.quatrevieux.araknemu.network.game.GameSession;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.dataflow.qual.Pure;
 
 import java.util.Set;
@@ -56,13 +63,19 @@ public final class GamePlayer implements PlayerSessionScope {
     private final SpriteInfo spriteInfo;
     private final PlayerData data;
     private final Restrictions restrictions;
+    private final ContactList contacts;
+    private final EmoteBook emotes;
+    private final PlayerJobs jobs = new PlayerJobs();
+    private final PlayerQuests quests = new PlayerQuests();
 
     private final ListenerAggregate dispatcher = new DefaultListenerAggregate();
 
     private PlayerSessionScope scope;
+    private @Nullable GameGuildMember guildMember;
+    private @Nullable GameMount mount;
 
     @SuppressWarnings({"assignment", "argument"})
-    public GamePlayer(GameAccount account, Player entity, GamePlayerRace race, GameSession session, PlayerService service, LoadedInventory inventory, SpellBook spells, GamePlayerExperience experience) {
+    public GamePlayer(GameAccount account, Player entity, GamePlayerRace race, GameSession session, PlayerService service, LoadedInventory inventory, SpellBook spells, GamePlayerExperience experience, ContactList contacts) {
         this.account = account;
         this.entity = entity;
         this.race = race;
@@ -70,9 +83,11 @@ public final class GamePlayer implements PlayerSessionScope {
         this.service = service;
         this.channels = new ChannelSet(entity.channels(), dispatcher);
         this.inventory = inventory.attach(this);
+        this.emotes = new EmoteBook(dispatcher, entity);
         this.data = new PlayerData(dispatcher, this, entity, spells, experience);
-        this.spriteInfo = new GamePlayerSpriteInfo(entity, this.inventory);
+        this.spriteInfo = new GamePlayerSpriteInfo(entity, this.inventory, data.energy());
         this.restrictions = new Restrictions(session);
+        this.contacts = contacts;
 
         this.scope = this;
 
@@ -125,6 +140,14 @@ public final class GamePlayer implements PlayerSessionScope {
     @Pure
     public GameAccount account() {
         return account;
+    }
+
+    /**
+     * Get the contact list (friends and enemies) of the player account
+     */
+    @Pure
+    public ContactList contacts() {
+        return contacts;
     }
 
     /**
@@ -308,10 +331,79 @@ public final class GamePlayer implements PlayerSessionScope {
     }
 
     /**
+     * Get the jobs learned by the player
+     */
+    @Pure
+    public PlayerJobs jobs() {
+        return jobs;
+    }
+
+    /**
+     * Get the quests started by the player
+     */
+    public PlayerQuests quests() {
+        return quests;
+    }
+
+    /**
+     * Get the emotes known by the player
+     */
+    @Pure
+    public EmoteBook emotes() {
+        return emotes;
+    }
+
+    /**
      * Does the player is a newly created character ? (i.e. first connection)
      */
     public boolean isNew() {
         return session.log().map(log -> !log.hasAlreadyPlayed(entity)).orElse(false);
+    }
+
+    /**
+     * Get the guild membership of the player
+     *
+     * @return The member, or null if the player has no guild
+     */
+    /**
+     * Get the equipped mount
+     *
+     * @return The mount, or null if the player has no equipped mount
+     */
+    public @Nullable GameMount mount() {
+        return mount;
+    }
+
+    /**
+     * Change the equipped mount
+     *
+     * @param mount The new mount, or null to unequip the mount
+     */
+    public void setMount(@Nullable GameMount mount) {
+        this.mount = mount;
+    }
+
+    /**
+     * Does the player rides its mount ?
+     */
+    public boolean riding() {
+        final GameMount mount = this.mount;
+
+        return mount != null && mount.riding();
+    }
+
+    public @Nullable GameGuildMember guildMember() {
+        return guildMember;
+    }
+
+    /**
+     * Change the guild membership of the player
+     * This method should only be called by the guild system
+     *
+     * @param guildMember The new membership, or null when the player leaves its guild
+     */
+    public void setGuildMember(@Nullable GameGuildMember guildMember) {
+        this.guildMember = guildMember;
     }
 
     @Pure

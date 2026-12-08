@@ -35,6 +35,11 @@ public final class ReturnToSavePosition implements DropRewardAction, FighterOper
 
     @Override
     public void onPlayer(PlayerFighter fighter) {
+        // A dead player (tomb) stays on the fight place
+        if (!fighter.player().properties().energy().alive()) {
+            return;
+        }
+
         fighter.player().setPosition(fighter.player().savedPosition());
     }
 }

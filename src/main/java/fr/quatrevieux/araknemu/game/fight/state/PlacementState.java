@@ -26,6 +26,7 @@ import fr.quatrevieux.araknemu.game.fight.FighterList;
 import fr.quatrevieux.araknemu.game.fight.JoinFightError;
 import fr.quatrevieux.araknemu.game.fight.ending.EndFightResults;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.FightRewardsSheet;
+import fr.quatrevieux.araknemu.game.fight.event.BeforeFightStart;
 import fr.quatrevieux.araknemu.game.fight.event.FightJoined;
 import fr.quatrevieux.araknemu.game.fight.event.FightLeaved;
 import fr.quatrevieux.araknemu.game.fight.event.FighterAdded;
@@ -42,6 +43,7 @@ import fr.quatrevieux.araknemu.game.listener.fight.SendFighterPositions;
 import fr.quatrevieux.araknemu.game.listener.fight.SendFighterReadyState;
 import fr.quatrevieux.araknemu.game.listener.fight.SendJoinTeamOptionChangedMessage;
 import fr.quatrevieux.araknemu.game.listener.fight.SendNeedHelpOptionChangedMessage;
+import fr.quatrevieux.araknemu.game.listener.fight.SendPartyOnlyOptionChangedMessage;
 import fr.quatrevieux.araknemu.game.listener.fight.SendNewFighter;
 import fr.quatrevieux.araknemu.game.listener.fight.StartFightWhenAllReady;
 import fr.quatrevieux.araknemu.game.listener.fight.fighter.ClearFighter;
@@ -127,6 +129,7 @@ public final class PlacementState implements LeavableState, EventsSubscriber {
             new SendFighterRemoved(fight),
             new SendJoinTeamOptionChangedMessage(),
             new SendNeedHelpOptionChangedMessage(),
+            new SendPartyOnlyOptionChangedMessage(),
         };
     }
 
@@ -245,6 +248,12 @@ public final class PlacementState implements LeavableState, EventsSubscriber {
      * Start the fight
      */
     private void innerStartFight() {
+        if (invalidState()) {
+            return;
+        }
+
+        fight.dispatch(new BeforeFightStart(fight));
+
         if (invalidState()) {
             return;
         }

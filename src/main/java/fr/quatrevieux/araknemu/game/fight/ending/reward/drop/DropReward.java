@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.DropRewardAc
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.operation.FighterOperation;
 import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
+import fr.quatrevieux.araknemu.game.player.alignment.PlayerAlignment;
 import fr.quatrevieux.araknemu.util.CopyOnFirstWriteCollection;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.index.qual.Positive;
@@ -34,6 +35,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Reward for drop
@@ -48,7 +50,12 @@ public final class DropReward implements FightReward {
     private @NonNegative long xp = 0;
     private @NonNegative long mountXp = 0;
     private @NonNegative long guildXp = 0;
+    private int capturedMount = -1;
+    private int capturedCertificate = -1;
     private @NonNegative int kamas = 0;
+    private boolean honourFight = false;
+    private int honor = 0;
+    private int dishonor = 0;
 
     public DropReward(RewardType type, Fighter fighter, Collection<DropRewardAction> actions) {
         this.type = type;
@@ -73,6 +80,10 @@ public final class DropReward implements FightReward {
 
     @Override
     public String render() {
+        if (honourFight) {
+            return renderHonour();
+        }
+
         return
             type().id() + ";" +
             fighter().id() + ";" +
@@ -83,10 +94,36 @@ public final class DropReward implements FightReward {
             (xp() != 0 ? xp() : "") + ";" +
             (guildXp() != 0 ? guildXp() : "") + ";" +
             (mountXp() != 0 ? mountXp() : "") + ";" +
-            items.entrySet().stream()
-                .map(entry -> entry.getKey() + "~" + entry.getValue())
-                .collect(Collectors.joining(",")) + ";" +
+            Stream.concat(
+                items.entrySet().stream().map(entry -> entry.getKey() + "~" + entry.getValue()),
+                capturedCertificate > 0 ? Stream.of(capturedCertificate + "~1") : Stream.empty()
+            ).collect(Collectors.joining(",")) + ";" +
             (kamas() != 0 ? kamas() : "")
+        ;
+    }
+
+    /**
+     * Render the reward line of an honour fight
+     * See: https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Game.as#L1315
+     */
+    private String renderHonour() {
+        final FormatHonour honour = fighter().apply(new FormatHonour());
+
+        return
+            type().id() + ";" +
+            fighter().id() + ";" +
+            fighter().sprite().name() + ";" +
+            fighter().level() + ";" +
+            (fighter().dead() ? "1" : "0") + ";" +
+            honour.format() + ";" +
+            honor + ";" +
+            honour.grade() + ";" +
+            honour.dishonor() + ";" +
+            dishonor + ";" +
+            items.entrySet().stream().map(entry -> entry.getKey() + "~" + entry.getValue()).collect(Collectors.joining(",")) + ";" +
+            (kamas() != 0 ? kamas() : "") + ";" +
+            fighter().apply(new FormatExperience()).format() + ";" +
+            (xp() != 0 ? xp() : "")
         ;
     }
 
@@ -143,6 +180,34 @@ public final class DropReward implements FightReward {
     }
 
     /**
+     * Get the model of the captured mount
+     *
+     * @return The mount model, or -1 if no mount is captured
+     */
+    public int capturedMount() {
+        return capturedMount;
+    }
+
+    /**
+     * Set the model of the captured mount
+     *
+     * @see DropReward#capturedMount()
+     */
+    public void setCapturedMount(int capturedMount) {
+        this.capturedMount = capturedMount;
+    }
+
+    /**
+     * Display the certificate of the captured mount on the rewards
+     * The certificate item is not given to the player
+     *
+     * @param capturedCertificate The certificate item template id
+     */
+    public void setCapturedCertificate(int capturedCertificate) {
+        this.capturedCertificate = capturedCertificate;
+    }
+
+    /**
      * Set xp give to mount
      *
      * @see DropReward#mountXp()
@@ -194,6 +259,36 @@ public final class DropReward implements FightReward {
     }
 
     /**
+     * Won honor points
+     * A negative value means that points are lost
+     */
+    @Pure
+    public int honor() {
+        return honor;
+    }
+
+    /**
+     * Won dishonor points
+     * A negative value means that points are redeemed
+     */
+    @Pure
+    public int dishonor() {
+        return dishonor;
+    }
+
+    /**
+     * Set the won honor and dishonor points, and render the reward as an honour fight reward
+     *
+     * @param honor The won honor points. Negative for a loss
+     * @param dishonor The won dishonor points. Negative for redeemed points
+     */
+    public void setHonour(int honor, int dishonor) {
+        this.honourFight = true;
+        this.honor = honor;
+        this.dishonor = dishonor;
+    }
+
+    /**
      * Add an end fight action
      */
     public void addAction(DropRewardAction action) {
@@ -213,6 +308,36 @@ public final class DropReward implements FightReward {
 
         public String format() {
             return format;
+        }
+    }
+
+    /**
+     * Format the honor of the player for the reward line
+     */
+    private static class FormatHonour implements FighterOperation {
+        private String format = "0;0;0";
+        private int grade = 0;
+        private int dishonor = 0;
+
+        @Override
+        public void onPlayer(PlayerFighter fighter) {
+            final PlayerAlignment alignment = fighter.player().properties().alignment();
+
+            format = alignment.gradeMinHonor() + ";" + alignment.honor() + ";" + alignment.gradeMaxHonor();
+            grade = alignment.grade();
+            dishonor = alignment.dishonor();
+        }
+
+        public String format() {
+            return format;
+        }
+
+        public int grade() {
+            return grade;
+        }
+
+        public int dishonor() {
+            return dishonor;
         }
     }
 }

@@ -24,16 +24,19 @@ import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.game.item.effect.UseEffect;
 import fr.quatrevieux.araknemu.game.item.effect.use.AddCharacteristicEffect;
+import fr.quatrevieux.araknemu.game.item.effect.use.AddEnergyEffect;
 import fr.quatrevieux.araknemu.game.item.effect.use.AddLifeEffect;
 import fr.quatrevieux.araknemu.game.item.effect.use.FireworkEffect;
 import fr.quatrevieux.araknemu.game.item.effect.use.LearnSpellEffect;
 import fr.quatrevieux.araknemu.game.item.effect.use.NullEffectHandler;
 import fr.quatrevieux.araknemu.game.item.effect.use.UseEffectHandler;
+import fr.quatrevieux.araknemu.game.player.energy.EnergyService;
 import fr.quatrevieux.araknemu.game.spell.SpellService;
 
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
@@ -42,7 +45,7 @@ import java.util.stream.Collectors;
 public final class EffectToUseMapping implements EffectMapper<UseEffect> {
     private final Map<Effect, UseEffectHandler> handlers = new EnumMap<>(Effect.class);
 
-    public EffectToUseMapping(SpellService spellService) {
+    public EffectToUseMapping(SpellService spellService, Supplier<EnergyService> energyService) {
         handlers.put(Effect.ADD_CHARACT_WISDOM,       new AddCharacteristicEffect(Characteristic.WISDOM));
         handlers.put(Effect.ADD_CHARACT_STRENGTH,     new AddCharacteristicEffect(Characteristic.STRENGTH));
         handlers.put(Effect.ADD_CHARACT_LUCK,         new AddCharacteristicEffect(Characteristic.LUCK));
@@ -51,6 +54,7 @@ public final class EffectToUseMapping implements EffectMapper<UseEffect> {
         handlers.put(Effect.ADD_CHARACT_INTELLIGENCE, new AddCharacteristicEffect(Characteristic.INTELLIGENCE));
 
         handlers.put(Effect.ADD_LIFE, new AddLifeEffect());
+        handlers.put(Effect.ADD_ENERGY_POINTS, new AddEnergyEffect(energyService));
 
         handlers.put(Effect.FIREWORK,    new FireworkEffect());
         handlers.put(Effect.LEARN_SPELL, new LearnSpellEffect(spellService));

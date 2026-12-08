@@ -37,8 +37,21 @@ import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.data.world.entity.SpellTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.character.PlayerExperience;
 import fr.quatrevieux.araknemu.data.world.entity.character.PlayerRace;
+import fr.quatrevieux.araknemu.data.world.entity.environment.House;
+import fr.quatrevieux.araknemu.data.world.entity.environment.HouseChest;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTemplate;
+import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
+import fr.quatrevieux.araknemu.data.world.entity.job.CraftRecipe;
+import fr.quatrevieux.araknemu.data.world.entity.quest.Quest;
+import fr.quatrevieux.araknemu.data.world.entity.quest.QuestObjective;
+import fr.quatrevieux.araknemu.data.world.entity.quest.QuestStep;
+import fr.quatrevieux.araknemu.data.world.entity.job.JobSkill;
+import fr.quatrevieux.araknemu.data.world.entity.job.JobTool;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTrigger;
+import fr.quatrevieux.araknemu.data.world.entity.environment.MountPark;
+import fr.quatrevieux.araknemu.data.world.entity.environment.npc.Marketplace;
+import fr.quatrevieux.araknemu.data.world.entity.environment.npc.MarketplaceBotPrice;
+import fr.quatrevieux.araknemu.data.world.entity.environment.Waypoint;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.Area;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.SubArea;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.Npc;
@@ -66,6 +79,7 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.stream.Collectors;
 
 public class GameDataSet extends TestingDataSet {
     final private ConnectionPoolExecutor connection;
@@ -138,6 +152,7 @@ public class GameDataSet extends TestingDataSet {
         use(MonsterGroupData.class);
         use(MonsterTemplate.class);
         use(MapTrigger.class);
+        use(InteractiveObjectTemplate.class);
 
         return
             pushMap(10300, "0802221747", 15, 17, "662838776047515721434a62545f5478543541592532356f25324257716f6e28657d2a5d4471206273545f5e4a614a442c2c73432c35515a553b386f6525324274262f3a747b6b675440557f5260754d6a52343d433b52755e6e6c3b437d417e22514524216771304a6e7e553c32794646287f3e57544c48526a284e2158376b4a414039752c2a2f303d6a5e746f2e323031385e6f483e785929262435777c3141463f363a43784e73345f5e406d2e235d423248427767582c5e4a6a4d234e3f61506d32595e7a2c4a2532355a7f5b5c474e6f732532426062775824253235", "HhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaae7MaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaX8HhGae5QiaaGhaaeaaa7zHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhGaeaaaaaHhaaeaaaX7HhGaeaaaaaHhGaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhGaeaaaaaHhaaeJgaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhGaeaaaaaHhGaeJgaaaHhaaeJgaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhGaeaaaaaHhGaeaaaaaHhaaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaae7MaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeHlaaaHhGaeaaaaaHhGaeaaaaaHhaaeaaa5iHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhaaeJga5iHhGaeaaaaaHhGaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaa7MHhaaeaaaaaHhaaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhaaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhaaeaaaaaHhaaeaaaaaHhGaeaaaaaGhaae5ma7AHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhaaeJga7HHhGaeaaaaaHhGae5UaaaHhGaeaaaaaHhaaeaaaaaHhGaeaaaaaHhGaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaX7HhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhaaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhaaeaaa5jHhGaeaaaaaHhqaeaaa_4HhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhGaeaaa7RHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhaaeaaaaaHhaaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhGaeaaaaaHhGaeaaaaaHhGaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaa5jHhGaeaaaaaHhGaeaaa6IHhGaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaae5qiaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaaHhaae5maaaHhaaeaaaaaHhaaeaaaaaHhaaeaaaaa", "|", new Geolocation(-4, 3), 440, false)
@@ -151,14 +166,14 @@ public class GameDataSet extends TestingDataSet {
      * Create a simple player data
      */
     public Player createPlayer(int id) {
-        return new Player(id, 10000 + id, 2, "PLAYER_" + id, Race.CRA, Gender.MALE, new Colors(-1, -1, -1), 1, new DefaultCharacteristics(), new Position(10540, 210), EnumSet.allOf(ChannelType.class), 0, 0, Integer.MAX_VALUE, 0, new Position(10540, 210), 0);
+        return new Player(id, 10000 + id, 2, "PLAYER_" + id, Race.CRA, Gender.MALE, new Colors(-1, -1, -1), 1, new DefaultCharacteristics(), new Position(10540, 210), EnumSet.allOf(ChannelType.class), 0, 0, Integer.MAX_VALUE, 0, new Position(10540, 210), 0, 1);
     }
 
     /**
      * Create an push a new player
      */
     public Player pushPlayer(String name, int accountId, int serverId) throws ContainerException {
-        Player player = new Player(-1, accountId, serverId, name, Race.CRA, Gender.MALE, new Colors(-1, -1, -1), 1, new DefaultCharacteristics(), new Position(10540, 210), EnumSet.allOf(ChannelType.class), 0, 0, Integer.MAX_VALUE, 0, new Position(10540, 210), 0);
+        Player player = new Player(-1, accountId, serverId, name, Race.CRA, Gender.MALE, new Colors(-1, -1, -1), 1, new DefaultCharacteristics(), new Position(10540, 210), EnumSet.allOf(ChannelType.class), 0, 0, Integer.MAX_VALUE, 0, new Position(10540, 210), 0, 1);
 
         return push(player);
     }
@@ -200,6 +215,365 @@ public class GameDataSet extends TestingDataSet {
         );
 
         return trigger;
+    }
+
+    public InteractiveObjectTemplate pushInteractiveObject(InteractiveObjectTemplate template) throws ContainerException, SQLException {
+        use(InteractiveObjectTemplate.class);
+
+        connection.prepare(
+            "INSERT INTO INTERACTIVE_OBJECT (GFX_ID, OBJECT_NAME, SKILLS, DURATION, RESPAWN, RESPAWN_MAX, ANIMATION) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, template.id());
+                stmt.setString(2, template.name());
+                stmt.setString(3, Arrays.stream(template.skills()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
+                stmt.setInt(4, template.duration());
+                stmt.setInt(5, template.respawn());
+                stmt.setInt(6, template.respawnMax());
+                stmt.setInt(7, template.animation());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return template;
+    }
+
+    public JobTool pushJobTool(JobTool tool) throws ContainerException, SQLException {
+        use(JobTool.class);
+
+        connection.prepare(
+            "INSERT INTO JOB_TOOL (JOB_ID, ITEM_TEMPLATE_ID) VALUES (?, ?)",
+            stmt -> {
+                stmt.setInt(1, tool.jobId());
+                stmt.setInt(2, tool.itemTemplateId());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return tool;
+    }
+
+    public CraftRecipe pushCraftRecipe(CraftRecipe recipe) throws ContainerException, SQLException {
+        use(CraftRecipe.class);
+
+        connection.prepare(
+            "INSERT INTO CRAFT_RECIPE (SKILL_ID, ITEM_TEMPLATE_ID, INGREDIENTS) VALUES (?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, recipe.skillId());
+                stmt.setInt(2, recipe.itemTemplateId());
+                stmt.setString(3, recipe.ingredients().entrySet().stream().map(e -> e.getKey() + ":" + e.getValue()).collect(Collectors.joining(",")));
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return recipe;
+    }
+
+    public Quest pushQuest(Quest quest) throws ContainerException, SQLException {
+        use(Quest.class);
+
+        connection.prepare(
+            "INSERT INTO QUEST (QUEST_ID, STEPS, REPEAT_DELAY) VALUES (?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, quest.id());
+                stmt.setString(2, Arrays.stream(quest.steps()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
+                stmt.setInt(3, quest.repeatDelay());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return quest;
+    }
+
+    public QuestStep pushQuestStep(QuestStep step) throws ContainerException, SQLException {
+        use(QuestStep.class);
+
+        connection.prepare(
+            "INSERT INTO QUEST_STEP (STEP_ID, OBJECTIVES, EXPERIENCE, KAMAS, ITEMS, EMOTES, JOBS, SPELLS, SEQUENTIAL) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, step.id());
+                stmt.setString(2, Arrays.stream(step.objectives()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
+                stmt.setLong(3, step.experience());
+                stmt.setLong(4, step.kamas());
+                stmt.setString(5, step.items().entrySet().stream().map(e -> e.getKey() + ":" + e.getValue()).collect(Collectors.joining(",")));
+                stmt.setString(6, Arrays.stream(step.emotes()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
+                stmt.setString(7, Arrays.stream(step.jobs()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
+                stmt.setString(8, Arrays.stream(step.spells()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
+                stmt.setInt(9, step.sequential() ? 1 : 0);
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return step;
+    }
+
+    public QuestObjective pushQuestObjective(QuestObjective objective) throws ContainerException, SQLException {
+        use(QuestObjective.class);
+
+        connection.prepare(
+            "INSERT INTO QUEST_OBJECTIVE (OBJECTIVE_ID, OBJECTIVE_TYPE, PARAMETERS, CONDITIONS) VALUES (?, ?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, objective.id());
+                stmt.setInt(2, objective.type());
+                stmt.setString(3, String.join(",", objective.parameters()));
+                stmt.setString(4, objective.condition());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return objective;
+    }
+
+    public JobSkill pushJobSkill(JobSkill skill) throws ContainerException, SQLException {
+        use(JobSkill.class);
+
+        connection.prepare(
+            "INSERT INTO JOB_SKILL (SKILL_ID, JOB_ID, HARVESTED_ITEM_ID, MIN_LEVEL) VALUES (?, ?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, skill.id());
+                stmt.setInt(2, skill.jobId());
+                stmt.setInt(3, skill.harvestedItemId());
+                stmt.setInt(4, skill.minLevel());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return skill;
+    }
+
+    /**
+     * Push the well template (gfx 7519, skill 102)
+     */
+    public Waypoint pushWaypoint(Waypoint waypoint) throws ContainerException, SQLException {
+        use(Waypoint.class);
+
+        connection.prepare(
+            "INSERT INTO WAYPOINT (MAP_ID, CELL_ID, WAYPOINT_TYPE) VALUES (?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, waypoint.mapId());
+                stmt.setInt(2, waypoint.cellId());
+                stmt.setString(3, waypoint.type().name());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return waypoint;
+    }
+
+    /**
+     * Push zaaps on maps 10300, 10340, 10540 and zaapis on maps 10340 and 10342 (same area as 10300 and 10340)
+     */
+    public GameDataSet pushWaypoints() throws ContainerException, SQLException {
+        pushWaypoint(new Waypoint(10300, 279, Waypoint.Type.ZAAP));
+        pushWaypoint(new Waypoint(10340, 123, Waypoint.Type.ZAAP));
+        pushWaypoint(new Waypoint(10540, 123, Waypoint.Type.ZAAP));
+        pushWaypoint(new Waypoint(10340, 123, Waypoint.Type.ZAAPI));
+        pushWaypoint(new Waypoint(10342, 200, Waypoint.Type.ZAAPI));
+
+        return this;
+    }
+
+    public House pushHouse(House house) throws ContainerException, SQLException {
+        use(House.class);
+
+        final StringBuilder doors = new StringBuilder();
+
+        for (Position door : house.doors()) {
+            if (doors.length() > 0) {
+                doors.append(';');
+            }
+
+            doors.append(door.map()).append(',').append(door.cell());
+        }
+
+        connection.prepare(
+            "INSERT INTO HOUSE (HOUSE_ID, DOORS, ENTRANCE_MAP_ID, ENTRANCE_CELL_ID, PRICE, INDOOR_MAPS) VALUES (?, ?, ?, ?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, house.id());
+                stmt.setString(2, doors.toString());
+                stmt.setInt(3, house.entrance().map());
+                stmt.setInt(4, house.entrance().cell());
+                stmt.setLong(5, house.price());
+                stmt.setString(6, java.util.Arrays.stream(house.indoorMaps()).mapToObj(String::valueOf).collect(java.util.stream.Collectors.joining(",")));
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return house;
+    }
+
+    /**
+     * Push houses :
+     * - 66 with a door on map 10300 cell 194, entrance on map 10340 cell 200, at 1000 kamas
+     * - 67 with doors on maps 10300 cell 225 and 10540 cell 100, entrance on map 10342 cell 200, at 2000 kamas
+     * - 68 with a door on map 10540 cell 150, entrance on map 10340 cell 250, at 3000 kamas
+     */
+    public GameDataSet pushHouses() throws ContainerException, SQLException {
+        pushHouse(new House(66, new Position[] {new Position(10300, 194)}, new Position(10340, 200), 1000));
+        pushHouse(new House(67, new Position[] {new Position(10300, 225), new Position(10540, 100)}, new Position(10342, 200), 2000));
+        pushHouse(new House(68, new Position[] {new Position(10540, 150)}, new Position(10340, 250), 3000));
+
+        return this;
+    }
+
+    public HouseChest pushHouseChest(HouseChest chest) throws ContainerException, SQLException {
+        use(HouseChest.class);
+
+        connection.prepare(
+            "INSERT INTO HOUSE_CHEST (CHEST_ID, HOUSE_ID, MAP_ID, CELL_ID) VALUES (?, ?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, chest.id());
+                stmt.setInt(2, chest.houseId());
+                stmt.setInt(3, chest.position().map());
+                stmt.setInt(4, chest.position().cell());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return chest;
+    }
+
+    /**
+     * Push chests: 1 and 2 in the house 66 (map 10340), 3 in the house 67 (map 10342)
+     */
+    public GameDataSet pushHouseChests() throws ContainerException, SQLException {
+        pushHouseChest(new HouseChest(1, 66, new Position(10340, 150)));
+        pushHouseChest(new HouseChest(2, 66, new Position(10340, 160)));
+        pushHouseChest(new HouseChest(3, 67, new Position(10342, 150)));
+
+        return this;
+    }
+
+    public GameDataSet pushResourceProtector(int monsterId, int resourceItemId, int bagItemId, int quantity) throws ContainerException, SQLException {
+        use(fr.quatrevieux.araknemu.data.world.entity.job.ResourceProtector.class);
+
+        connection.prepare(
+            "INSERT INTO RESOURCE_PROTECTOR (MONSTER_ID, RESOURCE_ITEM_ID, BAG_ITEM_ID, QUANTITY) VALUES (?, ?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, monsterId);
+                stmt.setInt(2, resourceItemId);
+                stmt.setInt(3, bagItemId);
+                stmt.setInt(4, quantity);
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return this;
+    }
+
+    public GameDataSet pushMarketplaceBotPrice(int itemTemplateId, long price) throws ContainerException, SQLException {
+        use(MarketplaceBotPrice.class);
+
+        connection.prepare(
+            "INSERT INTO MARKETPLACE_BOT_PRICE (ITEM_TEMPLATE_ID, PRICE) VALUES (?, ?)",
+            stmt -> {
+                stmt.setInt(1, itemTemplateId);
+                stmt.setLong(2, price);
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return this;
+    }
+
+    public Marketplace pushMarketplace(Marketplace marketplace) throws ContainerException, SQLException {
+        use(Marketplace.class);
+
+        connection.prepare(
+            "INSERT INTO MARKETPLACE (NPC_TEMPLATE_ID, ITEM_TYPES, TAX, MAX_LEVEL, MAX_ITEMS, SELL_DURATION) VALUES (?, ?, ?, ?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, marketplace.npcTemplateId());
+                stmt.setString(2, Arrays.stream(marketplace.itemTypes()).mapToObj(String::valueOf).collect(Collectors.joining(",")));
+                stmt.setDouble(3, marketplace.tax());
+                stmt.setInt(4, marketplace.maxLevel());
+                stmt.setInt(5, marketplace.maxItems());
+                stmt.setInt(6, marketplace.sellDuration());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return marketplace;
+    }
+
+    public MountPark pushMountPark(MountPark park) throws ContainerException, SQLException {
+        use(MountPark.class);
+
+        connection.prepare(
+            "INSERT INTO MOUNT_PARK (MAP_ID, MOUNT_CAPACITY, ITEM_CAPACITY, PRICE, MOUNT_CELL, CELLS) VALUES (?, ?, ?, ?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, park.mapId());
+                stmt.setInt(2, park.mountCapacity());
+                stmt.setInt(3, park.itemCapacity());
+                stmt.setLong(4, park.price());
+                stmt.setInt(5, park.mountCell());
+                stmt.setString(6, java.util.Arrays.stream(park.cells()).mapToObj(Integer::toString).collect(java.util.stream.Collectors.joining(";")));
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return park;
+    }
+
+    /**
+     * Push mount parks : a private park on map 10300 at 5000 kamas, and a public park on map 10540
+     */
+    public GameDataSet pushMountParks() throws ContainerException, SQLException {
+        pushMountPark(new MountPark(10300, 5, 10, 5000, 250, new int[] {250, 251}));
+        pushMountPark(new MountPark(10540, 500, 10, 0));
+
+        return this;
+    }
+
+    public fr.quatrevieux.araknemu.data.world.entity.mount.MountTemplate pushMountTemplate(fr.quatrevieux.araknemu.data.world.entity.mount.MountTemplate template) throws ContainerException, SQLException {
+        use(fr.quatrevieux.araknemu.data.world.entity.mount.MountTemplate.class);
+
+        connection.prepare(
+            "INSERT INTO MOUNT_TEMPLATE (MOUNT_ID, MOUNT_NAME, CERTIFICATE_ID) VALUES (?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, template.id());
+                stmt.setString(2, template.name());
+                stmt.setInt(3, template.certificateId());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return template;
+    }
+
+    /**
+     * Push mount templates and their certificates : a golden dragoturkey (model 18, vitality 50 and wisdom 40 at level 100),
+     * and a wild almond dragoturkey (model 1, without characteristics)
+     */
+    public GameDataSet pushMountTemplates() throws ContainerException, SQLException {
+        pushItemTemplate(new ItemTemplate(7817, 97, "Dragodinde Dorée", 1, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.ADD_VITALITY, 1, 50, 0, "1d50+0"),
+            new ItemTemplateEffectEntry(Effect.ADD_WISDOM, 1, 40, 0, "1d40+0")
+        ), 10, "", 0, "", 0));
+        pushItemTemplate(new ItemTemplate(7807, 97, "Dragodinde Amande Sauvage", 1, java.util.Collections.emptyList(), 10, "", 0, "", 0));
+        pushMountTemplate(new fr.quatrevieux.araknemu.data.world.entity.mount.MountTemplate(18, "Dragodinde Dorée", 7817));
+        pushMountTemplate(new fr.quatrevieux.araknemu.data.world.entity.mount.MountTemplate(1, "Dragodinde Amande Sauvage", 7807));
+
+        return this;
+    }
+
+    public GameDataSet pushWellTemplate() throws ContainerException, SQLException {
+        pushInteractiveObject(new InteractiveObjectTemplate(7519, "Puits", new int[] {102}, 1500, 120000, 4));
+
+        return this;
     }
 
     public SubArea pushSubArea(SubArea area) throws ContainerException, SQLException {
@@ -938,7 +1312,7 @@ public class GameDataSet extends TestingDataSet {
     }
 
     public GameDataSet pushMonsterTemplates() throws SQLException, ContainerException {
-        if (repository(MonsterTemplate.class).has(new MonsterTemplate(31, null, 0, null, null, null))) {
+        if (repository(MonsterTemplate.class).has(new MonsterTemplate(31, null, 0, null, null, null, 0))) {
             return this;
         }
 
@@ -963,8 +1337,22 @@ public class GameDataSet extends TestingDataSet {
         return this;
     }
 
+    /**
+     * Push an archmonster template (race 78) : Pioufe la Maquillée (id 2343)
+     */
+    public GameDataSet pushArchmonster() throws SQLException, ContainerException {
+        pushMonsterTemplates();
+
+        connection.query(
+            "INSERT OR IGNORE INTO `MONSTER_TEMPLATE` (`MONSTER_ID`, `MONSTER_NAME`, `GFXID`, `COLORS`, `AI`, `CHARACTERISTICS`, `LIFE_POINTS`, `INITIATIVES`, `SPELLS`, `MONSTER_RACE`) VALUES " +
+                "(2343, 'Pioufe la Maquillée', 1212, '-1,-1,-1', 'AGGRESSIVE', '2@v:1;13:5;1f:5;17:-9;1b:-9;s:5;t:3;a:2g;f:2g;d:2g;8:4;9:2;|3@v:2;13:6;1f:6;17:-8;1b:-8;s:6;t:4;a:2l;f:2l;d:2l;8:4;9:2;', '10|15', '20|25', '213@1|213@2', 78)"
+        );
+
+        return this;
+    }
+
     public GameDataSet pushMonsterTemplateInvocations() throws SQLException, ContainerException {
-        if (repository(MonsterTemplate.class).has(new MonsterTemplate(115, null, 0, null, null, null))) {
+        if (repository(MonsterTemplate.class).has(new MonsterTemplate(115, null, 0, null, null, null, 0))) {
             return this;
         }
 
@@ -1023,7 +1411,7 @@ public class GameDataSet extends TestingDataSet {
     }
 
     public GameDataSet pushMonsterTemplateWithoutRewards() throws SQLException, ContainerException {
-        if (repository(MonsterTemplate.class).has(new MonsterTemplate(400, null, 0, null, null, null))) {
+        if (repository(MonsterTemplate.class).has(new MonsterTemplate(400, null, 0, null, null, null, 0))) {
             return this;
         }
 
@@ -1068,6 +1456,16 @@ public class GameDataSet extends TestingDataSet {
         pushRewardItem(new MonsterRewardItem(36, 2416, 2, 100, 1));
         pushRewardItem(new MonsterRewardItem(36, 2422, 1, 300, 1));
         pushRewardItem(new MonsterRewardItem(36, 2428, 1, 400, 1));
+
+        return this;
+    }
+
+    /**
+     * Change the aggression distance of a monster template
+     * Must be called before loading the monster template
+     */
+    public GameDataSet setMonsterAggressionDistance(int monsterId, int distance) throws SQLException {
+        connection.query("UPDATE MONSTER_TEMPLATE SET AGGRESSION_DISTANCE = " + distance + " WHERE MONSTER_ID = " + monsterId);
 
         return this;
     }

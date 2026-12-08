@@ -62,6 +62,17 @@ class ReturnToSavePositionTest extends FightBaseCase {
     }
 
     @Test
+    void applyOnDeadPlayerShouldKeepPosition() {
+        Position position = player.position();
+        player.setSavedPosition(new Position(123, 456));
+        player.properties().energy().remove(10000);
+
+        action.apply(new DropReward(RewardType.LOOSER, fighter, Collections.emptyList()), fighter);
+
+        assertEquals(position, player.position());
+    }
+
+    @Test
     void applyOnMonster() {
         MonsterFighter fighter = (MonsterFighter) fight.team(1).fighters().stream().findFirst().get();
 

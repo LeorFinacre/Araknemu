@@ -48,27 +48,72 @@ import fr.quatrevieux.araknemu.data.constant.Characteristic;
 import fr.quatrevieux.araknemu.data.living.entity.BanIp;
 import fr.quatrevieux.araknemu.data.living.entity.account.Account;
 import fr.quatrevieux.araknemu.data.living.entity.account.AccountBank;
+import fr.quatrevieux.araknemu.data.living.entity.account.AccountContact;
 import fr.quatrevieux.araknemu.data.living.entity.account.Banishment;
 import fr.quatrevieux.araknemu.data.living.entity.account.BankItem;
 import fr.quatrevieux.araknemu.data.living.entity.account.ConnectionLog;
+import fr.quatrevieux.araknemu.data.living.entity.account.HouseChestItem;
+import fr.quatrevieux.araknemu.data.living.entity.account.HouseChestStorage;
+import fr.quatrevieux.araknemu.data.living.entity.account.HouseOwner;
+import fr.quatrevieux.araknemu.data.living.entity.guild.Guild;
+import fr.quatrevieux.araknemu.data.living.entity.guild.GuildMember;
+import fr.quatrevieux.araknemu.data.living.entity.guild.MountParkOwner;
+import fr.quatrevieux.araknemu.data.living.entity.guild.TaxCollector;
+import fr.quatrevieux.araknemu.data.living.entity.guild.TaxCollectorItem;
+import fr.quatrevieux.araknemu.data.living.entity.player.Merchant;
+import fr.quatrevieux.araknemu.data.living.entity.player.PlayerStoreItem;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerItem;
+import fr.quatrevieux.araknemu.data.living.entity.player.PlayerJob;
+import fr.quatrevieux.araknemu.data.living.entity.player.PlayerQuest;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerSpell;
+import fr.quatrevieux.araknemu.data.living.entity.player.PlayerWaypoint;
 import fr.quatrevieux.araknemu.data.living.repository.BanIpRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountBankRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BanishmentRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BankItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.ConnectionLogRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.HouseChestItemRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.HouseChestStorageRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.HouseOwnerRepository;
+import fr.quatrevieux.araknemu.data.living.repository.guild.GuildMemberRepository;
+import fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository;
+import fr.quatrevieux.araknemu.data.living.repository.guild.MountParkOwnerRepository;
+import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorItemRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.MerchantRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.PlayerStoreItemRepository;
+import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorRepository;
 import fr.quatrevieux.araknemu.data.living.repository.implementation.sql.SqlLivingRepositoriesModule;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.PlayerJobRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.PlayerQuestRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerSpellRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.PlayerWaypointRepository;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.data.world.entity.SpellTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.character.PlayerExperience;
 import fr.quatrevieux.araknemu.data.world.entity.character.PlayerRace;
+import fr.quatrevieux.araknemu.data.world.entity.environment.House;
+import fr.quatrevieux.araknemu.data.world.entity.environment.HouseChest;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTemplate;
+import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
+import fr.quatrevieux.araknemu.data.world.entity.job.CraftRecipe;
+import fr.quatrevieux.araknemu.data.world.entity.quest.Quest;
+import fr.quatrevieux.araknemu.data.world.entity.quest.QuestObjective;
+import fr.quatrevieux.araknemu.data.world.entity.quest.QuestStep;
+import fr.quatrevieux.araknemu.data.world.entity.job.JobSkill;
+import fr.quatrevieux.araknemu.data.world.entity.job.JobTool;
+import fr.quatrevieux.araknemu.data.world.entity.environment.MountPark;
+import fr.quatrevieux.araknemu.data.world.entity.environment.npc.Marketplace;
+import fr.quatrevieux.araknemu.data.world.repository.environment.npc.MarketplaceRepository;
+import fr.quatrevieux.araknemu.data.world.entity.environment.npc.MarketplaceBotPrice;
+import fr.quatrevieux.araknemu.data.world.repository.environment.npc.MarketplaceBotPriceRepository;
+import fr.quatrevieux.araknemu.data.living.entity.marketplace.MarketplaceItem;
+import fr.quatrevieux.araknemu.data.living.repository.marketplace.MarketplaceItemRepository;
+import fr.quatrevieux.araknemu.data.world.entity.environment.Waypoint;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTrigger;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.Area;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.SubArea;
@@ -88,7 +133,18 @@ import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterTemplate;
 import fr.quatrevieux.araknemu.data.world.repository.SpellTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerExperienceRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerRaceRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.HouseChestRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.HouseRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTemplateRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.InteractiveObjectTemplateRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.CraftRecipeRepository;
+import fr.quatrevieux.araknemu.data.world.repository.quest.QuestObjectiveRepository;
+import fr.quatrevieux.araknemu.data.world.repository.quest.QuestRepository;
+import fr.quatrevieux.araknemu.data.world.repository.quest.QuestStepRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.JobSkillRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.JobToolRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.MountParkRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.WaypointRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTriggerRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.AreaRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.SubAreaRepository;
@@ -108,6 +164,7 @@ import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterRewardReposi
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterTemplateRepository;
 import fr.quatrevieux.araknemu.game.account.AccountService;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
+import fr.quatrevieux.araknemu.game.account.contact.ContactService;
 import fr.quatrevieux.araknemu.game.admin.AdminModule;
 import fr.quatrevieux.araknemu.game.chat.ChannelType;
 import fr.quatrevieux.araknemu.game.connector.RealmConnector;
@@ -294,12 +351,37 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(PlayerRace.class, PlayerRaceRepository.class)
             .declare(MapTemplate.class, MapTemplateRepository.class)
             .declare(MapTrigger.class, MapTriggerRepository.class)
+            .declare(InteractiveObjectTemplate.class, InteractiveObjectTemplateRepository.class)
+            .declare(Waypoint.class, WaypointRepository.class)
+            .declare(House.class, HouseRepository.class)
+            .declare(HouseChest.class, HouseChestRepository.class)
+            .declare(MountPark.class, MountParkRepository.class)
+            .declare(Marketplace.class, MarketplaceRepository.class)
+            .declare(MarketplaceBotPrice.class, MarketplaceBotPriceRepository.class)
+            .declare(fr.quatrevieux.araknemu.data.world.entity.job.ResourceProtector.class, fr.quatrevieux.araknemu.data.world.repository.job.ResourceProtectorRepository.class)
             .declare(SubArea.class, SubAreaRepository.class)
             .declare(ItemTemplate.class, ItemTemplateRepository.class)
             .declare(PlayerItem.class, PlayerItemRepository.class)
             .declare(ItemSet.class, ItemSetRepository.class)
             .declare(SpellTemplate.class, SpellTemplateRepository.class)
             .declare(PlayerSpell.class, PlayerSpellRepository.class)
+            .declare(PlayerJob.class, PlayerJobRepository.class)
+            .declare(JobSkill.class, JobSkillRepository.class)
+            .declare(CraftRecipe.class, CraftRecipeRepository.class)
+            .declare(PlayerQuest.class, PlayerQuestRepository.class)
+            .declare(Quest.class, QuestRepository.class)
+            .declare(QuestStep.class, QuestStepRepository.class)
+            .declare(QuestObjective.class, QuestObjectiveRepository.class)
+            .declare(JobTool.class, JobToolRepository.class)
+            .declare(PlayerWaypoint.class, PlayerWaypointRepository.class)
+            .declare(HouseOwner.class, HouseOwnerRepository.class)
+            .declare(HouseChestStorage.class, HouseChestStorageRepository.class)
+            .declare(HouseChestItem.class, HouseChestItemRepository.class)
+            .declare(MountParkOwner.class, MountParkOwnerRepository.class)
+            .declare(fr.quatrevieux.araknemu.data.living.entity.mountpark.MountParkItem.class, fr.quatrevieux.araknemu.data.living.repository.mountpark.MountParkItemRepository.class)
+            .declare(fr.quatrevieux.araknemu.data.living.entity.mount.Mount.class, fr.quatrevieux.araknemu.data.living.repository.mount.MountRepository.class)
+            .declare(fr.quatrevieux.araknemu.data.living.entity.mount.MountItem.class, fr.quatrevieux.araknemu.data.living.repository.mount.MountItemRepository.class)
+            .declare(fr.quatrevieux.araknemu.data.world.entity.mount.MountTemplate.class, fr.quatrevieux.araknemu.data.world.repository.mount.MountTemplateRepository.class)
             .declare(PlayerExperience.class, PlayerExperienceRepository.class)
             .declare(ItemType.class, ItemTypeRepository.class)
             .declare(NpcTemplate.class, NpcTemplateRepository.class)
@@ -312,13 +394,27 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(MonsterRewardData.class, MonsterRewardRepository.class)
             .declare(MonsterRewardItem.class, MonsterRewardItemRepository.class)
             .declare(AccountBank.class, AccountBankRepository.class)
+            .declare(AccountContact.class, AccountContactRepository.class)
             .declare(BankItem.class, BankItemRepository.class)
             .declare(NpcExchange.class, NpcExchangeRepository.class)
             .declare(Area.class, AreaRepository.class)
             .declare(ConnectionLog.class, ConnectionLogRepository.class)
             .declare(Banishment.class, BanishmentRepository.class)
             .declare(BanIp.class, BanIpRepository.class)
+            .declare(Guild.class, GuildRepository.class)
+            .declare(GuildMember.class, GuildMemberRepository.class)
+            .declare(TaxCollector.class, TaxCollectorRepository.class)
+            .declare(TaxCollectorItem.class, TaxCollectorItemRepository.class)
+            .declare(PlayerStoreItem.class, PlayerStoreItemRepository.class)
+            .declare(Merchant.class, MerchantRepository.class)
+            .declare(MarketplaceItem.class, MarketplaceItemRepository.class)
             .use(BanIp.class)
+            .use(PlayerStoreItem.class)
+            .use(Merchant.class)
+            .use(Marketplace.class)
+            .use(MarketplaceBotPrice.class)
+            .use(fr.quatrevieux.araknemu.data.world.entity.job.ResourceProtector.class)
+            .use(MarketplaceItem.class)
         ;
 
         session = server.createSession();
@@ -360,6 +456,9 @@ public class GameBaseCase extends DatabaseTestCase {
         dataSet
             .use(PlayerItem.class)
             .use(PlayerSpell.class)
+            .use(PlayerJob.class, JobSkill.class, JobTool.class)
+            .use(PlayerQuest.class)
+            .use(AccountContact.class)
         ;
 
         if (!session.isLogged()) {
@@ -383,7 +482,7 @@ public class GameBaseCase extends DatabaseTestCase {
         characteristics.set(Characteristic.STRENGTH, 50);
         characteristics.set(Characteristic.INTELLIGENCE, 150);
 
-        Player player = dataSet.push(new Player(-1, session.account().id(), session.account().serverId(), "Bob", Race.FECA, Gender.MALE, new Colors(123, 456, 789), 50, characteristics, new Position(10540, 200), EnumSet.allOf(ChannelType.class), 0, 0, Integer.MAX_VALUE, 5481459, new Position(10540, 200), 15225));
+        Player player = dataSet.push(new Player(-1, session.account().id(), session.account().serverId(), "Bob", Race.FECA, Gender.MALE, new Colors(123, 456, 789), 50, characteristics, new Position(10540, 200), EnumSet.allOf(ChannelType.class), 0, 0, Integer.MAX_VALUE, 5481459, new Position(10540, 200), 15225, 262145));
 
         if (!load) {
             session.setPlayer(
@@ -395,7 +494,8 @@ public class GameBaseCase extends DatabaseTestCase {
                     container.get(PlayerService.class),
                     container.get(InventoryService.class).load(player),
                     container.get(SpellBookService.class).load(session, player),
-                    container.get(PlayerExperienceService.class).load(session, player)
+                    container.get(PlayerExperienceService.class).load(session, player),
+                    container.get(ContactService.class).load(session, session.account())
                 )
             );
         } else {
@@ -456,11 +556,14 @@ public class GameBaseCase extends DatabaseTestCase {
             .pushExperience()
             .use(PlayerItem.class)
             .use(PlayerSpell.class)
+            .use(PlayerJob.class, JobSkill.class, JobTool.class)
+            .use(PlayerQuest.class)
+            .use(AccountContact.class)
         ;
 
         container.get(PlayerExperienceService.class).init(container.get(Logger.class));
 
-        Player player = dataSet.push(new Player(-1, 5, 2, "Other", Race.CRA, Gender.MALE, new Colors(-1, -1, -1), level, new DefaultCharacteristics(), new Position(10540, 210), EnumSet.allOf(ChannelType.class), 0, 0, Integer.MAX_VALUE, 0, new Position(10540, 210), 0));
+        Player player = dataSet.push(new Player(-1, 5, 2, "Other", Race.CRA, Gender.MALE, new Colors(-1, -1, -1), level, new DefaultCharacteristics(), new Position(10540, 210), EnumSet.allOf(ChannelType.class), 0, 0, Integer.MAX_VALUE, 0, new Position(10540, 210), 0, 262145));
         GameSession session = server.createSession();
 
         // @todo à tester
@@ -532,6 +635,9 @@ public class GameBaseCase extends DatabaseTestCase {
             .pushExperience()
             .use(PlayerItem.class)
             .use(PlayerSpell.class)
+            .use(PlayerJob.class, JobSkill.class, JobTool.class)
+            .use(PlayerQuest.class)
+            .use(AccountContact.class)
         ;
 
         container.get(PlayerExperienceService.class).init(container.get(Logger.class));
@@ -547,19 +653,22 @@ public class GameBaseCase extends DatabaseTestCase {
         if (load) {
             gp = container.get(PlayerService.class).load(session, session.account(), id);
         } else {
+            GameAccount playerAccount = new GameAccount(
+                new Account(player.accountId()),
+                container.get(AccountService.class),
+                2
+            );
+
             gp = new GamePlayer(
-                new GameAccount(
-                    new Account(player.accountId()),
-                    container.get(AccountService.class),
-                    2
-                ),
+                playerAccount,
                 player,
                 container.get(PlayerRaceService.class).get(Race.FECA),
                 session,
                 container.get(PlayerService.class),
                 container.get(InventoryService.class).load(player),
                 container.get(SpellBookService.class).load(session, player),
-                container.get(PlayerExperienceService.class).load(session, player)
+                container.get(PlayerExperienceService.class).load(session, player),
+                container.get(ContactService.class).load(session, playerAccount)
             );
         }
 

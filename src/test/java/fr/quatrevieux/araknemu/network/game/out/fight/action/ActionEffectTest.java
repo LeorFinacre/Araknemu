@@ -436,7 +436,7 @@ class ActionEffectTest extends FightBaseCase {
         Fight fight = createFight();
         Fighter fighter = fight.team(0).leader();
 
-        assertEquals("GA;999;1;GM|+122;1;0;1;Bob;1;10^100x100;0;50;0,0,0,0;7b;1c8;315;,,,,;295;6;3;0;0;0;0;0;0;0;0;;", ActionEffect.addFighter(fighter, fighter).toString());
+        assertEquals("GA;999;1;GM|+122;1;0;1;Bob;1;10^100x100;0;50;0,0,0,51;7b;1c8;315;,,,,;295;6;3;0;0;0;0;0;0;0;0;;", ActionEffect.addFighter(fighter, fighter).toString());
     }
 
     @Test
@@ -444,7 +444,7 @@ class ActionEffectTest extends FightBaseCase {
         Fight fight = createFight();
         Fighter fighter = fight.team(0).leader();
 
-        assertEquals("GA;780;1;+122;1;0;1;Bob;1;10^100x100;0;50;0,0,0,0;7b;1c8;315;,,,,;295;6;3;0;0;0;0;0;0;0;0;;", ActionEffect.invokeDeadFighter(fighter, fighter).toString());
+        assertEquals("GA;780;1;+122;1;0;1;Bob;1;10^100x100;0;50;0,0,0,51;7b;1c8;315;,,,,;295;6;3;0;0;0;0;0;0;0;0;;", ActionEffect.invokeDeadFighter(fighter, fighter).toString());
     }
 
     @Test

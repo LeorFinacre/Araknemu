@@ -105,6 +105,29 @@ public final class ServerMessage {
     /**
      * The player has reach the spam limit of messages or smileys
      */
+    /**
+     * The energy of the player is low
+     *
+     * @param energy The current energy points
+     */
+    public static ServerMessage lowEnergy(int energy) {
+        return new ServerMessage(true, 11, new Object[] {energy}, null);
+    }
+
+    /**
+     * The player has lost all his energy, and is now a tomb
+     */
+    public static ServerMessage tomb() {
+        return new ServerMessage(true, 12, new Object[] {}, null);
+    }
+
+    /**
+     * The player has freed his soul, and is now a ghost
+     */
+    public static ServerMessage ghost() {
+        return new ServerMessage(true, 15, new Object[] {}, null);
+    }
+
     public static ServerMessage spam() {
         return new ServerMessage(true, 0, new Object[] {}, null);
     }

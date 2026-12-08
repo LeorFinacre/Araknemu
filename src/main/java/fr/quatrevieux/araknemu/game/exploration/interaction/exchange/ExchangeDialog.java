@@ -22,7 +22,6 @@ package fr.quatrevieux.araknemu.game.exploration.interaction.exchange;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeParty;
 import fr.quatrevieux.araknemu.game.exploration.interaction.Accaptable;
 import fr.quatrevieux.araknemu.game.exploration.interaction.Interaction;
-import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeCreated;
 
 /**
  * The interaction dialog for an exchange
@@ -41,7 +40,7 @@ public final class ExchangeDialog implements ExchangeInteraction, Accaptable {
 
     @Override
     public Interaction start() {
-        exchange.send(new ExchangeCreated(exchange.type(), exchange.target()));
+        exchange.send(exchange.created());
         exchange.initialize();
 
         return this;
@@ -69,5 +68,12 @@ public final class ExchangeDialog implements ExchangeInteraction, Accaptable {
      */
     public void item(int itemEntryId, int quantity) {
         exchange.item(itemEntryId, quantity);
+    }
+
+    /**
+     * Get the exchange party of the player
+     */
+    public ExchangeParty party() {
+        return exchange;
     }
 }

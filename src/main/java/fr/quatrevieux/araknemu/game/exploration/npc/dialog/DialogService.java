@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.data.world.entity.environment.npc.ResponseAction;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.QuestionRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.ResponseActionRepository;
 import fr.quatrevieux.araknemu.game.PreloadableService;
+import fr.quatrevieux.araknemu.game.condition.ConditionParser;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.Action;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.ActionFactory;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.dialog.LeaveDialog;
@@ -37,10 +38,13 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
@@ -48,22 +52,33 @@ import java.util.stream.Collectors;
  * Manage dialogs, questions, responses and actions
  */
 public final class DialogService implements PreloadableService {
+    /**
+     * Actions which change the displayed question, or leave the dialog
+     */
+    private static final Set<String> NAVIGATION_ACTIONS = new HashSet<>(Arrays.asList("NEXT", "LEAVE"));
+
     private final QuestionRepository questionRepository;
     private final ResponseActionRepository responseActionRepository;
     private final ParametersResolver parametersResolver;
+    private final ConditionParser conditionParser;
     private final Logger logger;
 
     private final Map<String, ActionFactory> actionFactories = new HashMap<>();
     private final Map<Integer, NpcQuestion> questions = new ConcurrentHashMap<>();
     private final Map<Integer, Response> responses = new ConcurrentHashMap<>();
 
-    public DialogService(QuestionRepository questionRepository, ResponseActionRepository responseActionRepository, ActionFactory[] actionFactories, ParametersResolver parametersResolver, Logger logger) {
+    public DialogService(QuestionRepository questionRepository, ResponseActionRepository responseActionRepository, ActionFactory[] actionFactories, ParametersResolver parametersResolver, ConditionParser conditionParser, Logger logger) {
         this.questionRepository = questionRepository;
         this.responseActionRepository = responseActionRepository;
         this.parametersResolver = parametersResolver;
+        this.conditionParser = conditionParser;
         this.logger = logger;
 
         initActionFactories(actionFactories);
+    }
+
+    public DialogService(QuestionRepository questionRepository, ResponseActionRepository responseActionRepository, ActionFactory[] actionFactories, ParametersResolver parametersResolver, Logger logger) {
+        this(questionRepository, responseActionRepository, actionFactories, parametersResolver, new ConditionParser(logger), logger);
     }
 
     @Override
@@ -113,7 +128,7 @@ public final class DialogService implements PreloadableService {
     private NpcQuestion createQuestion(Question entity, boolean fromDatabase) {
         return questions.computeIfAbsent(
             entity.id(),
-            id -> new NpcQuestion(entity, responsesByQuestion(entity, fromDatabase), parametersResolver)
+            id -> new NpcQuestion(entity, responsesByQuestion(entity, fromDatabase), parametersResolver, conditionParser.parse(entity.condition()))
         );
     }
 
@@ -230,8 +245,13 @@ public final class DialogService implements PreloadableService {
      */
     private Response createResponse(int id, List<ResponseAction> actionEntities) {
         final List<Action> actions = new ArrayList<>(actionEntities.size());
+        final List<ResponseAction> sortedEntities = new ArrayList<>(actionEntities);
 
-        for (ResponseAction actionEntity : actionEntities) {
+        // The dialog navigation is performed after the other actions :
+        // the next question must be displayed with the state changed by the response (like a started quest)
+        sortedEntities.sort(Comparator.comparingInt(action -> NAVIGATION_ACTIONS.contains(action.action()) ? 1 : 0));
+
+        for (ResponseAction actionEntity : sortedEntities) {
             final Action action = createAction(actionEntity);
 
             if (action != null) {
@@ -257,7 +277,13 @@ public final class DialogService implements PreloadableService {
             return null;
         }
 
-        return factory.create(action);
+        try {
+            return factory.create(action);
+        } catch (IllegalArgumentException e) {
+            logger.warn("Invalid arguments \"{}\" of the action {} for response {}: {}", action.arguments(), action.action(), action.responseId(), String.valueOf(e.getMessage()));
+
+            return null;
+        }
     }
 
     /**

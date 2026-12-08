@@ -209,8 +209,5 @@ public final class Restrictions {
      */
     void init(GamePlayer player) {
         set.set(Restriction.ALLOW_MOVE_ALL_DIRECTION);
-
-        // @todo to remove when implemented
-        set.set(Restriction.DENY_MERCHANT);
     }
 }

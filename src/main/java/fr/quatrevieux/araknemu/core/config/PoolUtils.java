@@ -202,6 +202,7 @@ public final class PoolUtils implements Pool {
      * Ex: "15s"    => 15 seconds
      *     "2m5s"   => 2 minutes and 5 seconds
      *     "p1dt5h" => 1 day and 5 hours
+     *     "0"      => zero duration
      *
      * @param key The config item key
      * @param defaultValue The value to use when the config item is not defined
@@ -216,6 +217,10 @@ public final class PoolUtils implements Pool {
 
         if (value == null || value.isEmpty()) {
             return defaultValue;
+        }
+
+        if ("0".equals(value)) {
+            return Duration.ZERO;
         }
 
         value = value.toUpperCase();
@@ -236,6 +241,7 @@ public final class PoolUtils implements Pool {
      * Ex: "15s"    => 15 seconds
      *     "2m5s"   => 2 minutes and 5 seconds
      *     "p1dt5h" => 1 day and 5 hours
+     *     "0"      => zero duration
      *
      * @param key The config item key
      *

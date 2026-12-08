@@ -32,6 +32,7 @@ import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.account.AccountService;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
+import fr.quatrevieux.araknemu.game.account.contact.ContactList;
 import fr.quatrevieux.araknemu.game.chat.ChannelType;
 import fr.quatrevieux.araknemu.game.player.characteristic.PlayerLife;
 import fr.quatrevieux.araknemu.game.player.experience.GamePlayerExperience;
@@ -46,6 +47,7 @@ import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Collections;
 import java.util.EnumSet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -78,7 +80,7 @@ class PlayerDataTest  extends GameBaseCase {
         characteristics.set(Characteristic.INTELLIGENCE, 150);
         characteristics.set(Characteristic.VITALITY, 50);
 
-        entity = dataSet.push(new Player(5, 2, 1, "Other", Race.CRA, Gender.MALE, new Colors(-1, -1, -1), 50, characteristics, new Position(10300, 308), EnumSet.allOf(ChannelType.class), 0, 0, -1, 5450000, new Position(10540, 210), 0));
+        entity = dataSet.push(new Player(5, 2, 1, "Other", Race.CRA, Gender.MALE, new Colors(-1, -1, -1), 50, characteristics, new Position(10300, 308), EnumSet.allOf(ChannelType.class), 0, 0, -1, 5450000, new Position(10540, 210), 0, 1));
 
         SpellBook spellBook = container.get(SpellBookService.class).load(session, entity);
         GamePlayerExperience experience = container.get(PlayerExperienceService.class).load(session, entity);
@@ -95,7 +97,8 @@ class PlayerDataTest  extends GameBaseCase {
             container.get(PlayerService.class),
             container.get(InventoryService.class).load(entity),
             spellBook,
-            experience
+            experience,
+            new ContactList(session, 2, 1, 50, Collections.emptyList())
         );
 
         dispatcher = new DefaultListenerAggregate();

@@ -27,9 +27,14 @@ import fr.quatrevieux.araknemu.game.fight.ending.reward.RewardType;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.DropReward;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.invocation.DoubleFighter;
+import fr.quatrevieux.araknemu.game.fight.team.MonsterGroupTeam;
+import fr.quatrevieux.araknemu.game.monster.group.MonsterGroup;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -67,6 +72,55 @@ class PvmXpProviderTest extends FightBaseCase {
         formula.initialize(results).provide(reward);
 
         assertEquals(25, reward.xp());
+    }
+
+    @Test
+    void withGroupBonus() throws Exception {
+        Field field = MonsterGroup.class.getDeclaredField("spawnedAt");
+        field.setAccessible(true);
+        field.set(((MonsterGroupTeam) fight.team(1)).group(), Instant.now().minus(Duration.ofHours(50)));
+
+        EndFightResults results = new EndFightResults(
+            fight,
+            Collections.singletonList(player.fighter()),
+            Collections.singletonList(monsterFighters.get(0))
+        );
+
+        assertEquals(1.0, MonsterGroupBonus.rate(results));
+
+        results = new EndFightResults(
+            fight,
+            Collections.singletonList(player.fighter()),
+            new ArrayList<>(fight.team(1).fighters())
+        );
+
+        assertEquals(2.0, MonsterGroupBonus.rate(results));
+
+        DropReward reward = new DropReward(RewardType.WINNER, player.fighter(), Collections.emptyList());
+        DropReward rewardWithoutBonus = new DropReward(RewardType.WINNER, player.fighter(), Collections.emptyList());
+        formula.initialize(results).provide(reward);
+
+        field.set(((MonsterGroupTeam) fight.team(1)).group(), Instant.now());
+        formula.initialize(results).provide(rewardWithoutBonus);
+
+        assertEquals(rewardWithoutBonus.xp() * 2, reward.xp(), 1);
+    }
+
+    @Test
+    void computeXpShouldUseTheSameFormulaAsPlayers() {
+        player.properties().characteristics().base().add(Characteristic.WISDOM, 100);
+
+        EndFightResults results = new EndFightResults(
+            fight,
+            Collections.singletonList(player.fighter()),
+            Collections.singletonList(monsterFighters.get(0))
+        );
+
+        DropReward reward = new DropReward(RewardType.WINNER, player.fighter(), Collections.emptyList());
+        formula.initialize(results).provide(reward);
+
+        assertEquals(reward.xp(), formula.computeXp(results, player.fighter().level(), player.fighter().characteristics().get(Characteristic.WISDOM)));
+        assertEquals(25, formula.computeXp(results, player.fighter().level(), 0));
     }
 
     @Test

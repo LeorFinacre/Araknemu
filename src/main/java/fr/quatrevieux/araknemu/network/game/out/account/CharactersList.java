@@ -52,7 +52,7 @@ public final class CharactersList {
                 .append(character.spriteInfo().gfxId()).append(';')
                 .append(character.spriteInfo().colors().toHexString(";")).append(';')
                 .append(character.spriteInfo().accessories()).append(';')
-                .append(';') // @todo merchant
+                .append(character.merchant() ? "1" : "").append(';')
                 .append(character.serverId()).append(';')
                 .append(';') // @todo is dead
                 .append(';') // @todo dead count

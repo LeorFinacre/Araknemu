@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.game.account;
 import fr.quatrevieux.araknemu.common.account.AbstractLivingAccount;
 import fr.quatrevieux.araknemu.common.account.Permission;
 import fr.quatrevieux.araknemu.data.living.entity.account.Account;
+import fr.quatrevieux.araknemu.data.living.entity.account.AccountSettings;
 import fr.quatrevieux.araknemu.game.account.event.AccountPermissionsUpdated;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 import fr.quatrevieux.araknemu.network.out.ServerMessage;
@@ -82,6 +83,21 @@ public final class GameAccount extends AbstractLivingAccount<GameSession> {
      */
     public Optional<GameSession> session() {
         return Optional.ofNullable(session);
+    }
+
+    /**
+     * The account settings, shared by all the game servers
+     * Call {@link GameAccount#saveSettings()} after a change
+     */
+    public AccountSettings settings() {
+        return account.settings();
+    }
+
+    /**
+     * Save the account settings
+     */
+    public void saveSettings() {
+        service.saveSettings(account);
     }
 
     /**

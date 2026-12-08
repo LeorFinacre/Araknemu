@@ -82,6 +82,24 @@ public final class Monster {
     }
 
     /**
+     * The distance, in cells, from which the monster attacks the players
+     * A value of 0 means that the monster is not aggressive
+     */
+    public @NonNegative int aggressionDistance() {
+        return template.aggressionDistance();
+    }
+
+    /**
+     * Check if the monster is an archmonster
+     * Only one archmonster of each species can be alive on the server
+     *
+     * @see fr.quatrevieux.araknemu.game.monster.archmonster.ArchmonsterService
+     */
+    public boolean archmonster() {
+        return template.archmonster();
+    }
+
+    /**
      * Colors of the sprite
      */
     public Colors colors() {

@@ -29,6 +29,9 @@ import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupData;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.creature.Operation;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.Action;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.ActionQueue;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.BlockingAction;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
@@ -47,6 +50,7 @@ import org.mockito.Mockito;
 
 import java.sql.SQLException;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -72,6 +76,8 @@ class MonsterGroupTest extends GameBaseCase {
             .pushMaps()
             .pushAreas()
             .pushSubAreas()
+            .setMonsterAggressionDistance(34, 3)
+            .setMonsterAggressionDistance(36, 1)
         ;
 
         MonsterService service = container.get(MonsterService.class);
@@ -111,10 +117,24 @@ class MonsterGroupTest extends GameBaseCase {
     }
 
     @Test
+    void bonus() {
+        assertEquals(0, group.bonus());
+        assertEquals(100, withSpawn(Instant.now().minus(Duration.ofHours(50))).bonus());
+        assertEquals(15, new MonsterGroup(group.handler(), 7, group.monsters(), Direction.WEST, map.get(123), new Position(10340, 125), Instant.now().minus(Duration.ofHours(5)), 3, 200).bonus());
+        assertEquals(10, new MonsterGroup(group.handler(), 8, group.monsters(), Direction.WEST, map.get(123), new Position(10340, 125), Instant.now().minus(Duration.ofHours(50)), 3, 10).bonus());
+        assertEquals(200, withSpawn(Instant.now().minus(Duration.ofHours(300))).bonus());
+        assertEquals(0, withSpawn(Instant.now().plus(Duration.ofHours(3))).bonus());
+    }
+
+    private MonsterGroup withSpawn(Instant spawnedAt) {
+        return new MonsterGroup(group.handler(), 6, group.monsters(), Direction.WEST, map.get(123), new Position(10340, 125), spawnedAt);
+    }
+
+    @Test
     void sprite() {
         assertSame(group.sprite(), group.sprite());
         assertInstanceOf(MonsterGroupSprite.class, group.sprite());
-        assertEquals("123;4;;-503;31,34,36,36;-3;1563^100,1568^100,1566^100,1566^100;4,9,2,6;-1,-1,-1;0,0,0,0;-1,-1,-1;0,0,0,0;-1,-1,-1;0,0,0,0;-1,-1,-1;0,0,0,0;", group.sprite().toString());
+        assertEquals("123;4;0;-503;31,34,36,36;-3;1563^100,1568^100,1566^100,1566^100;4,9,2,6;-1,-1,-1;0,0,0,0;-1,-1,-1;0,0,0,0;-1,-1,-1;0,0,0,0;-1,-1,-1;0,0,0,0;", group.sprite().toString());
     }
 
     @Test
@@ -134,6 +154,14 @@ class MonsterGroupTest extends GameBaseCase {
     }
 
     @Test
+    void aggressionDistanceShouldBeTheHighestMonsterDistance() {
+        assertEquals(3, group.aggressionDistance());
+        assertEquals(0, group.monsters().get(0).aggressionDistance());
+        assertEquals(3, group.monsters().get(1).aggressionDistance());
+        assertEquals(1, group.monsters().get(2).aggressionDistance());
+    }
+
+    @Test
     void startFight() throws SQLException {
         ExplorationPlayer player = explorationPlayer();
         player.changeMap(map, 123);
@@ -147,6 +175,31 @@ class MonsterGroupTest extends GameBaseCase {
         assertContainsType(MonsterFighter.class, fight.fighters().all());
         assertContains(player.player().fighter(), fight.fighters().all());
         assertInstanceOf(PvmType.class, fight.type());
+    }
+
+    @Test
+    void startFightShouldStopThePlayerActions() throws SQLException {
+        ExplorationPlayer player = explorationPlayer();
+        player.changeMap(map, 123);
+
+        // The player joins the fight later, in the fight thread
+        LivingMonsterGroupPosition handler = Mockito.mock(LivingMonsterGroupPosition.class);
+        MonsterGroup group = new MonsterGroup(handler, 9, this.group.monsters(), Direction.WEST, map.get(123), new Position(10340, 125));
+        Mockito.when(handler.startFight(group, player)).thenReturn(Mockito.mock(Fight.class));
+
+        BlockingAction current = Mockito.mock(BlockingAction.class);
+        Action next = Mockito.mock(Action.class);
+        Mockito.doAnswer(invocation -> { invocation.<ActionQueue>getArgument(0).setPending(current); return null; }).when(current).start(Mockito.any());
+
+        player.interactions().push(current);
+        player.interactions().push(next);
+
+        assertNotNull(group.startFight(player));
+        Mockito.verify(current).cancel(null);
+        assertFalse(player.interactions().busy());
+
+        player.interactions().push(Mockito.mock(Action.class));
+        Mockito.verify(next, Mockito.never()).start(Mockito.any());
     }
 
     @Test

@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.game.exploration;
 
 import fr.quatrevieux.araknemu.game.exploration.event.RestrictionsChanged;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
+import fr.quatrevieux.araknemu.game.player.energy.PlayerEnergy;
 import fr.quatrevieux.araknemu.util.BitSet;
 
 /**
@@ -119,6 +120,7 @@ public final class Restrictions {
 
     /**
      * Refresh the exploration restrictions according to the local player restrictions
+     * The tomb, slow and force walk (ghost) restrictions are computed from the energy state
      */
     public void refresh() {
         final fr.quatrevieux.araknemu.game.player.Restrictions localRestrictions = player.player().restrictions();
@@ -134,9 +136,19 @@ public final class Restrictions {
             }
         }
 
+        final PlayerEnergy energy = player.player().properties().energy();
+
+        hasChanged |= toggle(Restriction.IS_TOMB, energy.tomb());
+        hasChanged |= toggle(Restriction.IS_SLOW, energy.ghost());
+        hasChanged |= toggle(Restriction.FORCE_WALK, energy.ghost());
+
         if (hasChanged && map != null) {
             map.dispatch(new RestrictionsChanged(player, this));
         }
+    }
+
+    private boolean toggle(Restriction restriction, boolean enabled) {
+        return enabled ? set.set(restriction) : set.unset(restriction);
     }
 
     private static final class LocalToExplorationMapping {

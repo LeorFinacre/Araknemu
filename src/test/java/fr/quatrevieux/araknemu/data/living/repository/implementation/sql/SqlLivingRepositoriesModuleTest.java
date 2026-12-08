@@ -43,10 +43,17 @@ class SqlLivingRepositoriesModuleTest extends RealmBaseCase {
 
         assertInstanceOf(SqlAccountRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository.class));
         assertInstanceOf(SqlPlayerRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository.class));
+        assertInstanceOf(SqlGuildRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository.class));
+        assertInstanceOf(SqlGuildMemberRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.guild.GuildMemberRepository.class));
+        assertInstanceOf(SqlTaxCollectorRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorRepository.class));
+        assertInstanceOf(SqlTaxCollectorItemRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorItemRepository.class));
         assertInstanceOf(SqlPlayerItemRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.player.PlayerItemRepository.class));
         assertInstanceOf(SqlPlayerSpellRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.player.PlayerSpellRepository.class));
         assertInstanceOf(SqlAccountBankRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.account.AccountBankRepository.class));
+        assertInstanceOf(SqlAccountContactRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.account.AccountContactRepository.class));
         assertInstanceOf(SqlBankItemRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.account.BankItemRepository.class));
+        assertInstanceOf(SqlPlayerStoreItemRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.player.PlayerStoreItemRepository.class));
+        assertInstanceOf(SqlMerchantRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.player.MerchantRepository.class));
         assertInstanceOf(SqlConnectionLogRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.account.ConnectionLogRepository.class));
         assertInstanceOf(SqlBanishmentRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.account.BanishmentRepository.class));
         assertInstanceOf(SqlBanIpRepository.class, container.get(fr.quatrevieux.araknemu.data.living.repository.BanIpRepository.class));

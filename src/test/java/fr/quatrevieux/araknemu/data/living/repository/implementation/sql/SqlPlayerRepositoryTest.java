@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.data.living.repository.implementation.sql;
 
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.arakne.utils.value.Colors;
 import fr.arakne.utils.value.constant.Gender;
 import fr.arakne.utils.value.constant.Race;
@@ -26,6 +27,7 @@ import fr.quatrevieux.araknemu.DatabaseTestCase;
 import fr.quatrevieux.araknemu.core.dbal.executor.ConnectionPoolExecutor;
 import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
 import fr.quatrevieux.araknemu.data.constant.Characteristic;
+import fr.quatrevieux.araknemu.data.constant.Emote;
 import fr.quatrevieux.araknemu.data.living.entity.account.Account;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
@@ -245,7 +247,7 @@ class SqlPlayerRepositoryTest extends DatabaseTestCase {
 
     @Test
     void insertWithPoints() {
-        Player player = repository.add(new Player(-1, 5, 1, "One", Race.FECA, Gender.MALE, new Colors(-1, -1, -1), 1, new DefaultCharacteristics(), new Position(123, 456), EnumSet.noneOf(ChannelType.class), 10, 15, 75, 125, new Position(321, 251), 127));
+        Player player = repository.add(new Player(-1, 5, 1, "One", Race.FECA, Gender.MALE, new Colors(-1, -1, -1), 1, new DefaultCharacteristics(), new Position(123, 456), EnumSet.noneOf(ChannelType.class), 10, 15, 75, 125, new Position(321, 251), 127, 1));
 
         player = repository.get(player);
 
@@ -257,7 +259,7 @@ class SqlPlayerRepositoryTest extends DatabaseTestCase {
 
     @Test
     void insertWithSavedPositionAndKamas() {
-        Player player = repository.add(new Player(-1, 5, 1, "One", Race.FECA, Gender.MALE, new Colors(-1, -1, -1), 1, new DefaultCharacteristics(), new Position(123, 456), EnumSet.noneOf(ChannelType.class), 10, 15, 75, 125, new Position(321, 251), 127));
+        Player player = repository.add(new Player(-1, 5, 1, "One", Race.FECA, Gender.MALE, new Colors(-1, -1, -1), 1, new DefaultCharacteristics(), new Position(123, 456), EnumSet.noneOf(ChannelType.class), 10, 15, 75, 125, new Position(321, 251), 127, 1));
 
         player = repository.get(player);
 
@@ -369,5 +371,51 @@ class SqlPlayerRepositoryTest extends DatabaseTestCase {
         assertTrue(repository.serverCharactersCountByAccountPseudo("not_found").isEmpty());
 
         accountRepository.destroy();
+    }
+
+    @Test
+    void insertWithEmotes() {
+        long expectedEmotes = Emote.SIT.bit() | Emote.REST.bit();
+
+        Player player = repository.add(new Player(-1, 5, 1, "One", Race.FECA, Gender.MALE, new Colors(-1, -1, -1), 1, new DefaultCharacteristics(), new Position(123, 456), EnumSet.noneOf(ChannelType.class), 10, 15, 75, 125, new Position(321, 251), 127, expectedEmotes));
+        player = repository.get(player);
+        assertEquals(expectedEmotes, player.emotes());
+    }
+
+    @Test
+    void saveEmotes() {
+        Player player = repository.add(new Player(-1, 5, 1, "One", Race.FECA, Gender.MALE, new Colors(-1, -1, -1), 1, new DefaultCharacteristics(), new Position(123, 456), EnumSet.noneOf(ChannelType.class), 10, 15, 75, 125, new Position(321, 251), 127, Emote.SIT.bit()));
+
+        player.setEmotes(Emote.SIT.bit() | Emote.KROS.bit());
+        repository.save(player);
+
+        assertEquals(Emote.SIT.bit() | Emote.KROS.bit(), repository.get(player).emotes());
+    }
+
+    @Test
+    void saveAlignment() {
+        Player player = repository.add(new Player(-1, 5, 1, "One", Race.FECA, Gender.MALE, new Colors(-1, -1, -1), 1, new DefaultCharacteristics(), new Position(123, 456), EnumSet.noneOf(ChannelType.class), 10, 15, 75, 125, new Position(321, 251), 127, Emote.SIT.bit()));
+
+        assertEquals(Alignment.NEUTRAL, repository.get(player).alignment());
+        assertEquals(0, repository.get(player).honor());
+        assertFalse(repository.get(player).pvpEnabled());
+
+        player.setAlignment(Alignment.BRAKMARIAN);
+        player.setHonor(1500);
+        player.setDishonor(3);
+        player.setPvpEnabled(true);
+        player.setAlignmentChangedAt(Instant.parse("2026-12-01T10:15:30Z"));
+        player.setSpouseId(42);
+        repository.save(player);
+
+        Player loaded = repository.get(player);
+
+        assertEquals(Alignment.BRAKMARIAN, loaded.alignment());
+        assertEquals(1500, loaded.honor());
+        assertEquals(3, loaded.dishonor());
+        assertTrue(loaded.pvpEnabled());
+        assertEquals(Instant.parse("2026-12-01T10:15:30Z"), loaded.alignmentChangedAt());
+        assertEquals(42, loaded.spouseId());
+        assertEquals(Alignment.BRAKMARIAN, loaded.withId(42).alignment());
     }
 }

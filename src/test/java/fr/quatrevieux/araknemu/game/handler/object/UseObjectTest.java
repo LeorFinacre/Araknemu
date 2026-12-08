@@ -55,7 +55,7 @@ class UseObjectTest extends GameBaseCase {
     public void setUp() throws Exception {
         super.setUp();
 
-        handler = new UseObject();
+        handler = new UseObject(container.get(fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService.class), container.get(fr.quatrevieux.araknemu.game.exploration.house.HouseService.class), container.get(fr.quatrevieux.araknemu.game.mountpark.ParkItemService.class));
 
         dataSet.pushUsableItems();
         gamePlayer(true);
@@ -82,6 +82,19 @@ class UseObjectTest extends GameBaseCase {
         assertThrows(ItemNotFoundException.class, () -> explorationPlayer().inventory().get(entry.id()));
         assertEquals(0, entry.quantity());
         assertEquals(1, explorationPlayer().properties().characteristics().base().get(Characteristic.AGILITY));
+    }
+
+    @Test
+    void handleResourceBag() throws Exception {
+        dataSet.pushResourceProtector(36, 800, 468, 50);
+        InventoryEntry entry = explorationPlayer().inventory().add(container.get(ItemService.class).create(468));
+        requestStack.clear();
+
+        handler.handle(session, new ObjectUseRequest(entry.id(), 0, 0, false));
+
+        assertEquals(0, entry.quantity());
+        requestStack.assertOne(new fr.quatrevieux.araknemu.network.game.out.info.QuantityGained(explorationPlayer().id(), 50));
+        assertEquals(50, explorationPlayer().inventory().stream().filter(item -> item.templateId() == 800).mapToInt(InventoryEntry::quantity).sum());
     }
 
     @Test

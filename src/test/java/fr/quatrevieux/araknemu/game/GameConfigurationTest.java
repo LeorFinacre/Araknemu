@@ -53,6 +53,23 @@ class GameConfigurationTest extends GameBaseCase {
     }
 
     @Test
+    void marketplaceBotDefaults() {
+        GameConfiguration.MarketplaceBotConfiguration bot = configuration.marketplaceBot();
+
+        assertFalse(bot.enabled());
+        assertEquals(Duration.ofMinutes(30), bot.interval());
+        assertEquals(200, bot.maxLevel());
+        assertTrue(bot.equipments());
+        assertEquals(5, bot.linesPerType());
+        assertEquals(2, bot.lotsPerLine());
+        assertEquals(1, bot.priceRate());
+        assertEquals(.15, bot.priceVariation());
+        assertEquals(.05, bot.bulkDiscount());
+        assertTrue(bot.excludedTypes().isEmpty());
+        assertTrue(bot.excludedItems().isEmpty());
+    }
+
+    @Test
     void preload() {
         assertTrue(configuration.preload("bar"));
         assertTrue(configuration.preload("bar.baz"));
@@ -79,6 +96,24 @@ class GameConfigurationTest extends GameBaseCase {
         assertEquals(5, configuration.player().characteristicPointsOnLevelUp());
         assertEquals(1000, configuration.player().baseLifeRegeneration());
         assertTrue(configuration.player().restoreLifeOnLevelUp());
+        assertEquals(50, configuration.player().maxContacts());
+        assertFalse(configuration.player().allZaapsKnown());
+    }
+
+    @Test
+    void guild() {
+        assertEquals("[A-Z][a-z]+([ -][A-Za-z][a-z]+)*", configuration.guild().nameRegex());
+        assertEquals(3, configuration.guild().nameMinLength());
+        assertEquals(30, configuration.guild().nameMaxLength());
+        assertEquals(10, configuration.guild().validMembers());
+        assertEquals(Duration.ofMinutes(10), configuration.guild().taxCollectorRestDelay());
+        assertEquals(10, configuration.guild().taxCollectorRewardDivider());
+        assertEquals(Duration.ofDays(60), configuration.guild().mountParkMinAge());
+    }
+
+    @Test
+    void party() {
+        assertEquals(8, configuration.party().maxMembers());
     }
 
     @Test
@@ -91,12 +126,30 @@ class GameConfigurationTest extends GameBaseCase {
         assertEquals(5, configuration.activity().monsterMoveDistance());
         setConfigValue("activity.monsters.moveDistance", "3");
         assertEquals(3, configuration.activity().monsterMoveDistance());
+        assertEquals(2, configuration.activity().monsterBonusPerHour());
+        assertEquals(200, configuration.activity().monsterMaxBonus());
+        setConfigValue("activity.monsters.bonusPerHour", "5");
+        setConfigValue("activity.monsters.maxBonus", "100");
+        assertEquals(5, configuration.activity().monsterBonusPerHour());
+        assertEquals(100, configuration.activity().monsterMaxBonus());
     }
 
     @Test
     void economy() {
         assertEquals(0.1, configuration.economy().npcSellPriceMultiplier());
         assertEquals(1, configuration.economy().bankCostPerEntry());
+        assertEquals(Duration.ofMinutes(10), configuration.economy().droppedItemLifetime());
+        assertEquals(0.001, configuration.economy().merchantTaxRate());
+        assertEquals(5, configuration.economy().maxMerchantsPerMap());
+        assertEquals(80, configuration.economy().houseChestMaxItems());
+        assertEquals(1, configuration.energy().lossRate());
+        assertEquals(1500, configuration.energy().lowThreshold());
+        assertEquals(60, configuration.energy().offlineRecovery());
+        assertEquals(10, configuration.energy().restRecoveryMultiplier());
+        assertEquals(1000, configuration.energy().resurrectionEnergy());
+        assertTrue(configuration.energy().restMaps().contains(10354));
+        assertTrue(configuration.energy().restSubAreas().contains(13));
+        assertEquals(15, configuration.energy().phoenixMaps().size());
     }
 
     @Test
@@ -115,6 +168,7 @@ class GameConfigurationTest extends GameBaseCase {
 
         assertEquals(1.0, configuration.fight().xpRate());
         assertEquals(1.0, configuration.fight().dropRate());
+        assertEquals(1.0, configuration.fight().captureRate());
         assertEquals(10, configuration.fight().initialErosion());
         assertTrue(configuration.fight().scriptsEnabled());
         assertFalse(configuration.fight().scriptsHotReload());

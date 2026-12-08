@@ -27,14 +27,34 @@ import fr.quatrevieux.araknemu.core.di.ContainerConfigurator;
 import fr.quatrevieux.araknemu.core.di.ContainerModule;
 import fr.quatrevieux.araknemu.data.living.repository.BanIpRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountBankRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.AccountContactRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BanishmentRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.BankItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.ConnectionLogRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.HouseChestItemRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.HouseChestStorageRepository;
+import fr.quatrevieux.araknemu.data.living.repository.account.HouseOwnerRepository;
+import fr.quatrevieux.araknemu.data.living.repository.guild.GuildMemberRepository;
+import fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository;
+import fr.quatrevieux.araknemu.data.living.repository.guild.MountParkOwnerRepository;
+import fr.quatrevieux.araknemu.data.living.repository.mountpark.MountParkItemRepository;
+import fr.quatrevieux.araknemu.data.living.repository.mount.MountItemRepository;
+import fr.quatrevieux.araknemu.data.living.repository.mount.MountRepository;
+import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorItemRepository;
+import fr.quatrevieux.araknemu.data.living.repository.guild.TaxCollectorRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.MerchantRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerItemRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.PlayerJobRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.PlayerQuestRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerSpellRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.PlayerWaypointRepository;
+import fr.quatrevieux.araknemu.data.living.repository.player.PlayerStoreItemRepository;
+import fr.quatrevieux.araknemu.data.living.repository.marketplace.MarketplaceItemRepository;
 import fr.quatrevieux.araknemu.data.living.transformer.ChannelsTransformer;
+import fr.quatrevieux.araknemu.data.living.transformer.GuildEmblemTransformer;
+import fr.quatrevieux.araknemu.data.living.transformer.GuildSpellsTransformer;
 import fr.quatrevieux.araknemu.data.living.transformer.InstantTransformer;
 import fr.quatrevieux.araknemu.data.living.transformer.IpAddressTransformer;
 import fr.quatrevieux.araknemu.data.living.transformer.PermissionsTransformer;
@@ -89,8 +109,100 @@ public final class SqlLivingRepositoriesModule implements ContainerModule {
         );
 
         configurator.persist(
+            PlayerJobRepository.class,
+            container -> new SqlPlayerJobRepository(executor)
+        );
+
+        configurator.persist(
+            PlayerQuestRepository.class,
+            container -> new SqlPlayerQuestRepository(executor, container.get(InstantTransformer.class))
+        );
+
+        configurator.persist(
+            PlayerWaypointRepository.class,
+            container -> new SqlPlayerWaypointRepository(executor)
+        );
+
+        configurator.persist(
+            HouseOwnerRepository.class,
+            container -> new SqlHouseOwnerRepository(executor)
+        );
+
+        configurator.persist(
+            HouseChestStorageRepository.class,
+            container -> new SqlHouseChestStorageRepository(executor)
+        );
+
+        configurator.persist(
+            HouseChestItemRepository.class,
+            container -> new SqlHouseChestItemRepository(
+                executor,
+                container.get(ItemEffectsTransformer.class)
+            )
+        );
+
+        configurator.persist(
+            MountParkOwnerRepository.class,
+            container -> new SqlMountParkOwnerRepository(executor)
+        );
+
+        configurator.persist(
+            MountParkItemRepository.class,
+            container -> new SqlMountParkItemRepository(executor)
+        );
+
+        configurator.persist(
+            MountRepository.class,
+            container -> new SqlMountRepository(executor)
+        );
+
+        configurator.persist(
+            MountItemRepository.class,
+            container -> new SqlMountItemRepository(
+                executor,
+                container.get(ItemEffectsTransformer.class)
+            )
+        );
+
+        configurator.persist(
             AccountBankRepository.class,
             container -> new SqlAccountBankRepository(executor)
+        );
+
+        configurator.persist(
+            GuildRepository.class,
+            container -> new SqlGuildRepository(
+                executor,
+                container.get(GuildEmblemTransformer.class),
+                container.get(GuildSpellsTransformer.class),
+                container.get(InstantTransformer.class)
+            )
+        );
+
+        configurator.persist(
+            GuildMemberRepository.class,
+            container -> new SqlGuildMemberRepository(executor)
+        );
+
+        configurator.persist(
+            TaxCollectorRepository.class,
+            container -> new SqlTaxCollectorRepository(
+                executor,
+                container.get(InstantTransformer.class)
+            )
+        );
+
+        configurator.persist(
+            TaxCollectorItemRepository.class,
+            container -> new SqlTaxCollectorItemRepository(
+                executor,
+                container.get(ItemEffectsTransformer.class)
+            )
+        );
+
+        configurator.persist(
+            AccountContactRepository.class,
+            container -> new SqlAccountContactRepository(executor)
         );
 
         configurator.persist(
@@ -127,6 +239,28 @@ public final class SqlLivingRepositoriesModule implements ContainerModule {
         );
 
         configurator.persist(
+            MarketplaceItemRepository.class,
+            container -> new SqlMarketplaceItemRepository(
+                executor,
+                container.get(ItemEffectsTransformer.class),
+                container.get(InstantTransformer.class)
+            )
+        );
+
+        configurator.persist(
+            PlayerStoreItemRepository.class,
+            container -> new SqlPlayerStoreItemRepository(
+                executor,
+                container.get(ItemEffectsTransformer.class)
+            )
+        );
+
+        configurator.persist(
+            MerchantRepository.class,
+            container -> new SqlMerchantRepository(executor)
+        );
+
+        configurator.persist(
             MutableCharacteristicsTransformer.class,
             container -> new MutableCharacteristicsTransformer()
         );
@@ -139,6 +273,16 @@ public final class SqlLivingRepositoriesModule implements ContainerModule {
         configurator.persist(
             ChannelsTransformer.class,
             container -> new ChannelsTransformer()
+        );
+
+        configurator.persist(
+            GuildEmblemTransformer.class,
+            container -> new GuildEmblemTransformer()
+        );
+
+        configurator.persist(
+            GuildSpellsTransformer.class,
+            container -> new GuildSpellsTransformer()
         );
 
         configurator.persist(

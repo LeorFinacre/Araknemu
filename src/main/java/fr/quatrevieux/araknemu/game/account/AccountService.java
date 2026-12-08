@@ -126,6 +126,13 @@ public final class AccountService implements EventsSubscriber {
         return repository.findByPseudo(pseudo).map(this::instantiate);
     }
 
+    /**
+     * Save the settings of the account
+     */
+    void saveSettings(Account account) {
+        repository.saveSettings(account);
+    }
+
     @Override
     public Listener[] listeners() {
         return new Listener[] {

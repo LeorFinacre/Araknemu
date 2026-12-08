@@ -37,9 +37,9 @@ public enum ExchangeType {
     UNKNOWN_9,
     HDV_SELL,
     HDV_BUY,
-    UNKNOWN_12,
-    UNKNOWN_13,
-    UNKNOWN_14,
+    MULTI_CRAFT_CRAFTER, // Secure craft : window of the crafter
+    MULTI_CRAFT_CUSTOMER, // Secure craft : window of the customer
+    CRAFTERS_BOOK,
     MOUNT,
     MOUNT_PARK,
 }

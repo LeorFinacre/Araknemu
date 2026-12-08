@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.exploration.interaction.action;
 
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.game.player.energy.PlayerEnergy;
 
 import java.util.EnumMap;
 
@@ -39,6 +40,13 @@ public final class ExplorationActionRegistry implements ActionFactory {
     public Action create(ExplorationPlayer player, ActionType action, String[] arguments) {
         if (!factories.containsKey(action)) {
             throw new IllegalArgumentException("No factory found for game action : " + action);
+        }
+
+        final PlayerEnergy energy = player.player().properties().energy();
+
+        // A tomb cannot perform any action, and a ghost can only move
+        if (energy.tomb() || (energy.ghost() && action != ActionType.MOVE && action != ActionType.CHANGE_MAP)) {
+            throw new IllegalStateException("A dead player cannot perform the action " + action);
         }
 
         return factories.get(action).create(player, action, arguments);

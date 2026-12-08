@@ -203,6 +203,71 @@ public final class Error extends AbstractInformationMessage {
      *
      * @return The Error instance
      */
+    /**
+     * Not enough kamas for hiring a tax collector
+     */
+    public static Error cantHireTaxCollectorNotEnoughKamas() {
+        return forCode(82);
+    }
+
+    /**
+     * A tax collector is already placed on the current map
+     */
+    public static Error taxCollectorAlreadyOnMap() {
+        return new Error(168, 1);
+    }
+
+    /**
+     * A tax collector cannot be placed on the current map
+     */
+    public static Error cantPlaceTaxCollectorOnMap() {
+        return forCode(13);
+    }
+
+    /**
+     * Cannot start the merchant mode with an empty store
+     */
+    public static Error merchantStoreEmpty() {
+        return forCode(23);
+    }
+
+    /**
+     * The maximum number of merchants on the map is reached
+     *
+     * @param max The maximum number of merchants
+     */
+    public static Error tooManyMerchantsOnMap(int max) {
+        return new Error(25, max);
+    }
+
+    /**
+     * Not enough kamas to pay the merchant mode tax
+     */
+    public static Error cantPayMerchantTax() {
+        return forCode(76);
+    }
+
+    /**
+     * The emote to learn is already known by the player
+     */
+    public static Error emoteAlreadyKnown() {
+        return forCode(58);
+    }
+
+    /**
+     * Not enough kamas to perform the action
+     */
+    public static Error notEnoughKamas() {
+        return forCode(82);
+    }
+
+    /**
+     * The player must be a guild member to perform this action
+     */
+    public static Error notInGuild() {
+        return forCode(135);
+    }
+
     private static Error forCode(int code) {
         return simpleErrorsByCode.computeIfAbsent(code, Error::new);
     }

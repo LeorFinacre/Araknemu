@@ -36,6 +36,8 @@ import org.checkerframework.common.returnsreceiver.qual.This;
 import org.checkerframework.dataflow.qual.Pure;
 
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.NoSuchElementException;
 
 /**
@@ -46,6 +48,11 @@ public final class NpcDialog implements Interaction {
     private final GameNpc npc;
 
     /**
+     * Values stored by the actions during the dialog, like the choices of a multi-steps exchange
+     */
+    private final Map<String, Integer> values = new HashMap<>();
+
+    /**
      * Store the current dialog
      */
     private @MonotonicNonNull Current current;
@@ -53,6 +60,13 @@ public final class NpcDialog implements Interaction {
     public NpcDialog(ExplorationPlayer player, GameNpc npc) {
         this.player = player;
         this.npc = npc;
+    }
+
+    /**
+     * Get the npc which the player is talking with
+     */
+    public GameNpc npc() {
+        return npc;
     }
 
     @Override
@@ -68,6 +82,22 @@ public final class NpcDialog implements Interaction {
     public void stop() {
         player.interactions().remove();
         player.send(new DialogLeaved());
+    }
+
+    /**
+     * Store a value for the next responses of the dialog
+     */
+    public void setValue(String name, int value) {
+        values.put(name, value);
+    }
+
+    /**
+     * Get a value stored by a previous response of the dialog
+     *
+     * @return The value, or null if not set
+     */
+    public @Nullable Integer value(String name) {
+        return values.get(name);
     }
 
     /**

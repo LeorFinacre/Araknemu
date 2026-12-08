@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.value.BoostStatsData;
 import fr.quatrevieux.araknemu.game.item.effect.SpecialEffect;
 import fr.quatrevieux.araknemu.game.item.type.AbstractEquipment;
+import fr.quatrevieux.araknemu.game.mount.GameMount;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.characteristic.event.CharacteristicsChanged;
 import fr.quatrevieux.araknemu.game.player.inventory.PlayerInventory;
@@ -55,7 +56,7 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
         this.race = player.race();
         this.base = new MutableComputedCharacteristics(new BaseCharacteristics(dispatcher, race, entity));
 
-        this.stuff = computeStuffStats(player.inventory());
+        this.stuff = computeStuffStats(player);
     }
 
     @Override
@@ -148,6 +149,7 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
         return race.startPods()
             + specials.get(SpecialEffects.Type.PODS)
             + get(Characteristic.STRENGTH) * 5
+            + player.jobs().podsBonus()
         ;
     }
 
@@ -155,7 +157,7 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
      * Rebuild the stuff stats
      */
     public void rebuildStuffStats() {
-        stuff = computeStuffStats(player.inventory());
+        stuff = computeStuffStats(player);
 
         dispatcher.dispatch(new CharacteristicsChanged());
     }
@@ -178,8 +180,14 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
     /**
      * Compute the stuff stats
      */
-    private static Characteristics computeStuffStats(PlayerInventory inventory) {
+    private static Characteristics computeStuffStats(GamePlayer player) {
+        final PlayerInventory inventory = player.inventory();
         final MutableCharacteristics characteristics = new DefaultCharacteristics();
+        final GameMount mount = player.mount();
+
+        if (mount != null && mount.riding()) {
+            mount.apply(characteristics);
+        }
 
         for (AbstractEquipment equipment : inventory.equipments()) {
             equipment.apply(characteristics);

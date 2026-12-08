@@ -29,6 +29,7 @@ import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.FightService;
+import fr.quatrevieux.araknemu.game.fight.event.FightStopped;
 import fr.quatrevieux.araknemu.game.fight.fighter.monster.MonsterFighter;
 import fr.quatrevieux.araknemu.game.fight.team.MonsterGroupTeam;
 import fr.quatrevieux.araknemu.game.fight.team.SimpleTeam;
@@ -184,6 +185,59 @@ class LivingMonsterGroupPositionTest extends GameBaseCase {
         assertContainsType(MonsterFighter.class, fight.fighters().all());
         assertContains(player.player().fighter(), fight.fighters().all());
         assertInstanceOf(PvmType.class, fight.type());
+    }
+
+    @Test
+    void monstersWinShouldRestoreTheGroup() throws SQLException {
+        monsterGroupPosition.populate(map);
+
+        ExplorationPlayer player = explorationPlayer();
+        player.changeMap(map, 123);
+
+        MonsterGroup group = monsterGroupPosition.available().get(0);
+        Fight fight = monsterGroupPosition.startFight(group, player);
+
+        fight.dispatch(new FightStopped(fight));
+
+        assertTrue(map.creatures().contains(group));
+    }
+
+    @Test
+    void playersWinShouldNotRestoreTheGroup() throws SQLException {
+        monsterGroupPosition.populate(map);
+
+        ExplorationPlayer player = explorationPlayer();
+        player.changeMap(map, 123);
+
+        MonsterGroup group = monsterGroupPosition.available().get(0);
+        Fight fight = monsterGroupPosition.startFight(group, player);
+
+        fight.team(1).fighters().forEach(fighter -> fighter.life().kill(player.player().fighter()));
+        fight.dispatch(new FightStopped(fight));
+
+        assertFalse(map.creatures().contains(group));
+    }
+
+    @Test
+    void restoreShouldFailIfAnotherGroupHasRespawned() throws SQLException {
+        monsterGroupPosition.populate(map);
+
+        ExplorationPlayer player = explorationPlayer();
+        player.changeMap(map, 123);
+
+        MonsterGroup group = monsterGroupPosition.available().get(0);
+        monsterGroupPosition.startFight(group, player);
+        monsterGroupPosition.respawn();
+
+        assertFalse(monsterGroupPosition.restore(group));
+        assertFalse(map.creatures().contains(group));
+    }
+
+    @Test
+    void restoreShouldFailIfAlreadyOnMap() {
+        monsterGroupPosition.populate(map);
+
+        assertFalse(monsterGroupPosition.restore(monsterGroupPosition.available().get(0)));
     }
 
     @Test

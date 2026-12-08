@@ -38,7 +38,9 @@ import org.junit.jupiter.api.Test;
 import java.util.Collections;
 import java.util.NoSuchElementException;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -60,6 +62,15 @@ class NpcDialogTest extends GameBaseCase {
         dialogService = container.get(DialogService.class);
 
         requestStack.clear();
+    }
+
+    @Test
+    void values() {
+        NpcDialog dialog = new NpcDialog(player, service.get(472));
+
+        assertNull(dialog.value("foo"));
+        dialog.setValue("foo", 42);
+        assertEquals(42, dialog.value("foo"));
     }
 
     @Test

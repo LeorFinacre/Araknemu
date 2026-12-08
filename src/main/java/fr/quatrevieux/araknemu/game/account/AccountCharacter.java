@@ -33,11 +33,17 @@ public final class AccountCharacter {
     private final GameAccount account;
     private final Player entity;
     private final Accessories accessories;
+    private final boolean merchant;
 
-    public AccountCharacter(GameAccount account, Player entity, Accessories accessories) {
+    public AccountCharacter(GameAccount account, Player entity, Accessories accessories, boolean merchant) {
         this.account = account;
         this.entity = entity;
         this.accessories = accessories;
+        this.merchant = merchant;
+    }
+
+    public AccountCharacter(GameAccount account, Player entity, Accessories accessories) {
+        this(account, entity, accessories, false);
     }
 
     public AccountCharacter(GameAccount account, Player character) {
@@ -89,6 +95,14 @@ public final class AccountCharacter {
     @Pure
     public int serverId() {
         return entity.serverId();
+    }
+
+    /**
+     * Check if the character is in merchant mode : displayed on its map while the player is disconnected
+     */
+    @Pure
+    public boolean merchant() {
+        return merchant;
     }
 
     /**

@@ -62,6 +62,15 @@ class ItemsMovementTest {
     }
 
     @Test
+    void zeroQuantityForPriceChange() {
+        ItemsMovement packet = parser.parse("+12|0|150");
+
+        assertEquals(12, packet.id());
+        assertEquals(0, packet.quantity());
+        assertEquals(150, packet.price());
+    }
+
+    @Test
     void invalid() {
         assertThrows(ParsePacketException.class, () -> parser.parse("invalid"));
         assertThrows(ParsePacketException.class, () -> parser.parse(""));

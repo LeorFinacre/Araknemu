@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.data.living.entity.player;
 import fr.arakne.utils.value.Colors;
 import fr.arakne.utils.value.constant.Gender;
 import fr.arakne.utils.value.constant.Race;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.living.entity.WalletEntity;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.game.chat.ChannelType;
@@ -29,7 +30,9 @@ import fr.quatrevieux.araknemu.game.world.creature.characteristics.DefaultCharac
 import fr.quatrevieux.araknemu.game.world.creature.characteristics.MutableCharacteristics;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.index.qual.Positive;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
+import java.time.Instant;
 import java.util.EnumSet;
 import java.util.Set;
 
@@ -38,6 +41,11 @@ import java.util.Set;
  */
 @SuppressWarnings({"argument"}) // @todo refactor repository PK system
 public final class Player implements WalletEntity {
+    /**
+     * Maximum (and initial) energy points of a player
+     */
+    public static final int MAX_ENERGY = 10000;
+
     private final int id;
     private final int accountId;
     private final int serverId;
@@ -55,8 +63,17 @@ public final class Player implements WalletEntity {
     private @NonNegative long experience;
     private Position savedPosition;
     private @NonNegative long kamas;
+    private @NonNegative long emotes;
+    private @NonNegative int energy;
+    private @Nullable Instant offlineSince;
+    private Alignment alignment = Alignment.NEUTRAL;
+    private @NonNegative int honor = 0;
+    private @NonNegative int dishonor = 0;
+    private boolean pvpEnabled = false;
+    private @Nullable Instant alignmentChangedAt = null;
+    private int spouseId = 0;
 
-    public Player(int id, int accountId, int serverId, String name, Race race, Gender gender, Colors colors, @Positive int level, MutableCharacteristics stats, Position position, Set<ChannelType> channels, @NonNegative int boostPoints, @NonNegative int spellPoints, @NonNegative int life, @NonNegative long experience, Position savedPosition, @NonNegative long kamas) {
+    public Player(int id, int accountId, int serverId, String name, Race race, Gender gender, Colors colors, @Positive int level, MutableCharacteristics stats, Position position, Set<ChannelType> channels, @NonNegative int boostPoints, @NonNegative int spellPoints, @NonNegative int life, @NonNegative long experience, Position savedPosition, @NonNegative long kamas, @NonNegative long emotes, @NonNegative int energy, @Nullable Instant offlineSince) {
         this.id = id;
         this.accountId = accountId;
         this.serverId = serverId;
@@ -74,10 +91,17 @@ public final class Player implements WalletEntity {
         this.experience = experience;
         this.savedPosition = savedPosition;
         this.kamas = kamas;
+        this.emotes = emotes;
+        this.energy = energy;
+        this.offlineSince = offlineSince;
+    }
+
+    public Player(int id, int accountId, int serverId, String name, Race race, Gender gender, Colors colors, @Positive int level, MutableCharacteristics stats, Position position, Set<ChannelType> channels, @NonNegative int boostPoints, @NonNegative int spellPoints, @NonNegative int life, @NonNegative long experience, Position savedPosition, @NonNegative long kamas, @NonNegative long emotes) {
+        this(id, accountId, serverId, name, race, gender, colors, level, stats, position, channels, boostPoints, spellPoints, life, experience, savedPosition, kamas, emotes, MAX_ENERGY, null);
     }
 
     public Player(int id, int accountId, int serverId, String name, Race race, Gender gender, Colors colors, @Positive int level, MutableCharacteristics characteristics) {
-        this(id, accountId, serverId, name, race, gender, colors, level, characteristics, new Position(0, 0), EnumSet.noneOf(ChannelType.class), 0, 0, Integer.MAX_VALUE, 0, new Position(0, 0), 0);
+        this(id, accountId, serverId, name, race, gender, colors, level, characteristics, new Position(0, 0), EnumSet.noneOf(ChannelType.class), 0, 0, Integer.MAX_VALUE, 0, new Position(0, 0), 0, 0);
     }
 
     public Player(int id) {
@@ -190,13 +214,111 @@ public final class Player implements WalletEntity {
         this.kamas = kamas;
     }
 
+    public @NonNegative long emotes() {
+        return emotes;
+    }
+
+    public void setEmotes(@NonNegative long emotes) {
+        this.emotes = emotes;
+    }
+
+    /**
+     * The energy points of the player, between 0 and {@link Player#MAX_ENERGY}
+     * A player without energy is dead
+     */
+    public @NonNegative int energy() {
+        return energy;
+    }
+
+    public void setEnergy(@NonNegative int energy) {
+        this.energy = energy;
+    }
+
+    /**
+     * The instant of the disconnection of the player, used to compute the energy recovered while offline
+     * Null if the player is online, or if the offline recovery has already been applied
+     */
+    public @Nullable Instant offlineSince() {
+        return offlineSince;
+    }
+
+    public void setOfflineSince(@Nullable Instant offlineSince) {
+        this.offlineSince = offlineSince;
+    }
+
+    /**
+     * The alignment of the player. Neutral by default
+     */
+    public Alignment alignment() {
+        return alignment;
+    }
+
+    public void setAlignment(Alignment alignment) {
+        this.alignment = alignment;
+    }
+
+    /**
+     * The honor points of the player, which give its grade
+     */
+    public @NonNegative int honor() {
+        return honor;
+    }
+
+    public void setHonor(@NonNegative int honor) {
+        this.honor = honor;
+    }
+
+    /**
+     * The dishonor points of the player
+     */
+    public @NonNegative int dishonor() {
+        return dishonor;
+    }
+
+    public void setDishonor(@NonNegative int dishonor) {
+        this.dishonor = dishonor;
+    }
+
+    /**
+     * Is the PvP mode (wings) enabled ?
+     */
+    public boolean pvpEnabled() {
+        return pvpEnabled;
+    }
+
+    public void setPvpEnabled(boolean pvpEnabled) {
+        this.pvpEnabled = pvpEnabled;
+    }
+
+    /**
+     * The last time the alignment was changed, or null if it never changed
+     */
+    public @Nullable Instant alignmentChangedAt() {
+        return alignmentChangedAt;
+    }
+
+    public void setAlignmentChangedAt(@Nullable Instant alignmentChangedAt) {
+        this.alignmentChangedAt = alignmentChangedAt;
+    }
+
+    /**
+     * The id of the spouse character, or 0 if the player is not married
+     */
+    public int spouseId() {
+        return spouseId;
+    }
+
+    public void setSpouseId(int spouseId) {
+        this.spouseId = spouseId;
+    }
+
     /**
      * Create a new player with new race
      *
      * @param newId The new race
      */
     public Player withId(int newId) {
-        return new Player(
+        final Player player = new Player(
             newId,
             accountId,
             serverId,
@@ -213,8 +335,20 @@ public final class Player implements WalletEntity {
             life,
             experience,
             savedPosition,
-            kamas
+            kamas,
+            emotes,
+            energy,
+            offlineSince
         );
+
+        player.alignment = alignment;
+        player.honor = honor;
+        player.dishonor = dishonor;
+        player.pvpEnabled = pvpEnabled;
+        player.alignmentChangedAt = alignmentChangedAt;
+        player.spouseId = spouseId;
+
+        return player;
     }
 
     /**
@@ -231,6 +365,6 @@ public final class Player implements WalletEntity {
      * @see fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository#getForGame(Player)
      */
     public static Player forGame(int playerId, int accountId, int serverId) {
-        return new Player(playerId, accountId, serverId, null, null, null, null, 1, null, null, null, 0, 0, Integer.MAX_VALUE, 0, null, 0);
+        return new Player(playerId, accountId, serverId, null, null, null, null, 1, null, null, null, 0, 0, Integer.MAX_VALUE, 0, null, 0, 0);
     }
 }

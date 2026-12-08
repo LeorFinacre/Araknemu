@@ -27,6 +27,17 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 
 class ErrorTest {
     @Test
+    void notEnoughKamasAndNotInGuild() {
+        assertEquals("Im182;", Error.notEnoughKamas().toString());
+        assertEquals("Im1135;", Error.notInGuild().toString());
+    }
+
+    @Test
+    void emoteAlreadyKnown() {
+        assertEquals("Im158;", Error.emoteAlreadyKnown().toString());
+    }
+
+    @Test
     void welcome() {
         assertEquals("Im189;", Error.welcome().toString());
         assertSame(Error.welcome(), Error.welcome());
@@ -139,5 +150,19 @@ class ErrorTest {
     @Test
     void cantCastMaxSummonedCreaturesReached() {
         assertEquals("Im1203;5", Error.cantCastMaxSummonedCreaturesReached(5).toString());
+    }
+
+    @Test
+    void taxCollectorErrors() {
+        assertEquals("Im182;", Error.cantHireTaxCollectorNotEnoughKamas().toString());
+        assertEquals("Im1168;1", Error.taxCollectorAlreadyOnMap().toString());
+        assertEquals("Im113;", Error.cantPlaceTaxCollectorOnMap().toString());
+    }
+
+    @Test
+    void merchantErrors() {
+        assertEquals("Im123;", Error.merchantStoreEmpty().toString());
+        assertEquals("Im125;5", Error.tooManyMerchantsOnMap(5).toString());
+        assertEquals("Im176;", Error.cantPayMerchantTax().toString());
     }
 }

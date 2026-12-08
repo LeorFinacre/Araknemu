@@ -27,6 +27,7 @@ import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
+import fr.quatrevieux.araknemu.game.account.contact.ContactService;
 import fr.quatrevieux.araknemu.game.handler.event.Disconnected;
 import fr.quatrevieux.araknemu.game.listener.player.ComputeLifePoints;
 import fr.quatrevieux.araknemu.game.listener.player.InitializeRestrictions;
@@ -49,6 +50,7 @@ import fr.quatrevieux.araknemu.network.game.GameSession;
 
 import java.util.Collection;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.function.Predicate;
@@ -66,11 +68,13 @@ public final class PlayerService implements EventsSubscriber, Sender {
     private final PlayerRaceService playerRaceService;
     private final SpellBookService spellBookService;
     private final PlayerExperienceService experienceService;
+    private final ContactService contactService;
 
     private final ConcurrentMap<Integer, GamePlayer> onlinePlayers = new ConcurrentHashMap<>();
     private final ConcurrentMap<String, GamePlayer> playersByName  = new ConcurrentHashMap<>();
+    private final ConcurrentMap<Integer, GamePlayer> playersByAccount = new ConcurrentHashMap<>();
 
-    public PlayerService(PlayerRepository repository, GameConfiguration configuration, Dispatcher dispatcher, InventoryService inventoryService, PlayerRaceService playerRaceService, SpellBookService spellBookService, PlayerExperienceService experienceService) {
+    public PlayerService(PlayerRepository repository, GameConfiguration configuration, Dispatcher dispatcher, InventoryService inventoryService, PlayerRaceService playerRaceService, SpellBookService spellBookService, PlayerExperienceService experienceService, ContactService contactService) {
         this.repository = repository;
         this.configuration = configuration;
         this.playerConfiguration = configuration.player();
@@ -79,6 +83,7 @@ public final class PlayerService implements EventsSubscriber, Sender {
         this.playerRaceService = playerRaceService;
         this.spellBookService = spellBookService;
         this.experienceService = experienceService;
+        this.contactService = contactService;
     }
 
     /**
@@ -112,7 +117,8 @@ public final class PlayerService implements EventsSubscriber, Sender {
             this,
             inventoryService.load(player),
             spellBookService.load(session, player),
-            experienceService.load(session, player)
+            experienceService.load(session, player),
+            contactService.load(session, account)
         );
 
         gamePlayer.dispatcher().add(Disconnected.class, e -> logout(gamePlayer));
@@ -191,6 +197,17 @@ public final class PlayerService implements EventsSubscriber, Sender {
     }
 
     /**
+     * Get the online player of the given account
+     *
+     * @param accountId The account id
+     *
+     * @return The player, or an empty optional if the account has no online player
+     */
+    public Optional<GamePlayer> findByAccount(int accountId) {
+        return Optional.ofNullable(playersByAccount.get(accountId));
+    }
+
+    /**
      * Save the player
      */
     public void save(GamePlayer player) {
@@ -209,10 +226,12 @@ public final class PlayerService implements EventsSubscriber, Sender {
     private void login(GamePlayer player) {
         onlinePlayers.put(player.id(), player);
         playersByName.put(player.name().toLowerCase(), player);
+        playersByAccount.put(player.account().id(), player);
     }
 
     private void logout(GamePlayer player) {
         onlinePlayers.remove(player.id());
         playersByName.remove(player.name().toLowerCase());
+        playersByAccount.remove(player.account().id(), player);
     }
 }

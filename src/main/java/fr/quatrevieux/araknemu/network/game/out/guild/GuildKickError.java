@@ -1,0 +1,50 @@
+/*
+ * This file is part of Araknemu.
+ *
+ * Araknemu is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Araknemu is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with Araknemu.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * Copyright (c) 2017-2026 Leor Finacre
+ */
+
+package fr.quatrevieux.araknemu.network.game.out.guild;
+
+/**
+ * The member cannot be kicked
+ */
+public final class GuildKickError {
+    private final char error;
+
+    private GuildKickError(char error) {
+        this.error = error;
+    }
+
+    @Override
+    public String toString() {
+        return "gKE" + error;
+    }
+
+    /**
+     * The player has not enough rights
+     */
+    public static GuildKickError notEnoughRights() {
+        return new GuildKickError('d');
+    }
+
+    /**
+     * The target is not a member of the guild
+     */
+    public static GuildKickError notAMember() {
+        return new GuildKickError('a');
+    }
+}

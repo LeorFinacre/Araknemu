@@ -25,7 +25,9 @@ import fr.quatrevieux.araknemu.core.dbal.repository.Record;
 import fr.quatrevieux.araknemu.core.dbal.repository.RepositoryException;
 import fr.quatrevieux.araknemu.core.dbal.repository.RepositoryUtils;
 import fr.quatrevieux.araknemu.data.living.entity.account.Account;
+import fr.quatrevieux.araknemu.data.living.entity.account.AccountSettings;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountRepository;
+import fr.quatrevieux.araknemu.data.living.transformer.AccountSettingsTransformer;
 import fr.quatrevieux.araknemu.data.living.transformer.PermissionsTransformer;
 import org.apache.commons.lang3.StringUtils;
 
@@ -39,10 +41,11 @@ final class SqlAccountRepository implements AccountRepository {
     private final QueryExecutor executor;
     private final RepositoryUtils<Account> utils;
     private final PermissionsTransformer permissionsTransformer;
+    private final AccountSettingsTransformer settingsTransformer = new AccountSettingsTransformer();
 
     public SqlAccountRepository(QueryExecutor executor, PermissionsTransformer permissionsTransformer) {
         this.executor = executor;
-        this.utils = new RepositoryUtils<>(this.executor, new Loader(permissionsTransformer));
+        this.utils = new RepositoryUtils<>(this.executor, new Loader(permissionsTransformer, settingsTransformer));
         this.permissionsTransformer = permissionsTransformer;
     }
 
@@ -57,7 +60,8 @@ final class SqlAccountRepository implements AccountRepository {
                     "PSEUDO VARCHAR(32) UNIQUE," +
                     "PERMISSIONS INTEGER," +
                     "QUESTION VARCHAR(64)," +
-                    "ANSWER VARCHAR(255)" +
+                    "ANSWER VARCHAR(255)," +
+                    "SETTINGS TEXT" +
                 ")"
             );
         } catch (SQLException e) {
@@ -77,7 +81,7 @@ final class SqlAccountRepository implements AccountRepository {
     @Override
     public Account add(Account entity) {
         return utils.update(
-            "INSERT INTO ACCOUNT (`USERNAME`, `PASSWORD`, `PSEUDO`, `PERMISSIONS`, `QUESTION`, `ANSWER`) VALUES (?, ?, ?, ?, ?, ?)",
+            "INSERT INTO ACCOUNT (`USERNAME`, `PASSWORD`, `PSEUDO`, `PERMISSIONS`, `QUESTION`, `ANSWER`, `SETTINGS`) VALUES (?, ?, ?, ?, ?, ?, ?)",
             rs -> {
                 rs.setString(1, entity.name());
                 rs.setString(2, entity.password());
@@ -85,6 +89,7 @@ final class SqlAccountRepository implements AccountRepository {
                 rs.setInt(4,    permissionsTransformer.serialize(entity.permissions()));
                 rs.setString(5, entity.question());
                 rs.setString(6, entity.answer());
+                rs.setString(7, settingsTransformer.serialize(entity.settings()));
             },
             entity
         );
@@ -145,6 +150,14 @@ final class SqlAccountRepository implements AccountRepository {
     }
 
     @Override
+    public void saveSettings(Account entity) {
+        utils.update("UPDATE ACCOUNT SET SETTINGS = ? WHERE ACCOUNT_ID = ?", stmt -> {
+            stmt.setString(1, settingsTransformer.serialize(entity.settings()));
+            stmt.setInt(2, entity.id());
+        });
+    }
+
+    @Override
     public Collection<Account> findByIds(int[] ids) {
         if (ids.length == 0) {
             return Collections.emptyList();
@@ -170,13 +183,17 @@ final class SqlAccountRepository implements AccountRepository {
 
     private static class Loader implements RepositoryUtils.Loader<Account> {
         private final PermissionsTransformer permissionsTransformer;
+        private final AccountSettingsTransformer settingsTransformer;
 
-        public Loader(PermissionsTransformer permissionsTransformer) {
+        public Loader(PermissionsTransformer permissionsTransformer, AccountSettingsTransformer settingsTransformer) {
             this.permissionsTransformer = permissionsTransformer;
+            this.settingsTransformer = settingsTransformer;
         }
 
         @Override
         public Account create(Record record) throws SQLException {
+            final String settings = record.getNullableString("SETTINGS");
+
             return new Account(
                 record.getInt("ACCOUNT_ID"),
                 record.getString("USERNAME"),
@@ -184,7 +201,8 @@ final class SqlAccountRepository implements AccountRepository {
                 record.getString("PSEUDO"),
                 permissionsTransformer.unserialize(record.getInt("PERMISSIONS")),
                 record.getString("QUESTION"),
-                record.getString("ANSWER")
+                record.getString("ANSWER"),
+                settings == null ? new AccountSettings() : settingsTransformer.unserialize(settings)
             );
         }
 

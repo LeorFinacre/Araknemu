@@ -32,10 +32,10 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  */
 public final class ExchangeCreated {
     private final ExchangeType type;
-    private final @Nullable Creature target;
+    private final @Nullable String data;
 
     public ExchangeCreated(ExchangeType type) {
-        this(type, null);
+        this(type, (String) null);
     }
 
     /**
@@ -43,12 +43,26 @@ public final class ExchangeCreated {
      * @param target The exchange target. May be null
      */
     public ExchangeCreated(ExchangeType type, @Nullable Creature target) {
+        this(type, target != null ? Integer.toString(target.id()) : null);
+    }
+
+    private ExchangeCreated(ExchangeType type, @Nullable String data) {
         this.type = type;
-        this.target = target;
+        this.data = data;
     }
 
     @Override
     public String toString() {
-        return "ECK" + type.ordinal() + (target != null ? "|" + target.id() : "");
+        return "ECK" + type.ordinal() + (data != null ? "|" + data : "");
+    }
+
+    /**
+     * Create the packet with custom data, like the craft slots and skill
+     *
+     * @param type The exchange type
+     * @param data The exchange data
+     */
+    public static ExchangeCreated withData(ExchangeType type, String data) {
+        return new ExchangeCreated(type, data);
     }
 }

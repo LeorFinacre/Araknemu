@@ -29,6 +29,7 @@ import fr.quatrevieux.araknemu.game.fight.FightService;
 import fr.quatrevieux.araknemu.game.fight.fighter.FighterFactory;
 import fr.quatrevieux.araknemu.game.fight.spectator.SpectatorFactory;
 import fr.quatrevieux.araknemu.game.fight.team.FightTeam;
+import fr.quatrevieux.araknemu.game.party.PartyService;
 
 /**
  * Register fight actions
@@ -37,16 +38,19 @@ public final class FightActionsFactories implements ExplorationActionRegistry.Se
     private final FightService fightService;
     private final FighterFactory fighterFactory;
     private final SpectatorFactory spectatorFactory;
+    private final PartyService partyService;
 
-    public FightActionsFactories(FightService fightService, FighterFactory fighterFactory, SpectatorFactory spectatorFactory) {
+    public FightActionsFactories(FightService fightService, FighterFactory fighterFactory, SpectatorFactory spectatorFactory, PartyService partyService) {
         this.fightService = fightService;
         this.fighterFactory = fighterFactory;
         this.spectatorFactory = spectatorFactory;
+        this.partyService = partyService;
     }
 
     @Override
     public void register(ExplorationActionRegistry factory) {
         factory.register(ActionType.JOIN_FIGHT, this::join);
+        factory.register(ActionType.AGGRESS, this::aggress);
     }
 
     private Action join(ExplorationPlayer player, ActionType action, String[] arguments) {
@@ -69,8 +73,16 @@ public final class FightActionsFactories implements ExplorationActionRegistry.Se
         return joinFightTeam(player, fight, Integer.parseInt(arguments[1]));
     }
 
+    private Action aggress(ExplorationPlayer player, ActionType action, String[] arguments) {
+        if (arguments.length < 1) {
+            throw new IllegalArgumentException("Missing target id");
+        }
+
+        return new AggressPlayer(player, Integer.parseInt(arguments[0]), fightService);
+    }
+
     private JoinFight joinFightTeam(ExplorationPlayer player, Fight fight, int teamId) {
-        return new JoinFight(player, fight, findTeamById(fight, teamId), fighterFactory);
+        return new JoinFight(player, fight, findTeamById(fight, teamId), fighterFactory, partyService);
     }
 
     private JoinFightAsSpectator joinAsSpectator(ExplorationPlayer player, Fight fight) {

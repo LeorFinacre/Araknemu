@@ -24,6 +24,8 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.event.StartExploration;
 import fr.quatrevieux.araknemu.game.exploration.event.StopExploration;
 import fr.quatrevieux.araknemu.network.game.out.info.StartLifeTimer;
+import fr.quatrevieux.araknemu.data.constant.Emote;
+import fr.quatrevieux.araknemu.game.exploration.event.EmoteChanged;
 import fr.quatrevieux.araknemu.network.game.out.info.StopLifeTimer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -92,5 +94,35 @@ class LifeRegenerationTest extends GameBaseCase {
         Field privateLongField = player.properties().life().getClass().getDeclaredField("lifeRegenerationStart");
         privateLongField.setAccessible(true);
         assertEquals(0, (long) privateLongField.get(player.properties().life()));
+    }
+
+    @Test
+    void onSitEmote() throws Exception {
+        player.dispatch(new EmoteChanged(player, Emote.SIT, true));
+        requestStack.assertLast(new StartLifeTimer(500));
+
+        player.dispatch(new EmoteChanged(player, Emote.SIT, false));
+        requestStack.assertLast(new StartLifeTimer(1000));
+    }
+
+    @Test
+    void onRestEmote() throws Exception {
+        player.dispatch(new EmoteChanged(player, Emote.REST, true));
+        requestStack.assertLast(new StartLifeTimer(500));
+    }
+
+    @Test
+    void onEmoteWithoutRegenerationBoost() throws Exception {
+        player.dispatch(new EmoteChanged(player, Emote.CROSS_ARMS, true));
+        requestStack.assertNotContains(StartLifeTimer.class);
+    }
+
+    @Test
+    void onSitEmoteRegenDisabled() throws Exception {
+        setConfigValue("player.lifeRegeneration.base", "0");
+        requestStack.clear();
+
+        player.dispatch(new EmoteChanged(player, Emote.SIT, true));
+        requestStack.assertNotContains(StartLifeTimer.class);
     }
 }

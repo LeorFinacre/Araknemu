@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.network.game.out.account;
 
 import fr.quatrevieux.araknemu.data.constant.Characteristic;
 import fr.quatrevieux.araknemu.game.player.CharacterProperties;
+import fr.quatrevieux.araknemu.game.player.alignment.PlayerAlignment;
 
 /**
  * Send to client current player stats
@@ -34,6 +35,22 @@ public final class Stats {
         this.player = player;
     }
 
+    /**
+     * Format the alignment : side~side,alignment level,grade,honor,dishonor,PvP enabled
+     */
+    private String alignment() {
+        final PlayerAlignment alignment = player.alignment();
+        final int side = alignment.side().id();
+
+        // The client displays the wings of the local player when the grade is not 0 : send it only when the PvP mode is enabled
+        return side + "~" + side + ",0," +
+            (alignment.pvpEnabled() ? alignment.grade() : 0) + "," +
+            alignment.honor() + "," +
+            alignment.dishonor() + "," +
+            (alignment.pvpEnabled() ? "1" : "0")
+        ;
+    }
+
     @Override
     public String toString() {
         final StringBuilder sb = new StringBuilder("As");
@@ -43,9 +60,9 @@ public final class Stats {
             .append(player.kamas()).append("|") // Kamas
             .append(player.characteristics().boostPoints()).append("|")
             .append(player.spells().upgradePoints()).append("|")
-            .append('|') // Align
+            .append(alignment()).append('|')
             .append(player.life().current()).append(',').append(player.life().max()).append('|')
-            .append("10000,10000|") // Energy, Energy Max
+            .append(player.energy().current()).append(',').append(player.energy().max()).append('|')
             .append(player.characteristics().initiative()).append('|')
             .append(player.characteristics().discernment()).append('|')
         ;

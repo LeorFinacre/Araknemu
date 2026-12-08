@@ -32,6 +32,8 @@ import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.ZoneId;
 import java.util.Arrays;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Configuration class for game server
@@ -165,6 +167,20 @@ public final class GameConfiguration {
     }
 
     /**
+     * Get the configuration for the guild system
+     */
+    public GuildConfiguration guild() {
+        return new GuildConfiguration();
+    }
+
+    /**
+     * Get the configuration for the party system
+     */
+    public PartyConfiguration party() {
+        return new PartyConfiguration();
+    }
+
+    /**
      * Get player configuration
      */
     public PlayerConfiguration player() {
@@ -193,10 +209,45 @@ public final class GameConfiguration {
     }
 
     /**
+     * Get the marketplace bot configuration
+     */
+    public MarketplaceBotConfiguration marketplaceBot() {
+        return new MarketplaceBotConfiguration();
+    }
+
+    /**
      * Get the configuration for the fight system
      */
     public FightConfiguration fight() {
         return new FightConfiguration();
+    }
+
+    /**
+     * Get the configuration for the energy of the players
+     */
+    public EnergyConfiguration energy() {
+        return new EnergyConfiguration();
+    }
+
+    /**
+     * Get the configuration for the mounts
+     */
+    public MountConfiguration mount() {
+        return new MountConfiguration();
+    }
+
+    public final class MountConfiguration {
+        /**
+         * Get the gestation speed multiplier of the mounts
+         * The value should be a positive decimal number.
+         * The gestation duration is divided by this value : use 60 to change the hours to minutes.
+         * Default value : 1.0
+         */
+        public double gestationRate() {
+            final double rate = pool.decimal("mount.rate.gestation", 1.0);
+
+            return rate > 0 ? rate : 1.0;
+        }
     }
 
     public final class PlayerConfiguration {
@@ -283,6 +334,22 @@ public final class GameConfiguration {
          */
         public boolean restoreLifeOnLevelUp() {
             return pool.bool("player.restoreLifeOnLevelUp", true);
+        }
+
+        /**
+         * Maximum number of contacts on each list (friends and enemies) of an account
+         * By default 50
+         */
+        public @NonNegative int maxContacts() {
+            return pool.nonNegativeInteger("player.contacts.max", 50);
+        }
+
+        /**
+         * If true, all the zaaps are known by all the players, without having to discover them
+         * By default false
+         */
+        public boolean allZaapsKnown() {
+            return pool.bool("player.allZaapsKnown", false);
         }
     }
 
@@ -371,6 +438,160 @@ public final class GameConfiguration {
         public @Positive int monsterRespawnSpeedFactor() {
             return pool.positiveInteger("activity.monsters.respawnSpeedFactor", 1);
         }
+
+        /**
+         * The bonus (stars), in percent, earned per hour by a monster group which is not attacked
+         * The bonus is applied on the experience and the item drops of the fight
+         * By default 2% per hour
+         */
+        public @NonNegative int monsterBonusPerHour() {
+            return pool.nonNegativeInteger("activity.monsters.bonusPerHour", 2);
+        }
+
+        /**
+         * The maximum bonus (stars) of a monster group, in percent
+         * The client displays one star for 20%, and red stars after 100%
+         * By default 200% (i.e. experience and drops multiplied by 3)
+         */
+        public @NonNegative int monsterMaxBonus() {
+            return pool.nonNegativeInteger("activity.monsters.maxBonus", 200);
+        }
+
+        /**
+         * The chance, in percent, that an available archmonster replaces a monster when a group which can contain it is generated
+         * Only one archmonster of each species can be alive on the server
+         * By default 10%
+         */
+        public @IntRange(from = 0, to = 100) int archmonsterChance() {
+            return pool.percent("activity.monsters.archmonsterChance", 10);
+        }
+
+        /**
+         * The chance, in percent, that a resource protector attacks the harvester at the end of a harvest
+         * The harvest gives nothing, and the protector drops a bag of resources when defeated
+         * Set to 0 to disable the resource protectors
+         * By default 5%
+         */
+        public @IntRange(from = 0, to = 100) int resourceProtectorChance() {
+            return pool.percent("activity.resourceProtectorChance", 5);
+        }
+
+        /**
+         * The minimum delay before an archmonster can respawn after its capture
+         * By default 6 hours
+         */
+        public Duration archmonsterMinRespawnDelay() {
+            return pool.duration("activity.monsters.archmonsterMinRespawnDelay", Duration.ofHours(6));
+        }
+
+        /**
+         * The maximum delay before an archmonster can respawn after its capture
+         * By default 18 hours
+         */
+        public Duration archmonsterMaxRespawnDelay() {
+            return pool.duration("activity.monsters.archmonsterMaxRespawnDelay", Duration.ofHours(18));
+        }
+    }
+
+    public final class MarketplaceBotConfiguration {
+        /**
+         * Enable the marketplace bot, which puts items on sale on the marketplaces
+         * By default false
+         */
+        public boolean enabled() {
+            return pool.bool("marketplace.bot.enabled", false);
+        }
+
+        /**
+         * Interval between two refills of the marketplaces
+         * By default 30 minutes
+         */
+        public Duration interval() {
+            return pool.duration("marketplace.bot.interval", Duration.ofMinutes(30));
+        }
+
+        /**
+         * Maximum level of the items put on sale
+         * The maximum level of the marketplace is also applied
+         * By default 200
+         */
+        public @Positive int maxLevel() {
+            return pool.positiveInteger("marketplace.bot.maxLevel", 200);
+        }
+
+        /**
+         * Put equipments on sale (with random characteristics)
+         * By default true
+         */
+        public boolean equipments() {
+            return pool.bool("marketplace.bot.equipments", true);
+        }
+
+        /**
+         * Number of different items put on sale by the bot, for each item type of a marketplace
+         * By default 5
+         */
+        public @NonNegative int linesPerType() {
+            return pool.nonNegativeInteger("marketplace.bot.linesPerType", 5);
+        }
+
+        /**
+         * Number of lots put on sale for each item
+         * For resources, it's the number of different lot sizes (1, 10 or 100), for equipments the number of items
+         * By default 2
+         */
+        public @Positive int lotsPerLine() {
+            return pool.positiveInteger("marketplace.bot.lotsPerLine", 2);
+        }
+
+        /**
+         * Multiplier of the reference prices
+         * By default 1.0
+         */
+        public double priceRate() {
+            return pool.decimal("marketplace.bot.priceRate", 1d);
+        }
+
+        /**
+         * Random variation of the prices, around the reference price
+         * By default 0.15 (+/- 15%)
+         */
+        public double priceVariation() {
+            return pool.decimal("marketplace.bot.priceVariation", .15d);
+        }
+
+        /**
+         * Unit price discount for each bigger lot size
+         * By default 0.05 (lots of 10 are 5% cheaper, lots of 100 are 10% cheaper)
+         */
+        public double bulkDiscount() {
+            return pool.decimal("marketplace.bot.bulkDiscount", .05d);
+        }
+
+        /**
+         * Item types never put on sale, separated by a comma
+         * By default empty
+         */
+        public Set<Integer> excludedTypes() {
+            return integers("marketplace.bot.excludedTypes");
+        }
+
+        /**
+         * Item templates never put on sale, separated by a comma
+         * By default empty
+         */
+        public Set<Integer> excludedItems() {
+            return integers("marketplace.bot.excludedItems");
+        }
+
+        private Set<Integer> integers(String key) {
+            return Arrays.stream(StringUtils.split(pool.string(key, ""), ","))
+                .map(String::trim)
+                .filter(value -> !value.isEmpty())
+                .map(Integer::parseInt)
+                .collect(Collectors.toSet())
+            ;
+        }
     }
 
     public final class EconomyConfiguration {
@@ -392,6 +613,162 @@ public final class GameConfiguration {
          */
         public double bankCostPerEntry() {
             return pool.decimal("economy.bank.costPerEntry", 1);
+        }
+
+        /**
+         * Duration before an item dropped on the ground of a map is removed
+         * Default: 10 minutes (10m)
+         */
+        public Duration droppedItemLifetime() {
+            return pool.duration("economy.droppedItem.lifetime", Duration.ofMinutes(10));
+        }
+
+        /**
+         * Rate of the total price of the store items payed to start the merchant mode
+         * Default: 0.001 (0.1%)
+         */
+        public double merchantTaxRate() {
+            return pool.decimal("economy.merchant.taxRate", 0.001d);
+        }
+
+        /**
+         * Maximum number of merchants on a single map
+         * Default: 5
+         */
+        public @Positive int maxMerchantsPerMap() {
+            return pool.positiveInteger("economy.merchant.maxPerMap", 5);
+        }
+
+        /**
+         * Maximum number of different items stored into a house chest
+         * Items which can be stacked on a stored item are always accepted
+         * Default: 80
+         */
+        public @Positive int houseChestMaxItems() {
+            return pool.positiveInteger("economy.houseChest.maxItems", 80);
+        }
+
+        /**
+         * Maximum number of houses owned by an account
+         * Default: 1
+         */
+        public @Positive int maxHousesPerAccount() {
+            return pool.positiveInteger("economy.house.maxPerAccount", 1);
+        }
+    }
+
+    public final class GuildConfiguration {
+        /**
+         * The guild name regex
+         * Default value : [A-Z][a-z]+([ -][A-Za-z][a-z]+)*
+         */
+        public String nameRegex() {
+            return pool.string("guild.name.regex", "[A-Z][a-z]+([ -][A-Za-z][a-z]+)*");
+        }
+
+        /**
+         * Minimal length of guild name
+         * Default value : 3
+         */
+        public @Positive int nameMinLength() {
+            return pool.positiveInteger("guild.name.minLength", 3);
+        }
+
+        /**
+         * Maximal length of guild name
+         * Default value : 30
+         */
+        public @Positive int nameMaxLength() {
+            return pool.positiveInteger("guild.name.maxLength", 30);
+        }
+
+        /**
+         * Minimal number of members for a valid guild
+         * A valid guild can access to boosts, tax collectors, mount parks and houses
+         * The default value is 10
+         */
+        public @Positive int validMembers() {
+            return pool.positiveInteger("guild.validMembers", 10);
+        }
+
+        /**
+         * Rest delay, per guild level, before the guild can hire again a tax collector
+         * on the sub area where one of its tax collectors has been removed or lost
+         * Use 0 to disable
+         * Default: 10 minutes per level
+         */
+        public Duration taxCollectorRestDelay() {
+            return pool.duration("guild.taxCollector.restDelay", Duration.ofMinutes(10));
+        }
+
+        /**
+         * Divider applied on the experience and kamas collected by a tax collector at the end of a PvM fight
+         * The collected experience is computed like a winner player of the guild level, with the guild wisdom
+         * Default: 10
+         */
+        public @Positive int taxCollectorRewardDivider() {
+            return pool.positiveInteger("guild.taxCollector.rewardDivider", 10);
+        }
+
+        /**
+         * Duration of the preparation of a tax collector attack
+         * During this delay, the guild members can register as defenders, and the attackers can join the fight
+         * Default: 45 seconds
+         */
+        public Duration taxCollectorAttackPreparation() {
+            return pool.duration("guild.taxCollector.attackPreparation", Duration.ofSeconds(45));
+        }
+
+        /**
+         * Placement time of the defenders of a tax collector, after their arrival in the fight
+         * Default: 10 seconds
+         */
+        public Duration taxCollectorDefendersPlacement() {
+            return pool.duration("guild.taxCollector.defendersPlacement", Duration.ofSeconds(10));
+        }
+
+        /**
+         * Maximum number of defenders of a tax collector
+         * Default: 7
+         */
+        public @Positive int taxCollectorMaxDefenders() {
+            return pool.positiveInteger("guild.taxCollector.maxDefenders", 7);
+        }
+
+        /**
+         * Maximum number of defenders of a tax collector placed on an indoor map (i.e. dungeon)
+         * Default: 2
+         */
+        public @Positive int taxCollectorMaxIndoorDefenders() {
+            return pool.positiveInteger("guild.taxCollector.maxIndoorDefenders", 2);
+        }
+
+        /**
+         * Minimal age of a guild to buy a mount park
+         * Use 0 to disable
+         * Default: 2 months (60 days)
+         */
+        public Duration mountParkMinAge() {
+            return pool.duration("guild.mountPark.minAge", Duration.ofDays(60));
+        }
+
+        /**
+         * Minimal age of a guild to share a house
+         * Use 0 to disable
+         * Default: 2 months (60 days)
+         */
+        public Duration houseMinAge() {
+            return pool.duration("guild.house.minAge", Duration.ofDays(60));
+        }
+    }
+
+    public final class PartyConfiguration {
+        /**
+         * Maximum number of members of a party
+         * Default value : 8
+         */
+        public @Positive int maxMembers() {
+            return pool.positiveInteger("party.maxMembers", 8);
         }
     }
 
@@ -444,6 +821,16 @@ public final class GameConfiguration {
         }
 
         /**
+         * Get the mount capture rate multiplier
+         * The value should be a positive decimal number.
+         * This value multiplies the capture chance of the capture nets, limited to 100%.
+         * Default value : 1.0
+         */
+        public double captureRate() {
+            return pool.decimal("fight.rate.capture", 1.0);
+        }
+
+        /**
          * Get the initial erosion rate for fighters
          * This value is a percentage, representing the percent of damage that will be transformed to permanent life loss
          * It must be between 0 and 100, where 0 means no erosion and 100 means all damage are permanent
@@ -481,6 +868,93 @@ public final class GameConfiguration {
          */
         public boolean scriptsHotReload() {
             return pool.bool("fight.ai.scripts.hot-reload", false);
+        }
+    }
+
+    public final class EnergyConfiguration {
+        /**
+         * Multiplier of the energy lost when a fight is lost
+         * Set to 0 to disable the energy loss
+         * By default 1
+         */
+        public double lossRate() {
+            return Math.max(pool.decimal("player.energy.lossRate", 1), 0);
+        }
+
+        /**
+         * Under this value, the player is warned that his energy is low
+         * By default 1500
+         */
+        public @NonNegative int lowThreshold() {
+            return pool.nonNegativeInteger("player.energy.lowThreshold", 1500);
+        }
+
+        /**
+         * Energy points recovered for each hour spent offline
+         * Set to 0 to disable the offline recovery
+         * By default 60 (i.e. 1 point per minute)
+         */
+        public @NonNegative int offlineRecovery() {
+            return pool.nonNegativeInteger("player.energy.offlineRecovery", 60);
+        }
+
+        /**
+         * Multiplier of the offline recovery when the player is disconnected in a rest place:
+         * a tavern (see restMaps), a class temple (see restSubAreas), or his house
+         * By default 10
+         */
+        public @Positive int restRecoveryMultiplier() {
+            return pool.positiveInteger("player.energy.restRecoveryMultiplier", 10);
+        }
+
+        /**
+         * Maps considered as rest places (the taverns)
+         * The values are map ids separated by a comma ","
+         */
+        public Set<Integer> restMaps() {
+            return integers("player.energy.restMaps", "1907,5867,6021,6044,6064,10354");
+        }
+
+        /**
+         * Sub areas considered as rest places (the class temples)
+         * The values are sub area ids separated by a comma ","
+         */
+        public Set<Integer> restSubAreas() {
+            return integers("player.energy.restSubAreas", "13,14,15,16,17,18,19,20,21,26,41");
+        }
+
+        /**
+         * Maps of the phoenix statues, which resurrect the ghosts
+         * The values are map ids separated by a comma ","
+         */
+        public Set<Integer> phoenixMaps() {
+            return integers("player.energy.phoenixMaps", "268,270,844,1118,3360,5717,7796,7910,8054,8534,9227,9558,10430,10590,10672");
+        }
+
+        /**
+         * Maps of the cemeteries, where the ghosts are teleported when they free their soul
+         * The nearest cemetery (using the world map coordinates) is used
+         * The values are map ids separated by a comma ","
+         */
+        public Set<Integer> cemeteries() {
+            return integers("player.energy.cemeteries", "844,1118,4761,5717,7910,8054,8204,8534,9227,9558,10430,10590,10672");
+        }
+
+        /**
+         * Energy points of a ghost resurrected by a phoenix statue
+         * By default 1000
+         */
+        public @Positive int resurrectionEnergy() {
+            return pool.positiveInteger("player.energy.resurrection", 1000);
+        }
+
+        private Set<Integer> integers(String key, String defaultValue) {
+            return Arrays.stream(StringUtils.split(pool.string(key, defaultValue), ","))
+                .map(String::trim)
+                .filter(value -> !value.isEmpty())
+                .map(Integer::parseInt)
+                .collect(Collectors.toSet())
+            ;
         }
     }
 }

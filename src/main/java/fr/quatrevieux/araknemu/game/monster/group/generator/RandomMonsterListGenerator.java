@@ -23,8 +23,11 @@ import fr.arakne.utils.value.helper.RandomUtil;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupData;
 import fr.quatrevieux.araknemu.game.monster.Monster;
 import fr.quatrevieux.araknemu.game.monster.MonsterService;
+import fr.quatrevieux.araknemu.game.monster.archmonster.ArchmonsterService;
+import fr.quatrevieux.araknemu.util.Asserter;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.index.qual.Positive;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,10 +50,20 @@ public final class RandomMonsterListGenerator implements MonsterListGenerator {
     };
 
     private final MonsterService service;
+    private final @Nullable ArchmonsterService archmonsters;
     private final RandomUtil random;
 
     public RandomMonsterListGenerator(MonsterService service) {
+        this(service, null);
+    }
+
+    /**
+     * @param service The monster service
+     * @param archmonsters The archmonster service. If null, archmonsters are handled as normal monsters
+     */
+    public RandomMonsterListGenerator(MonsterService service, @Nullable ArchmonsterService archmonsters) {
         this.service = service;
+        this.archmonsters = archmonsters;
         this.random = new RandomUtil();
     }
 
@@ -59,11 +72,65 @@ public final class RandomMonsterListGenerator implements MonsterListGenerator {
         final int size = groupSize(data.maxSize());
         final List<Monster> monsters = new ArrayList<>(size);
 
+        final ArchmonsterService archmonsters = this.archmonsters;
+        final List<MonsterGroupData.Monster> normal = new ArrayList<>();
+        final List<MonsterGroupData.Monster> archis = new ArrayList<>();
+
+        for (MonsterGroupData.Monster monsterData : data.monsters()) {
+            if (archmonsters != null && service.load(monsterData.id()).all().get(0).archmonster()) {
+                archis.add(monsterData);
+            } else {
+                normal.add(monsterData);
+            }
+        }
+
+        // Only archmonsters : the group cannot be generated without them
+        if (normal.isEmpty()) {
+            normal.addAll(archis);
+            archis.clear();
+        }
+
         for (int i = size; i > 0; --i) {
-            monsters.add(monster(data));
+            monsters.add(monster(normal));
+        }
+
+        if (archmonsters != null && !archis.isEmpty()) {
+            addArchmonster(archmonsters, archis, monsters);
         }
 
         return monsters;
+    }
+
+    @Override
+    public void release(List<Monster> monsters) {
+        final ArchmonsterService archmonsters = this.archmonsters;
+
+        if (archmonsters == null) {
+            return;
+        }
+
+        for (Monster monster : monsters) {
+            if (monster.archmonster()) {
+                archmonsters.release(monster.id());
+            }
+        }
+    }
+
+    /**
+     * Replace a random monster of the group by an available archmonster, with the configured chance
+     * Only one archmonster can be added to the group
+     */
+    private void addArchmonster(ArchmonsterService archmonsters, List<MonsterGroupData.Monster> archis, List<Monster> monsters) {
+        if (monsters.isEmpty() || random.rand(1, 100) > archmonsters.chance()) {
+            return;
+        }
+
+        for (MonsterGroupData.Monster archi : random.shuffle(archis)) {
+            if (archmonsters.spawn(archi.id())) {
+                monsters.set(random.nextInt(monsters.size()), service.load(archi.id()).random(archi.level()));
+                return;
+            }
+        }
     }
 
     /**
@@ -95,10 +162,16 @@ public final class RandomMonsterListGenerator implements MonsterListGenerator {
     /**
      * Select a random monster from the group data, considering the rate
      */
-    private Monster monster(MonsterGroupData data) {
-        int value = random.nextInt(data.totalRate());
+    private Monster monster(List<MonsterGroupData.Monster> candidates) {
+        int totalRate = 0;
 
-        for (MonsterGroupData.Monster monsterData : data.monsters()) {
+        for (MonsterGroupData.Monster monsterData : candidates) {
+            totalRate += monsterData.rate();
+        }
+
+        int value = random.nextInt(Asserter.assertPositive(totalRate));
+
+        for (MonsterGroupData.Monster monsterData : candidates) {
             value -= monsterData.rate();
 
             if (value < 0) {

@@ -1,0 +1,36 @@
+/*
+ * This file is part of Araknemu.
+ *
+ * Araknemu is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Araknemu is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License
+ * along with Araknemu.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * Copyright (c) 2017-2026 Leor Finacre
+ */
+
+package fr.quatrevieux.araknemu.network.game.out.game;
+
+import fr.quatrevieux.araknemu.game.world.creature.Sprite;
+
+/**
+ * Refresh a sprite without visual effect, by removing and adding it again
+ *
+ * Unlike {@link ReplaceSprite}, the client does not play the transition effect (used when riding a mount)
+ *
+ * @param sprite The sprite to refresh
+ */
+public record RefreshSprite(Sprite sprite) {
+    @Override
+    public String toString() {
+        return "GM|-" + sprite.id() + "|+" + sprite;
+    }
+}

@@ -30,8 +30,17 @@ import fr.quatrevieux.araknemu.data.transformer.SpellTargetsTransformer;
 import fr.quatrevieux.araknemu.data.world.repository.SpellTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerExperienceRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerRaceRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.HouseChestRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.HouseRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTemplateRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.npc.MarketplaceRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.npc.MarketplaceBotPriceRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.ResourceProtectorRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.InteractiveObjectTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTriggerRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.MountParkRepository;
+import fr.quatrevieux.araknemu.data.world.repository.mount.MountTemplateRepository;
+import fr.quatrevieux.araknemu.data.world.repository.environment.WaypointRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.AreaRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.SubAreaRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.NpcExchangeRepository;
@@ -50,6 +59,12 @@ import fr.quatrevieux.araknemu.data.world.repository.implementation.local.Player
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemSetRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTypeRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.CraftRecipeRepository;
+import fr.quatrevieux.araknemu.data.world.repository.quest.QuestObjectiveRepository;
+import fr.quatrevieux.araknemu.data.world.repository.quest.QuestRepository;
+import fr.quatrevieux.araknemu.data.world.repository.quest.QuestStepRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.JobSkillRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.JobToolRepository;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterGroupDataRepository;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterGroupPositionRepository;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterRewardItemRepository;
@@ -109,6 +124,81 @@ public final class SqlWorldRepositoriesModule implements ContainerModule {
         configurator.persist(
             MapTriggerRepository.class,
             container -> new SqlMapTriggerRepository(executor)
+        );
+
+        configurator.persist(
+            InteractiveObjectTemplateRepository.class,
+            container -> new SqlInteractiveObjectTemplateRepository(executor)
+        );
+
+        configurator.persist(
+            JobSkillRepository.class,
+            container -> new SqlJobSkillRepository(executor)
+        );
+
+        configurator.persist(
+            CraftRecipeRepository.class,
+            container -> new SqlCraftRecipeRepository(executor)
+        );
+
+        configurator.persist(
+            QuestRepository.class,
+            container -> new SqlQuestRepository(executor)
+        );
+
+        configurator.persist(
+            QuestStepRepository.class,
+            container -> new SqlQuestStepRepository(executor)
+        );
+
+        configurator.persist(
+            QuestObjectiveRepository.class,
+            container -> new SqlQuestObjectiveRepository(executor)
+        );
+
+        configurator.persist(
+            JobToolRepository.class,
+            container -> new SqlJobToolRepository(executor)
+        );
+
+        configurator.persist(
+            WaypointRepository.class,
+            container -> new SqlWaypointRepository(executor)
+        );
+
+        configurator.persist(
+            HouseRepository.class,
+            container -> new SqlHouseRepository(executor)
+        );
+
+        configurator.persist(
+            HouseChestRepository.class,
+            container -> new SqlHouseChestRepository(executor)
+        );
+
+        configurator.persist(
+            MarketplaceRepository.class,
+            container -> new SqlMarketplaceRepository(executor)
+        );
+
+        configurator.persist(
+            MarketplaceBotPriceRepository.class,
+            container -> new SqlMarketplaceBotPriceRepository(executor)
+        );
+
+        configurator.persist(
+            ResourceProtectorRepository.class,
+            container -> new SqlResourceProtectorRepository(executor)
+        );
+
+        configurator.persist(
+            MountParkRepository.class,
+            container -> new SqlMountParkRepository(executor)
+        );
+
+        configurator.persist(
+            MountTemplateRepository.class,
+            container -> new SqlMountTemplateRepository(executor)
         );
 
         configurator.persist(

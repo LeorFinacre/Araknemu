@@ -20,15 +20,21 @@
 package fr.quatrevieux.araknemu.game.exploration.map.cell.trigger;
 
 import fr.arakne.utils.maps.serializer.CellData;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopBeforeClickableCellAction;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.CellLoader;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.CellAction;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.ClickableCellAction;
 
+import java.util.ArrayList;
 import java.util.Collection;
-import java.util.stream.Collectors;
 
 /**
  * Load trigger cells
+ *
+ * Actions performed by clicking the object of the cell (i.e. {@link ClickableCellAction}) do not create a trigger cell :
+ * they are performed by the move validator {@link StopBeforeClickableCellAction}, and the cell keeps its walkable state
  */
 public final class TriggerLoader implements CellLoader {
     private final MapTriggerService service;
@@ -39,9 +45,14 @@ public final class TriggerLoader implements CellLoader {
 
     @Override
     public Collection<ExplorationMapCell> load(ExplorationMap map, CellData[] cells) {
-        return service.forMap(map).stream()
-            .map(action -> new TriggerCell(action.cell(), action, map))
-            .collect(Collectors.toList())
-        ;
+        final Collection<ExplorationMapCell> triggerCells = new ArrayList<>();
+
+        for (CellAction action : service.forMap(map)) {
+            if (!(action instanceof ClickableCellAction)) {
+                triggerCells.add(new TriggerCell(action.cell(), action, map));
+            }
+        }
+
+        return triggerCells;
     }
 }

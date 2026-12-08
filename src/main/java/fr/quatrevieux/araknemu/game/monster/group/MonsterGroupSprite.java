@@ -80,7 +80,7 @@ public final class MonsterGroupSprite implements Sprite {
         return
             cell() + ";" +
             group.orientation().ordinal() + ";" +
-            ";" + // @todo Bonus value
+            group.bonus() + ";" +
             id() + ";" +
             name() + ";" +
             type().id() + ";" +

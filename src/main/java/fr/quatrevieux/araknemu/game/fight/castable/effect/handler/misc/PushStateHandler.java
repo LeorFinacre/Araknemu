@@ -19,21 +19,20 @@
 
 package fr.quatrevieux.araknemu.game.fight.castable.effect.handler.misc;
 
-import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.castable.FightCastScope;
+import fr.quatrevieux.araknemu.game.fight.castable.effect.buff.BuffHook;
+import fr.quatrevieux.araknemu.game.fight.castable.effect.buff.FightBuff;
 import fr.quatrevieux.araknemu.game.fight.castable.effect.handler.EffectHandler;
+import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.FighterData;
 
 /**
- * Handle push state to the fighter
+ * Add a state to the targets
+ *
+ * When used as buff, the state is carried by the buff : it is displayed on the client buff list,
+ * and removed when the buff is terminated (expired or dispelled)
  */
-public final class PushStateHandler implements EffectHandler {
-    private final Fight fight;
-
-    public PushStateHandler(Fight fight) {
-        this.fight = fight;
-    }
-
+public final class PushStateHandler implements EffectHandler, BuffHook {
     @Override
     public void handle(FightCastScope cast, FightCastScope.EffectScope effect) {
         for (FighterData target : effect.targets()) {
@@ -43,14 +42,27 @@ public final class PushStateHandler implements EffectHandler {
 
     @Override
     public void buff(FightCastScope cast, FightCastScope.EffectScope effect) {
-        for (FighterData target : effect.targets()) {
-            int duration = effect.effect().duration();
+        for (Fighter target : effect.targets()) {
+            target.buffs().add(new FightBuff(effect.effect(), cast.action(), cast.caster(), target, this));
+        }
+    }
 
-            if (target.equals(fight.turnList().currentFighter())) {
-                ++duration;
-            }
+    @Override
+    public void onBuffStarted(FightBuff buff) {
+        buff.target().states().push(buff.effect().special());
+    }
 
-            target.states().push(effect.effect().special(), duration);
+    @Override
+    public void onBuffTerminated(FightBuff buff) {
+        final int state = buff.effect().special();
+
+        // Keep the state if it's still carried by another buff
+        final boolean carried = buff.target().buffs().stream()
+            .anyMatch(other -> other != buff && other.hook() == this && other.effect().special() == state)
+        ;
+
+        if (!carried) {
+            buff.target().states().remove(state);
         }
     }
 }

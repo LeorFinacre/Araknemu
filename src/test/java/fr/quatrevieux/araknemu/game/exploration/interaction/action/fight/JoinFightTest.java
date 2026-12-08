@@ -31,8 +31,11 @@ import fr.quatrevieux.araknemu.game.fight.FightBaseCase;
 import fr.quatrevieux.araknemu.game.fight.exception.JoinFightException;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.FighterFactory;
+import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
 import fr.quatrevieux.araknemu.game.fight.map.FightCell;
 import fr.quatrevieux.araknemu.game.fight.team.ConfigurableTeamOptions;
+import fr.quatrevieux.araknemu.game.party.PartyService;
+import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.network.game.out.game.AddSprites;
 import fr.quatrevieux.araknemu.network.game.out.game.FightStartPositions;
 import fr.quatrevieux.araknemu.network.game.out.game.action.GameActionResponse;
@@ -62,7 +65,7 @@ class JoinFightTest extends FightBaseCase {
         explorationPlayer().changeMap(map, 123);
 
         fight = createSimpleFight(map);
-        action = new JoinFight(explorationPlayer(), fight, fight.team(0), container.get(FighterFactory.class));
+        action = new JoinFight(explorationPlayer(), fight, fight.team(0), container.get(FighterFactory.class), container.get(PartyService.class));
 
         requestStack.clear();
     }
@@ -153,6 +156,30 @@ class JoinFightTest extends FightBaseCase {
         requestStack.assertLast(
             new GameActionResponse("", ActionType.JOIN_FIGHT, player.id(), "f")
         );
+    }
+
+    @RepeatedIfExceptionsTest
+    void partyOnlyNotInParty() throws InterruptedException {
+        ConfigurableTeamOptions.class.cast(fight.team(0).options()).togglePartyOnly();
+
+        action.start(new ActionQueue());
+
+        requestStack.assertLast(
+            new GameActionResponse("", ActionType.JOIN_FIGHT, player.id(), "f")
+        );
+    }
+
+    @RepeatedIfExceptionsTest
+    void partyOnlyInLeaderParty() throws InterruptedException {
+        GamePlayer leader = PlayerFighter.class.cast(fight.team(0).leader()).player();
+        container.get(PartyService.class).join(leader, player);
+        ConfigurableTeamOptions.class.cast(fight.team(0).options()).togglePartyOnly();
+        requestStack.clear();
+
+        action.start(new ActionQueue());
+
+        assertTrue(player.isFighting());
+        assertSame(fight, player.fighter().fight());
     }
 
     public static class MyBlockingAction implements BlockingAction {

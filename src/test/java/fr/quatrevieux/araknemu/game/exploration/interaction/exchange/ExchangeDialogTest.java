@@ -76,6 +76,11 @@ class ExchangeDialogTest extends GameBaseCase {
     }
 
     @Test
+    void party() {
+        assertSame(local, dialog.party());
+    }
+
+    @Test
     void stop() {
         player.interactions().start(dialog);
         other.interactions().start(distant.dialog());

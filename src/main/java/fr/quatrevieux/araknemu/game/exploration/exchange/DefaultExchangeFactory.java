@@ -23,7 +23,9 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.creature.ExplorationCreature;
 import fr.quatrevieux.araknemu.game.exploration.creature.Operation;
 import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.ExchangeInteraction;
+import fr.quatrevieux.araknemu.game.exploration.merchant.GameMerchant;
 import fr.quatrevieux.araknemu.game.exploration.npc.GameNpc;
+import fr.quatrevieux.araknemu.game.guild.taxcollector.GameTaxCollector;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 /**
@@ -32,10 +34,26 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 public final class DefaultExchangeFactory implements ExchangeFactory<ExplorationCreature> {
     private final ExchangeFactory<ExplorationPlayer> playerFactory;
     private final ExchangeFactory<GameNpc> npcFactory;
+    private final ExchangeFactory<GameTaxCollector> taxCollectorFactory;
+    private final ExchangeFactory<GameMerchant> merchantFactory;
 
     public DefaultExchangeFactory(ExchangeFactory<ExplorationPlayer> playerFactory, ExchangeFactory<GameNpc> npcFactory) {
+        this(playerFactory, npcFactory, (type, initiator, target) -> {
+            throw new IllegalArgumentException("Tax collector exchanges are not supported");
+        });
+    }
+
+    public DefaultExchangeFactory(ExchangeFactory<ExplorationPlayer> playerFactory, ExchangeFactory<GameNpc> npcFactory, ExchangeFactory<GameTaxCollector> taxCollectorFactory) {
+        this(playerFactory, npcFactory, taxCollectorFactory, (type, initiator, target) -> {
+            throw new IllegalArgumentException("Merchant exchanges are not supported");
+        });
+    }
+
+    public DefaultExchangeFactory(ExchangeFactory<ExplorationPlayer> playerFactory, ExchangeFactory<GameNpc> npcFactory, ExchangeFactory<GameTaxCollector> taxCollectorFactory, ExchangeFactory<GameMerchant> merchantFactory) {
         this.playerFactory = playerFactory;
         this.npcFactory = npcFactory;
+        this.taxCollectorFactory = taxCollectorFactory;
+        this.merchantFactory = merchantFactory;
     }
 
     @Override
@@ -69,6 +87,16 @@ public final class DefaultExchangeFactory implements ExchangeFactory<Exploration
         @Override
         public ExchangeInteraction onNpc(GameNpc npc) {
             return npcFactory.create(type, initiator, npc);
+        }
+
+        @Override
+        public ExchangeInteraction onTaxCollector(GameTaxCollector taxCollector) {
+            return taxCollectorFactory.create(type, initiator, taxCollector);
+        }
+
+        @Override
+        public ExchangeInteraction onMerchant(GameMerchant merchant) {
+            return merchantFactory.create(type, initiator, merchant);
         }
     }
 }

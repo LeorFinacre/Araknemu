@@ -66,6 +66,10 @@ public final class FightOption {
      *
      * @param options The changed option
      */
+    public static FightOption blockJoinerExceptParty(TeamOptions options) {
+        return new FightOption(options.team().id(), Type.BLOCK_JOINER_EXCEPT_PARTY_MEMBER, options.partyOnly());
+    }
+
     public static FightOption needHelp(TeamOptions options) {
         return new FightOption(options.team().id(), Type.NEED_HELP, options.needHelp());
     }

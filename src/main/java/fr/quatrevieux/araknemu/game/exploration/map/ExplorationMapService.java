@@ -35,6 +35,7 @@ import fr.quatrevieux.araknemu.game.fight.event.FightCreated;
 import fr.quatrevieux.araknemu.game.listener.map.SendCreatureMove;
 import fr.quatrevieux.araknemu.game.listener.map.SendNewSprite;
 import fr.quatrevieux.araknemu.game.listener.map.SendPlayerChangeCell;
+import fr.quatrevieux.araknemu.game.listener.map.SendPlayerChangeEmote;
 import fr.quatrevieux.araknemu.game.listener.map.SendPlayerChangeOrientation;
 import fr.quatrevieux.araknemu.game.listener.map.SendSpriteRemoved;
 import fr.quatrevieux.araknemu.game.listener.map.fight.HideFightOnStart;
@@ -152,6 +153,7 @@ public final class ExplorationMapService implements PreloadableService, EventsSu
         map.dispatcher().add(new SendPlayerChangeCell(map));
         map.dispatcher().add(new SendPlayerChangeOrientation(map));
         map.dispatcher().add(new SendCreatureMove(map));
+        map.dispatcher().add(new SendPlayerChangeEmote(map));
 
         dispatcher.dispatch(new MapLoaded(map));
 

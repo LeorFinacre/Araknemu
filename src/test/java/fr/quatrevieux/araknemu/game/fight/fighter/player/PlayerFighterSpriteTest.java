@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.game.fight.fighter.player;
 
 import fr.arakne.utils.maps.constant.Direction;
 import fr.quatrevieux.araknemu.core.di.ContainerException;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.constant.Characteristic;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.fight.Fight;
@@ -65,7 +66,18 @@ class PlayerFighterSpriteTest extends FightBaseCase {
     @Test
     void generate() {
         assertEquals(
-            "222;1;0;1;Bob;1;10^100x100;0;50;0,0,0,0;7b;1c8;315;,,,,;295;6;3;0;0;0;0;0;0;0;0;;",
+            "222;1;0;1;Bob;1;10^100x100;0;50;0,0,0,51;7b;1c8;315;,,,,;295;6;3;0;0;0;0;0;0;0;0;;",
+            sprite.toString()
+        );
+    }
+
+    @Test
+    void generateDisguisedMercenary() {
+        fighter.player().properties().alignment().change(Alignment.MERCENARY);
+        fighter.player().properties().alignment().enablePvp();
+
+        assertEquals(
+            "222;1;0;1;Bob;1;8007^100;0;50;3,0,1,51;-1;-1;-1;,,,,;295;6;3;0;0;0;0;0;0;0;0;;",
             sprite.toString()
         );
     }
@@ -75,7 +87,7 @@ class PlayerFighterSpriteTest extends FightBaseCase {
         fighter.player().properties().characteristics().base().set(Characteristic.WISDOM, 100);
 
         assertEquals(
-            "222;1;0;1;Bob;1;10^100x100;0;50;0,0,0,0;7b;1c8;315;,,,,;295;6;3;0;0;0;0;0;25;25;0;;",
+            "222;1;0;1;Bob;1;10^100x100;0;50;0,0,0,51;7b;1c8;315;,,,,;295;6;3;0;0;0;0;0;25;25;0;;",
             sprite.toString()
         );
     }
@@ -88,7 +100,7 @@ class PlayerFighterSpriteTest extends FightBaseCase {
         fighter.life().kill(fighter);
 
         assertEquals(
-            "-1;1;0;1;Bob;1;10^100x100;0;50;0,0,0,0;7b;1c8;315;,,,,;0;6;3;0;0;0;0;0;0;0;0;;",
+            "-1;1;0;1;Bob;1;10^100x100;0;50;0,0,0,51;7b;1c8;315;,,,,;0;6;3;0;0;0;0;0;0;0;0;;",
             sprite.toString()
         );
     }
@@ -98,7 +110,7 @@ class PlayerFighterSpriteTest extends FightBaseCase {
         fighter.setHidden(fighter, true);
 
         assertEquals(
-            "-1;1;0;1;Bob;1;10^100x100;0;50;0,0,0,0;7b;1c8;315;,,,,;295;6;3;0;0;0;0;0;0;0;0;;",
+            "-1;1;0;1;Bob;1;10^100x100;0;50;0,0,0,51;7b;1c8;315;,,,,;295;6;3;0;0;0;0;0;0;0;0;;",
             sprite.toString()
         );
     }

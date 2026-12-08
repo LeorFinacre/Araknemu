@@ -37,9 +37,18 @@ import java.util.List;
  * Will be used as default factory
  */
 public final class ResourceFactory implements ItemFactory {
+    private final SuperType type;
     private final EffectMapper<SpecialEffect> specialEffectEffectMapper;
 
     public ResourceFactory(EffectMapper<SpecialEffect> specialEffectEffectMapper) {
+        this(SuperType.RESOURCE, specialEffectEffectMapper);
+    }
+
+    /**
+     * @param type The handled super type : the items without characteristics nor use, like the resources or the quest items
+     */
+    public ResourceFactory(SuperType type, EffectMapper<SpecialEffect> specialEffectEffectMapper) {
+        this.type = type;
         this.specialEffectEffectMapper = specialEffectEffectMapper;
     }
 
@@ -55,7 +64,7 @@ public final class ResourceFactory implements ItemFactory {
 
     @Override
     public SuperType type() {
-        return SuperType.RESOURCE;
+        return type;
     }
 
     private Item create(ItemTemplate template, ItemType type, List<ItemTemplateEffectEntry> effects, boolean maximize) {

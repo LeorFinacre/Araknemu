@@ -39,6 +39,14 @@ class InformationTest {
     }
 
     @Test
+    void energy() {
+        assertEquals("Im034;500", Information.energyLost(500).toString());
+        assertEquals("Im07;500", Information.energyRecovered(500).toString());
+        assertEquals("Im092;120", Information.energyRecoveredByResting(120).toString());
+        assertEquals("Im033;", Information.resurrected().toString());
+    }
+
+    @Test
     void heal() {
         assertEquals(
             "Im01;10",
@@ -83,6 +91,17 @@ class InformationTest {
     }
 
     @Test
+    void newZaap() {
+        assertEquals("Im024;", Information.newZaap().toString());
+    }
+
+    @Test
+    void kamasEarnedAndLost() {
+        assertEquals("Im045;1000", Information.kamasEarned(1000).toString());
+        assertEquals("Im046;2", Information.kamasLost(2).toString());
+    }
+
+    @Test
     void bankTaxPayed() {
         assertEquals(
             "Im020;42",
@@ -119,5 +138,21 @@ class InformationTest {
         assertEquals("Im096;", Information.joinTeamReleased().toString());
         assertEquals("Im040;", Information.spectatorsBlocked().toString());
         assertEquals("Im039;", Information.spectatorsAllowed().toString());
+    }
+
+    @Test
+    void friendConnected() {
+        assertEquals(
+            "Im0143;bob (<b><a href='asfunction:onHref,ShowPlayerPopupMenu,Bob'>Bob</a></b>)",
+            Information.friendConnected("bob", "Bob").toString()
+        );
+    }
+
+    @Test
+    void friendConnectedShouldEscapeValues() {
+        assertEquals(
+            "Im0143;&lt;b&gt; (<b><a href='asfunction:onHref,ShowPlayerPopupMenu,Bo&amp;b'>Bo&amp;b</a></b>)",
+            Information.friendConnected("<b>", "Bo&b").toString()
+        );
     }
 }

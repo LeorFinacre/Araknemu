@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupData;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterGroupDataRepository;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
+import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.fight.FightService;
@@ -35,10 +36,14 @@ import fr.quatrevieux.araknemu.game.monster.group.generator.RandomMonsterListGen
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.sql.SQLException;
 import java.time.Duration;
 import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MonsterGroupFactoryTest extends GameBaseCase {
     private MonsterGroupFactory factory;
@@ -93,5 +98,23 @@ class MonsterGroupFactoryTest extends GameBaseCase {
         assertEquals(-203, factory.create(repository.get(1), living).id());
         assertEquals(-303, factory.create(repository.get(1), living).id());
         assertEquals(-403, factory.create(repository.get(1), living).id());
+    }
+
+    @Test
+    void createStandalone() throws SQLException {
+        ExplorationPlayer player = explorationPlayer();
+        MonsterGroup group = factory.createStandalone(container.get(MonsterService.class).load(31).all().subList(0, 2), map.get(150));
+
+        assertNull(group.handler());
+        assertEquals(-103, group.id());
+        assertEquals(map.get(150), group.cell());
+        assertEquals(2, group.monsters().size());
+        assertEquals(0, group.bonus());
+        assertTrue(group.winFightTeleportPosition().isNull());
+        assertFalse(map.creatures().contains(group));
+
+        // The fight of a group which is not on a map is started by the script
+        player.changeMap(map, 123);
+        assertNull(group.startFight(player));
     }
 }

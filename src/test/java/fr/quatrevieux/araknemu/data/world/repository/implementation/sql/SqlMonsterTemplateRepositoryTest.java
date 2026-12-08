@@ -123,8 +123,28 @@ class SqlMonsterTemplateRepositoryTest extends GameBaseCase {
     }
 
     @Test
+    void getAggressionDistance() throws SQLException {
+        assertEquals(0, repository.get(31).aggressionDistance());
+
+        executor.query("UPDATE MONSTER_TEMPLATE SET AGGRESSION_DISTANCE = 2 WHERE MONSTER_ID = 31");
+
+        assertEquals(2, repository.get(31).aggressionDistance());
+    }
+
+    @Test
+    void getRace() throws SQLException {
+        assertEquals(0, repository.get(31).race());
+        assertFalse(repository.get(31).archmonster());
+
+        executor.query("UPDATE MONSTER_TEMPLATE SET MONSTER_RACE = 78 WHERE MONSTER_ID = 31");
+
+        assertEquals(78, repository.get(31).race());
+        assertTrue(repository.get(31).archmonster());
+    }
+
+    @Test
     void getByEntity() {
-        MonsterTemplate template = repository.get(new MonsterTemplate(31, null, 0, null, null, null));
+        MonsterTemplate template = repository.get(new MonsterTemplate(31, null, 0, null, null, null, 0));
 
         assertEquals(31, template.id());
         assertEquals("Larve Bleue", template.name());
@@ -150,7 +170,7 @@ class SqlMonsterTemplateRepositoryTest extends GameBaseCase {
             repository.get(3);
             fail("expected exception");
         } catch (RepositoryException e) {
-            assertEquals("Error while creating entity {MONSTER_ID=3, MONSTER_NAME=spells invalid, GFXID=1563, COLORS=-1,-1,-1, AI=AGGRESSIVE, CHARACTERISTICS=2@v:1;13:5;1f:5;17:-9;1b:-9;s:5;t:3;a:2g;f:2g;d:2g;8:4;9:2;|3@v:2;13:6;1f:6;17:-8;1b:-8;s:6;t:4;a:2l;f:2l;d:2l;8:4;9:2;|4@v:3;13:7;1f:7;17:-7;1b:-7;s:7;t:5;a:2q;f:2q;d:2q;8:4;9:2;|5@v:4;13:8;1f:8;17:-6;1b:-6;s:8;t:6;a:2v;f:2v;d:2v;8:4;9:2;|6@v:5;13:9;1f:9;17:-5;1b:-5;s:9;t:7;a:34;f:34;d:34;8:4;9:2;, LIFE_POINTS=10|15|20|25|30, INITIATIVES=20|25|35|40|50, SPELLS=213@1;212@1|213@2;212@2|213@3;212@3|213@4;212@4}", e.getMessage());
+            assertEquals("Error while creating entity {MONSTER_ID=3, MONSTER_NAME=spells invalid, GFXID=1563, COLORS=-1,-1,-1, AI=AGGRESSIVE, CHARACTERISTICS=2@v:1;13:5;1f:5;17:-9;1b:-9;s:5;t:3;a:2g;f:2g;d:2g;8:4;9:2;|3@v:2;13:6;1f:6;17:-8;1b:-8;s:6;t:4;a:2l;f:2l;d:2l;8:4;9:2;|4@v:3;13:7;1f:7;17:-7;1b:-7;s:7;t:5;a:2q;f:2q;d:2q;8:4;9:2;|5@v:4;13:8;1f:8;17:-6;1b:-6;s:8;t:6;a:2v;f:2v;d:2v;8:4;9:2;|6@v:5;13:9;1f:9;17:-5;1b:-5;s:9;t:7;a:34;f:34;d:34;8:4;9:2;, LIFE_POINTS=10|15|20|25|30, INITIATIVES=20|25|35|40|50, SPELLS=213@1;212@1|213@2;212@2|213@3;212@3|213@4;212@4, AGGRESSION_DISTANCE=0, MONSTER_RACE=0}", e.getMessage());
             assertInstanceOf(IllegalArgumentException.class, e.getCause());
             assertEquals("All grade characteristics must have the same length", e.getCause().getMessage());
         }
@@ -159,7 +179,7 @@ class SqlMonsterTemplateRepositoryTest extends GameBaseCase {
             repository.all();
             fail("expected exception");
         } catch (RepositoryException e) {
-            assertEquals("Error while creating entity {MONSTER_ID=1, MONSTER_NAME=life invalid, GFXID=1563, COLORS=-1,-1,-1, AI=AGGRESSIVE, CHARACTERISTICS=2@v:1;13:5;1f:5;17:-9;1b:-9;s:5;t:3;a:2g;f:2g;d:2g;8:4;9:2;|3@v:2;13:6;1f:6;17:-8;1b:-8;s:6;t:4;a:2l;f:2l;d:2l;8:4;9:2;|4@v:3;13:7;1f:7;17:-7;1b:-7;s:7;t:5;a:2q;f:2q;d:2q;8:4;9:2;|5@v:4;13:8;1f:8;17:-6;1b:-6;s:8;t:6;a:2v;f:2v;d:2v;8:4;9:2;|6@v:5;13:9;1f:9;17:-5;1b:-5;s:9;t:7;a:34;f:34;d:34;8:4;9:2;, LIFE_POINTS=10|15|20|25, INITIATIVES=20|25|35|40|50, SPELLS=213@1;212@1|213@2;212@2|213@3;212@3|213@4;212@4|213@5;212@5}", e.getMessage());
+            assertEquals("Error while creating entity {MONSTER_ID=1, MONSTER_NAME=life invalid, GFXID=1563, COLORS=-1,-1,-1, AI=AGGRESSIVE, CHARACTERISTICS=2@v:1;13:5;1f:5;17:-9;1b:-9;s:5;t:3;a:2g;f:2g;d:2g;8:4;9:2;|3@v:2;13:6;1f:6;17:-8;1b:-8;s:6;t:4;a:2l;f:2l;d:2l;8:4;9:2;|4@v:3;13:7;1f:7;17:-7;1b:-7;s:7;t:5;a:2q;f:2q;d:2q;8:4;9:2;|5@v:4;13:8;1f:8;17:-6;1b:-6;s:8;t:6;a:2v;f:2v;d:2v;8:4;9:2;|6@v:5;13:9;1f:9;17:-5;1b:-5;s:9;t:7;a:34;f:34;d:34;8:4;9:2;, LIFE_POINTS=10|15|20|25, INITIATIVES=20|25|35|40|50, SPELLS=213@1;212@1|213@2;212@2|213@3;212@3|213@4;212@4|213@5;212@5, AGGRESSION_DISTANCE=0, MONSTER_RACE=0}", e.getMessage());
             assertInstanceOf(IllegalArgumentException.class, e.getCause());
             assertEquals("All grade characteristics must have the same length", e.getCause().getMessage());
         }
@@ -167,9 +187,9 @@ class SqlMonsterTemplateRepositoryTest extends GameBaseCase {
 
     @Test
     void has() {
-        assertTrue(repository.has(new MonsterTemplate(31, null, 0, null, null, null)));
-        assertTrue(repository.has(new MonsterTemplate(36, null, 0, null, null, null)));
-        assertFalse(repository.has(new MonsterTemplate(-5, null, 0, null, null, null)));
+        assertTrue(repository.has(new MonsterTemplate(31, null, 0, null, null, null, 0)));
+        assertTrue(repository.has(new MonsterTemplate(36, null, 0, null, null, null, 0)));
+        assertFalse(repository.has(new MonsterTemplate(-5, null, 0, null, null, null, 0)));
     }
 
     @Test

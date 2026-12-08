@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.game.player;
 
 import fr.arakne.utils.maps.constant.Direction;
 import fr.quatrevieux.araknemu.core.di.ContainerException;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
@@ -37,6 +38,8 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
 import java.sql.SQLException;
+
+import fr.quatrevieux.araknemu.data.constant.Emote;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -69,9 +72,76 @@ class PlayerSpriteTest extends GameBaseCase {
     @Test
     void generateString() throws SQLException, ContainerException {
         assertEquals(
-            "200;1;0;1;Bob;1;10^100x100;0;;7b;1c8;315;,,,,;;;;;;8;",
+            "200;1;0;1;Bob;1;10^100x100;0;0,0,0,51;7b;1c8;315;,,,,;;;;;;8;",
             new PlayerSprite(new ExplorationPlayer(gamePlayer())).toString()
         );
+    }
+
+    @Test
+    void disguisedMercenary() throws SQLException, ContainerException {
+        GamePlayer player = gamePlayer();
+        PlayerSprite sprite = new PlayerSprite(new ExplorationPlayer(player));
+
+        player.properties().alignment().change(Alignment.MERCENARY);
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;3,0,0,51;7b;1c8;315;,,,,;;;;;;8;", sprite.toString());
+
+        player.properties().alignment().enablePvp();
+        assertEquals("200;1;0;1;Bob;1;8007^100;0;3,0,1,51;-1;-1;-1;,,,,;;;;;;8;", sprite.toString());
+
+        player.properties().alignment().disablePvp();
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;3,0,0,51;7b;1c8;315;,,,,;;;;;;8;", sprite.toString());
+    }
+
+    @Test
+    void wingsOfOtherAlignmentsShouldNotDisguise() throws SQLException, ContainerException {
+        GamePlayer player = gamePlayer();
+        PlayerSprite sprite = new PlayerSprite(new ExplorationPlayer(player));
+
+        player.properties().alignment().change(Alignment.BONTARIAN);
+        player.properties().alignment().enablePvp();
+
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;1,0,1,51;7b;1c8;315;,,,,;;;;;;8;", sprite.toString());
+    }
+
+    @Test
+    void aura() {
+        assertEquals(0, PlayerSprite.aura(1));
+        assertEquals(0, PlayerSprite.aura(99));
+        assertEquals(1, PlayerSprite.aura(100));
+        assertEquals(1, PlayerSprite.aura(199));
+        assertEquals(2, PlayerSprite.aura(200));
+    }
+
+    @Test
+    void withAura() throws SQLException, ContainerException {
+        GamePlayer player = gamePlayer();
+        ExplorationPlayer exploration = new ExplorationPlayer(player);
+        PlayerSprite sprite = new PlayerSprite(exploration);
+
+        player.properties().experience().add(95886000L - player.properties().experience().current());
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;0,0,0,101;7b;1c8;315;,,,,;1;;;;;8;", sprite.toString());
+
+        player.properties().experience().add(10000000000L);
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;0,0,0,201;7b;1c8;315;,,,,;2;;;;;8;", sprite.toString());
+    }
+
+    @Test
+    void withGuild() throws SQLException, ContainerException {
+        dataSet
+            .use(fr.quatrevieux.araknemu.data.living.entity.guild.Guild.class)
+            .use(fr.quatrevieux.araknemu.data.living.entity.guild.GuildMember.class)
+        ;
+
+        ExplorationPlayer exploration = new ExplorationPlayer(gamePlayer());
+        PlayerSprite sprite = new PlayerSprite(exploration);
+        fr.quatrevieux.araknemu.game.guild.GameGuild guild = container.get(fr.quatrevieux.araknemu.game.guild.GuildService.class)
+            .create(exploration.player(), "My Guild", new fr.quatrevieux.araknemu.data.value.GuildEmblem(9, 16777215, 44, 0))
+        ;
+
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;0,0,0,51;7b;1c8;315;,,,,;;;;My Guild;9,9zldr,18,0;8;", sprite.toString());
+
+        guild.leave(guild.member(exploration.id()));
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;0,0,0,51;7b;1c8;315;,,,,;;;;;;8;", sprite.toString());
     }
 
     @Test
@@ -83,7 +153,7 @@ class PlayerSpriteTest extends GameBaseCase {
         );
 
         assertEquals(
-            "279;1;0;1;Bob;1;10^100x100;0;;7b;1c8;315;,,,,;;;;;;b;",
+            "279;1;0;1;Bob;1;10^100x100;0;0,0,0,51;7b;1c8;315;,,,,;;;;;;b;",
             new PlayerSprite(exploration).toString()
         );
     }
@@ -95,7 +165,7 @@ class PlayerSpriteTest extends GameBaseCase {
         gamePlayer().inventory().add(container.get(ItemService.class).create(2416), 1, 1);
 
         assertEquals(
-            "200;1;0;1;Bob;1;10^100x100;0;;7b;1c8;315;970,96b,96e,,;;;;;;8;",
+            "200;1;0;1;Bob;1;10^100x100;0;0,0,0,51;7b;1c8;315;970,96b,96e,,;;;;;;8;",
             new PlayerSprite(new ExplorationPlayer(gamePlayer())).toString()
         );
     }
@@ -107,7 +177,7 @@ class PlayerSpriteTest extends GameBaseCase {
         exploration.setOrientation(Direction.WEST);
 
         assertEquals(
-            "200;4;0;1;Bob;1;10^100x100;0;;7b;1c8;315;,,,,;;;;;;8;",
+            "200;4;0;1;Bob;1;10^100x100;0;0,0,0,51;7b;1c8;315;,,,,;;;;;;8;",
             new PlayerSprite(exploration).toString()
         );
     }
@@ -117,14 +187,14 @@ class PlayerSpriteTest extends GameBaseCase {
         ExplorationPlayer exploration = new ExplorationPlayer(gamePlayer());
 
         assertEquals(
-            "200;1;0;1;Bob;1;10^100x100;0;;7b;1c8;315;,,,,;;;;;;8;",
+            "200;1;0;1;Bob;1;10^100x100;0;0,0,0,51;7b;1c8;315;,,,,;;;;;;8;",
             new PlayerSprite(exploration).toString()
         );
 
         exploration.setOrientation(Direction.WEST);
 
         assertEquals(
-            "200;4;0;1;Bob;1;10^100x100;0;;7b;1c8;315;,,,,;;;;;;8;",
+            "200;4;0;1;Bob;1;10^100x100;0;0,0,0,51;7b;1c8;315;,,,,;;;;;;8;",
             new PlayerSprite(exploration).toString()
         );
     }
@@ -133,7 +203,7 @@ class PlayerSpriteTest extends GameBaseCase {
     void shouldRegenerateOnChange() throws SQLException, NoSuchFieldException, IllegalAccessException {
         ExplorationPlayer exploration = new ExplorationPlayer(gamePlayer());
 
-        assertEquals("200;1;0;1;Bob;1;10^100x100;0;;7b;1c8;315;,,,,;;;;;;8;", new PlayerSprite(exploration).toString());
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;0,0,0,51;7b;1c8;315;,,,,;;;;;;8;", new PlayerSprite(exploration).toString());
 
         exploration.player().restrictions().unset(Restrictions.Restriction.ALLOW_MOVE_ALL_DIRECTION);
         exploration.player().restrictions().set(Restrictions.Restriction.DENY_MERCHANT);
@@ -141,21 +211,32 @@ class PlayerSpriteTest extends GameBaseCase {
         exploration.player().restrictions().set(Restrictions.Restriction.DENY_EXCHANGE);
 
         exploration.restrictions().refresh();
-        assertEquals("200;1;0;1;Bob;1;10^100x100;0;;7b;1c8;315;,,,,;;;;;;d;", new PlayerSprite(exploration).toString());
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;0,0,0,51;7b;1c8;315;,,,,;;;;;;d;", new PlayerSprite(exploration).toString());
 
         exploration.player().inventory()
             .add(container.get(ItemService.class).create(2411))
             .move(HelmetSlot.SLOT_ID, 1)
         ;
-        assertEquals("200;1;0;1;Bob;1;10^100x100;0;;7b;1c8;315;,96b,,,;;;;;;d;", new PlayerSprite(exploration).toString());
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;0,0,0,51;7b;1c8;315;,96b,,,;;;;;;d;", new PlayerSprite(exploration).toString());
 
         exploration.player().inventory()
             .add(container.get(ItemService.class).create(2416))
             .move(WeaponSlot.SLOT_ID, 1)
         ;
-        assertEquals("200;1;0;1;Bob;1;10^100x100;0;;7b;1c8;315;970,96b,,,;;;;;;d;", new PlayerSprite(exploration).toString());
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;0,0,0,51;7b;1c8;315;970,96b,,,;;;;;;d;", new PlayerSprite(exploration).toString());
 
         exploration.player().inventory().bySlot(HelmetSlot.SLOT_ID).ifPresent(InventoryEntry::unequip);
-        assertEquals("200;1;0;1;Bob;1;10^100x100;0;;7b;1c8;315;970,,,,;;;;;;d;", new PlayerSprite(exploration).toString());
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;0,0,0,51;7b;1c8;315;970,,,,;;;;;;d;", new PlayerSprite(exploration).toString());
+    }
+
+    @Test
+    void withStaticEmote() throws SQLException {
+        ExplorationPlayer exploration = new ExplorationPlayer(gamePlayer());
+
+        exploration.useEmote(Emote.SIT);
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;0,0,0,51;7b;1c8;315;,,,,;;1;;;;8;", new PlayerSprite(exploration).toString());
+
+        exploration.stopEmote();
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;0,0,0,51;7b;1c8;315;,,,,;;;;;;8;", new PlayerSprite(exploration).toString());
     }
 }

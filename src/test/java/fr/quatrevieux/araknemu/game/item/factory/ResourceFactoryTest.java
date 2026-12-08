@@ -62,6 +62,22 @@ class ResourceFactoryTest extends GameBaseCase {
     }
 
     @Test
+    void questItem() {
+        ResourceFactory factory = new ResourceFactory(SuperType.QUEST, container.get(EffectToSpecialMapping.class));
+        ItemTemplate template = new ItemTemplate(10305, 24, "Doplon", 1, new ArrayList<>(), 0, "", 0, "", 0);
+        ItemType type = new ItemType(24, "Objet de quete", SuperType.QUEST, null);
+
+        assertEquals(SuperType.QUEST, factory.type());
+        assertEquals(SuperType.RESOURCE, this.factory.type());
+
+        Item item = factory.create(template, type, null, false);
+
+        assertInstanceOf(Resource.class, item);
+        assertSame(template, item.template());
+        assertInstanceOf(Resource.class, factory.retrieve(template, type, null, new ArrayList<>()));
+    }
+
+    @Test
     void createWillFilterNonSpecialEffects() {
         ItemTemplate template = new ItemTemplate(284, 48, "Sel", 1, Arrays.asList(new ItemTemplateEffectEntry(Effect.INFLICT_DAMAGE_FIRE, 1, 2, 0, "")), 1, "", 0, "", 10);
         ItemType type = new ItemType(48, "Poudre", SuperType.RESOURCE, null);

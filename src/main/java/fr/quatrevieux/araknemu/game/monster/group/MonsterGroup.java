@@ -31,8 +31,11 @@ import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.monster.Monster;
 import fr.quatrevieux.araknemu.game.monster.environment.LivingMonsterGroupPosition;
 import fr.quatrevieux.araknemu.game.world.creature.Sprite;
+import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -40,18 +43,35 @@ import java.util.List;
  * The group is the only creature which can be found on exploration for interacting with {@link Monster}
  */
 public final class MonsterGroup implements ExplorationCreature {
-    private final LivingMonsterGroupPosition handler;
+    public static final int DEFAULT_BONUS_PER_HOUR = 2;
+    public static final int DEFAULT_MAX_BONUS = 200;
+
+    private final @Nullable LivingMonsterGroupPosition handler;
     private final int id;
     private final List<Monster> monsters;
     private final Position winFightTeleportPosition;
 
+    private Instant spawnedAt;
+    private final @NonNegative int bonusPerHour;
+    private final @NonNegative int maxBonus;
     private final MonsterGroupSprite sprite;
 
     private Direction orientation;
     private ExplorationMapCell cell;
 
+    public MonsterGroup(@Nullable LivingMonsterGroupPosition handler, int id, List<Monster> monsters, Direction orientation, ExplorationMapCell cell, Position winFightTeleportPosition) {
+        this(handler, id, monsters, orientation, cell, winFightTeleportPosition, Instant.now());
+    }
+
+    public MonsterGroup(@Nullable LivingMonsterGroupPosition handler, int id, List<Monster> monsters, Direction orientation, ExplorationMapCell cell, Position winFightTeleportPosition, Instant spawnedAt) {
+        this(handler, id, monsters, orientation, cell, winFightTeleportPosition, spawnedAt, DEFAULT_BONUS_PER_HOUR, DEFAULT_MAX_BONUS);
+    }
+
     @SuppressWarnings({"assignment", "argument"})
-    public MonsterGroup(LivingMonsterGroupPosition handler, int id, List<Monster> monsters, Direction orientation, ExplorationMapCell cell, Position winFightTeleportPosition) {
+    public MonsterGroup(@Nullable LivingMonsterGroupPosition handler, int id, List<Monster> monsters, Direction orientation, ExplorationMapCell cell, Position winFightTeleportPosition, Instant spawnedAt, @NonNegative int bonusPerHour, @NonNegative int maxBonus) {
+        this.spawnedAt = spawnedAt;
+        this.bonusPerHour = bonusPerHour;
+        this.maxBonus = maxBonus;
         this.handler = handler;
         this.id = id;
         this.monsters = monsters;
@@ -97,7 +117,51 @@ public final class MonsterGroup implements ExplorationCreature {
     /**
      * Get the group position handler
      */
-    public LivingMonsterGroupPosition handler() {
+    /**
+     * Get the bonus of the group, in percent, applied on the experience and the item drops
+     * The group earns a configured percent per hour since its spawn (2% by default), up to a maximum (200% by default)
+     * The bonus is displayed as stars by the client : one star for 20%, red stars after 100%
+     */
+    public @NonNegative int bonus() {
+        final long hours = Duration.between(spawnedAt, Instant.now()).toHours();
+
+        return (int) Math.max(0, Math.min(maxBonus, hours * bonusPerHour));
+    }
+
+    /**
+     * Change the bonus of the group, by moving back its spawn date
+     * The bonus will continue to increase normally, up to the maximum bonus
+     * If the bonus is not a multiple of the bonus per hour, it will be rounded up
+     *
+     * @param percent The new bonus, in percent
+     *
+     * @return The bonus of the group after the change
+     */
+    public @NonNegative int setBonus(@NonNegative int percent) {
+        if (bonusPerHour > 0) {
+            final long hours = (Math.min(percent, maxBonus) + bonusPerHour - 1) / bonusPerHour;
+
+            spawnedAt = Instant.now().minus(Duration.ofHours(hours));
+        }
+
+        return bonus();
+    }
+
+    /**
+     * The distance, in cells, from which the group attacks the players
+     * This is the highest aggression distance of its monsters, so 0 means that the group is not aggressive
+     */
+    public @NonNegative int aggressionDistance() {
+        int distance = 0;
+
+        for (Monster monster : monsters) {
+            distance = Math.max(distance, monster.aggressionDistance());
+        }
+
+        return distance;
+    }
+
+    public @Nullable LivingMonsterGroupPosition handler() {
         return handler;
     }
 
@@ -116,7 +180,27 @@ public final class MonsterGroup implements ExplorationCreature {
      * @see fr.quatrevieux.araknemu.game.fight.type.PvmType
      */
     public @Nullable Fight startFight(ExplorationPlayer player) {
-        return handler.startFight(this, player);
+        // Dead players (tomb or ghost) cannot fight
+        if (!player.player().properties().energy().alive()) {
+            return null;
+        }
+
+        final LivingMonsterGroupPosition handler = this.handler;
+
+        // The group is not on a map (started by a script) : the fight must be started by the script
+        if (handler == null) {
+            return null;
+        }
+
+        final Fight fight = handler.startFight(this, player);
+
+        // The player joins the fight in the fight thread : the actions sent with the move (like the use of a resource
+        // under the group) must not be started meanwhile
+        if (fight != null) {
+            player.interactions().stop();
+        }
+
+        return fight;
     }
 
     /**

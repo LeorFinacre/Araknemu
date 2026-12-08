@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.fight.fighter.player;
 
+import fr.quatrevieux.araknemu.game.exploration.sprite.PlayerSprite;
 import fr.arakne.utils.maps.constant.Direction;
 import fr.quatrevieux.araknemu.data.constant.Characteristic;
 import fr.quatrevieux.araknemu.game.fight.FighterSprite;
@@ -80,12 +81,7 @@ public final class PlayerFighterSprite implements FighterSprite {
             id() + ";" +
             name() + ";" +
             spriteInfo.race().ordinal() + ";" +
-            spriteInfo.gfxId() + "^" + spriteInfo.size() + ";" +
-            spriteInfo.gender().ordinal() + ";" +
-            fighter.level() + ";" +
-            "0,0,0,0;" + // @todo alignment
-            spriteInfo.colors().toHexString(";") + ";" +
-            spriteInfo.accessories() + ";" +
+            appearancePart() + ";" +
             fighter.life().current() + ";" +
             fighter.characteristics().get(Characteristic.ACTION_POINT) + ";" +
             fighter.characteristics().get(Characteristic.MOVEMENT_POINT) + ";" +
@@ -99,6 +95,37 @@ public final class PlayerFighterSprite implements FighterSprite {
             fighter.team().number() + ";" +
             ";" // @todo mount
         ;
+    }
+
+    /**
+     * Appearance of the fighter : gfx, gender, level, alignment, colors and accessories
+     * A disguised mercenary has the appearance of the "Disciple Mercenaire" npc
+     */
+    private String appearancePart() {
+        final boolean disguised = fighter instanceof PlayerFighter playerFighter && playerFighter.player().properties().alignment().disguised();
+
+        if (disguised) {
+            return PlayerSprite.MERCENARY_GFX_ID + "^100;" + spriteInfo.gender().ordinal() + ";" + fighter.level() + ";" + alignmentPart() + ";-1;-1;-1;,,,,";
+        }
+
+        return spriteInfo.gfxId() + "^" + spriteInfo.size() + ";" +
+            spriteInfo.gender().ordinal() + ";" +
+            fighter.level() + ";" +
+            alignmentPart() + ";" +
+            spriteInfo.colors().toHexString(";") + ";" +
+            spriteInfo.accessories()
+        ;
+    }
+
+    /**
+     * Alignment of the player, or not aligned for the other fighters (like doubles)
+     */
+    private String alignmentPart() {
+        if (fighter instanceof PlayerFighter playerFighter) {
+            return PlayerSprite.alignmentPart(playerFighter.player().properties().alignment(), fighter.level(), fighter.id());
+        }
+
+        return "0,0,0,0";
     }
 
     @Override

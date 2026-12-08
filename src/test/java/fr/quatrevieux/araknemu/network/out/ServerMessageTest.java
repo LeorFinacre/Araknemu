@@ -60,6 +60,13 @@ class ServerMessageTest {
     }
 
     @Test
+    void energy() {
+        assertEquals("M111|1200", ServerMessage.lowEnergy(1200).toString());
+        assertEquals("M112|", ServerMessage.tomb().toString());
+        assertEquals("M115|", ServerMessage.ghost().toString());
+    }
+
+    @Test
     void spam() {
         assertEquals("M10|", ServerMessage.spam().toString());
     }

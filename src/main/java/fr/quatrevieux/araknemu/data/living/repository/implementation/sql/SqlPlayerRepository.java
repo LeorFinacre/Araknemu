@@ -27,6 +27,7 @@ import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
 import fr.quatrevieux.araknemu.core.dbal.repository.Record;
 import fr.quatrevieux.araknemu.core.dbal.repository.RepositoryException;
 import fr.quatrevieux.araknemu.core.dbal.repository.RepositoryUtils;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
 import fr.quatrevieux.araknemu.data.transformer.Transformer;
@@ -34,6 +35,7 @@ import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.data.value.ServerCharacters;
 import fr.quatrevieux.araknemu.game.chat.ChannelType;
 import fr.quatrevieux.araknemu.game.world.creature.characteristics.MutableCharacteristics;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -84,6 +86,15 @@ final class SqlPlayerRepository implements PlayerRepository {
                     "SAVED_MAP_ID INTEGER," +
                     "SAVED_CELL_ID INTEGER," +
                     "PLAYER_KAMAS BIGINT," +
+                    "PLAYER_EMOTES BIGINT," +
+                    "ENERGY INTEGER NOT NULL DEFAULT 10000," +
+                    "OFFLINE_SINCE DATETIME NULL DEFAULT NULL," +
+                    "ALIGNMENT INTEGER NOT NULL DEFAULT 0," +
+                    "HONOR INTEGER NOT NULL DEFAULT 0," +
+                    "DISHONOR INTEGER NOT NULL DEFAULT 0," +
+                    "PVP_ENABLED TINYINT(1) NOT NULL DEFAULT 0," +
+                    "ALIGNMENT_CHANGED_AT DATETIME NULL DEFAULT NULL," +
+                    "SPOUSE_ID INTEGER NOT NULL DEFAULT 0," +
                     "DELETED_AT DATETIME NULL DEFAULT NULL," +
                     "UNIQUE (PLAYER_NAME, SERVER_ID)" +
                 ")"
@@ -108,8 +119,8 @@ final class SqlPlayerRepository implements PlayerRepository {
     public Player add(Player entity) throws RepositoryException {
         return utils.update(
             "INSERT INTO PLAYER " +
-                "(ACCOUNT_ID, SERVER_ID, PLAYER_NAME, RACE, SEX, COLOR1, COLOR2, COLOR3, PLAYER_LEVEL, PLAYER_STATS, MAP_ID, CELL_ID, CHANNELS, BOOST_POINTS, SPELL_POINTS, LIFE_POINTS, PLAYER_EXPERIENCE, SAVED_MAP_ID, SAVED_CELL_ID, PLAYER_KAMAS) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "(ACCOUNT_ID, SERVER_ID, PLAYER_NAME, RACE, SEX, COLOR1, COLOR2, COLOR3, PLAYER_LEVEL, PLAYER_STATS, MAP_ID, CELL_ID, CHANNELS, BOOST_POINTS, SPELL_POINTS, LIFE_POINTS, PLAYER_EXPERIENCE, SAVED_MAP_ID, SAVED_CELL_ID, PLAYER_KAMAS, PLAYER_EMOTES, ENERGY, OFFLINE_SINCE, ALIGNMENT, HONOR, DISHONOR, PVP_ENABLED, ALIGNMENT_CHANGED_AT, SPOUSE_ID) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             stmt -> {
                 stmt.setInt(1,     entity.accountId());
                 stmt.setInt(2,     entity.serverId());
@@ -131,6 +142,15 @@ final class SqlPlayerRepository implements PlayerRepository {
                 stmt.setInt(18,    entity.savedPosition().map());
                 stmt.setInt(19,    entity.savedPosition().cell());
                 stmt.setLong(20,   entity.kamas());
+                stmt.setLong(21,   entity.emotes());
+                stmt.setInt(22,    entity.energy());
+                stmt.setString(23, serializeInstant(entity.offlineSince()));
+                stmt.setInt(24,    entity.alignment().id());
+                stmt.setInt(25,    entity.honor());
+                stmt.setInt(26,    entity.dishonor());
+                stmt.setBoolean(27, entity.pvpEnabled());
+                stmt.setString(28, serializeInstant(entity.alignmentChangedAt()));
+                stmt.setInt(29,    entity.spouseId());
             },
             entity
         );
@@ -266,7 +286,7 @@ final class SqlPlayerRepository implements PlayerRepository {
     public void save(Player player) {
         final int rows = utils.update(
             "UPDATE PLAYER SET " +
-                "PLAYER_LEVEL = ?, PLAYER_STATS = ?, MAP_ID = ?, CELL_ID = ?, CHANNELS = ?, BOOST_POINTS = ?, SPELL_POINTS = ?, LIFE_POINTS = ?, PLAYER_EXPERIENCE = ?, SAVED_MAP_ID = ?, SAVED_CELL_ID = ?, PLAYER_KAMAS = ? " +
+                "PLAYER_LEVEL = ?, PLAYER_STATS = ?, MAP_ID = ?, CELL_ID = ?, CHANNELS = ?, BOOST_POINTS = ?, SPELL_POINTS = ?, LIFE_POINTS = ?, PLAYER_EXPERIENCE = ?, SAVED_MAP_ID = ?, SAVED_CELL_ID = ?, PLAYER_KAMAS = ?, PLAYER_EMOTES = ?, ENERGY = ?, OFFLINE_SINCE = ?, ALIGNMENT = ?, HONOR = ?, DISHONOR = ?, PVP_ENABLED = ?, ALIGNMENT_CHANGED_AT = ?, SPOUSE_ID = ? " +
                 "WHERE PLAYER_ID = ?",
             stmt -> {
                 stmt.setInt(1,    player.level());
@@ -281,7 +301,16 @@ final class SqlPlayerRepository implements PlayerRepository {
                 stmt.setInt(10,   player.savedPosition().map());
                 stmt.setInt(11,   player.savedPosition().cell());
                 stmt.setLong(12,  player.kamas());
-                stmt.setInt(13,   player.id());
+                stmt.setLong(13,  player.emotes());
+                stmt.setInt(14,   player.energy());
+                stmt.setString(15, serializeInstant(player.offlineSince()));
+                stmt.setInt(16,   player.alignment().id());
+                stmt.setInt(17,   player.honor());
+                stmt.setInt(18,   player.dishonor());
+                stmt.setBoolean(19, player.pvpEnabled());
+                stmt.setString(20, serializeInstant(player.alignmentChangedAt()));
+                stmt.setInt(21,   player.spouseId());
+                stmt.setInt(22,   player.id());
             }
         );
 
@@ -290,12 +319,16 @@ final class SqlPlayerRepository implements PlayerRepository {
         }
     }
 
+    private @Nullable String serializeInstant(@Nullable Instant instant) {
+        return instant != null ? instantTransformer.serialize(instant) : null;
+    }
+
     private class Loader implements RepositoryUtils.Loader<Player> {
         private final Gender[] genders = Gender.values();
 
         @Override
         public Player create(Record record) throws SQLException {
-            return new Player(
+            final Player player = new Player(
                 record.getInt("PLAYER_ID"),
                 record.getInt("ACCOUNT_ID"),
                 record.getInt("SERVER_ID"),
@@ -318,8 +351,20 @@ final class SqlPlayerRepository implements PlayerRepository {
                     record.getNonNegativeInt("SAVED_MAP_ID"),
                     record.getNonNegativeInt("SAVED_CELL_ID")
                 ),
-                record.getNonNegativeLong("PLAYER_KAMAS")
+                record.getNonNegativeLong("PLAYER_KAMAS"),
+                record.getNonNegativeLong("PLAYER_EMOTES"),
+                record.getNonNegativeInt("ENERGY"),
+                record.nullableUnserialize("OFFLINE_SINCE", instantTransformer)
             );
+
+            player.setAlignment(Alignment.byId(record.getGTENegativeOneInt("ALIGNMENT")));
+            player.setHonor(record.getNonNegativeInt("HONOR"));
+            player.setDishonor(record.getNonNegativeInt("DISHONOR"));
+            player.setPvpEnabled(record.getBoolean("PVP_ENABLED"));
+            player.setAlignmentChangedAt(record.nullableUnserialize("ALIGNMENT_CHANGED_AT", instantTransformer));
+            player.setSpouseId(record.getInt("SPOUSE_ID"));
+
+            return player;
         }
 
         @Override

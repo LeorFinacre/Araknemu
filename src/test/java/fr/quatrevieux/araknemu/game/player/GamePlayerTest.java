@@ -34,6 +34,7 @@ import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.account.AccountService;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
+import fr.quatrevieux.araknemu.game.account.contact.ContactList;
 import fr.quatrevieux.araknemu.game.chat.ChannelType;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.fight.Fight;
@@ -63,6 +64,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GamePlayerTest extends GameBaseCase {
     private GamePlayer player;
+    private ContactList contacts;
     private Player entity;
 
     @Override
@@ -83,7 +85,7 @@ class GamePlayerTest extends GameBaseCase {
         characteristics.set(Characteristic.INTELLIGENCE, 150);
         characteristics.set(Characteristic.VITALITY, 50);
 
-        entity = dataSet.push(new Player(5, 2, 1, "Other", Race.CRA, Gender.MALE, new Colors(-1, -1, -1), 50, characteristics, new Position(10300, 308), EnumSet.allOf(ChannelType.class), 0, 0, -1, 0, new Position(10300, 308), 0));
+        entity = dataSet.push(new Player(5, 2, 1, "Other", Race.CRA, Gender.MALE, new Colors(-1, -1, -1), 50, characteristics, new Position(10300, 308), EnumSet.allOf(ChannelType.class), 0, 0, -1, 0, new Position(10300, 308), 0, 1));
 
         player = new GamePlayer(
             new GameAccount(
@@ -97,8 +99,14 @@ class GamePlayerTest extends GameBaseCase {
             container.get(PlayerService.class),
             container.get(InventoryService.class).load(entity),
             container.get(SpellBookService.class).load(session, entity),
-            container.get(PlayerExperienceService.class).load(session, entity)
+            container.get(PlayerExperienceService.class).load(session, entity),
+            contacts = new ContactList(session, 2, 1, 50, Collections.emptyList())
         );
+    }
+
+    @Test
+    void contacts() {
+        assertSame(contacts, player.contacts());
     }
 
     @Test
@@ -265,7 +273,7 @@ class GamePlayerTest extends GameBaseCase {
     @Test
     void restrictionsDefaults() {
         assertTrue(player.restrictions().canMoveAllDirections());
-        assertFalse(player.restrictions().canBeMerchant());
+        assertTrue(player.restrictions().canBeMerchant());
         assertTrue(player.restrictions().canExchange());
     }
 

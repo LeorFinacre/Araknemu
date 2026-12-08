@@ -25,8 +25,11 @@ import fr.quatrevieux.araknemu.game.exploration.creature.ExplorationCreature;
 import fr.quatrevieux.araknemu.game.exploration.creature.Operation;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
+import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
 import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
 import fr.quatrevieux.araknemu.game.item.type.UsableItem;
+import fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService;
+import fr.quatrevieux.araknemu.game.mountpark.ParkItemService;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.network.game.GameSession;
@@ -40,6 +43,16 @@ import org.checkerframework.checker.nullness.util.NullnessUtil;
  * Use an object
  */
 public final class UseObject extends AbstractExploringPacketHandler<ObjectUseRequest> {
+    private final ResourceProtectorService protectorService;
+    private final HouseService houseService;
+    private final ParkItemService parkItemService;
+
+    public UseObject(ResourceProtectorService protectorService, HouseService houseService, ParkItemService parkItemService) {
+        this.protectorService = protectorService;
+        this.houseService = houseService;
+        this.parkItemService = parkItemService;
+    }
+
     @Override
     public void handle(GameSession session, ExplorationPlayer exploration, ObjectUseRequest packet) throws Exception {
         final GamePlayer player = exploration.player();
@@ -49,6 +62,24 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
         }
 
         final InventoryEntry entry = player.inventory().get(packet.objectId());
+
+        // Bag of resources : give the resources instead of applying the effects
+        if (protectorService.isBag(entry.templateId())) {
+            consume(session, entry, protectorService.open(exploration, entry.templateId()));
+            return;
+        }
+
+        if (entry.templateId() == HouseService.HEARTH_POTION) {
+            consume(session, entry, houseService.hearth(exploration));
+            return;
+        }
+
+        // Breeding item : placed on the target cell of the mount park
+        if (parkItemService.isBreedingItem(entry.item())) {
+            consume(session, entry, packet.isTarget() && parkItemService.place(exploration, entry.item(), packet.cell()));
+            return;
+        }
+
         final UsableItem item = UsableItem.class.cast(entry.item());
 
         boolean result = true;
@@ -64,6 +95,17 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
             } else {
                 session.send(new Noop());
             }
+        }
+    }
+
+    /**
+     * Remove the used item on success
+     */
+    private void consume(GameSession session, InventoryEntry entry, boolean success) {
+        if (success) {
+            entry.remove(1);
+        } else {
+            session.send(new Noop());
         }
     }
 

@@ -165,6 +165,70 @@ id = ${GAME_SERVER_ID:-1}
 ; > Restore life points when player reach a new level
 ; > By default true
 ;player.restoreLifeOnLevelUp = true
+; > Maximum number of contacts on each list (friends and enemies) of an account
+; > By default 50
+;player.contacts.max = 50
+; > All the zaaps are known by all the players, without having to discover them
+; > By default false
+;player.allZaapsKnown = false
+
+; Energy
+; ------
+; > Multiplier of the energy lost when a fight is lost (PvM: level * 6.25, tax collector: level * 20). Set to 0 to disable the energy loss
+;player.energy.lossRate = 1
+; > Under this value, the player is warned that his energy is low
+;player.energy.lowThreshold = 1500
+; > Energy points recovered for each hour spent offline. Set to 0 to disable the offline recovery
+;player.energy.offlineRecovery = 60
+; > Multiplier of the offline recovery when the player is disconnected in a tavern, a class temple, or his house
+;player.energy.restRecoveryMultiplier = 10
+; > Maps of the taverns, separated by a comma
+;player.energy.restMaps = 1907,5867,6021,6044,6064,10354
+; > Sub areas of the class temples, separated by a comma
+;player.energy.restSubAreas = 13,14,15,16,17,18,19,20,21,26,41
+; > Maps of the phoenix statues, which resurrect the ghosts, separated by a comma
+;player.energy.phoenixMaps = 268,270,844,1118,3360,5717,7796,7910,8054,8534,9227,9558,10430,10590,10672
+; > Maps of the cemeteries, separated by a comma. A ghost which frees his soul is teleported on a random free cell of the nearest one
+;player.energy.cemeteries = 844,1118,4761,5717,7910,8054,8204,8534,9227,9558,10430,10590,10672
+; > Energy points of a ghost resurrected by a phoenix statue
+;player.energy.resurrection = 1000
+
+; Guild
+; -----
+; > The guild name regex
+;guild.name.regex = [A-Z][a-z]+([ -][A-Za-z][a-z]+)*
+; > Minimal length of guild name
+;guild.name.minLength = 3
+; > Maximal length of guild name
+;guild.name.maxLength = 30
+; > Minimal number of members for a valid guild. A valid guild can hire tax collectors and access boosts, mount parks and houses tabs
+;guild.validMembers = 10
+; > Rest delay, per guild level, before a guild can hire again a tax collector on the sub area (or dungeon)
+; > where one of its tax collectors has been removed or lost. Other guilds are not affected.
+; > Use 0 to disable. Default: 10 minutes per guild level (10m)
+;guild.taxCollector.restDelay = 10m
+; > Divider applied on the experience and kamas collected by a tax collector at the end of a PvM fight on its map.
+; > The experience is computed like a winner player of the guild level with the guild wisdom, then divided by this value.
+; > Default: 10
+;guild.taxCollector.rewardDivider = 10
+; > Duration of the preparation of a tax collector attack. The guild members can register as defenders during this delay,
+; > and are teleported into the fight at its end. Default: 45 seconds (45s)
+;guild.taxCollector.attackPreparation = 45s
+; > Placement time of the defenders of a tax collector, after their teleportation into the fight. Default: 10 seconds (10s)
+;guild.taxCollector.defendersPlacement = 10s
+; > Maximum number of defenders of a tax collector. Default: 7
+;guild.taxCollector.maxDefenders = 7
+; > Maximum number of defenders of a tax collector placed on an indoor map (i.e. dungeon). Default: 2
+;guild.taxCollector.maxIndoorDefenders = 2
+; > Minimal age of a guild to buy a mount park, in ISO-8601 duration format (e.g. P60D for 60 days, PT12H for 12 hours).
+; > Use 0 to disable. Default: 2 months (P60D)
+;guild.mountPark.minAge = P60D
+; > Minimal age of a guild to share a house, in ISO-8601 duration format. Use 0 to disable. Default: 2 months (P60D)
+;guild.house.minAge = P60D
+
+; Party
+; > Maximum number of members of a party. Default: 8
+;party.maxMembers = 8
 
 ; Chat
 ; ----
@@ -201,6 +265,25 @@ activity.threadsCount = ${ACTIVITY_THREADS:-1}
 ; > With a factor of 2, the respawn will be 2 times faster
 ; > By default 1
 activity.monsters.respawnSpeedFactor = ${RESPAWN_SPEED_FACTOR:-1}
+; > The bonus (stars), in percent, earned per hour by a monster group which is not attacked
+; > The bonus is applied on the experience and the item drops, and reset when the group is attacked
+; > By default 2
+;activity.monsters.bonusPerHour = 2
+; > The maximum bonus of a monster group, in percent. One star is displayed for 20%, red stars after 100%
+; > By default 200 (experience and drops multiplied by 3)
+;activity.monsters.maxBonus = 200
+; > The chance, in percent, that an available archmonster replaces a monster when a group which can contain it is generated
+; > Only one archmonster of each species can be alive on the server
+; > By default 10
+;activity.monsters.archmonsterChance = 10
+; > The chance, in percent, that a resource protector attacks the harvester at the end of a harvest
+; > The harvest gives nothing, and the defeated protector drops a bag of resources. Set to 0 to disable the protectors
+;activity.resourceProtectorChance = 5
+; > The minimum and maximum delays before an archmonster can respawn after its capture (with a soul stone)
+; > An archmonster killed without capture is immediately available
+; > By default 6h and 18h
+;activity.monsters.archmonsterMinRespawnDelay = 6h
+;activity.monsters.archmonsterMaxRespawnDelay = 18h
 
 ; Economy
 ; -------
@@ -213,6 +296,44 @@ activity.monsters.respawnSpeedFactor = ${RESPAWN_SPEED_FACTOR:-1}
 ; > Default to 1
 ; > Set to 0 to disable the bank cost
 ;economy.bank.costPerEntry = 1
+; > Duration before an item dropped on the ground of a map is removed. Default: 10 minutes (10m)
+;economy.droppedItem.lifetime = 10m
+; > Rate of the total price of the store items payed to start the merchant mode. Default: 0.001 (0.1%)
+;economy.merchant.taxRate = 0.001
+; > Maximum number of merchants on a single map. Default: 5
+;economy.merchant.maxPerMap = 5
+; > Maximum number of different items stored into a house chest. Items stacked on a stored item are always accepted. Default: 80
+;economy.houseChest.maxItems = 80
+; > Maximum number of houses owned by an account. Default: 1
+;economy.house.maxPerAccount = 1
+
+; Marketplace bot
+; ---------------
+; > The bot puts resources and equipments on sale on the marketplaces, to simulate the offer of players on servers with a small population
+; > It never sells cheaper than the players, its kamas are destroyed, and its unsold items are removed when they expire
+; > Only the items of the table marketplace_bot_price can be put on sale, at a price around their reference price
+; > Enable the bot. Default: false
+;marketplace.bot.enabled = false
+; > Interval between two refills of the marketplaces. Default: 30m
+;marketplace.bot.interval = 30m
+; > Maximum level of the items put on sale (the maximum level of the marketplace is also applied). Default: 200
+;marketplace.bot.maxLevel = 200
+; > Put equipments on sale, with random characteristics. Default: true
+;marketplace.bot.equipments = true
+; > Number of different items put on sale for each item type of a marketplace. Default: 5
+;marketplace.bot.linesPerType = 5
+; > Number of lots for each item: different lot sizes (1, 10, 100) for resources, number of items for equipments. Default: 2
+;marketplace.bot.lotsPerLine = 2
+; > Multiplier of the reference prices. Default: 1.0
+;marketplace.bot.priceRate = 1.0
+; > Random variation of the prices around the reference price. Default: 0.15 (+/- 15%)
+;marketplace.bot.priceVariation = 0.15
+; > Unit price discount for each bigger lot size. Default: 0.05 (lots of 10 are 5% cheaper, lots of 100 are 10% cheaper)
+;marketplace.bot.bulkDiscount = 0.05
+; > Item types never put on sale, separated by a comma. Default: empty
+;marketplace.bot.excludedTypes =
+; > Item templates never put on sale, separated by a comma. Default: empty
+;marketplace.bot.excludedItems =
 
 ; Fight
 ; -----
@@ -238,6 +359,16 @@ fight.rate.xp = ${RATE_XP:-1.0}
 ; > nor minimal discernment requirement.
 ; > Default value : 1.0
 fight.rate.drop = ${RATE_DROP:-1.0}
+; > Get the mount capture rate multiplier
+; > The value should be a positive decimal number.
+; > This value multiplies the capture chance of the capture nets, limited to 100%.
+; > Default value : 1.0
+fight.rate.capture = ${RATE_CAPTURE:-1.0}
+; > Get the gestation speed multiplier of the mounts
+; > The value should be a positive decimal number.
+; > The gestation duration is divided by this value : use 60 to change the hours to minutes.
+; > Default value : 1.0
+mount.rate.gestation = ${RATE_GESTATION:-1.0}
 ; > Get the initial erosion rate for fighters
 ; > This value is a percentage, representing the percent of damage that will be transformed to permanent life loss
 ; > It must be between 0 and 100, where 0 means no erosion and 100 means all damage are permanent

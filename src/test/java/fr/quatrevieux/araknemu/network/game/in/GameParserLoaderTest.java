@@ -33,6 +33,17 @@ import fr.quatrevieux.araknemu.network.game.in.basic.admin.AdminMove;
 import fr.quatrevieux.araknemu.network.game.in.chat.Message;
 import fr.quatrevieux.araknemu.network.game.in.chat.SubscribeChannels;
 import fr.quatrevieux.araknemu.network.game.in.chat.UseSmiley;
+import fr.quatrevieux.araknemu.network.game.in.contact.AddContactRequest;
+import fr.quatrevieux.araknemu.network.game.in.contact.AskContactList;
+import fr.quatrevieux.araknemu.network.game.in.contact.RemoveContactRequest;
+import fr.quatrevieux.araknemu.network.game.in.basic.WhoIsRequest;
+import fr.quatrevieux.araknemu.network.game.in.party.AcceptPartyInvitation;
+import fr.quatrevieux.araknemu.network.game.in.party.FollowMemberRequest;
+import fr.quatrevieux.araknemu.network.game.in.party.LeavePartyRequest;
+import fr.quatrevieux.araknemu.network.game.in.party.LocateMembersRequest;
+import fr.quatrevieux.araknemu.network.game.in.party.PartyInvitationRequest;
+import fr.quatrevieux.araknemu.network.game.in.party.RefusePartyInvitation;
+import fr.quatrevieux.araknemu.network.game.in.contact.SetNotifyOnConnectRequest;
 import fr.quatrevieux.araknemu.network.game.in.dialog.ChosenResponse;
 import fr.quatrevieux.araknemu.network.game.in.dialog.CreateDialogRequest;
 import fr.quatrevieux.araknemu.network.game.in.dialog.LeaveDialogRequest;
@@ -45,6 +56,8 @@ import fr.quatrevieux.araknemu.network.game.in.exchange.movement.ItemsMovement;
 import fr.quatrevieux.araknemu.network.game.in.exchange.movement.KamasMovement;
 import fr.quatrevieux.araknemu.network.game.in.exchange.store.BuyRequest;
 import fr.quatrevieux.araknemu.network.game.in.exchange.store.SellRequest;
+import fr.quatrevieux.araknemu.network.game.in.exchange.store.AskMerchantMode;
+import fr.quatrevieux.araknemu.network.game.in.exchange.store.StartMerchantMode;
 import fr.quatrevieux.araknemu.network.game.in.fight.AskFightDetails;
 import fr.quatrevieux.araknemu.network.game.in.fight.FighterChangePlace;
 import fr.quatrevieux.araknemu.network.game.in.fight.FighterReady;
@@ -61,14 +74,19 @@ import fr.quatrevieux.araknemu.network.game.in.game.action.GameActionAcknowledge
 import fr.quatrevieux.araknemu.network.game.in.game.action.GameActionCancel;
 import fr.quatrevieux.araknemu.network.game.in.game.action.GameActionRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectDeleteRequest;
+import fr.quatrevieux.araknemu.network.game.in.object.ObjectDropRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectMoveRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectUseRequest;
 import fr.quatrevieux.araknemu.network.game.in.spell.SpellMove;
 import fr.quatrevieux.araknemu.network.game.in.spell.SpellUpgrade;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.Set;
+import java.util.stream.Collectors;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 class GameParserLoaderTest {
@@ -96,6 +114,7 @@ class GameParserLoaderTest {
         assertContainsInstance(ObjectMoveRequest.Parser.class, parsers);
         assertContainsInstance(AskBoost.Parser.class, parsers);
         assertContainsInstance(ObjectDeleteRequest.Parser.class, parsers);
+        assertContainsInstance(ObjectDropRequest.Parser.class, parsers);
         assertContainsInstance(ObjectUseRequest.Parser.class, parsers);
         assertContainsInstance(SpellMove.Parser.class, parsers);
         assertContainsInstance(SpellUpgrade.Parser.class, parsers);
@@ -118,12 +137,29 @@ class GameParserLoaderTest {
         assertContainsInstance(ExchangeReady.Parser.class, parsers);
         assertContainsInstance(BuyRequest.Parser.class, parsers);
         assertContainsInstance(SellRequest.Parser.class, parsers);
+        assertContainsInstance(AskMerchantMode.Parser.class, parsers);
+        assertContainsInstance(StartMerchantMode.Parser.class, parsers);
         assertContainsInstance(AdminMove.Parser.class, parsers);
         assertContainsInstance(UseSmiley.Parser.class, parsers);
         assertContainsInstance(BlockSpectatorRequest.Parser.class, parsers);
         assertContainsInstance(LockTeamRequest.Parser.class, parsers);
         assertContainsInstance(NeedHelpRequest.Parser.class, parsers);
         assertContainsInstance(ShowCellRequest.Parser.class, parsers);
+        assertContainsInstance(AskContactList.Parser.class, parsers);
+        assertContainsInstance(AddContactRequest.Parser.class, parsers);
+        assertContainsInstance(RemoveContactRequest.Parser.class, parsers);
+        assertContainsInstance(PartyInvitationRequest.Parser.class, parsers);
+        assertContainsInstance(AcceptPartyInvitation.Parser.class, parsers);
+        assertContainsInstance(RefusePartyInvitation.Parser.class, parsers);
+        assertContainsInstance(LeavePartyRequest.Parser.class, parsers);
+        assertContainsInstance(FollowMemberRequest.Parser.class, parsers);
+        assertContainsInstance(LocateMembersRequest.Parser.class, parsers);
+        assertContainsInstance(WhoIsRequest.Parser.class, parsers);
+        assertContainsInstance(SetNotifyOnConnectRequest.Parser.class, parsers);
+
+        Set<String> codes = parsers.stream().map(SinglePacketParser::code).collect(Collectors.toSet());
+
+        assertTrue(codes.containsAll(Arrays.asList("FL", "iL", "FA", "iA", "FD", "iD", "FO")));
     }
 
     public void assertContainsInstance(Class type, Collection collection) {
