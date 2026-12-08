@@ -93,6 +93,7 @@ final class SqlPlayerRepository implements PlayerRepository {
                     "HONOR INTEGER NOT NULL DEFAULT 0," +
                     "DISHONOR INTEGER NOT NULL DEFAULT 0," +
                     "PVP_ENABLED TINYINT(1) NOT NULL DEFAULT 0," +
+                    "ALIGNMENT_CHANGED_AT DATETIME NULL DEFAULT NULL," +
                     "DELETED_AT DATETIME NULL DEFAULT NULL," +
                     "UNIQUE (PLAYER_NAME, SERVER_ID)" +
                 ")"
@@ -117,8 +118,8 @@ final class SqlPlayerRepository implements PlayerRepository {
     public Player add(Player entity) throws RepositoryException {
         return utils.update(
             "INSERT INTO PLAYER " +
-                "(ACCOUNT_ID, SERVER_ID, PLAYER_NAME, RACE, SEX, COLOR1, COLOR2, COLOR3, PLAYER_LEVEL, PLAYER_STATS, MAP_ID, CELL_ID, CHANNELS, BOOST_POINTS, SPELL_POINTS, LIFE_POINTS, PLAYER_EXPERIENCE, SAVED_MAP_ID, SAVED_CELL_ID, PLAYER_KAMAS, PLAYER_EMOTES, ENERGY, OFFLINE_SINCE, ALIGNMENT, HONOR, DISHONOR, PVP_ENABLED) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "(ACCOUNT_ID, SERVER_ID, PLAYER_NAME, RACE, SEX, COLOR1, COLOR2, COLOR3, PLAYER_LEVEL, PLAYER_STATS, MAP_ID, CELL_ID, CHANNELS, BOOST_POINTS, SPELL_POINTS, LIFE_POINTS, PLAYER_EXPERIENCE, SAVED_MAP_ID, SAVED_CELL_ID, PLAYER_KAMAS, PLAYER_EMOTES, ENERGY, OFFLINE_SINCE, ALIGNMENT, HONOR, DISHONOR, PVP_ENABLED, ALIGNMENT_CHANGED_AT) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             stmt -> {
                 stmt.setInt(1,     entity.accountId());
                 stmt.setInt(2,     entity.serverId());
@@ -147,6 +148,7 @@ final class SqlPlayerRepository implements PlayerRepository {
                 stmt.setInt(25,    entity.honor());
                 stmt.setInt(26,    entity.dishonor());
                 stmt.setBoolean(27, entity.pvpEnabled());
+                stmt.setString(28, serializeInstant(entity.alignmentChangedAt()));
             },
             entity
         );
@@ -282,7 +284,7 @@ final class SqlPlayerRepository implements PlayerRepository {
     public void save(Player player) {
         final int rows = utils.update(
             "UPDATE PLAYER SET " +
-                "PLAYER_LEVEL = ?, PLAYER_STATS = ?, MAP_ID = ?, CELL_ID = ?, CHANNELS = ?, BOOST_POINTS = ?, SPELL_POINTS = ?, LIFE_POINTS = ?, PLAYER_EXPERIENCE = ?, SAVED_MAP_ID = ?, SAVED_CELL_ID = ?, PLAYER_KAMAS = ?, PLAYER_EMOTES = ?, ENERGY = ?, OFFLINE_SINCE = ?, ALIGNMENT = ?, HONOR = ?, DISHONOR = ?, PVP_ENABLED = ? " +
+                "PLAYER_LEVEL = ?, PLAYER_STATS = ?, MAP_ID = ?, CELL_ID = ?, CHANNELS = ?, BOOST_POINTS = ?, SPELL_POINTS = ?, LIFE_POINTS = ?, PLAYER_EXPERIENCE = ?, SAVED_MAP_ID = ?, SAVED_CELL_ID = ?, PLAYER_KAMAS = ?, PLAYER_EMOTES = ?, ENERGY = ?, OFFLINE_SINCE = ?, ALIGNMENT = ?, HONOR = ?, DISHONOR = ?, PVP_ENABLED = ?, ALIGNMENT_CHANGED_AT = ? " +
                 "WHERE PLAYER_ID = ?",
             stmt -> {
                 stmt.setInt(1,    player.level());
@@ -304,7 +306,8 @@ final class SqlPlayerRepository implements PlayerRepository {
                 stmt.setInt(17,   player.honor());
                 stmt.setInt(18,   player.dishonor());
                 stmt.setBoolean(19, player.pvpEnabled());
-                stmt.setInt(20,   player.id());
+                stmt.setString(20, serializeInstant(player.alignmentChangedAt()));
+                stmt.setInt(21,   player.id());
             }
         );
 
@@ -355,6 +358,7 @@ final class SqlPlayerRepository implements PlayerRepository {
             player.setHonor(record.getNonNegativeInt("HONOR"));
             player.setDishonor(record.getNonNegativeInt("DISHONOR"));
             player.setPvpEnabled(record.getBoolean("PVP_ENABLED"));
+            player.setAlignmentChangedAt(record.nullableUnserialize("ALIGNMENT_CHANGED_AT", instantTransformer));
 
             return player;
         }

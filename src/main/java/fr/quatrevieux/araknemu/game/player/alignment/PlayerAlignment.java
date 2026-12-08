@@ -29,6 +29,9 @@ import fr.quatrevieux.araknemu.util.Asserter;
 import org.checkerframework.common.value.qual.IntRange;
 import org.checkerframework.checker.index.qual.NonNegative;
 
+import java.time.Duration;
+import java.time.Instant;
+
 /**
  * Alignment of a player : side, honor, dishonor, grade and PvP mode (wings)
  */
@@ -42,6 +45,16 @@ public final class PlayerAlignment {
      * Maximum dishonor points
      */
     public static final int MAX_DISHONOR = 500;
+
+    /**
+     * Minimum number of days between two alignment changes with the Amakna administration
+     */
+    public static final int CHANGE_DELAY_DAYS = 14;
+
+    /**
+     * Kamas to pay to become neutral at the grade 1
+     */
+    public static final long NEUTRAL_BASE_COST = 500;
 
     /**
      * The "Néophyte" specializations of each alignment (A.s in the alignment lang file)
@@ -114,9 +127,34 @@ public final class PlayerAlignment {
         entity.setHonor(0);
         entity.setDishonor(0);
         entity.setPvpEnabled(false);
+        entity.setAlignmentChangedAt(Instant.now());
 
         dispatcher.dispatch(new SideChanged(side));
         dispatcher.dispatch(new AlignmentUpdated(true));
+    }
+
+    /**
+     * Number of full days since the last alignment change
+     *
+     * @return The number of days, or {@link Long#MAX_VALUE} if the alignment never changed
+     */
+    public long daysSinceLastChange() {
+        final Instant changedAt = entity.alignmentChangedAt();
+
+        if (changedAt == null) {
+            return Long.MAX_VALUE;
+        }
+
+        return Duration.between(changedAt, Instant.now()).toDays();
+    }
+
+    /**
+     * Kamas to pay to become neutral, depending on the grade : 500 kamas at the grade 1, doubled at each grade up to 256000 kamas
+     */
+    public @NonNegative long neutralCost() {
+        final int grade = grade();
+
+        return grade == 0 ? 0 : NEUTRAL_BASE_COST << (grade - 1);
     }
 
     /**

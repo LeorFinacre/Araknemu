@@ -201,6 +201,8 @@ import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.PassageService;
 import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.DialogService;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.alignment.BecomeNeutral;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.alignment.JoinAlignment;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.exchange.DoplonTrade;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.exchange.OpenBank;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.job.LearnJob;
@@ -1266,6 +1268,8 @@ public final class GameModule implements ContainerModule {
                         new ValidateQuestObjective.Factory(container.get(QuestService.class)),
                         new GiveExperience.Factory(),
                         new GiveKamas.Factory(),
+                        new JoinAlignment.Factory(),
+                        new BecomeNeutral.Factory(),
                         new StartMonsterFight.Factory(container.get(MonsterService.class), container.get(MonsterGroupFactory.class), container.get(FightService.class)),
                     },
                     container.get(ParametersResolver.class),

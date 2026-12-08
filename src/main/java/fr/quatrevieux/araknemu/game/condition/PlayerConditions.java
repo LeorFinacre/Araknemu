@@ -31,6 +31,11 @@ import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
  * - PK : the player kamas, like "PK>99"
  * - PO : the player has the item, like "PO=8545" or "PO=289,6" for a quantity, and "PO!8545" if the player has not the item
  * - PJ : the player knows the job, like "PJ=36"
+ * - Ps : the player alignment id, like "Ps=1" for a Bontarian, or "Ps=0" for a neutral player
+ * - PP : the player alignment grade, like "PP>2" (0 if the player is not aligned)
+ * - PD : the player dishonor points, like "PD>0"
+ * - PS : the player gender, "PS=0" for a male and "PS=1" for a female
+ * - PZ : number of days since the last alignment change, like "PZ<14"
  */
 public final class PlayerConditions {
     private PlayerConditions() {
@@ -57,6 +62,31 @@ public final class PlayerConditions {
                 return player -> ConditionParser.compare(operator, player.inventory().kamas(), kamas);
             })
             .register("PO", PlayerConditions::item)
+            .register("Ps", (operator, value) -> {
+                final long side = Long.parseLong(value);
+
+                return player -> ConditionParser.compare(operator, player.properties().alignment().side().id(), side);
+            })
+            .register("PP", (operator, value) -> {
+                final long grade = Long.parseLong(value);
+
+                return player -> ConditionParser.compare(operator, player.properties().alignment().grade(), grade);
+            })
+            .register("PD", (operator, value) -> {
+                final long dishonor = Long.parseLong(value);
+
+                return player -> ConditionParser.compare(operator, player.properties().alignment().dishonor(), dishonor);
+            })
+            .register("PS", (operator, value) -> {
+                final long gender = Long.parseLong(value);
+
+                return player -> ConditionParser.compare(operator, player.spriteInfo().gender().ordinal(), gender);
+            })
+            .register("PZ", (operator, value) -> {
+                final long days = Long.parseLong(value);
+
+                return player -> ConditionParser.compare(operator, player.properties().alignment().daysSinceLastChange(), days);
+            })
             .register("PJ", (operator, value) -> {
                 final Job job = Job.byId(Integer.parseInt(value));
 
