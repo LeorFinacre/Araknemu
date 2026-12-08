@@ -19,7 +19,9 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Chat channels**: party, guild and alignment channels, in exploration and in fight
     - Alignment channel: players of the same alignment only, forbidden to the neutral players and with dishonor points
 - **Player information** ("whois"): account pseudo and current area of a player
-- **Emotes**: learn and play emotes, emote pedestals, faster life regeneration while sitting
+- **Emotes**: learn and play emotes, faster life regeneration while sitting
+    - Emote pedestals learned by clicking them (applause, wave, anger, fear, weapon, cross arms; hi once the Forgerons dungeon is imported)
+    - Emotes taught by the dungeon exit NPCs: rest (Igloute, sandy dungeon), point (Maître Pandore, Pandikaze lair)
 
 ### Guilds
 
@@ -199,7 +201,7 @@ What remains to do, by theme.
 ### World
 
 - [ ] Conquest information on the world map
-- [ ] Remaining emote pedestals and passages (e.g. Sufokia)
+- [ ] Remaining emote pedestal (fear, Sufokia) and passages, Forgerons dungeon maps (hi pedestal)
 - [ ] NPC dialogs data repair (only the job and Incarnam dialogs are repaired)
 
 ## Getting started
