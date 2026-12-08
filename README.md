@@ -11,6 +11,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 
 - **Friends and enemies**: contact lists stored per account, with a notification when a friend joins the game (can be disabled, saved into the account settings shared by all the servers)
 - **Marriage** with the priest of the Amakna chapel: wedding hats and rings, the priest asks the groom and the bride, divorce for 50000 kamas, spouse in the friends list
+- **Join the spouse** from the friends list: teleportation on outdoor maps of the same area at less than 10 maps, and compass to follow the spouse
 - **Party**: invite, accept or refuse, leave, kick (leader only), leader transfer, up to 8 members (configurable)
     - Follow a member, "follow me all", locate the members with the compass
     - Live updates of the members in the party panel: life, level, characteristics and equipment
@@ -152,7 +153,7 @@ What remains to do, by theme.
 ### Social
 
 - [x] Spouse in the friend list (marriage)
-- [ ] Join a friend
+- [x] Join a friend (the spouse, with the compass ; Incarnam instances are not applicable)
 - [x] Party chat channel
 - [x] Guild chat channel
 - [x] Alignment chat channel
