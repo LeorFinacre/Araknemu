@@ -94,12 +94,13 @@ final class SqlPlayerItemRepository implements PlayerItemRepository {
     @Override
     public void update(PlayerItem item) {
         final int count = utils.update(
-            "UPDATE PLAYER_ITEM SET QUANTITY = ?, POSITION = ? WHERE PLAYER_ID = ? AND ITEM_ENTRY_ID = ?",
+            "UPDATE PLAYER_ITEM SET QUANTITY = ?, POSITION = ?, ITEM_EFFECTS = ? WHERE PLAYER_ID = ? AND ITEM_ENTRY_ID = ?",
             stmt -> {
                 stmt.setInt(1, item.quantity());
                 stmt.setInt(2, item.position());
-                stmt.setInt(3, item.playerId());
-                stmt.setInt(4, item.entryId());
+                stmt.setString(3, effectsTransformer.serialize(item.effects()));
+                stmt.setInt(4, item.playerId());
+                stmt.setInt(5, item.entryId());
             }
         );
 

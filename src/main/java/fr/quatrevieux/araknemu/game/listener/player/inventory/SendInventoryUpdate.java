@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.game.item.inventory.event.KamasChanged;
 import fr.quatrevieux.araknemu.game.item.inventory.event.ObjectAdded;
 import fr.quatrevieux.araknemu.game.item.inventory.event.ObjectDeleted;
 import fr.quatrevieux.araknemu.game.item.inventory.event.ObjectMoved;
+import fr.quatrevieux.araknemu.game.item.inventory.event.ObjectEffectsChanged;
 import fr.quatrevieux.araknemu.game.item.inventory.event.ObjectQuantityChanged;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.network.game.out.account.Stats;
@@ -32,6 +33,7 @@ import fr.quatrevieux.araknemu.network.game.out.object.AddItem;
 import fr.quatrevieux.araknemu.network.game.out.object.DestroyItem;
 import fr.quatrevieux.araknemu.network.game.out.object.ItemPosition;
 import fr.quatrevieux.araknemu.network.game.out.object.ItemQuantity;
+import fr.quatrevieux.araknemu.network.game.out.object.UpdateItem;
 
 /**
  * Send packets for synchronize inventory with client
@@ -88,6 +90,17 @@ public final class SendInventoryUpdate implements EventsSubscriber {
                 @Override
                 public Class<ObjectQuantityChanged> event() {
                     return ObjectQuantityChanged.class;
+                }
+            },
+            new Listener<ObjectEffectsChanged>() {
+                @Override
+                public void on(ObjectEffectsChanged event) {
+                    send(new UpdateItem(event.entry()));
+                }
+
+                @Override
+                public Class<ObjectEffectsChanged> event() {
+                    return ObjectEffectsChanged.class;
                 }
             },
             new Listener<ObjectDeleted>() {

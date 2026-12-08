@@ -34,7 +34,7 @@ public final class PlayerItem implements Item {
     private final int playerId;
     private final int entryId;
     private final int itemTemplateId;
-    private final List<ItemTemplateEffectEntry> effects;
+    private List<ItemTemplateEffectEntry> effects;
     private @NonNegative int quantity;
     private @IntRange(from = -1, to = InventorySlots.SLOT_MAX) int position;
 
@@ -82,5 +82,9 @@ public final class PlayerItem implements Item {
 
     public void setPosition(@IntRange(from = -1, to = InventorySlots.SLOT_MAX) int position) {
         this.position = position;
+    }
+
+    public void setEffects(List<ItemTemplateEffectEntry> effects) {
+        this.effects = effects;
     }
 }

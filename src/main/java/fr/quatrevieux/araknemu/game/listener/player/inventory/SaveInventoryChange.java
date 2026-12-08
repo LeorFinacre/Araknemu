@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.game.item.inventory.ItemEntry;
 import fr.quatrevieux.araknemu.game.item.inventory.event.ItemChanged;
 import fr.quatrevieux.araknemu.game.item.inventory.event.ObjectAdded;
 import fr.quatrevieux.araknemu.game.item.inventory.event.ObjectDeleted;
+import fr.quatrevieux.araknemu.game.item.inventory.event.ObjectEffectsChanged;
 import fr.quatrevieux.araknemu.game.item.inventory.event.ObjectMoved;
 import fr.quatrevieux.araknemu.game.item.inventory.event.ObjectQuantityChanged;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
@@ -76,6 +77,17 @@ public final class SaveInventoryChange implements EventsSubscriber {
                 @Override
                 public Class<ObjectQuantityChanged> event() {
                     return ObjectQuantityChanged.class;
+                }
+            },
+            new Listener<ObjectEffectsChanged>() {
+                @Override
+                public void on(ObjectEffectsChanged event) {
+                    perform(event, service::updateItemEntry);
+                }
+
+                @Override
+                public Class<ObjectEffectsChanged> event() {
+                    return ObjectEffectsChanged.class;
                 }
             },
             new Listener<ObjectAdded>() {

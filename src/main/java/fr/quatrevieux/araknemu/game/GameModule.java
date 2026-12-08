@@ -293,6 +293,10 @@ import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.AddGuildExpe
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.AddItems;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.AddKamas;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.LoseEnergy;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.PetEatSouls;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.PetLoseLife;
+import fr.quatrevieux.araknemu.game.player.pet.PetService;
+import fr.quatrevieux.araknemu.data.world.repository.item.PetTemplateRepository;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.ReturnToSavePosition;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.SetDead;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.SynchronizeLife;
@@ -367,6 +371,7 @@ import fr.quatrevieux.araknemu.game.item.factory.ItemFactory;
 import fr.quatrevieux.araknemu.game.item.factory.ResourceFactory;
 import fr.quatrevieux.araknemu.game.item.factory.UsableFactory;
 import fr.quatrevieux.araknemu.game.item.factory.WeaponFactory;
+import fr.quatrevieux.araknemu.game.item.factory.PetFactory;
 import fr.quatrevieux.araknemu.game.item.factory.WearableFactory;
 import fr.quatrevieux.araknemu.game.job.craft.CraftService;
 import fr.quatrevieux.araknemu.game.job.craft.CraftPublicModeService;
@@ -406,6 +411,7 @@ import org.apache.logging.log4j.Logger;
 
 import java.net.MalformedURLException;
 import java.util.ArrayList;
+import java.time.Clock;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -486,6 +492,7 @@ public final class GameModule implements ContainerModule {
                     container.get(ContactService.class),
                     container.get(OnlineContacts.class),
                     container.get(EmoteService.class),
+                    container.get(PetService.class),
                     container.get(PlayerExperienceService.class),
                     container.get(JobService.class),
                     container.get(QuestService.class),
@@ -626,6 +633,15 @@ public final class GameModule implements ContainerModule {
         configurator.persist(
             AlignmentService.class,
             container -> new AlignmentService()
+        );
+
+        configurator.persist(
+            PetService.class,
+            container -> new PetService(
+                container.get(PetTemplateRepository.class),
+                container.get(ItemService.class),
+                Clock.systemDefaultZone()
+            )
         );
 
         configurator.persist(
@@ -1461,7 +1477,8 @@ public final class GameModule implements ContainerModule {
                 new WearableFactory(SuperType.HELMET, container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class)),
                 new WearableFactory(SuperType.MANTLE, container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class)),
                 new WearableFactory(SuperType.DOFUS, container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class)),
-                new WearableFactory(SuperType.CAPTURE_WEAPON, container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class))
+                new WearableFactory(SuperType.CAPTURE_WEAPON, container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class)),
+                new PetFactory(container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class))
             )
         );
 
@@ -1494,8 +1511,8 @@ public final class GameModule implements ContainerModule {
                 new PvmRewardsGenerator(
                     // Issue #192 (https://github.com/Arakne/Araknemu/issues/192) : Perform SynchronizeLife before AddExperience
                     // to ensure that level up (which trigger restore life) is performed after life synchronisation
-                    Arrays.asList(new SynchronizeLife(), new AddExperience(), new AddGuildExperience(), new AddMountExperience(() -> container.get(MountService.class)), new CaptureMount(() -> container.get(MountService.class)), new AddKamas(), new AddItems(container.get(ItemService.class), container.get(Logger.class))),
-                    Arrays.asList(new SetDead(), new LoseEnergy(() -> container.get(EnergyService.class), LoseEnergy.PVM, container.get(GameConfiguration.class).energy().lossRate()), new ReturnToSavePosition()),
+                    Arrays.asList(new SynchronizeLife(), new AddExperience(), new AddGuildExperience(), new AddMountExperience(() -> container.get(MountService.class)), new CaptureMount(() -> container.get(MountService.class)), new PetEatSouls(() -> container.get(PetService.class)), new AddKamas(), new AddItems(container.get(ItemService.class), container.get(Logger.class))),
+                    Arrays.asList(new SetDead(), new LoseEnergy(() -> container.get(EnergyService.class), LoseEnergy.PVM, container.get(GameConfiguration.class).energy().lossRate()), new PetLoseLife(() -> container.get(PetService.class)), new ReturnToSavePosition()),
                     Arrays.asList(
                         new PvmXpProvider(container.get(GameConfiguration.class).fight().xpRate()),
                         new PvmGuildXpProvider(),
@@ -1524,7 +1541,7 @@ public final class GameModule implements ContainerModule {
             container -> new TaxCollectorType(
                 new TaxCollectorRewardsGenerator(
                     Arrays.asList(new SynchronizeLife(), new AddKamas(), new AddGuildExperience()),
-                    Arrays.asList(new SetDead(), new LoseEnergy(() -> container.get(EnergyService.class), LoseEnergy.TAX_COLLECTOR, container.get(GameConfiguration.class).energy().lossRate()), new ReturnToSavePosition()),
+                    Arrays.asList(new SetDead(), new LoseEnergy(() -> container.get(EnergyService.class), LoseEnergy.TAX_COLLECTOR, container.get(GameConfiguration.class).energy().lossRate()), new PetLoseLife(() -> container.get(PetService.class)), new ReturnToSavePosition()),
                     Collections.singletonList(new SynchronizeLife()),
                     Collections.singletonList(new SynchronizeLife()),
                     container.get(Logger.class)
@@ -1573,7 +1590,7 @@ public final class GameModule implements ContainerModule {
                 new PvpRewardsGenerator(
                     Arrays.asList(new SynchronizeLife(), new ApplyHonour()),
                     // The losers return to their save position to avoid being aggressed again and again
-                    Arrays.asList(new SetDead(), new ApplyHonour(), new ReturnToSavePosition())
+                    Arrays.asList(new SetDead(), new ApplyHonour(), new PetLoseLife(() -> container.get(PetService.class)), new ReturnToSavePosition())
                 ),
                 container.get(GameConfiguration.class).fight()
             )

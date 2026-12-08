@@ -382,6 +382,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(fr.quatrevieux.araknemu.data.living.entity.mount.Mount.class, fr.quatrevieux.araknemu.data.living.repository.mount.MountRepository.class)
             .declare(fr.quatrevieux.araknemu.data.living.entity.mount.MountItem.class, fr.quatrevieux.araknemu.data.living.repository.mount.MountItemRepository.class)
             .declare(fr.quatrevieux.araknemu.data.world.entity.mount.MountTemplate.class, fr.quatrevieux.araknemu.data.world.repository.mount.MountTemplateRepository.class)
+            .declare(fr.quatrevieux.araknemu.data.world.entity.item.PetTemplate.class, fr.quatrevieux.araknemu.data.world.repository.item.PetTemplateRepository.class)
             .declare(PlayerExperience.class, PlayerExperienceRepository.class)
             .declare(ItemType.class, ItemTypeRepository.class)
             .declare(NpcTemplate.class, NpcTemplateRepository.class)

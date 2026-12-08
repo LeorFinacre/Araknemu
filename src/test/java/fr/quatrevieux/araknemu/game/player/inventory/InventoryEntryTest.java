@@ -38,6 +38,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
+import fr.quatrevieux.araknemu.game.item.type.Pet;
+import fr.quatrevieux.araknemu.game.item.inventory.event.ObjectEffectsChanged;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.concurrent.atomic.AtomicReference;
@@ -263,5 +265,34 @@ class InventoryEntryTest extends GameBaseCase {
         assertSame(entry, ref.get().entry());
 
         assertThrows(ItemNotFoundException.class, () -> inventory.get(entry.id()));
+    }
+
+    @Test
+    void replace() throws Exception {
+        dataSet.pushPets();
+
+        Pet pet = (Pet) container.get(ItemService.class).create(7414);
+        InventoryEntry entry = inventory.add(pet);
+
+        AtomicReference<ObjectEffectsChanged> ref = new AtomicReference<>();
+        dispatcher.add(ObjectEffectsChanged.class, ref::set);
+
+        Pet newPet = pet.withLife(4);
+        entry.replace(newPet);
+
+        assertSame(newPet, entry.item());
+        assertEquals(4, ((Pet) entry.item()).life());
+        assertEquals(1, entry.effects().size());
+        assertEquals(4, entry.effects().get(0).special());
+        assertSame(entry, ref.get().entry());
+    }
+
+    @Test
+    void replaceWithAnotherTemplate() throws Exception {
+        dataSet.pushPets();
+
+        InventoryEntry entry = inventory.add(container.get(ItemService.class).create(7414));
+
+        assertThrows(InventoryException.class, () -> entry.replace(container.get(ItemService.class).create(1728)));
     }
 }

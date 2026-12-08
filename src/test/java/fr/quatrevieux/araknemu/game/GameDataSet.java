@@ -570,6 +570,41 @@ public class GameDataSet extends TestingDataSet {
         return this;
     }
 
+    /**
+     * Push pets : "Petit Chacha Blanc" (7414, 10 life points given by the template, ghost 7546)
+     * , "Chacha" (1728, without life points on the template and without ghost)
+     * , "Chienchien" (1711, fixed wisdom and 6 life points, not fed) and "Shushu de Rushu" (9785, soul eater)
+     * Foods : the Chacha eats salt (284, chance) and amulets (39, strength), the Petit Chacha Blanc eats the item type 48 (initiative)
+     */
+    public GameDataSet pushPets() throws ContainerException, SQLException {
+        pushItemTemplate(new ItemTemplate(7414, 18, "Petit Chacha Blanc", 1, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.PET_LIFE, 10, 0, 0, "0d0+10"),
+            new ItemTemplateEffectEntry(Effect.ADD_INITIATIVE, 5, 800, 0, "1d796+4")
+        ), 1, "", 0, "", 0));
+        pushItemTemplate(new ItemTemplate(1728, 18, "Chacha", 1, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.ADD_CHANCE, 1, 80, 0, "1d80+0")
+        ), 1, "", 0, "", 0));
+        pushItemTemplate(new ItemTemplate(1711, 18, "Chienchien", 1, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.ADD_WISDOM, 20, 0, 0, "0d0+20"),
+            new ItemTemplateEffectEntry(Effect.PET_LIFE, 6, 0, 0, "0d0+6")
+        ), 1, "", 0, "", 0));
+        pushItemTemplate(new ItemTemplate(7546, 48, "Fantôme de Petit Chacha Blanc", 1, new ArrayList<>(), 1, "", 0, "", 0));
+
+        use(fr.quatrevieux.araknemu.data.world.entity.item.PetTemplate.class);
+        pushItemTemplate(new ItemTemplate(9785, 18, "Shushu de Rushu", 1, new ArrayList<>(), 1, "", 0, "", 0));
+        pushItemTemplate(new ItemTemplate(2239, 48, "Poudre d'Eniripsa", 1, new ArrayList<>(), 1, "", 0, "", 0));
+
+        connection.query(
+            "INSERT INTO PET_TEMPLATE (PET_TEMPLATE_ID, GHOST_TEMPLATE_ID, FOOD_TYPE, MIN_MEAL_INTERVAL, MAX_MEAL_INTERVAL, CAPITAL, GAIN, FOODS) VALUES " +
+            "(7414, 7546, 3, 5, 36, 800, 5, 'ae|48'), " +
+            "(1728, 0, 2, 5, 72, 80, 1, '7b|284;76|39'), " +
+            "(1711, 0, 0, 0, 0, 0, 0, ''), " +
+            "(9785, 0, 1, 0, 0, 150, 1, '7d|31,2#34,1')"
+        );
+
+        return this;
+    }
+
     public GameDataSet pushWellTemplate() throws ContainerException, SQLException {
         pushInteractiveObject(new InteractiveObjectTemplate(7519, "Puits", new int[] {102}, 1500, 120000, 4));
 

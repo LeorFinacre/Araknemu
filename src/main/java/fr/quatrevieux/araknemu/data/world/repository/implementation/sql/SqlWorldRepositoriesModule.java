@@ -40,6 +40,7 @@ import fr.quatrevieux.araknemu.data.world.repository.environment.InteractiveObje
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTriggerRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MountParkRepository;
 import fr.quatrevieux.araknemu.data.world.repository.mount.MountTemplateRepository;
+import fr.quatrevieux.araknemu.data.world.repository.item.PetTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.WaypointRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.AreaRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.SubAreaRepository;
@@ -199,6 +200,11 @@ public final class SqlWorldRepositoriesModule implements ContainerModule {
         configurator.persist(
             MountTemplateRepository.class,
             container -> new SqlMountTemplateRepository(executor)
+        );
+
+        configurator.persist(
+            PetTemplateRepository.class,
+            container -> new SqlPetTemplateRepository(executor)
         );
 
         configurator.persist(

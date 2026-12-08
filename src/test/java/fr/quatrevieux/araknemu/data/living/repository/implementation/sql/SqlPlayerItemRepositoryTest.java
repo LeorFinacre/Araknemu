@@ -147,10 +147,13 @@ class SqlPlayerItemRepositoryTest extends GameBaseCase {
 
         item.setPosition(0);
         item.setQuantity(1);
+        item.setEffects(Arrays.asList(new ItemTemplateEffectEntry(Effect.ADD_INTELLIGENCE, 5, 0, 0, "")));
 
         repository.update(item);
 
         item = repository.get(item);
+
+        assertEquals(5, item.effects().get(0).min());
 
         assertEquals(1, item.playerId());
         assertEquals(3, item.entryId());
