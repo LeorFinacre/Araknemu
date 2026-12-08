@@ -30,6 +30,7 @@ import fr.quatrevieux.araknemu.game.guild.GameGuild;
 import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
 import fr.quatrevieux.araknemu.game.mount.GameMount;
 import fr.quatrevieux.araknemu.game.player.alignment.PlayerAlignment;
+import fr.quatrevieux.araknemu.game.player.sprite.SpriteInfo;
 import fr.quatrevieux.araknemu.game.player.sprite.SpriteSize;
 import fr.quatrevieux.araknemu.game.world.creature.Sprite;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -42,6 +43,11 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Game.as#L764
  */
 public final class PlayerSprite implements Sprite {
+    /**
+     * Gfx of the "Disciple Mercenaire" npc, taken by the mercenaries when their PvP mode is enabled
+     */
+    public static final int MERCENARY_GFX_ID = 8007;
+
     private final ExplorationPlayer exploration;
 
     /**
@@ -115,6 +121,27 @@ public final class PlayerSprite implements Sprite {
     }
 
     /**
+     * Format the appearance of the player : "gfxId^size;gender;alignment;colors;accessories"
+     * A disguised mercenary (see {@link PlayerAlignment#disguised()}) has the appearance of the "Disciple Mercenaire" npc
+     *
+     * @param disguised Does the player have the mercenary appearance ?
+     * @param info The player appearance
+     * @param alignment The alignment part, see {@link PlayerSprite#alignmentPart(PlayerAlignment, int, int)}
+     */
+    private static String appearancePart(boolean disguised, SpriteInfo info, String alignment) {
+        if (disguised) {
+            return MERCENARY_GFX_ID + "^100;" + info.gender().ordinal() + ";" + alignment + ";-1;-1;-1;,,,,";
+        }
+
+        return info.gfxId() + "^" + info.size() + ";" +
+            info.gender().ordinal() + ";" +
+            alignment + ";" +
+            info.colors().toHexString(";") + ";" +
+            info.accessories()
+        ;
+    }
+
+    /**
      * Format the alignment part of the sprite : side, alignment level, grade (only with the wings), level + sprite id, and dishonor flag
      *
      * @param alignment The player alignment
@@ -168,6 +195,7 @@ public final class PlayerSprite implements Sprite {
         final GameMount mount = exploration.player().mount();
         final String mountPart = mount != null && mount.riding() ? Integer.toString(mount.entity().modelId()) : "";
         final String alignment = alignmentPart(exploration.player().properties().alignment(), exploration.player().properties().experience().level(), id);
+        final boolean disguised = mountPart.isEmpty() && exploration.player().properties().alignment().disguised();
         final String lastResult = constantPart;
 
         int newHash = 17 * id;
@@ -185,6 +213,7 @@ public final class PlayerSprite implements Sprite {
         newHash = 31 * newHash + aura;
         newHash = 31 * newHash + mountPart.hashCode();
         newHash = 31 * newHash + alignment.hashCode();
+        newHash = 31 * newHash + (disguised ? 1 : 0);
 
         if (lastResult != null && newHash == constPartHash) {
             return lastResult;
@@ -196,11 +225,7 @@ public final class PlayerSprite implements Sprite {
             id + ";" +
             name + ";" +
             race.ordinal() + ";" + // @todo title
-            gfxId + "^" + size + ";" +
-            gender.ordinal() + ";" +
-            alignment + ";" +
-            colors.toHexString(";") + ";" +
-            accessories + ";" +
+            appearancePart(disguised, exploration.player().spriteInfo(), alignment) + ";" +
             (aura > 0 ? Integer.toString(aura) : "") + ";" +
             emotePart + ";" + // Static emote
             ";" + // @todo emote timer

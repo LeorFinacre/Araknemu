@@ -213,4 +213,19 @@ class PlayerAlignmentTest extends GameBaseCase {
         assertTrue(alignment.disablePvp());
         assertEquals(1000, alignment.honor());
     }
+
+    @Test
+    void disguised() {
+        assertFalse(alignment.disguised());
+
+        alignment.change(Alignment.BONTARIAN);
+        alignment.enablePvp();
+        assertFalse(alignment.disguised());
+
+        alignment.change(Alignment.MERCENARY);
+        assertFalse(alignment.disguised());
+
+        alignment.enablePvp();
+        assertTrue(alignment.disguised());
+    }
 }

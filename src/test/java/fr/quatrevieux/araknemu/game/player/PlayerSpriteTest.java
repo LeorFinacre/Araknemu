@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.game.player;
 
 import fr.arakne.utils.maps.constant.Direction;
 import fr.quatrevieux.araknemu.core.di.ContainerException;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
@@ -74,6 +75,32 @@ class PlayerSpriteTest extends GameBaseCase {
             "200;1;0;1;Bob;1;10^100x100;0;0,0,0,51;7b;1c8;315;,,,,;;;;;;8;",
             new PlayerSprite(new ExplorationPlayer(gamePlayer())).toString()
         );
+    }
+
+    @Test
+    void disguisedMercenary() throws SQLException, ContainerException {
+        GamePlayer player = gamePlayer();
+        PlayerSprite sprite = new PlayerSprite(new ExplorationPlayer(player));
+
+        player.properties().alignment().change(Alignment.MERCENARY);
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;3,0,0,51;7b;1c8;315;,,,,;;;;;;8;", sprite.toString());
+
+        player.properties().alignment().enablePvp();
+        assertEquals("200;1;0;1;Bob;1;8007^100;0;3,0,1,51;-1;-1;-1;,,,,;;;;;;8;", sprite.toString());
+
+        player.properties().alignment().disablePvp();
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;3,0,0,51;7b;1c8;315;,,,,;;;;;;8;", sprite.toString());
+    }
+
+    @Test
+    void wingsOfOtherAlignmentsShouldNotDisguise() throws SQLException, ContainerException {
+        GamePlayer player = gamePlayer();
+        PlayerSprite sprite = new PlayerSprite(new ExplorationPlayer(player));
+
+        player.properties().alignment().change(Alignment.BONTARIAN);
+        player.properties().alignment().enablePvp();
+
+        assertEquals("200;1;0;1;Bob;1;10^100x100;0;1,0,1,51;7b;1c8;315;,,,,;;;;;;8;", sprite.toString());
     }
 
     @Test

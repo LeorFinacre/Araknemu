@@ -81,12 +81,7 @@ public final class PlayerFighterSprite implements FighterSprite {
             id() + ";" +
             name() + ";" +
             spriteInfo.race().ordinal() + ";" +
-            spriteInfo.gfxId() + "^" + spriteInfo.size() + ";" +
-            spriteInfo.gender().ordinal() + ";" +
-            fighter.level() + ";" +
-            alignmentPart() + ";" +
-            spriteInfo.colors().toHexString(";") + ";" +
-            spriteInfo.accessories() + ";" +
+            appearancePart() + ";" +
             fighter.life().current() + ";" +
             fighter.characteristics().get(Characteristic.ACTION_POINT) + ";" +
             fighter.characteristics().get(Characteristic.MOVEMENT_POINT) + ";" +
@@ -99,6 +94,26 @@ public final class PlayerFighterSprite implements FighterSprite {
             fighter.characteristics().get(Characteristic.RESISTANCE_MOVEMENT_POINT) + ";" +
             fighter.team().number() + ";" +
             ";" // @todo mount
+        ;
+    }
+
+    /**
+     * Appearance of the fighter : gfx, gender, level, alignment, colors and accessories
+     * A disguised mercenary has the appearance of the "Disciple Mercenaire" npc
+     */
+    private String appearancePart() {
+        final boolean disguised = fighter instanceof PlayerFighter playerFighter && playerFighter.player().properties().alignment().disguised();
+
+        if (disguised) {
+            return PlayerSprite.MERCENARY_GFX_ID + "^100;" + spriteInfo.gender().ordinal() + ";" + fighter.level() + ";" + alignmentPart() + ";-1;-1;-1;,,,,";
+        }
+
+        return spriteInfo.gfxId() + "^" + spriteInfo.size() + ";" +
+            spriteInfo.gender().ordinal() + ";" +
+            fighter.level() + ";" +
+            alignmentPart() + ";" +
+            spriteInfo.colors().toHexString(";") + ";" +
+            spriteInfo.accessories()
         ;
     }
 
