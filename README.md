@@ -64,6 +64,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Auras** at level 100 and 200
 - **Party only fight** option for the team leader
 - **Alignments**: neutral, Bontarian, Brakmarian and Mercenary, honor and dishonor points, grades 1 to 10, wings enabled from the conquest window (honor lost when disabling them, except for the mercenaries), mercenaries with the wings disguised as the "Disciple Mercenaire", "Neophyte" specialization on the alignment panel, alignment icon on the friends and guild lists, admin commands `alignment` and `honor`
+    - Join Bonta or Brâkmar with the militia masters (10 "Epée de Boisaille" to Amayiro, 10 "Dagues de Boisaille" to Oto Mustam), become neutral again with Morrie Gane at the Amakna castle (cost by grade, refused with dishonor or less than 14 days after the last change)
 
 ### Jobs (in progress)
 
@@ -179,7 +180,9 @@ What remains to do, by theme.
 ### Player
 
 - [x] Alignment : honor, grades, wings, Neophyte specialization
-- [ ] Join or leave an alignment with the NPCs, PvP aggression (also needed by the zaapis price, aligned monsters and the party list)
+- [x] Join or leave an alignment with the NPCs
+- [ ] PvP aggression (also needed by the zaapis price, aligned monsters and the party list)
+- [ ] Free change to the minority alignment with Morrie Gane (requires the conquest balance)
 - [ ] Orders and specializations (alignment level), conquest and prisms
 - [x] Mercenary alignment (Seriane-Kerm clan) : wings, grades, no honor lost when disabling the wings, "Disciple Mercenaire" appearance with the wings
 - [ ] Mercenary ranks given by the clan leaders with a command
