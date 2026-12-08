@@ -22,13 +22,34 @@ package fr.quatrevieux.araknemu.game.player.inventory.slot;
 import fr.quatrevieux.araknemu.core.event.Dispatcher;
 import fr.quatrevieux.araknemu.game.item.SuperType;
 import fr.quatrevieux.araknemu.game.item.inventory.ItemStorage;
+import fr.quatrevieux.araknemu.game.item.type.Pet;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
+import fr.quatrevieux.araknemu.game.player.inventory.slot.constraint.EquipmentLevelConstraint;
+import fr.quatrevieux.araknemu.game.player.inventory.slot.constraint.ItemClassConstraint;
+import fr.quatrevieux.araknemu.game.player.inventory.slot.constraint.ItemTypeConstraint;
+import fr.quatrevieux.araknemu.game.player.inventory.slot.constraint.SingleItemConstraint;
+import fr.quatrevieux.araknemu.game.player.inventory.slot.constraint.SlotConstraint;
 
-public class PetSlot extends AbstractWearableSlot {
+/**
+ * Slot for the pet
+ */
+public final class PetSlot extends AbstractEquipmentSlot {
     public static final int SLOT_ID = 8;
 
     public PetSlot(Dispatcher dispatcher, ItemStorage<InventoryEntry> storage, GamePlayer owner) {
-        super(dispatcher, storage, owner, SLOT_ID, SuperType.PET);
+        super(
+            dispatcher,
+            new SimpleSlot(
+                SLOT_ID,
+                new SlotConstraint[] {
+                    new SingleItemConstraint(),
+                    new ItemClassConstraint(Pet.class),
+                    new ItemTypeConstraint(SuperType.PET),
+                    new EquipmentLevelConstraint(owner),
+                },
+                storage
+            )
+        );
     }
 }

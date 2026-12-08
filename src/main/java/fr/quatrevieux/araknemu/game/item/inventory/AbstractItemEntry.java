@@ -36,7 +36,7 @@ import java.util.List;
 public abstract class AbstractItemEntry implements ItemEntry {
     private final ItemStorage storage;
     private final fr.quatrevieux.araknemu.data.living.entity.Item entity;
-    private final Item item;
+    private Item item;
     private final Dispatcher dispatcher;
 
     public AbstractItemEntry(ItemStorage<? extends AbstractItemEntry> storage, fr.quatrevieux.araknemu.data.living.entity.Item entity, Item item, Dispatcher dispatcher) {
@@ -101,6 +101,14 @@ public abstract class AbstractItemEntry implements ItemEntry {
     @Override
     public final int templateId() {
         return entity.itemTemplateId();
+    }
+
+    /**
+     * Replace the item of the entry (ex: the effects of the item has been changed)
+     * The implementation must also update the effects of the stored entity
+     */
+    protected final void replaceItem(Item item) {
+        this.item = item;
     }
 
     private void changeQuantity(@Positive int quantity) {

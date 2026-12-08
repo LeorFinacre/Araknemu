@@ -73,6 +73,7 @@ import fr.quatrevieux.araknemu.game.player.spouse.MarriageService;
 import fr.quatrevieux.araknemu.game.player.spouse.SpouseJoinService;
 import fr.quatrevieux.araknemu.game.quest.QuestService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
+import fr.quatrevieux.araknemu.game.player.pet.PetService;
 
 /**
  * Loader for playing packets
@@ -91,7 +92,7 @@ public final class PlayingLoader implements Loader {
                 container.get(SpamCheckAttachment.Key.class)
             ),
             new SaveSubscription(),
-            new EnsureInactiveFight<>(new MoveObject()),
+            new EnsureInactiveFight<>(new MoveObject(container.get(PetService.class))),
             new EnsureInactiveFight<>(new RemoveObject()),
             new EnsureInactiveFight<>(new BoostCharacteristic()),
             new EnsureInactiveFight<>(new UpgradeSpell()),

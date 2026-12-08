@@ -23,10 +23,13 @@ import fr.quatrevieux.araknemu.game.handler.AbstractPlayingPacketHandler;
 import fr.quatrevieux.araknemu.game.item.inventory.ItemEntry;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.AlreadyEquippedException;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.BadLevelException;
+import fr.quatrevieux.araknemu.game.item.type.Pet;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.game.player.inventory.PlayerInventory;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.InventorySlots;
+import fr.quatrevieux.araknemu.game.player.inventory.slot.PetSlot;
+import fr.quatrevieux.araknemu.game.player.pet.PetService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectMoveRequest;
 import fr.quatrevieux.araknemu.network.game.out.object.AddItemError;
@@ -36,10 +39,20 @@ import org.checkerframework.common.value.qual.IntRange;
  * Move an object from the repository
  */
 public final class MoveObject extends AbstractPlayingPacketHandler<ObjectMoveRequest> {
+    private final PetService petService;
+
+    public MoveObject(PetService petService) {
+        this.petService = petService;
+    }
+
     @Override
     public void handle(GameSession session, GamePlayer player, ObjectMoveRequest packet) throws Exception {
         final PlayerInventory inventory = player.inventory();
         final @IntRange(from = -1, to = InventorySlots.SLOT_MAX) int position = packet.position();
+
+        if (position == PetSlot.SLOT_ID && feedPet(player, inventory.get(packet.id()))) {
+            return;
+        }
 
         if (position != ItemEntry.DEFAULT_POSITION) {
             // Unequip the item from the target position
@@ -59,6 +72,26 @@ public final class MoveObject extends AbstractPlayingPacketHandler<ObjectMoveReq
         } catch (AlreadyEquippedException e) {
             session.send(new AddItemError(AddItemError.Error.ALREADY_EQUIPED));
         }
+    }
+
+    /**
+     * An item which is not a pet is moved on the equipped pet: give it as food
+     *
+     * @return true if the item has been given to the pet
+     */
+    private boolean feedPet(GamePlayer player, InventoryEntry food) {
+        if (food.item() instanceof Pet) {
+            return false;
+        }
+
+        return petService.equipped(player)
+            .map(pet -> {
+                petService.feed(player, pet, food);
+
+                return true;
+            })
+            .orElse(false)
+        ;
     }
 
     @Override

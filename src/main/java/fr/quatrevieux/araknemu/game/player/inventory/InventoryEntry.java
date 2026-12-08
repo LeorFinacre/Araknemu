@@ -23,6 +23,7 @@ import fr.quatrevieux.araknemu.data.living.entity.player.PlayerItem;
 import fr.quatrevieux.araknemu.game.item.Item;
 import fr.quatrevieux.araknemu.game.item.effect.ItemEffect;
 import fr.quatrevieux.araknemu.game.item.inventory.AbstractItemEntry;
+import fr.quatrevieux.araknemu.game.item.inventory.event.ObjectEffectsChanged;
 import fr.quatrevieux.araknemu.game.item.inventory.event.ObjectMoved;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.InventoryException;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.InventorySlots;
@@ -39,14 +40,12 @@ import java.util.stream.Collectors;
 public final class InventoryEntry extends AbstractItemEntry {
     private final PlayerInventory inventory;
     private final PlayerItem entity;
-    private final Item item;
 
     public InventoryEntry(PlayerInventory inventory, PlayerItem entity, Item item) {
         super(inventory, entity, item, inventory);
 
         this.inventory = inventory;
         this.entity = entity;
-        this.item = item;
     }
 
     @Pure
@@ -83,7 +82,7 @@ public final class InventoryEntry extends AbstractItemEntry {
             return;
         }
 
-        inventory.add(item, quantity, position);
+        inventory.add(item(), quantity, position);
         remove(quantity);
     }
 
@@ -105,6 +104,24 @@ public final class InventoryEntry extends AbstractItemEntry {
      *
      * @see #unequip() To unequip the item (this method should be called instead)
      */
+    /**
+     * Replace the item by a new version of the same item template (ex: the life points of a pet changed)
+     * The new effects are saved and sent to the client
+     *
+     * @param item The new item
+     *
+     * @throws InventoryException When the item template is not the same
+     */
+    public void replace(Item item) throws InventoryException {
+        if (item.template().id() != templateId()) {
+            throw new InventoryException("The item template must be the same");
+        }
+
+        replaceItem(item);
+        entity.setEffects(item.effects().stream().map(ItemEffect::toTemplate).collect(Collectors.toList()));
+        inventory.dispatch(new ObjectEffectsChanged(this));
+    }
+
     public void setToDefaultPosition() {
         entity.setPosition(DEFAULT_POSITION);
     }

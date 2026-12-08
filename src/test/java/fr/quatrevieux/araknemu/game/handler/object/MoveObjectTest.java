@@ -24,10 +24,14 @@ import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.FightBaseCase;
 import fr.quatrevieux.araknemu.game.fight.turn.order.AlternateTeamFighterOrder;
 import fr.quatrevieux.araknemu.game.item.ItemService;
+import fr.quatrevieux.araknemu.game.item.inventory.exception.InventoryException;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.DofusSlot;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.MantleSlot;
+import fr.quatrevieux.araknemu.game.player.inventory.slot.PetSlot;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.RingSlot;
+import fr.quatrevieux.araknemu.game.player.pet.PetService;
+import fr.quatrevieux.araknemu.game.item.type.Pet;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectMoveRequest;
 import fr.quatrevieux.araknemu.network.game.out.info.Error;
 import fr.quatrevieux.araknemu.network.game.out.object.AddItemError;
@@ -35,6 +39,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  *
@@ -49,7 +54,7 @@ class MoveObjectTest extends FightBaseCase {
     public void setUp() throws Exception {
         super.setUp();
 
-        handler = new MoveObject();
+        handler = new MoveObject(container.get(PetService.class));
         itemService = container.get(ItemService.class);
 
         gamePlayer();
@@ -171,5 +176,46 @@ class MoveObjectTest extends FightBaseCase {
 
         assertEquals(-1, gamePlayer().inventory().get(1).position());
         assertEquals(1, gamePlayer().inventory().get(1).quantity());
+    }
+
+    @Test
+    void handleFeedEquippedPet() throws Exception {
+        dataSet.pushPets();
+
+        InventoryEntry pet = gamePlayer().inventory().add(itemService.create(1728), 1, PetSlot.SLOT_ID);
+        InventoryEntry food = gamePlayer().inventory().add(itemService.create(284), 5, -1);
+
+        handler.handle(session, new ObjectMoveRequest(food.id(), PetSlot.SLOT_ID, 1));
+
+        assertEquals(4, food.quantity());
+        assertEquals(-1, food.position());
+        assertEquals(PetSlot.SLOT_ID, pet.position());
+        assertEquals(284, pet.effects().stream().filter(effect -> effect.effect() == fr.quatrevieux.araknemu.data.constant.Effect.PET_LAST_MEAL).findFirst().get().special());
+    }
+
+    @Test
+    void handleEquipPetOnPet() throws Exception {
+        dataSet.pushPets();
+
+        InventoryEntry pet = gamePlayer().inventory().add(itemService.create(1728), 1, PetSlot.SLOT_ID);
+        InventoryEntry other = gamePlayer().inventory().add(itemService.create(7414), 1, -1);
+
+        handler.handle(session, new ObjectMoveRequest(other.id(), PetSlot.SLOT_ID, 1));
+
+        assertEquals(-1, pet.position());
+        assertEquals(PetSlot.SLOT_ID, other.position());
+        assertEquals(10, ((Pet) other.item()).life());
+    }
+
+    @Test
+    void handleMoveOnEmptyPetSlot() throws Exception {
+        dataSet.pushPets();
+
+        InventoryEntry food = gamePlayer().inventory().add(itemService.create(284), 5, -1);
+
+        assertThrows(InventoryException.class, () -> handler.handle(session, new ObjectMoveRequest(food.id(), PetSlot.SLOT_ID, 1)));
+
+        assertEquals(5, food.quantity());
+        assertEquals(-1, food.position());
     }
 }

@@ -197,8 +197,12 @@ public enum Effect {
     MOUNT_CAPTURE(706,         Type.SPECIAL),
 
     ADDITIONAL_COST(710,       Type.SPECIAL),
+    PET_SOUL(717,              Type.SPECIAL), // Monsters killed by a soul eater pet : monster id as first parameter, count as third
     HUNTER_WEAPON(795,         Type.SPECIAL),
     PET_LIFE(800,              Type.SPECIAL),
+    PET_CORPULENCE(806,        Type.SPECIAL), // Value as first parameter, 7 on the second if obese, 7 on the third if lean
+    PET_LAST_MEAL(807,         Type.SPECIAL), // Meals count since the last gain as first parameter, item template id of the last meal as third
+    PET_LAST_MEAL_DATE(808,    Type.SPECIAL), // Year, month * 100 + day (month from 0), hour * 100 + minute
     SIZE(810,                  Type.SPECIAL),
     REMAINING_TURNS(811,       Type.SPECIAL),
     BREAKABLE_ITEM_POINTS(812, Type.SPECIAL),
