@@ -120,6 +120,13 @@ public final class PlayerAlignment {
     }
 
     /**
+     * Mercenaries take the appearance of the "Disciple Mercenaire" when their PvP mode is enabled
+     */
+    public boolean disguised() {
+        return side() == Alignment.MERCENARY && entity.pvpEnabled();
+    }
+
+    /**
      * Get the specialization of the player, displayed on the alignment panel
      * The orders are not yet implemented, so an aligned player always has the "Néophyte" specialization of its alignment
      *
