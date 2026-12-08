@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.game.exploration.map.cell.CellLoader;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.AdjacentCellAction;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.CellAction;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.ClickableCellAction;
 import fr.quatrevieux.araknemu.game.listener.map.PerformAdjacentCellActions;
 
 import java.util.ArrayList;
@@ -52,7 +53,7 @@ public final class TriggerLoader implements CellLoader {
         for (CellAction action : service.forMap(map)) {
             if (action instanceof AdjacentCellAction) {
                 adjacentActions.add((AdjacentCellAction) action);
-            } else {
+            } else if (!(action instanceof ClickableCellAction)) {
                 triggerCells.add(new TriggerCell(action.cell(), action, map));
             }
         }

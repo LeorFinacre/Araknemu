@@ -25,10 +25,12 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.Interaction;
 import fr.quatrevieux.araknemu.game.guild.GameGuild;
 import fr.quatrevieux.araknemu.game.guild.GuildException;
 import fr.quatrevieux.araknemu.game.guild.GuildService;
+import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.network.game.out.guild.CloseGuildCreation;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildCreated;
 import fr.quatrevieux.araknemu.network.game.out.guild.GuildCreationError;
 import fr.quatrevieux.araknemu.network.game.out.guild.OpenGuildCreation;
+import fr.quatrevieux.araknemu.network.game.out.info.Error;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 /**
@@ -36,12 +38,36 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * The guild can only be created while this dialog is open
  */
 public final class GuildCreationDialog implements Interaction {
+    /**
+     * Item template id of the guildalogemme, consumed to create a guild
+     */
+    public static final int GUILDALOGEMME = 1575;
+
+    /**
+     * Error message "Tu ne possèdes pas l'objet nécessaire."
+     */
+    public static final int MISSING_ITEM_ERROR = 4;
+
     private final ExplorationPlayer player;
     private final GuildService service;
+    private final boolean consumeGuildalogemme;
 
+    /**
+     * Creates the dialog without cost (used by administrators)
+     */
     public GuildCreationDialog(ExplorationPlayer player, GuildService service) {
+        this(player, service, false);
+    }
+
+    /**
+     * @param player The guild creator
+     * @param service The guild service
+     * @param consumeGuildalogemme Does a guildalogemme is required and consumed to create the guild ?
+     */
+    public GuildCreationDialog(ExplorationPlayer player, GuildService service, boolean consumeGuildalogemme) {
         this.player = player;
         this.service = service;
+        this.consumeGuildalogemme = consumeGuildalogemme;
     }
 
     @Override
@@ -66,6 +92,16 @@ public final class GuildCreationDialog implements Interaction {
      * @return The created guild, or null on error
      */
     public @Nullable GameGuild create(String name, GuildEmblem emblem) {
+        final InventoryEntry guildalogemme = consumeGuildalogemme ? guildalogemme(player) : null;
+
+        if (consumeGuildalogemme && guildalogemme == null) {
+            player.send(new Error(MISSING_ITEM_ERROR));
+            player.interactions().remove();
+            stop();
+
+            return null;
+        }
+
         final GameGuild guild;
 
         try {
@@ -75,11 +111,28 @@ public final class GuildCreationDialog implements Interaction {
             return null;
         }
 
+        if (guildalogemme != null) {
+            guildalogemme.remove(1);
+        }
+
         player.interactions().remove();
         player.send(new GuildCreated());
         stop();
 
         return guild;
+    }
+
+    /**
+     * Get the inventory entry of the guildalogemme of the player
+     *
+     * @return The entry, or null if the player has no guildalogemme
+     */
+    public static @Nullable InventoryEntry guildalogemme(ExplorationPlayer player) {
+        return player.inventory().stream()
+            .filter(entry -> entry.templateId() == GUILDALOGEMME)
+            .findFirst()
+            .orElse(null)
+        ;
     }
 
     private static GuildCreationError error(GuildException.Reason reason) {
