@@ -104,7 +104,7 @@ public final class GuildService implements PreloadableService, EventsSubscriber 
                 try {
                     final Player player = playerRepository.get(new Player(memberEntity.playerId()));
 
-                    guild.register(new GameGuildMember(guild, memberEntity, player.name(), player.race(), player.gender(), player.level()));
+                    guild.register(new GameGuildMember(guild, memberEntity, player.name(), player.race(), player.gender(), player.level(), player.alignment()));
                     guildsByPlayer.put(memberEntity.playerId(), guild);
                 } catch (EntityNotFoundException e) {
                     logger.warn("Character {} of guild {} is not found : remove the membership", memberEntity.playerId(), entity.name());
@@ -305,7 +305,8 @@ public final class GuildService implements PreloadableService, EventsSubscriber 
             player.name(),
             player.spriteInfo().race(),
             player.spriteInfo().gender(),
-            player.properties().experience().level()
+            player.properties().experience().level(),
+            player.properties().alignment().side()
         );
 
         member.attach(player);

@@ -29,6 +29,7 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.guild.GameGuild;
 import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
 import fr.quatrevieux.araknemu.game.mount.GameMount;
+import fr.quatrevieux.araknemu.game.player.alignment.PlayerAlignment;
 import fr.quatrevieux.araknemu.game.player.sprite.SpriteSize;
 import fr.quatrevieux.araknemu.game.world.creature.Sprite;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -114,6 +115,23 @@ public final class PlayerSprite implements Sprite {
     }
 
     /**
+     * Format the alignment part of the sprite : side, alignment level, grade (only with the wings), level + sprite id, and dishonor flag
+     *
+     * @param alignment The player alignment
+     * @param level The player level
+     * @param id The sprite id
+     */
+    public static String alignmentPart(PlayerAlignment alignment, int level, int id) {
+        final boolean wings = alignment.pvpEnabled();
+
+        return alignment.side().id() + ",0," +
+            (wings ? alignment.grade() : 0) + "," +
+            (level + id) +
+            (wings && alignment.dishonor() > 0 ? ",1" : "")
+        ;
+    }
+
+    /**
      * Format the guild name and emblem
      * The emblem values are encoded in base 36 and separated by comma
      */
@@ -149,6 +167,7 @@ public final class PlayerSprite implements Sprite {
         final int aura = aura(exploration.player().properties().experience().level());
         final GameMount mount = exploration.player().mount();
         final String mountPart = mount != null && mount.riding() ? Integer.toString(mount.entity().modelId()) : "";
+        final String alignment = alignmentPart(exploration.player().properties().alignment(), exploration.player().properties().experience().level(), id);
         final String lastResult = constantPart;
 
         int newHash = 17 * id;
@@ -165,6 +184,7 @@ public final class PlayerSprite implements Sprite {
         newHash = 31 * newHash + emotePart.hashCode();
         newHash = 31 * newHash + aura;
         newHash = 31 * newHash + mountPart.hashCode();
+        newHash = 31 * newHash + alignment.hashCode();
 
         if (lastResult != null && newHash == constPartHash) {
             return lastResult;
@@ -178,7 +198,7 @@ public final class PlayerSprite implements Sprite {
             race.ordinal() + ";" + // @todo title
             gfxId + "^" + size + ";" +
             gender.ordinal() + ";" +
-            ";" + // @todo alignment
+            alignment + ";" +
             colors.toHexString(";") + ";" +
             accessories + ";" +
             (aura > 0 ? Integer.toString(aura) : "") + ";" +

@@ -75,7 +75,7 @@ class SendContactListTest extends GameBaseCase {
         other.contacts().add(ContactType.FRIEND, player.account().id(), "bob");
 
         handler.handle(session, new AskContactList(ContactType.FRIEND));
-        requestStack.assertLast("FL|offline|ACCOUNT_10;1;PLAYER_10;1;-1;" + Race.CRA.ordinal() + ";0;" + (Race.CRA.ordinal() * 10));
+        requestStack.assertLast("FL|offline|ACCOUNT_10;1;PLAYER_10;1;0;" + Race.CRA.ordinal() + ";0;" + (Race.CRA.ordinal() * 10));
     }
 
     @Test

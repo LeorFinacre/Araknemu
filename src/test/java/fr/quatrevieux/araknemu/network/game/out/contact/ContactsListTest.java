@@ -74,7 +74,7 @@ class ContactsListTest extends FightBaseCase {
     @Test
     void onlineWithDetails() {
         assertEquals(
-            "FL|ACCOUNT_10;1;PLAYER_10;1;-1;" + Race.CRA.ordinal() + ";0;" + (Race.CRA.ordinal() * 10),
+            "FL|ACCOUNT_10;1;PLAYER_10;1;0;" + Race.CRA.ordinal() + ";0;" + (Race.CRA.ordinal() * 10),
             new ContactsList(ContactType.FRIEND, Collections.singletonList(new ContactStatus(otherEntry, other, true))).toString()
         );
     }
@@ -84,7 +84,7 @@ class ContactsListTest extends FightBaseCase {
         otherSession.setFighter(makePlayerFighter(other));
 
         assertEquals(
-            "iL|ACCOUNT_10;2;PLAYER_10;1;-1;" + Race.CRA.ordinal() + ";0;" + (Race.CRA.ordinal() * 10),
+            "iL|ACCOUNT_10;2;PLAYER_10;1;0;" + Race.CRA.ordinal() + ";0;" + (Race.CRA.ordinal() * 10),
             new ContactsList(ContactType.ENEMY, Collections.singletonList(new ContactStatus(otherEntry, other, true))).toString()
         );
     }

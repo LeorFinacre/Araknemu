@@ -37,7 +37,7 @@ class AddContactSuccessTest extends GameBaseCase {
         ContactEntry entry = new ContactEntry(new AccountContact(1, 2, other.account().id(), ContactType.FRIEND), "ACCOUNT_10");
 
         assertEquals(
-            "FAKACCOUNT_10;1;PLAYER_10;1;-1;" + Race.CRA.ordinal() + ";0;" + (Race.CRA.ordinal() * 10),
+            "FAKACCOUNT_10;1;PLAYER_10;1;0;" + Race.CRA.ordinal() + ";0;" + (Race.CRA.ordinal() * 10),
             new AddContactSuccess(new ContactStatus(entry, other, true)).toString()
         );
     }

@@ -57,7 +57,9 @@ import fr.quatrevieux.araknemu.game.admin.global.Help;
 import fr.quatrevieux.araknemu.game.admin.player.AddGuildXp;
 import fr.quatrevieux.araknemu.game.admin.player.AddXp;
 import fr.quatrevieux.araknemu.game.admin.player.Aggression;
+import fr.quatrevieux.araknemu.game.admin.player.ChangeAlignment;
 import fr.quatrevieux.araknemu.game.admin.player.Energy;
+import fr.quatrevieux.araknemu.game.admin.player.Honor;
 import fr.quatrevieux.araknemu.game.admin.player.GetItem;
 import fr.quatrevieux.araknemu.game.admin.player.Jobs;
 import fr.quatrevieux.araknemu.game.admin.player.Quests;
@@ -212,6 +214,8 @@ public final class AdminModule implements ContainerModule {
                         add(new AddXp(context.player(), container.get(PlayerExperienceService.class)));
                         add(new Kamas(context.player()));
                         add(new Energy(context.player(), container.get(EnergyService.class)));
+                        add(new ChangeAlignment(context.player()));
+                        add(new Honor(context.player()));
                         add(new Stars(context.player()));
                         add(new Jobs(context.player(), container.get(JobService.class)));
                         add(new Quests(context.player(), container.get(QuestService.class)));

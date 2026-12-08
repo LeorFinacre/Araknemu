@@ -57,7 +57,7 @@ public final class GuildMembers {
             member.experiencePercent() + ";" +
             member.rights() + ";" +
             (member.isOnline() ? "1" : "0") + ";" +
-            "0;" + // @todo alignment
+            member.alignment().id() + ";" +
             "0" // @todo hours since last connection
         ;
     }

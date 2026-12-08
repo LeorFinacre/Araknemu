@@ -32,6 +32,8 @@ import fr.quatrevieux.araknemu.network.game.in.account.ChoosePlayingCharacter;
 import fr.quatrevieux.araknemu.network.game.in.account.ClientUid;
 import fr.quatrevieux.araknemu.network.game.in.account.DeleteCharacterRequest;
 import fr.quatrevieux.araknemu.network.game.in.account.LoginToken;
+import fr.quatrevieux.araknemu.network.game.in.alignment.ConquestBalanceRequest;
+import fr.quatrevieux.araknemu.network.game.in.alignment.ConquestBonusRequest;
 import fr.quatrevieux.araknemu.network.game.in.basic.AskDate;
 import fr.quatrevieux.araknemu.network.game.in.basic.WhoIsRequest;
 import fr.quatrevieux.araknemu.network.game.in.basic.admin.AdminCommand;
@@ -63,6 +65,7 @@ import fr.quatrevieux.araknemu.network.game.in.exchange.marketplace.MarketplaceT
 import fr.quatrevieux.araknemu.network.game.in.exchange.movement.ItemsMovement;
 import fr.quatrevieux.araknemu.network.game.in.exchange.movement.PaymentMovement;
 import fr.quatrevieux.araknemu.network.game.in.exchange.CrafterListRequest;
+import fr.quatrevieux.araknemu.network.game.in.game.PvpModeRequest;
 import fr.quatrevieux.araknemu.network.game.in.job.ChangeJobOptions;
 import fr.quatrevieux.araknemu.network.game.in.job.CraftPublicModeRequest;
 import fr.quatrevieux.araknemu.network.game.in.exchange.movement.KamasMovement;
@@ -163,6 +166,9 @@ public final class GameParserLoader implements ParserLoader {
             new CreateGameRequest.Parser(),
             new AskExtraInfo.Parser(),
             new FreeSoul.Parser(),
+            new PvpModeRequest.Parser(),
+            new ConquestBonusRequest.Parser(),
+            new ConquestBalanceRequest.Parser(),
             new GameActionRequest.Parser(),
             new GameActionAcknowledge.Parser(),
             new GameActionCancel.Parser(),

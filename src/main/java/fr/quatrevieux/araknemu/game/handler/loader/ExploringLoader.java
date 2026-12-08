@@ -95,6 +95,7 @@ import fr.quatrevieux.araknemu.game.handler.fight.ListFights;
 import fr.quatrevieux.araknemu.game.handler.fight.ShowFightDetails;
 import fr.quatrevieux.araknemu.game.handler.game.CancelGameAction;
 import fr.quatrevieux.araknemu.game.handler.game.LoadExtraInfo;
+import fr.quatrevieux.araknemu.game.handler.game.ChangePvpMode;
 import fr.quatrevieux.araknemu.game.handler.game.ReleaseSoul;
 import fr.quatrevieux.araknemu.game.handler.guild.CancelGuildCreation;
 import fr.quatrevieux.araknemu.game.handler.guild.CreateGuild;
@@ -139,6 +140,7 @@ public final class ExploringLoader implements Loader {
             ),
             new CancelGameAction(),
             new ReleaseSoul(container.get(EnergyService.class)),
+            new ChangePvpMode(),
             new ListFights(container.get(FightService.class)),
             new ShowFightDetails(container.get(FightService.class)),
             new ChangeOrientation(),
