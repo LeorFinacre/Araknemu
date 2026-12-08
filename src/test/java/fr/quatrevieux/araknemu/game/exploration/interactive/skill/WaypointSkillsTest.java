@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.exploration.interactive.skill;
 
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerWaypoint;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
@@ -29,6 +30,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.waypoint.ZaapiDialog
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.waypoint.WaypointService;
+import fr.quatrevieux.araknemu.network.game.out.info.Error;
 import fr.quatrevieux.araknemu.network.game.out.info.Information;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -149,5 +151,20 @@ class WaypointSkillsTest extends GameBaseCase {
 
         assertFalse(skill.start(player, other));
         assertEquals(new Position(10540, 123), player.player().savedPosition());
+    }
+
+    @Test
+    void openZaapiWithDishonor() throws Exception {
+        player.changeMap(mapService.load(10340), 123);
+        player.player().properties().alignment().change(Alignment.BONTARIAN);
+        player.player().properties().alignment().addDishonor(2);
+        requestStack.clear();
+
+        OpenZaapi skill = new OpenZaapi(service, mapService);
+        InteractiveObject zaapi = new InteractiveObject(player.map().get(123), object.template(), executor);
+
+        assertFalse(skill.start(player, zaapi));
+        assertFalse(player.interactions().interacting());
+        requestStack.assertLast(new Error(WaypointService.DISHONOR_ERROR));
     }
 }
