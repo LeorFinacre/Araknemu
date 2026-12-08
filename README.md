@@ -46,6 +46,13 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Mount parks**: owned by guilds, buy and sell, listed on the guild panel, minimal guild age to buy one
 - Admin command `kamas` to add or remove kamas of a player
 
+### Pets
+
+- **Pets**: pet slot displayed on the character, life points lost when the master loses a fight, ghost when the pet dies
+- **Meals**: food dropped on the equipped pet, minimal and maximal meal intervals, obese and lean corpulence, a gain every 3 meals on the characteristic of the third meal, weighted capital (wisdom 3, % damage 2, % resistance 4, damage and heal 8)
+    - Forgotten meals (life points lost) checked when joining the game, Poudre d'Eniripsa to restore a life point
+    - Soul eaters gain their characteristics by killing monsters
+
 ### Mounts
 
 - **Mounts**: certificates, shed of the mount parks (equip, unequip, certificate, free), riding from level 60 with the mount characteristics, rename, castrate, admin command `givemount`
@@ -196,7 +203,8 @@ What remains to do, by theme.
 - [ ] Orders and specializations (alignment level), conquest and prisms
 - [x] Mercenary alignment (Seriane-Kerm clan) : wings, grades, no honor lost when disabling the wings, "Disciple Mercenaire" appearance with the wings
 - [ ] Mercenary ranks given by the clan leaders with a command
-- [ ] Pets (branch `feat/Pets`)
+- [x] Pets: life points, ghosts, meals and soul eaters
+- [ ] Pets: the pet cannot follow its master on a mount
 
 ### World
 
