@@ -46,7 +46,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Breeding items**: placed into the guild parks (capacity, guild right, resistance), unbreakable items in the public parks, mounts walking into the parks, attracted or pushed by the emotes, gauges changed by the items
 - **Mount breeding**: details of the park mounts, fecundable mounts mating when they meet into the park, gestation by generation (configurable gestation rate), births when the shed is opened with inherited model (captured wild parents cross as their domestic model), ancestors and capacities, babies growing with their maturity, tired mounts refusing the breeding items
 - **Mount inventory**: limited by the mount pods
-- **Mount experience**: percent of the fight experience given to the ridden mount, reduced by the level difference
+- **Mount experience**: percent of the fight experience given to the ridden mount, reduced by the level difference, increased by the buff of the spell "Apprivoisement de monture" if it is active at the end of the fight
 - **Capture** of the wild dragoturkeys: capture net and taming state of the spell "Apprivoisement de monture", the captured mount is equipped directly (configurable capture rate)
 
 ### World
@@ -162,8 +162,9 @@ What remains to do, by theme.
 
 - [x] Kick a visitor from the house
 - [x] Hearth potion
-- [ ] Missing houses (indoor maps) and mount parks (data)
+- [ ] Missing houses (indoor maps)
 - [x] Mounts: shed, riding, inventory, experience and capture
+- [x] Missing mount parks (data)
 - [x] Mount park access
 - [x] Breeding items
 - [x] Mount breeding (reproduction, taming)
