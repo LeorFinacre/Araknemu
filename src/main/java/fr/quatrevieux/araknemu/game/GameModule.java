@@ -166,6 +166,7 @@ import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageHouseSal
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageMountParkSale;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenMountShed;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.condition.CheckCondition;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.emote.TeachEmote;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.marriage.Divorce;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.marriage.Marry;
 import fr.quatrevieux.araknemu.game.fight.builder.PvpBuilderFactory;
@@ -1293,6 +1294,7 @@ public final class GameModule implements ContainerModule {
                         new GiveKamas.Factory(),
                         new JoinAlignment.Factory(),
                         new BecomeNeutral.Factory(),
+                        new TeachEmote.Factory(),
                         new Marry.Factory(container.get(MarriageService.class)),
                         new Divorce.Factory(container.get(MarriageService.class)),
                         new CheckCondition.Factory(container.get(ConditionParser.class)),
