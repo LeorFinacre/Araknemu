@@ -63,6 +63,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Energy**: loss on defeat, tomb and ghost at 0 energy, cemeteries and phoenix statues, recovery offline (faster in taverns, temples and own house) and with items, admin command `energy`
 - **Auras** at level 100 and 200
 - **Party only fight** option for the team leader
+- **Alignments**: neutral, Bontarian, Brakmarian and Mercenary, honor and dishonor points, grades 1 to 10, wings enabled from the conquest window (honor lost when disabling them, except for the mercenaries), "Neophyte" specialization on the alignment panel, alignment icon on the friends and guild lists, admin commands `alignment` and `honor`
 
 ### Jobs (in progress)
 
@@ -155,7 +156,8 @@ What remains to do, by theme.
 
 - [ ] Guild creation with the guildalogemme
 - [ ] Members limit
-- [ ] Alignment and last connection in the members list
+- [x] Alignment in the members list
+- [ ] Last connection in the members list
 - [x] Guild houses
 
 ### Houses and mount parks
@@ -176,8 +178,11 @@ What remains to do, by theme.
 
 ### Player
 
-- [ ] Alignment (also needed by the zaapis price, aligned monsters and the party list) : honor, grades, wings, PvP aggression
-- [ ] Mercenary alignment (Seriane-Kerm clan) : wings and ranks are in the client, ranks given by the clan leaders with a command
+- [x] Alignment : honor, grades, wings, Neophyte specialization
+- [ ] Join or leave an alignment with the NPCs, PvP aggression (also needed by the zaapis price, aligned monsters and the party list)
+- [ ] Orders and specializations (alignment level), conquest and prisms
+- [x] Mercenary alignment (Seriane-Kerm clan) : wings, grades, no honor lost when disabling the wings
+- [ ] Mercenary ranks given by the clan leaders with a command
 - [ ] Pets (branch `feat/Pets`)
 
 ### World
