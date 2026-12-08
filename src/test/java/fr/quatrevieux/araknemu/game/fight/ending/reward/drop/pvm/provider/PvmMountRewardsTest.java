@@ -34,6 +34,11 @@ import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.CaptureMount
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.mount.GameMount;
+import org.mockito.Mockito;
+import fr.quatrevieux.araknemu.game.spell.effect.SpellEffect;
+import fr.quatrevieux.araknemu.game.spell.Spell;
+import fr.quatrevieux.araknemu.game.fight.castable.effect.buff.FightBuff;
+import fr.quatrevieux.araknemu.game.fight.castable.effect.buff.BuffHook;
 import fr.quatrevieux.araknemu.game.mount.MountExperience;
 import fr.quatrevieux.araknemu.game.mount.MountService;
 import fr.quatrevieux.araknemu.game.player.experience.PlayerExperienceService;
@@ -140,6 +145,26 @@ class PvmMountRewardsTest extends FightBaseCase {
         player.setMount(null);
         ridden(30, 50);
         assertEquals(30, provide(1000).mountXp());
+    }
+
+    @Test
+    void tamingSpellBonus() {
+        ridden(player.properties().experience().level(), 50);
+
+        SpellEffect effect = Mockito.mock(SpellEffect.class);
+        Mockito.when(effect.effect()).thenReturn(PvmMountXpProvider.MOUNT_XP_BONUS_EFFECT);
+        Mockito.when(effect.min()).thenReturn(25);
+        Mockito.when(effect.duration()).thenReturn(2);
+
+        player.fighter().buffs().add(new FightBuff(effect, Mockito.mock(Spell.class), player.fighter(), player.fighter(), new BuffHook() {}));
+
+        DropReward reward = provide(1000);
+        assertEquals(500, reward.xp());
+        assertEquals(63, reward.mountXp()); // 50 + 25%
+
+        // The buff is terminated : no bonus
+        player.fighter().buffs().removeAll();
+        assertEquals(50, provide(1000).mountXp());
     }
 
     @Test
