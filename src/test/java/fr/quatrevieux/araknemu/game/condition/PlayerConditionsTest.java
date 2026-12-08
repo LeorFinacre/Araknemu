@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.condition;
 
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.constant.Job;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.item.ItemService;
@@ -96,5 +97,37 @@ class PlayerConditionsTest extends GameBaseCase {
 
         // Invalid job : ignored
         assertTrue(parser.parse("PJ=404").check(player));
+    }
+
+    @Test
+    void alignment() {
+        assertTrue(parser.parse("Ps=0").check(player));
+        assertFalse(parser.parse("Ps=1").check(player));
+        assertTrue(parser.parse("PP=0").check(player));
+
+        player.properties().alignment().change(Alignment.BONTARIAN);
+        player.properties().alignment().addHonor(1500);
+
+        assertTrue(parser.parse("Ps=1").check(player));
+        assertTrue(parser.parse("Ps!2").check(player));
+        assertFalse(parser.parse("Ps=0").check(player));
+        assertTrue(parser.parse("PP=3").check(player));
+        assertTrue(parser.parse("PP>2").check(player));
+        assertFalse(parser.parse("PP>3").check(player));
+    }
+
+    @Test
+    void dishonorGenderAndAlignmentChange() {
+        assertTrue(parser.parse("PD=0").check(player));
+        assertTrue(parser.parse("PS=" + player.spriteInfo().gender().ordinal()).check(player));
+        assertFalse(parser.parse("PS!" + player.spriteInfo().gender().ordinal()).check(player));
+        assertFalse(parser.parse("PZ<14").check(player));
+
+        player.properties().alignment().change(Alignment.BRAKMARIAN);
+        player.properties().alignment().addDishonor(3);
+
+        assertTrue(parser.parse("PD>0").check(player));
+        assertTrue(parser.parse("PZ<14").check(player));
+        assertTrue(parser.parse("Ps=2&PD>0|Ps=1&PD>0").check(player));
     }
 }
