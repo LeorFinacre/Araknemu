@@ -307,6 +307,43 @@ class MountShedDialogTest extends GameBaseCase {
     }
 
     @Test
+    void parkMountSummaries() throws Exception {
+        GameMount mount = service.create(player.player(), 18, false);
+        mount.entity().setName("Bob");
+        mount.entity().setLocation(Mount.LOCATION_PARK);
+        mount.entity().setParkMapId(10300);
+        service.save(mount);
+
+        ParkMountService parkService = new ParkMountService(
+            service,
+            container.get(fr.quatrevieux.araknemu.data.living.repository.mount.MountRepository.class),
+            container.get(fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository.class),
+            container.get(fr.quatrevieux.araknemu.data.world.repository.environment.MountParkRepository.class),
+            container.get(fr.quatrevieux.araknemu.game.mountpark.ParkItemService.class),
+            container.get(fr.quatrevieux.araknemu.game.mount.MountBreedingService.class),
+            container.get(fr.quatrevieux.araknemu.game.GameConfiguration.class)
+        );
+
+        assertTrue(parkService.summaries(4217).isEmpty());
+
+        // Map not loaded
+        fr.quatrevieux.araknemu.game.mountpark.ParkMountSummary summary = parkService.summaries(10300).get(0);
+        assertEquals(1, parkService.summaries(10300).size());
+        assertEquals(18, summary.modelId());
+        assertEquals("Bob", summary.name());
+        assertEquals(player.player().id(), summary.ownerId());
+        assertEquals(player.player().name(), summary.ownerName());
+
+        parkService.listeners()[0].on(new MapLoaded(player.map()));
+
+        summary = parkService.summaries(10300).get(0);
+        assertEquals(1, parkService.summaries(10300).size());
+        assertEquals(18, summary.modelId());
+        assertEquals("Bob", summary.name());
+        assertEquals(player.player().name(), summary.ownerName());
+    }
+
+    @Test
     void storedMountsAreDisplayedWhenTheMapIsLoaded() throws Exception {
         GameMount mount = service.create(player.player(), 18, false);
         mount.entity().setName("Bob");

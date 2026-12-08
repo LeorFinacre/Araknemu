@@ -247,6 +247,7 @@ import fr.quatrevieux.araknemu.game.fight.ai.factory.type.Aggressive;
 import fr.quatrevieux.araknemu.game.fight.ai.factory.type.Blocking;
 import fr.quatrevieux.araknemu.game.fight.ai.factory.type.Fixed;
 import fr.quatrevieux.araknemu.game.fight.ai.factory.type.Lunatic;
+import fr.quatrevieux.araknemu.game.fight.ai.factory.type.Poutch;
 import fr.quatrevieux.araknemu.game.fight.ai.factory.type.Runaway;
 import fr.quatrevieux.araknemu.game.fight.ai.factory.type.Support;
 import fr.quatrevieux.araknemu.game.fight.ai.factory.type.Tactical;
@@ -1498,7 +1499,7 @@ public final class GameModule implements ContainerModule {
             container -> new MonsterGroupFactory(
                 new MonsterListGeneratorSwitch(
                     new RandomMonsterListGenerator(container.get(MonsterService.class), container.get(ArchmonsterService.class)),
-                    new FixedMonsterListGenerator(container.get(MonsterService.class))
+                    new FixedMonsterListGenerator(container.get(MonsterService.class), container.get(ArchmonsterService.class))
                 ),
                 container.get(GameConfiguration.class).activity().monsterBonusPerHour(),
                 container.get(GameConfiguration.class).activity().monsterMaxBonus()
@@ -1760,7 +1761,8 @@ public final class GameModule implements ContainerModule {
                     new Tactical(simulator),
                     new Fixed(simulator),
                     new Blocking(),
-                    new Lunatic(simulator)
+                    new Lunatic(simulator),
+                    new Poutch()
                 );
             }
         );

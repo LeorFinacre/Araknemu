@@ -22,6 +22,8 @@ package fr.quatrevieux.araknemu.game.handler.guild;
 import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.guild.GameGuild;
 import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
+import fr.quatrevieux.araknemu.game.guild.GuildRight;
+import fr.quatrevieux.araknemu.game.mountpark.ParkMountService;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.GameTaxCollector;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorAttack;
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
@@ -44,6 +46,7 @@ import fr.quatrevieux.araknemu.network.game.out.guild.GuildHouses;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Send information of a guild panel tab
@@ -52,11 +55,13 @@ public final class SendGuildInformation extends AbstractPlayingPacketHandler<Gui
     private final TaxCollectorService taxCollectorService;
     private final MountParkService mountParkService;
     private final GuildHouseService houseService;
+    private final ParkMountService parkMountService;
 
-    public SendGuildInformation(TaxCollectorService taxCollectorService, MountParkService mountParkService, GuildHouseService houseService) {
+    public SendGuildInformation(TaxCollectorService taxCollectorService, MountParkService mountParkService, GuildHouseService houseService, ParkMountService parkMountService) {
         this.taxCollectorService = taxCollectorService;
         this.mountParkService = mountParkService;
         this.houseService = houseService;
+        this.parkMountService = parkMountService;
     }
 
     @Override
@@ -87,7 +92,7 @@ public final class SendGuildInformation extends AbstractPlayingPacketHandler<Gui
                 break;
 
             case MOUNT_PARKS:
-                player.send(new GuildMountParks(MountParkService.maxParks(guild), mountParkService.byGuild(guild)));
+                sendMountParks(player, member);
                 break;
 
             case HOUSES:
@@ -97,6 +102,23 @@ public final class SendGuildInformation extends AbstractPlayingPacketHandler<Gui
             default:
                 // Leave tax collectors panel: nothing to do
         }
+    }
+
+    /**
+     * Send the guild parks with their mounts
+     * A member with the right to manage the mounts of the other members sees all the mounts, other members see only their own mounts
+     */
+    private void sendMountParks(GamePlayer player, GameGuildMember member) {
+        final GameGuild guild = member.guild();
+        final boolean all = member.can(GuildRight.MANAGE_OTHER_MOUNT);
+
+        player.send(new GuildMountParks(
+            MountParkService.maxParks(guild),
+            mountParkService.byGuild(guild),
+            park -> parkMountService.summaries(park.mapId()).stream()
+                .filter(mount -> all || mount.ownerId() == player.id())
+                .collect(Collectors.toList())
+        ));
     }
 
     private void sendHouses(GamePlayer player, GameGuild guild) {

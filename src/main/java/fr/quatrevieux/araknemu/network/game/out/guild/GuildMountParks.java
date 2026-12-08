@@ -20,24 +20,39 @@
 package fr.quatrevieux.araknemu.network.game.out.guild;
 
 import fr.quatrevieux.araknemu.game.exploration.mountpark.GameMountPark;
+import fr.quatrevieux.araknemu.game.mountpark.ParkMountSummary;
 
 import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.function.Function;
 
 /**
  * Mount parks owned by the guild, displayed on the "Enclos" tab of the guild panel
  *
  * Format: gIF[max parks]|[map id];[mount capacity];[item capacity];[mounts]|...
- * The mounts are a list of "id,name,owner" separated by ",". Mounts are not implemented, so the list is always empty.
+ * The mounts are a list of "model id,name,owner name" separated by ","
  *
  * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L276
  */
 public final class GuildMountParks {
     private final int maxParks;
     private final Collection<GameMountPark> parks;
+    private final Function<GameMountPark, List<ParkMountSummary>> mounts;
 
-    public GuildMountParks(int maxParks, Collection<GameMountPark> parks) {
+    /**
+     * @param maxParks The maximum number of parks of the guild
+     * @param parks The parks owned by the guild
+     * @param mounts Get the mounts displayed for a park
+     */
+    public GuildMountParks(int maxParks, Collection<GameMountPark> parks, Function<GameMountPark, List<ParkMountSummary>> mounts) {
         this.maxParks = maxParks;
         this.parks = parks;
+        this.mounts = mounts;
+    }
+
+    public GuildMountParks(int maxParks, Collection<GameMountPark> parks) {
+        this(maxParks, parks, park -> Collections.emptyList());
     }
 
     @Override
@@ -50,6 +65,17 @@ public final class GuildMountParks {
                 .append(park.mountCapacity()).append(';')
                 .append(park.itemCapacity()).append(';')
             ;
+
+            boolean first = true;
+
+            for (ParkMountSummary mount : mounts.apply(park)) {
+                if (!first) {
+                    sb.append(',');
+                }
+
+                first = false;
+                sb.append(mount.modelId()).append(',').append(mount.name()).append(',').append(mount.ownerName());
+            }
         }
 
         return sb.toString();
