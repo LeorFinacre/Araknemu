@@ -27,7 +27,6 @@ import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.BasicCell;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.emote.LearnEmote;
-import fr.quatrevieux.araknemu.game.listener.map.PerformAdjacentCellActions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -36,7 +35,6 @@ import java.util.Collection;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TriggerLoaderTest extends GameBaseCase {
     private TriggerLoader loader;
@@ -78,7 +76,7 @@ class TriggerLoaderTest extends GameBaseCase {
     }
 
     @Test
-    void loadWithAdjacentAction() throws SQLException, ContainerException {
+    void loadWithClickableAction() throws SQLException, ContainerException {
         dataSet.pushTrigger(new MapTrigger(10300, 123, 0, "13001,321", "-1"));
         dataSet.pushTrigger(new MapTrigger(10300, 267, LearnEmote.ACTION_ID, "5", ""));
 
@@ -86,7 +84,6 @@ class TriggerLoaderTest extends GameBaseCase {
 
         assertCount(1, cells);
         assertEquals(123, cells.iterator().next().id());
-        assertTrue(mapService.load(10300).dispatcher().has(PerformAdjacentCellActions.class));
         assertInstanceOf(BasicCell.class, mapService.load(10300).get(267));
     }
 }

@@ -21,18 +21,18 @@ package fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.emote;
 
 import fr.quatrevieux.araknemu.data.constant.Emote;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
-import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.AdjacentCellAction;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.ClickableCellAction;
 import fr.quatrevieux.araknemu.game.player.emote.EmoteBook;
 import fr.quatrevieux.araknemu.network.game.out.info.Error;
 import org.checkerframework.checker.index.qual.NonNegative;
 
 /**
  * Learn an emote when the player touches the object of the cell (i.e. pedestal of the emotes rooms)
- * The action is performed when the player stops next to the cell
+ * The action is performed only when the pedestal is clicked : the player stops next to it (see ClickableCellAction)
  *
  * Arguments: the emote id
  */
-public final class LearnEmote implements AdjacentCellAction {
+public final class LearnEmote implements ClickableCellAction {
     public static final int ACTION_ID = 1;
 
     private final @NonNegative int cell;
