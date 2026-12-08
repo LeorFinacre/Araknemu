@@ -25,6 +25,9 @@ import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.waypoint.GameWaypoint;
 import fr.quatrevieux.araknemu.game.exploration.waypoint.WaypointService;
+import fr.quatrevieux.araknemu.game.player.alignment.PlayerAlignment;
+import fr.quatrevieux.araknemu.network.game.out.info.Error;
+import fr.quatrevieux.araknemu.network.game.out.waypoint.ZaapiUseError;
 
 /**
  * Use a zaapi : open the zaapi dialog
@@ -45,6 +48,18 @@ public final class OpenZaapi implements Skill {
         final GameWaypoint zaapi = service.zaapi(object.map().id());
 
         if (zaapi == null || player.interactions().busy()) {
+            return false;
+        }
+
+        final PlayerAlignment alignment = player.player().properties().alignment();
+
+        if (alignment.dishonor() >= WaypointService.ZAAPI_MAX_DISHONOR) {
+            player.send(new Error(WaypointService.DISHONOR_ERROR));
+            return false;
+        }
+
+        if (!WaypointService.canUseZaapi(alignment.side(), object.map().subArea().alignment())) {
+            player.send(new ZaapiUseError());
             return false;
         }
 

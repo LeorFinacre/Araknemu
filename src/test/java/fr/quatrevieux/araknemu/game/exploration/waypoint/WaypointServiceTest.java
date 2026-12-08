@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.exploration.waypoint;
 
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerWaypoint;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerWaypointRepository;
 import fr.quatrevieux.araknemu.data.world.entity.environment.Waypoint;
@@ -129,5 +130,25 @@ class WaypointServiceTest extends GameBaseCase {
         assertTrue(service.knows(player, service.zaap(10340)));
         assertFalse(service.memorize(player, service.zaap(10340)));
         assertFalse(container.get(PlayerWaypointRepository.class).has(new PlayerWaypoint(player.id(), 10340)));
+    }
+
+    @Test
+    void zaapiCost() {
+        assertEquals(10, WaypointService.zaapiCost(Alignment.BONTARIAN, Alignment.BONTARIAN));
+        assertEquals(10, WaypointService.zaapiCost(Alignment.BRAKMARIAN, Alignment.BRAKMARIAN));
+        assertEquals(20, WaypointService.zaapiCost(Alignment.NEUTRAL, Alignment.BONTARIAN));
+        assertEquals(20, WaypointService.zaapiCost(Alignment.MERCENARY, Alignment.BRAKMARIAN));
+        assertEquals(20, WaypointService.zaapiCost(Alignment.NEUTRAL, Alignment.NONE));
+        assertEquals(20, WaypointService.zaapiCost(Alignment.NEUTRAL, Alignment.NEUTRAL));
+    }
+
+    @Test
+    void canUseZaapi() {
+        assertTrue(WaypointService.canUseZaapi(Alignment.BONTARIAN, Alignment.BONTARIAN));
+        assertTrue(WaypointService.canUseZaapi(Alignment.NEUTRAL, Alignment.BONTARIAN));
+        assertTrue(WaypointService.canUseZaapi(Alignment.MERCENARY, Alignment.BRAKMARIAN));
+        assertTrue(WaypointService.canUseZaapi(Alignment.BRAKMARIAN, Alignment.NONE));
+        assertFalse(WaypointService.canUseZaapi(Alignment.BRAKMARIAN, Alignment.BONTARIAN));
+        assertFalse(WaypointService.canUseZaapi(Alignment.BONTARIAN, Alignment.BRAKMARIAN));
     }
 }

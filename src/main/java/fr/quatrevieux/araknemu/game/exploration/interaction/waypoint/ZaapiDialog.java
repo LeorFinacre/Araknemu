@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.exploration.interaction.waypoint;
 
 import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.interaction.Interaction;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.TeleportationTarget;
@@ -30,6 +31,7 @@ import fr.quatrevieux.araknemu.game.exploration.waypoint.WaypointService;
 import fr.quatrevieux.araknemu.network.game.out.waypoint.ZaapiClosed;
 import fr.quatrevieux.araknemu.network.game.out.waypoint.ZaapiList;
 import fr.quatrevieux.araknemu.network.game.out.waypoint.ZaapiUseError;
+import org.checkerframework.checker.index.qual.Positive;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -54,10 +56,11 @@ public final class ZaapiDialog implements Interaction {
     @Override
     public ZaapiDialog start() {
         final Map<Integer, Long> destinations = new LinkedHashMap<>();
+        final long cost = cost();
 
         for (GameWaypoint destination : service.zaapis(zaapi.areaId())) {
             if (destination.mapId() != zaapi.mapId()) {
-                destinations.put(destination.mapId(), (long) WaypointService.ZAAPI_COST);
+                destinations.put(destination.mapId(), cost);
             }
         }
 
@@ -79,8 +82,9 @@ public final class ZaapiDialog implements Interaction {
      */
     public void travel(int mapId) {
         final GameWaypoint target = service.zaapi(mapId);
+        final int cost = cost();
 
-        if (target == null || target.areaId() != zaapi.areaId() || target.mapId() == zaapi.mapId() || player.inventory().kamas() < WaypointService.ZAAPI_COST) {
+        if (target == null || target.areaId() != zaapi.areaId() || target.mapId() == zaapi.mapId() || player.inventory().kamas() < cost) {
             player.send(new ZaapiUseError());
             return;
         }
@@ -96,8 +100,18 @@ public final class ZaapiDialog implements Interaction {
 
         player.interactions().remove();
         stop();
-        player.inventory().removeKamas(WaypointService.ZAAPI_COST);
+        player.inventory().removeKamas(cost);
 
         new TeleportationTarget(map, target.cell()).apply(player);
+    }
+
+    /**
+     * Cost of a travel, depending on the player and zaapi subarea alignments
+     */
+    private @Positive int cost() {
+        final ExplorationMap map = player.map();
+        final Alignment city = map == null ? Alignment.NONE : map.subArea().alignment();
+
+        return WaypointService.zaapiCost(player.player().properties().alignment().side(), city);
     }
 }

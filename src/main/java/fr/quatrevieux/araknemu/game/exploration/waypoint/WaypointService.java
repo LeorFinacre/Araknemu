@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.exploration.waypoint;
 
 import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerWaypoint;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerWaypointRepository;
@@ -32,6 +33,7 @@ import fr.quatrevieux.araknemu.game.PreloadableService;
 import fr.quatrevieux.araknemu.game.exploration.area.AreaService;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import org.apache.logging.log4j.Logger;
+import org.checkerframework.checker.index.qual.Positive;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.ArrayList;
@@ -51,6 +53,21 @@ public final class WaypointService implements PreloadableService {
      * Cost of a travel with a zaapi
      */
     public static final int ZAAPI_COST = 20;
+
+    /**
+     * Cost of a travel with a zaapi for a player of the city alignment
+     */
+    public static final int ZAAPI_ALIGNED_COST = 10;
+
+    /**
+     * Zaapis are forbidden from this number of dishonor points
+     */
+    public static final int ZAAPI_MAX_DISHONOR = 2;
+
+    /**
+     * Error message "Your dishonor does not allow you to do this action"
+     */
+    public static final int DISHONOR_ERROR = 83;
 
     private final WaypointRepository repository;
     private final PlayerWaypointRepository playerWaypointRepository;
@@ -102,6 +119,32 @@ public final class WaypointService implements PreloadableService {
         load();
 
         return zaapis.get(mapId);
+    }
+
+    /**
+     * Get the cost of a travel by zaapi
+     * The players of the city alignment pay half the price
+     *
+     * @param player The player alignment
+     * @param city The alignment of the zaapi subarea
+     */
+    public static @Positive int zaapiCost(Alignment player, Alignment city) {
+        return isCity(city) && player == city ? ZAAPI_ALIGNED_COST : ZAAPI_COST;
+    }
+
+    /**
+     * Check if a player of the given alignment can use the zaapis of the city
+     * The zaapis of Bonta are forbidden to the Brakmarians, and those of Brakmar to the Bontarians
+     *
+     * @param player The player alignment
+     * @param city The alignment of the zaapi subarea
+     */
+    public static boolean canUseZaapi(Alignment player, Alignment city) {
+        return !isCity(city) || !isCity(player) || player == city;
+    }
+
+    private static boolean isCity(Alignment alignment) {
+        return alignment == Alignment.BONTARIAN || alignment == Alignment.BRAKMARIAN;
     }
 
     /**
