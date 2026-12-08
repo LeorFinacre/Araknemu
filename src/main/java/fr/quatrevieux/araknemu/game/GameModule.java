@@ -144,6 +144,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.action.ExplorationAc
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.challenge.ChallengeActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.fight.FightActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.fight.TaxCollectorActionsFactories;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.marriage.MarriageActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.object.InteractiveObjectActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.MoveFactory;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopBeforeInteractiveObject;
@@ -163,6 +164,9 @@ import fr.quatrevieux.araknemu.game.exploration.interactive.skill.LockHouse;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageHouseSale;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageMountParkSale;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenMountShed;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.condition.CheckCondition;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.marriage.Divorce;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.marriage.Marry;
 import fr.quatrevieux.araknemu.game.fight.builder.PvpBuilderFactory;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.ApplyHonour;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvp.PvpRewardsGenerator;
@@ -327,6 +331,7 @@ import fr.quatrevieux.araknemu.game.guild.GuildService;
 import fr.quatrevieux.araknemu.game.exploration.ground.GroundItemService;
 import fr.quatrevieux.araknemu.game.exploration.exchange.merchant.MerchantExchangeFactory;
 import fr.quatrevieux.araknemu.game.exploration.merchant.MerchantService;
+import fr.quatrevieux.araknemu.game.player.spouse.MarriageService;
 import fr.quatrevieux.araknemu.game.player.store.PlayerStoreService;
 import fr.quatrevieux.araknemu.data.living.repository.player.MerchantRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerStoreItemRepository;
@@ -919,6 +924,7 @@ public final class GameModule implements ContainerModule {
                     new StopBeforeInteractiveObject(container.get(InteractiveObjectService.class))
                 ),
                 new ChallengeActionsFactories(container.get(FightService.class)),
+                new MarriageActionsFactories(container.get(MarriageService.class)),
                 new FightActionsFactories(
                     container.get(FightService.class),
                     container.get(FighterFactory.class),
@@ -1280,6 +1286,9 @@ public final class GameModule implements ContainerModule {
                         new GiveKamas.Factory(),
                         new JoinAlignment.Factory(),
                         new BecomeNeutral.Factory(),
+                        new Marry.Factory(container.get(MarriageService.class)),
+                        new Divorce.Factory(container.get(MarriageService.class)),
+                        new CheckCondition.Factory(container.get(ConditionParser.class)),
                         new StartMonsterFight.Factory(container.get(MonsterService.class), container.get(MonsterGroupFactory.class), container.get(FightService.class)),
                     },
                     container.get(ParametersResolver.class),
@@ -1525,6 +1534,14 @@ public final class GameModule implements ContainerModule {
                 container.get(fr.quatrevieux.araknemu.core.event.Dispatcher.class),
                 container.get(GameConfiguration.class).guild(),
                 container.get(Logger.class)
+            )
+        );
+
+        configurator.persist(
+            MarriageService.class,
+            container -> new MarriageService(
+                container.get(PlayerService.class),
+                container.get(PlayerRepository.class)
             )
         );
 

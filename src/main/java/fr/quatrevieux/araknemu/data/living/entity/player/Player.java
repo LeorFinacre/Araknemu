@@ -71,6 +71,7 @@ public final class Player implements WalletEntity {
     private @NonNegative int dishonor = 0;
     private boolean pvpEnabled = false;
     private @Nullable Instant alignmentChangedAt = null;
+    private int spouseId = 0;
 
     public Player(int id, int accountId, int serverId, String name, Race race, Gender gender, Colors colors, @Positive int level, MutableCharacteristics stats, Position position, Set<ChannelType> channels, @NonNegative int boostPoints, @NonNegative int spellPoints, @NonNegative int life, @NonNegative long experience, Position savedPosition, @NonNegative long kamas, @NonNegative long emotes, @NonNegative int energy, @Nullable Instant offlineSince) {
         this.id = id;
@@ -301,6 +302,17 @@ public final class Player implements WalletEntity {
     }
 
     /**
+     * The id of the spouse character, or 0 if the player is not married
+     */
+    public int spouseId() {
+        return spouseId;
+    }
+
+    public void setSpouseId(int spouseId) {
+        this.spouseId = spouseId;
+    }
+
+    /**
      * Create a new player with new race
      *
      * @param newId The new race
@@ -334,6 +346,7 @@ public final class Player implements WalletEntity {
         player.dishonor = dishonor;
         player.pvpEnabled = pvpEnabled;
         player.alignmentChangedAt = alignmentChangedAt;
+        player.spouseId = spouseId;
 
         return player;
     }

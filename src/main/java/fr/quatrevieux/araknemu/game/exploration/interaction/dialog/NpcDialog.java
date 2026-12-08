@@ -62,6 +62,13 @@ public final class NpcDialog implements Interaction {
         this.npc = npc;
     }
 
+    /**
+     * Get the npc which the player is talking with
+     */
+    public GameNpc npc() {
+        return npc;
+    }
+
     @Override
     @SuppressWarnings("methodref.return") // orElseGet(null) is not supported
     public @Nullable Interaction start() {

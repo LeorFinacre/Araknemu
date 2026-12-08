@@ -22,10 +22,14 @@ package fr.quatrevieux.araknemu.game.handler.contact;
 import fr.arakne.utils.value.constant.Race;
 import fr.quatrevieux.araknemu.core.network.exception.CloseImmediately;
 import fr.quatrevieux.araknemu.data.constant.ContactType;
+import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.account.contact.OnlineContacts;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
+import fr.quatrevieux.araknemu.game.player.spouse.MarriageService;
 import fr.quatrevieux.araknemu.network.game.in.contact.AskContactList;
+import fr.quatrevieux.araknemu.network.game.out.contact.ContactsList;
+import fr.quatrevieux.araknemu.network.game.out.contact.SpouseInformation;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -41,7 +45,7 @@ class SendContactListTest extends GameBaseCase {
     public void setUp() throws Exception {
         super.setUp();
 
-        handler = new SendContactList(container.get(OnlineContacts.class));
+        handler = new SendContactList(container.get(OnlineContacts.class), container.get(MarriageService.class));
         player = gamePlayer(true);
         other = makeSimpleGamePlayer(10, server.createSession(), true);
         requestStack.clear();
@@ -93,5 +97,33 @@ class SendContactListTest extends GameBaseCase {
 
         handlePacket(new AskContactList(ContactType.FRIEND));
         requestStack.assertLast("FL|offline");
+    }
+
+    @Test
+    void friendsListWithSpouse() throws Exception {
+        player.properties().spouse().marry(other.id());
+
+        handler.handle(session, new AskContactList(ContactType.FRIEND));
+
+        requestStack.assertLast(SpouseInformation.online(other, false));
+    }
+
+    @Test
+    void friendsListWithOfflineSpouse() throws Exception {
+        Player offline = dataSet.pushPlayer(dataSet.createPlayer(30));
+        player.properties().spouse().marry(30);
+
+        handler.handle(session, new AskContactList(ContactType.FRIEND));
+
+        requestStack.assertLast(SpouseInformation.offline(offline));
+    }
+
+    @Test
+    void enemiesListShouldNotSendTheSpouse() throws Exception {
+        player.properties().spouse().marry(other.id());
+
+        handler.handle(session, new AskContactList(ContactType.ENEMY));
+
+        requestStack.assertLast(new ContactsList(ContactType.ENEMY, java.util.Collections.emptyList()));
     }
 }

@@ -19,26 +19,46 @@
 
 package fr.quatrevieux.araknemu.game.handler.contact;
 
+import fr.quatrevieux.araknemu.data.constant.ContactType;
 import fr.quatrevieux.araknemu.game.account.contact.OnlineContacts;
 import fr.quatrevieux.araknemu.game.handler.AbstractPlayingPacketHandler;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
+import fr.quatrevieux.araknemu.game.player.spouse.MarriageService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 import fr.quatrevieux.araknemu.network.game.in.contact.AskContactList;
 import fr.quatrevieux.araknemu.network.game.out.contact.ContactsList;
+import fr.quatrevieux.araknemu.network.game.out.contact.SpouseInformation;
 
 /**
  * Send the friend or enemy list, with the online state of each contact
  */
 public final class SendContactList extends AbstractPlayingPacketHandler<AskContactList> {
     private final OnlineContacts onlineContacts;
+    private final MarriageService marriageService;
 
-    public SendContactList(OnlineContacts onlineContacts) {
+    public SendContactList(OnlineContacts onlineContacts, MarriageService marriageService) {
         this.onlineContacts = onlineContacts;
+        this.marriageService = marriageService;
     }
 
     @Override
     protected void handle(GameSession session, GamePlayer player, AskContactList packet) {
         session.send(new ContactsList(packet.type(), onlineContacts.list(player, packet.type())));
+
+        if (packet.type() == ContactType.FRIEND) {
+            sendSpouse(session, player);
+        }
+    }
+
+    private void sendSpouse(GameSession session, GamePlayer player) {
+        final GamePlayer onlineSpouse = marriageService.onlineSpouse(player).orElse(null);
+
+        if (onlineSpouse != null) {
+            session.send(SpouseInformation.online(onlineSpouse, false));
+            return;
+        }
+
+        marriageService.spouse(player).ifPresent(spouse -> session.send(SpouseInformation.offline(spouse)));
     }
 
     @Override

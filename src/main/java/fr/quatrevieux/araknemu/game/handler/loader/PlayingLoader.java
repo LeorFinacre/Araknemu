@@ -68,6 +68,7 @@ import fr.quatrevieux.araknemu.game.handler.job.SetJobOptions;
 import fr.quatrevieux.araknemu.game.handler.spell.UpgradeSpell;
 import fr.quatrevieux.araknemu.game.job.JobService;
 import fr.quatrevieux.araknemu.game.job.craft.CraftPublicModeService;
+import fr.quatrevieux.araknemu.game.player.spouse.MarriageService;
 import fr.quatrevieux.araknemu.game.quest.QuestService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 
@@ -105,7 +106,7 @@ public final class PlayingLoader implements Loader {
             new SendConquestBonus(),
             new SendConquestBalance(),
             new SendQuestStep(container.get(QuestService.class)),
-            new SendContactList(container.get(OnlineContacts.class)),
+            new SendContactList(container.get(OnlineContacts.class), container.get(MarriageService.class)),
             new AddContact(container.get(OnlineContacts.class)),
             new RemoveContact(container.get(OnlineContacts.class)),
             new SetNotifyOnConnect(),
