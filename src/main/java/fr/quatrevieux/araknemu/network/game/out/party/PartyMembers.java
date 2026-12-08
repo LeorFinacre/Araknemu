@@ -67,6 +67,13 @@ public final class PartyMembers {
     }
 
     /**
+     * Update the information of a member on the party panel
+     */
+    public static PartyMembers update(GamePlayer member) {
+        return new PartyMembers("~" + format(member));
+    }
+
+    /**
      * Remove a member from the party panel
      *
      * @param memberId The removed member id
@@ -90,7 +97,7 @@ public final class PartyMembers {
             + properties.experience().level() + ";"
             + properties.characteristics().initiative() + ";"
             + properties.characteristics().discernment() + ";"
-            // Alignments are not supported yet : always neutral
+            // The alignment is not displayed by the client : always neutral
             + "0"
         ;
     }

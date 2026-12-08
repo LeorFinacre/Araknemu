@@ -49,4 +49,11 @@ class PartyMembersTest extends GameBaseCase {
     void remove() {
         assertEquals("PM-42", PartyMembers.remove(42).toString());
     }
+
+    @Test
+    void update() throws Exception {
+        GamePlayer player = gamePlayer(true);
+
+        assertEquals("PM~" + PartyMembers.add(player).toString().substring(3), PartyMembers.update(player).toString());
+    }
 }
