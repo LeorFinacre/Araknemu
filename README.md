@@ -56,7 +56,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 ### Mounts
 
 - **Mounts**: certificates, shed of the mount parks (equip, unequip, certificate, free), riding from level 60 with the mount characteristics, rename, castrate, admin command `givemount`
-- **Mount parks access**: put the mounts of the shed into the park (capacity, guild right), displayed on the park map
+- **Mount parks access**: put the mounts of the shed into the park (capacity, guild right), displayed on the park map, listed on the guild panel (all the mounts with the right to manage the mounts of the other members)
 - **Breeding items**: placed into the guild parks (capacity, guild right, resistance), unbreakable items in the public parks, mounts walking into the parks, attracted or pushed by the emotes, gauges changed by the items
 - **Mount breeding**: details of the park mounts, fecundable mounts mating when they meet into the park, gestation by generation (configurable gestation rate), births when the shed is opened with inherited model (captured wild parents cross as their domestic model), ancestors and capacities, babies growing with their maturity, tired mounts refusing the breeding items
 - **Mount inventory**: limited by the mount pods
@@ -70,7 +70,8 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Aggressive monsters**: a monster group attacks the players entering its aggression area (admin command `aggression` to toggle it)
 - The player stops on the cell before a targeted monster group
 - **Monster group stars**: bonus over time on experience and drops, kept when the monsters win, admin command `stars`
-- **Archmonsters**: random replacement of a monster when a group is generated, only one alive per species on the server
+- **Archmonsters**: random replacement of a monster when a group is generated, only one alive per species on the server, also in the fixed groups
+- **Training dummies**: the Poutch Ingball of the Kanojedo pass their turn
 
 ### Player
 
