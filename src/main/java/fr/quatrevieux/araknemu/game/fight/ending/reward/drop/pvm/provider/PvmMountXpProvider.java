@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider;
 
+import fr.quatrevieux.araknemu.game.fight.castable.effect.buff.FightBuff;
 import fr.quatrevieux.araknemu.game.fight.ending.EndFightResults;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.DropReward;
 import fr.quatrevieux.araknemu.game.fight.fighter.operation.FighterOperation;
@@ -29,8 +30,14 @@ import org.checkerframework.checker.index.qual.NonNegative;
 /**
  * Give a part of the player experience to its ridden mount
  * The player loses the given percent of its experience, and the mount wins a part of it, according to the level difference
+ * The spell "Apprivoisement de monture" gives a bonus to the mount experience, if its buff is still active at the end of the fight
  */
 public final class PvmMountXpProvider implements DropRewardProvider {
+    /**
+     * Effect "Bonus à l'xp de la dragodinde : #1%"
+     */
+    public static final int MOUNT_XP_BONUS_EFFECT = 751;
+
     @Override
     public DropRewardProvider.Scope initialize(EndFightResults results) {
         return reward -> reward.fighter().apply(new FighterOperation() {
@@ -42,17 +49,33 @@ public final class PvmMountXpProvider implements DropRewardProvider {
                     return;
                 }
 
-                apply(reward, fighter.level(), mount);
+                apply(reward, fighter.level(), mount, bonus(fighter));
             }
         });
     }
 
-    private void apply(DropReward reward, int playerLevel, GameMount mount) {
+    private void apply(DropReward reward, int playerLevel, GameMount mount, int bonus) {
         final double xp = reward.xp();
         final double taken = xp * mount.entity().xpPercent() / 100.0;
+        final double mountXp = taken * coefficient(Math.abs(playerLevel - mount.level())) * (100 + bonus) / 100.0;
 
         reward.setXp(nonNegative((long) (xp - taken)));
-        reward.setMountXp(nonNegative(Math.round(taken * coefficient(Math.abs(playerLevel - mount.level())))));
+        reward.setMountXp(nonNegative(Math.round(mountXp)));
+    }
+
+    /**
+     * Get the mount experience bonus, in percent, given by the active buffs of the fighter
+     */
+    private static int bonus(PlayerFighter fighter) {
+        int bonus = 0;
+
+        for (FightBuff buff : fighter.buffs()) {
+            if (buff.effect().effect() == MOUNT_XP_BONUS_EFFECT) {
+                bonus += buff.effect().min();
+            }
+        }
+
+        return bonus;
     }
 
     /**
