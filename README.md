@@ -12,6 +12,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Friends and enemies**: contact lists stored per account, with a notification when a friend joins the game (can be disabled, saved into the account settings shared by all the servers)
 - **Party**: invite, accept or refuse, leave, kick (leader only), leader transfer, up to 8 members (configurable)
     - Follow a member, "follow me all", locate the members with the compass
+    - Live updates of the members in the party panel: life, level, characteristics and equipment
 - **Chat channels**: party, guild and alignment channels, in exploration and in fight
     - Alignment channel: players of the same alignment only, forbidden to the neutral players and with dishonor points
 - **Player information** ("whois"): account pseudo and current area of a player
@@ -154,7 +155,7 @@ What remains to do, by theme.
 - [x] Party chat channel
 - [x] Guild chat channel
 - [x] Alignment chat channel
-- [ ] Party members live updates (life, level...) and alignment in the members list
+- [x] Party members live updates (life, level...)
 
 ### Guilds
 
@@ -186,7 +187,7 @@ What remains to do, by theme.
 - [x] Join or leave an alignment with the NPCs
 - [x] PvP aggression
 - [x] Zaapis price and access depending on the alignment
-- [ ] Alignment uses of the PvP: aligned monsters, alignment in the party list, dishonor sanctions
+- [ ] Alignment uses of the PvP: aligned monsters, dishonor sanctions
 - [ ] Free change to the minority alignment with Morrie Gane (requires the conquest balance)
 - [ ] Orders and specializations (alignment level), conquest and prisms
 - [x] Mercenary alignment (Seriane-Kerm clan) : wings, grades, no honor lost when disabling the wings, "Disciple Mercenaire" appearance with the wings
