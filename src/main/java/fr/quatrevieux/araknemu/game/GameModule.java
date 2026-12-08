@@ -332,6 +332,7 @@ import fr.quatrevieux.araknemu.game.exploration.ground.GroundItemService;
 import fr.quatrevieux.araknemu.game.exploration.exchange.merchant.MerchantExchangeFactory;
 import fr.quatrevieux.araknemu.game.exploration.merchant.MerchantService;
 import fr.quatrevieux.araknemu.game.player.spouse.MarriageService;
+import fr.quatrevieux.araknemu.game.player.spouse.SpouseJoinService;
 import fr.quatrevieux.araknemu.game.player.store.PlayerStoreService;
 import fr.quatrevieux.araknemu.data.living.repository.player.MerchantRepository;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerStoreItemRepository;
@@ -484,6 +485,7 @@ public final class GameModule implements ContainerModule {
                     container.get(PlayerExperienceService.class),
                     container.get(JobService.class),
                     container.get(QuestService.class),
+                    container.get(SpouseJoinService.class),
                     container.get(FightService.class),
                     container.get(ExplorationService.class),
                     container.get(NpcService.class),
@@ -1542,6 +1544,14 @@ public final class GameModule implements ContainerModule {
             container -> new MarriageService(
                 container.get(PlayerService.class),
                 container.get(PlayerRepository.class)
+            )
+        );
+
+        configurator.persist(
+            SpouseJoinService.class,
+            container -> new SpouseJoinService(
+                container.get(MarriageService.class),
+                container.get(PartyMemberLocator.class)
             )
         );
 

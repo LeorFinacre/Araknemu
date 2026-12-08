@@ -44,7 +44,9 @@ import fr.quatrevieux.araknemu.network.game.in.chat.UseSmiley;
 import fr.quatrevieux.araknemu.network.game.in.contact.AddContactRequest;
 import fr.quatrevieux.araknemu.network.game.in.contact.AskContactList;
 import fr.quatrevieux.araknemu.network.game.in.contact.RemoveContactRequest;
+import fr.quatrevieux.araknemu.network.game.in.contact.JoinSpouseRequest;
 import fr.quatrevieux.araknemu.network.game.in.contact.SetNotifyOnConnectRequest;
+import fr.quatrevieux.araknemu.network.game.in.contact.SpouseCompassRequest;
 import fr.quatrevieux.araknemu.network.game.in.dialog.ChosenResponse;
 import fr.quatrevieux.araknemu.network.game.in.dialog.CreateDialogRequest;
 import fr.quatrevieux.araknemu.network.game.in.dialog.LeaveDialogRequest;
@@ -275,6 +277,8 @@ public final class GameParserLoader implements ParserLoader {
             new RemoveContactRequest.Parser(ContactType.FRIEND),
             new RemoveContactRequest.Parser(ContactType.ENEMY),
             new SetNotifyOnConnectRequest.Parser(),
+            new JoinSpouseRequest.Parser(),
+            new SpouseCompassRequest.Parser(),
             new PartyInvitationRequest.Parser(),
             new AcceptPartyInvitation.Parser(),
             new RefusePartyInvitation.Parser(),

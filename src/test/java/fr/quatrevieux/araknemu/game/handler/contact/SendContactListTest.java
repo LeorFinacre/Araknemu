@@ -27,6 +27,7 @@ import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.account.contact.OnlineContacts;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.spouse.MarriageService;
+import fr.quatrevieux.araknemu.game.player.spouse.SpouseJoinService;
 import fr.quatrevieux.araknemu.network.game.in.contact.AskContactList;
 import fr.quatrevieux.araknemu.network.game.out.contact.ContactsList;
 import fr.quatrevieux.araknemu.network.game.out.contact.SpouseInformation;
@@ -45,7 +46,7 @@ class SendContactListTest extends GameBaseCase {
     public void setUp() throws Exception {
         super.setUp();
 
-        handler = new SendContactList(container.get(OnlineContacts.class), container.get(MarriageService.class));
+        handler = new SendContactList(container.get(OnlineContacts.class), container.get(MarriageService.class), container.get(SpouseJoinService.class));
         player = gamePlayer(true);
         other = makeSimpleGamePlayer(10, server.createSession(), true);
         requestStack.clear();
@@ -106,6 +107,17 @@ class SendContactListTest extends GameBaseCase {
         handler.handle(session, new AskContactList(ContactType.FRIEND));
 
         requestStack.assertLast(SpouseInformation.online(other, false));
+    }
+
+    @Test
+    void friendsListWithFollowedSpouse() throws Exception {
+        dataSet.pushMaps().pushSubAreas().pushAreas();
+        player.properties().spouse().marry(other.id());
+        container.get(SpouseJoinService.class).follow(player);
+
+        handler.handle(session, new AskContactList(ContactType.FRIEND));
+
+        requestStack.assertLast(SpouseInformation.online(other, true));
     }
 
     @Test
