@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.game.account.contact.OnlineContacts;
 import fr.quatrevieux.araknemu.game.handler.AbstractPlayingPacketHandler;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.spouse.MarriageService;
+import fr.quatrevieux.araknemu.game.player.spouse.SpouseJoinService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 import fr.quatrevieux.araknemu.network.game.in.contact.AskContactList;
 import fr.quatrevieux.araknemu.network.game.out.contact.ContactsList;
@@ -35,10 +36,12 @@ import fr.quatrevieux.araknemu.network.game.out.contact.SpouseInformation;
 public final class SendContactList extends AbstractPlayingPacketHandler<AskContactList> {
     private final OnlineContacts onlineContacts;
     private final MarriageService marriageService;
+    private final SpouseJoinService joinService;
 
-    public SendContactList(OnlineContacts onlineContacts, MarriageService marriageService) {
+    public SendContactList(OnlineContacts onlineContacts, MarriageService marriageService, SpouseJoinService joinService) {
         this.onlineContacts = onlineContacts;
         this.marriageService = marriageService;
+        this.joinService = joinService;
     }
 
     @Override
@@ -54,7 +57,7 @@ public final class SendContactList extends AbstractPlayingPacketHandler<AskConta
         final GamePlayer onlineSpouse = marriageService.onlineSpouse(player).orElse(null);
 
         if (onlineSpouse != null) {
-            session.send(SpouseInformation.online(onlineSpouse, false));
+            session.send(SpouseInformation.online(onlineSpouse, joinService.follows(player)));
             return;
         }
 

@@ -46,6 +46,7 @@ import fr.quatrevieux.araknemu.game.handler.chat.SpamCheckAttachment;
 import fr.quatrevieux.araknemu.game.handler.contact.AddContact;
 import fr.quatrevieux.araknemu.game.handler.contact.RemoveContact;
 import fr.quatrevieux.araknemu.game.handler.contact.SendContactList;
+import fr.quatrevieux.araknemu.game.handler.contact.FollowSpouse;
 import fr.quatrevieux.araknemu.game.handler.contact.SetNotifyOnConnect;
 import fr.quatrevieux.araknemu.game.handler.fight.LeaveFight;
 import fr.quatrevieux.araknemu.game.handler.fight.LeaveSpectatorFight;
@@ -69,6 +70,7 @@ import fr.quatrevieux.araknemu.game.handler.spell.UpgradeSpell;
 import fr.quatrevieux.araknemu.game.job.JobService;
 import fr.quatrevieux.araknemu.game.job.craft.CraftPublicModeService;
 import fr.quatrevieux.araknemu.game.player.spouse.MarriageService;
+import fr.quatrevieux.araknemu.game.player.spouse.SpouseJoinService;
 import fr.quatrevieux.araknemu.game.quest.QuestService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 
@@ -106,10 +108,11 @@ public final class PlayingLoader implements Loader {
             new SendConquestBonus(),
             new SendConquestBalance(),
             new SendQuestStep(container.get(QuestService.class)),
-            new SendContactList(container.get(OnlineContacts.class), container.get(MarriageService.class)),
+            new SendContactList(container.get(OnlineContacts.class), container.get(MarriageService.class), container.get(SpouseJoinService.class)),
             new AddContact(container.get(OnlineContacts.class)),
             new RemoveContact(container.get(OnlineContacts.class)),
             new SetNotifyOnConnect(),
+            new FollowSpouse(container.get(SpouseJoinService.class)),
             new LeaveParty(container.get(PartyService.class)),
             new FollowMember(container.get(PartyService.class)),
             new LocateMembers(container.get(PartyService.class), container.get(PartyMemberLocator.class)),

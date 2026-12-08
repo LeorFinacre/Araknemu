@@ -59,6 +59,7 @@ import fr.quatrevieux.araknemu.game.handler.house.ValidateKeyCode;
 import fr.quatrevieux.araknemu.game.handler.mountpark.ChangeMountParkSalePrice;
 import fr.quatrevieux.araknemu.game.handler.mountpark.CloseMountParkSale;
 import fr.quatrevieux.araknemu.game.handler.mountpark.ConfirmMountParkPurchase;
+import fr.quatrevieux.araknemu.game.player.spouse.SpouseJoinService;
 import fr.quatrevieux.araknemu.game.player.store.PlayerStoreService;
 import fr.quatrevieux.araknemu.game.exploration.interaction.party.PartyInvitationHandler;
 import fr.quatrevieux.araknemu.game.exploration.map.GeolocationService;
@@ -69,6 +70,7 @@ import fr.quatrevieux.araknemu.game.handler.basic.admin.GoToGeolocation;
 import fr.quatrevieux.araknemu.game.handler.dialog.PerformResponseAction;
 import fr.quatrevieux.araknemu.game.handler.dialog.StartDialog;
 import fr.quatrevieux.araknemu.game.handler.dialog.StopDialog;
+import fr.quatrevieux.araknemu.game.handler.contact.JoinSpouse;
 import fr.quatrevieux.araknemu.game.handler.emote.ChangeOrientation;
 import fr.quatrevieux.araknemu.game.handler.emote.PlayEmote;
 import fr.quatrevieux.araknemu.game.handler.exchange.AcceptExchange;
@@ -212,6 +214,7 @@ public final class ExploringLoader implements Loader {
             new DeclinePartyInvitation(),
             new DropObject(container.get(GroundItemService.class)),
             new PlayEmote(),
+            new JoinSpouse(container.get(SpouseJoinService.class)),
         };
     }
 }
