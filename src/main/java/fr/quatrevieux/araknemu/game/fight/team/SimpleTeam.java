@@ -28,6 +28,7 @@ import fr.quatrevieux.araknemu.game.fight.fighter.operation.FighterOperation;
 import fr.quatrevieux.araknemu.game.fight.fighter.operation.SendPacket;
 import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
 import fr.quatrevieux.araknemu.game.fight.map.FightCell;
+import fr.quatrevieux.araknemu.game.player.alignment.AlignmentRules;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -42,12 +43,21 @@ public final class SimpleTeam implements FightTeam {
     private final List<Fighter> fighters;
     private final List<FightCell> startPlaces;
     private final int number;
+    private final Alignment alignment;
 
     private final ConfigurableTeamOptions options;
 
-    @SuppressWarnings({"argument", "assignment"})
     public SimpleTeam(Fight fight, PlayerFighter leader, List<FightCell> startPlaces, int number) {
+        this(fight, leader, startPlaces, number, Alignment.NONE);
+    }
+
+    /**
+     * @param alignment The team alignment. Only players allowed by {@link AlignmentRules#canJoin(Alignment, Alignment)} can join the team
+     */
+    @SuppressWarnings({"argument", "assignment"})
+    public SimpleTeam(Fight fight, PlayerFighter leader, List<FightCell> startPlaces, int number, Alignment alignment) {
         this.leader = leader;
+        this.alignment = alignment;
         this.fighters = new ArrayList<>();
         this.fighters.add(leader);
         this.startPlaces = startPlaces;
@@ -79,7 +89,7 @@ public final class SimpleTeam implements FightTeam {
 
     @Override
     public Alignment alignment() {
-        return Alignment.NONE;
+        return alignment;
     }
 
     @Override
@@ -123,6 +133,10 @@ public final class SimpleTeam implements FightTeam {
             public void onPlayer(PlayerFighter fighter) {
                 if (fighters.size() >= startPlaces.size()) {
                     throw new JoinFightException(JoinFightError.TEAM_FULL);
+                }
+
+                if (!AlignmentRules.canJoin(fighter.player().properties().alignment().side(), alignment)) {
+                    throw new JoinFightException(JoinFightError.TEAM_DIFFERENT_ALIGNMENT);
                 }
 
                 fighter.setTeam(SimpleTeam.this);

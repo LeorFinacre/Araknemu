@@ -50,6 +50,7 @@ public final class FightActionsFactories implements ExplorationActionRegistry.Se
     @Override
     public void register(ExplorationActionRegistry factory) {
         factory.register(ActionType.JOIN_FIGHT, this::join);
+        factory.register(ActionType.AGGRESS, this::aggress);
     }
 
     private Action join(ExplorationPlayer player, ActionType action, String[] arguments) {
@@ -70,6 +71,14 @@ public final class FightActionsFactories implements ExplorationActionRegistry.Se
         }
 
         return joinFightTeam(player, fight, Integer.parseInt(arguments[1]));
+    }
+
+    private Action aggress(ExplorationPlayer player, ActionType action, String[] arguments) {
+        if (arguments.length < 1) {
+            throw new IllegalArgumentException("Missing target id");
+        }
+
+        return new AggressPlayer(player, Integer.parseInt(arguments[0]), fightService);
     }
 
     private JoinFight joinFightTeam(ExplorationPlayer player, Fight fight, int teamId) {

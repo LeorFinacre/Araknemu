@@ -38,6 +38,7 @@ public enum ActionType {
     ACCEPT_CHALLENGE(901),
     REFUSE_CHALLENGE(902),
     JOIN_FIGHT(903),
+    AGGRESS(906),
     ATTACK_TAX_COLLECTOR(909);
 
     private static final Map<Integer, ActionType> actionsById = new HashMap<>();
