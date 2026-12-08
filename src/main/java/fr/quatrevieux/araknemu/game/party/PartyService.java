@@ -29,6 +29,7 @@ import fr.quatrevieux.araknemu.game.listener.party.SendPartyLeaderChanged;
 import fr.quatrevieux.araknemu.game.listener.party.SendPartyLeft;
 import fr.quatrevieux.araknemu.game.listener.party.SendPartyMemberJoined;
 import fr.quatrevieux.araknemu.game.listener.party.SendPartyMemberLeft;
+import fr.quatrevieux.araknemu.game.listener.party.SendPartyMemberUpdated;
 import fr.quatrevieux.araknemu.game.listener.party.SendPositionToFollowers;
 import fr.quatrevieux.araknemu.game.party.event.PartyFollowChanged;
 import fr.quatrevieux.araknemu.game.party.event.PartyJoined;
@@ -326,6 +327,7 @@ public final class PartyService implements EventsSubscriber {
             player.dispatcher().add(new SendPartyLeaderChanged(player));
             player.dispatcher().add(new SendFollowChanged(player, locator));
             player.dispatcher().add(new SendPositionToFollowers(player, PartyService.this));
+            player.dispatcher().register(new SendPartyMemberUpdated(player, PartyService.this));
         }
 
         @Override

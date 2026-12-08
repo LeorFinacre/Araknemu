@@ -30,6 +30,7 @@ import fr.quatrevieux.araknemu.game.listener.party.SendPartyLeaderChanged;
 import fr.quatrevieux.araknemu.game.listener.party.SendPartyLeft;
 import fr.quatrevieux.araknemu.game.listener.party.SendPartyMemberJoined;
 import fr.quatrevieux.araknemu.game.listener.party.SendPartyMemberLeft;
+import fr.quatrevieux.araknemu.game.listener.party.SendPartyMemberUpdated;
 import fr.quatrevieux.araknemu.game.party.event.PartyFollowChanged;
 import fr.quatrevieux.araknemu.game.party.event.PartyJoined;
 import fr.quatrevieux.araknemu.game.party.event.PartyLeaderChanged;
@@ -92,6 +93,7 @@ class PartyServiceTest extends GameBaseCase {
         assertTrue(player.dispatcher().has(SendPartyLeaderChanged.class));
         assertTrue(player.dispatcher().has(SendFollowChanged.class));
         assertTrue(player.dispatcher().has(SendPositionToFollowers.class));
+        assertTrue(player.dispatcher().has(new SendPartyMemberUpdated(player, service).listeners()[0].getClass()));
     }
 
     @Test
