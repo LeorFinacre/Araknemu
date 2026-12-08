@@ -147,6 +147,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.action.fight.TaxColl
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.marriage.MarriageActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.object.InteractiveObjectActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.MoveFactory;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopBeforeClickableCellAction;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopBeforeInteractiveObject;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopBeforeMonsterGroup;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.StopOnAggressiveMonsters;
@@ -205,6 +206,8 @@ import fr.quatrevieux.araknemu.game.marketplace.MarketplaceBot;
 import fr.quatrevieux.araknemu.game.exploration.waypoint.WaypointService;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.emote.LearnEmote;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.emote.LearnEmoteFactory;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.guild.GuildCreationPedestal;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.guild.GuildCreationPedestalFactory;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.OpenPassage;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.OpenPassageFactory;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.PassageService;
@@ -848,6 +851,7 @@ public final class GameModule implements ContainerModule {
                 .register(Teleport.ACTION_ID, new TeleportFactory(container.get(ExplorationMapService.class)))
                 .register(LearnEmote.ACTION_ID, new LearnEmoteFactory())
                 .register(OpenPassage.ACTION_ID, new OpenPassageFactory(container.get(PassageService.class)))
+                .register(GuildCreationPedestal.ACTION_ID, new GuildCreationPedestalFactory(container.get(GuildService.class)))
         );
 
         configurator.persist(
@@ -917,6 +921,7 @@ public final class GameModule implements ContainerModule {
             ActionFactory.class,
             container -> new ExplorationActionRegistry(
                 new MoveFactory(
+                    new StopBeforeClickableCellAction(container.get(MapTriggerService.class)),
                     new ValidateWalkableWithPassages(container.get(PassageService.class)),
                     new ValidateOverweight(),
                     new ValidateRestrictedDirections(),
