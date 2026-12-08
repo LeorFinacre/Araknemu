@@ -184,6 +184,25 @@ public final class ParkMountService implements EventsSubscriber, PreloadableServ
     }
 
     /**
+     * Get all the mounts stored into the park, including those of a park map which is not loaded yet
+     *
+     * @param mapId The park map id
+     */
+    public List<ParkMountSummary> summaries(int mapId) {
+        final List<ParkMountSummary> summaries = new ArrayList<>();
+
+        for (ParkMount mount : byMap(mapId)) {
+            summaries.add(new ParkMountSummary(mount.mount().entity().modelId(), mount.mount().name(), mount.mount().entity().ownerId(), mount.ownerName()));
+        }
+
+        for (Mount entity : stored().getOrDefault(mapId, Collections.emptyList())) {
+            summaries.add(new ParkMountSummary(entity.modelId(), entity.name(), entity.ownerId(), ownerName(entity.ownerId())));
+        }
+
+        return summaries;
+    }
+
+    /**
      * Get the mounts of the player stored into the park
      */
     public Collection<GameMount> byOwner(GamePlayer owner, int mapId) {

@@ -23,13 +23,21 @@ import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterGroupDataRep
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.monster.Monster;
 import fr.quatrevieux.araknemu.game.monster.MonsterService;
+import fr.quatrevieux.araknemu.game.monster.archmonster.ArchmonsterService;
+import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupData;
+import fr.arakne.utils.value.Interval;
+import fr.quatrevieux.araknemu.data.value.Position;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FixedMonsterListGeneratorTest extends GameBaseCase {
     private FixedMonsterListGenerator generator;
@@ -66,5 +74,42 @@ class FixedMonsterListGeneratorTest extends GameBaseCase {
 
         assertCount(6, monsters);
         assertArrayEquals(new int[] {31, 31, 34, 34, 34, 34}, monsters.stream().mapToInt(Monster::id).toArray());
+    }
+
+    @Test
+    void archmonsterShouldBeUniqueAndReleased() throws Exception {
+        dataSet.pushArchmonster();
+        ArchmonsterService archmonsters = new ArchmonsterService(100, Duration.ZERO, Duration.ZERO);
+        generator = new FixedMonsterListGenerator(container.get(MonsterService.class), archmonsters);
+
+        List<Monster> first = generator.generate(withArchmonster());
+
+        assertArrayEquals(new int[] {31, 2343}, first.stream().mapToInt(Monster::id).toArray());
+        assertFalse(archmonsters.available(2343));
+
+        List<Monster> second = generator.generate(withArchmonster());
+
+        assertArrayEquals(new int[] {31}, second.stream().mapToInt(Monster::id).toArray());
+
+        generator.release(first);
+
+        assertTrue(archmonsters.available(2343));
+        assertArrayEquals(new int[] {31, 2343}, generator.generate(withArchmonster()).stream().mapToInt(Monster::id).toArray());
+    }
+
+    @Test
+    void onlyArchmonsterAlreadyAliveShouldBeGenerated() throws Exception {
+        dataSet.pushArchmonster();
+        ArchmonsterService archmonsters = new ArchmonsterService(100, Duration.ZERO, Duration.ZERO);
+        generator = new FixedMonsterListGenerator(container.get(MonsterService.class), archmonsters);
+
+        MonsterGroupData data = new MonsterGroupData(1, Duration.ZERO, 0, 1, Arrays.asList(new MonsterGroupData.Monster(2343, new Interval(1, 100), 1)), "", new Position(0, 0), false);
+
+        assertEquals(1, generator.generate(data).size());
+        assertEquals(1, generator.generate(data).size());
+    }
+
+    private MonsterGroupData withArchmonster() {
+        return new MonsterGroupData(1, Duration.ZERO, 0, 1, Arrays.asList(new MonsterGroupData.Monster(31, new Interval(1, 100), 1), new MonsterGroupData.Monster(2343, new Interval(1, 100), 1)), "", new Position(0, 0), false);
     }
 }
