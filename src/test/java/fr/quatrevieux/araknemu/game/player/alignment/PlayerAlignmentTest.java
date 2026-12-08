@@ -228,4 +228,22 @@ class PlayerAlignmentTest extends GameBaseCase {
         alignment.enablePvp();
         assertTrue(alignment.disguised());
     }
+
+    @Test
+    void gradeHonorBounds() {
+        assertEquals(0, alignment.gradeMinHonor());
+        assertEquals(0, alignment.gradeMaxHonor());
+
+        alignment.change(Alignment.BONTARIAN);
+        assertEquals(0, alignment.gradeMinHonor());
+        assertEquals(500, alignment.gradeMaxHonor());
+
+        alignment.addHonor(1600);
+        assertEquals(1500, alignment.gradeMinHonor());
+        assertEquals(3000, alignment.gradeMaxHonor());
+
+        alignment.addHonor(PlayerAlignment.MAX_HONOR);
+        assertEquals(17500, alignment.gradeMinHonor());
+        assertEquals(18000, alignment.gradeMaxHonor());
+    }
 }

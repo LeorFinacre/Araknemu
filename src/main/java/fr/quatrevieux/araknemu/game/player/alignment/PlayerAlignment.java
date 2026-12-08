@@ -71,7 +71,7 @@ public final class PlayerAlignment {
     /**
      * Minimal honor points of each grade, from the lang file pvp (PP.hp)
      */
-    private static final int[] GRADES = {0, 500, 1500, 3000, 5000, 7500, 10000, 12500, 15000, 17500};
+    private static final @NonNegative int[] GRADES = {0, 500, 1500, 3000, 5000, 7500, 10000, 12500, 15000, 17500};
 
     private final Dispatcher dispatcher;
     private final Player entity;
@@ -285,6 +285,31 @@ public final class PlayerAlignment {
 
         entity.setDishonor(Asserter.castNonNegative(newDishonor));
         dispatcher.dispatch(new AlignmentUpdated(entity.pvpEnabled() && hadDishonor != (newDishonor > 0)));
+    }
+
+    /**
+     * Get the honor points required by the current grade
+     * Return 0 if the player is not aligned
+     */
+    @SuppressWarnings("array.access.unsafe.high") // The grade is lower or equal to the number of grades
+    public @NonNegative int gradeMinHonor() {
+        final int grade = grade();
+
+        return grade == 0 ? 0 : GRADES[grade - 1];
+    }
+
+    /**
+     * Get the honor points required by the next grade, or the maximum honor for the last grade
+     * Return 0 if the player is not aligned
+     */
+    public @NonNegative int gradeMaxHonor() {
+        final int grade = grade();
+
+        if (grade == 0) {
+            return 0;
+        }
+
+        return grade < GRADES.length ? GRADES[grade] : MAX_HONOR;
     }
 
     /**

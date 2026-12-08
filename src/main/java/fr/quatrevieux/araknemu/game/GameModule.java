@@ -162,6 +162,10 @@ import fr.quatrevieux.araknemu.game.exploration.interactive.skill.LockHouse;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageHouseSale;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageMountParkSale;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenMountShed;
+import fr.quatrevieux.araknemu.game.fight.builder.PvpBuilderFactory;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.ApplyHonour;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvp.PvpRewardsGenerator;
+import fr.quatrevieux.araknemu.game.fight.type.PvpType;
 import fr.quatrevieux.araknemu.game.mount.MountService;
 import fr.quatrevieux.araknemu.game.mount.MountBreedingService;
 import fr.quatrevieux.araknemu.game.mountpark.ParkItemService;
@@ -1212,6 +1216,10 @@ public final class GameModule implements ContainerModule {
                         container.get(FighterFactory.class),
                         container.get(PvmType.class)
                     ),
+                    new PvpBuilderFactory(
+                        container.get(FighterFactory.class),
+                        container.get(PvpType.class)
+                    ),
                     new TaxCollectorBuilderFactory(
                         container.get(FighterFactory.class),
                         container.get(SpellService.class),
@@ -1521,6 +1529,18 @@ public final class GameModule implements ContainerModule {
         configurator.persist(
             ChallengeType.class,
             container -> new ChallengeType(container.get(GameConfiguration.class).fight())
+        );
+
+        configurator.persist(
+            PvpType.class,
+            container -> new PvpType(
+                new PvpRewardsGenerator(
+                    Arrays.asList(new SynchronizeLife(), new ApplyHonour()),
+                    // The losers return to their save position to avoid being aggressed again and again
+                    Arrays.asList(new SetDead(), new ApplyHonour(), new ReturnToSavePosition())
+                ),
+                container.get(GameConfiguration.class).fight()
+            )
         );
 
         configurator.persist(

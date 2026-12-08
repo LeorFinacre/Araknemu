@@ -30,6 +30,7 @@ import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.operation.FighterOperation;
 import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
 import fr.quatrevieux.araknemu.game.fight.map.FightMap;
+import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -162,5 +163,30 @@ class SimpleTeamTest extends FightBaseCase {
 
         assertFalse(team.fighters().contains(fighter));
         assertCount(1, team.fighters());
+    }
+
+    @Test
+    void joinWithAlignment() throws Exception {
+        FightMap map = loadFightMap(10340);
+        SimpleTeam alignedTeam = new SimpleTeam(
+            createFight(),
+            new PlayerFighter(makeSimpleGamePlayer(11)),
+            Arrays.asList(map.get(123), map.get(456), map.get(457)),
+            1,
+            Alignment.BONTARIAN
+        );
+
+        assertSame(Alignment.BONTARIAN, alignedTeam.alignment());
+        assertSame(Alignment.NONE, team.alignment());
+
+        PlayerFighter neutral = new PlayerFighter(makeSimpleGamePlayer(12));
+        JoinFightException error = assertThrows(JoinFightException.class, () -> alignedTeam.join(neutral));
+        assertSame(JoinFightError.TEAM_DIFFERENT_ALIGNMENT, error.error());
+
+        GamePlayer mercenary = makeSimpleGamePlayer(13);
+        mercenary.properties().alignment().change(Alignment.MERCENARY);
+        alignedTeam.join(new PlayerFighter(mercenary));
+
+        assertCount(2, alignedTeam.fighters());
     }
 }

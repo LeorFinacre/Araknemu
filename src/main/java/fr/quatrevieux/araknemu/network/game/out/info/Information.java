@@ -159,6 +159,15 @@ public final class Information extends AbstractInformationMessage {
     }
 
     /**
+     * Dishonor points have been won
+     *
+     * @param points The won dishonor points
+     */
+    public static Information dishonorWon(int points) {
+        return new Information(75, points);
+    }
+
+    /**
      * Energy points have been lost (after a lost fight)
      *
      * @param energy The lost energy points
