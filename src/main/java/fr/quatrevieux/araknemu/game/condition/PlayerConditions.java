@@ -82,6 +82,11 @@ public final class PlayerConditions {
 
                 return player -> ConditionParser.compare(operator, player.spriteInfo().gender().ordinal(), gender);
             })
+            .register("PR", (operator, value) -> {
+                final long married = Long.parseLong(value);
+
+                return player -> ConditionParser.compare(operator, player.properties().spouse().married() ? 1 : 0, married);
+            })
             .register("PZ", (operator, value) -> {
                 final long days = Long.parseLong(value);
 

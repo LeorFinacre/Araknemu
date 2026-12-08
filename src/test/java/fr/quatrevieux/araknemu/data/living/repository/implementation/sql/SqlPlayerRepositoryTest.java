@@ -405,6 +405,7 @@ class SqlPlayerRepositoryTest extends DatabaseTestCase {
         player.setDishonor(3);
         player.setPvpEnabled(true);
         player.setAlignmentChangedAt(Instant.parse("2026-12-01T10:15:30Z"));
+        player.setSpouseId(42);
         repository.save(player);
 
         Player loaded = repository.get(player);
@@ -414,6 +415,7 @@ class SqlPlayerRepositoryTest extends DatabaseTestCase {
         assertEquals(3, loaded.dishonor());
         assertTrue(loaded.pvpEnabled());
         assertEquals(Instant.parse("2026-12-01T10:15:30Z"), loaded.alignmentChangedAt());
+        assertEquals(42, loaded.spouseId());
         assertEquals(Alignment.BRAKMARIAN, loaded.withId(42).alignment());
     }
 }
