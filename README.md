@@ -25,7 +25,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 
 ### Guilds
 
-- Guild creation, members, ranks and rights, guild panel, admin commands (`guildcreate`, `guildxp`)
+- Guild creation, members (with their last connection), ranks and rights, guild panel, admin commands (`guildcreate`, `guildxp`)
 - Part of the PvM fights experience shared with the guild
 - **Tax collectors**: placement, rest delay on the sub area after removal, collected experience, kamas and items on PvM fights, wandering on the map, harvest by the members
 - **Tax collector attacks**: registration of the defenders, preparation countdown, loot shared between the attackers
@@ -183,7 +183,7 @@ What remains to do, by theme.
 
 - [x] Guild creation with the guildalogemme
 - [x] Alignment in the members list
-- [ ] Last connection in the members list
+- [x] Last connection in the members list
 - [x] Guild houses
 
 ### Houses and mount parks

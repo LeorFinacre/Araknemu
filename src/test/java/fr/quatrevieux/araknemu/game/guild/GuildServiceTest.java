@@ -80,7 +80,9 @@ class GuildServiceTest extends GameBaseCase {
 
     @Test
     void initShouldLoadGuildsAndMembers() throws Exception {
-        dataSet.pushPlayer(dataSet.createPlayer(5));
+        fr.quatrevieux.araknemu.data.living.entity.player.Player offline = dataSet.createPlayer(5);
+        offline.setOfflineSince(java.time.Instant.now().minus(java.time.Duration.ofHours(30)));
+        dataSet.pushPlayer(offline);
 
         Guild guild = pushGuild(serverId, "My guild");
         Guild otherServer = pushGuild(serverId + 1, "Other");
@@ -108,6 +110,7 @@ class GuildServiceTest extends GameBaseCase {
         GameGuildMember member = loaded.member(5);
 
         assertEquals("PLAYER_5", member.name());
+        assertEquals(30, member.hoursSinceLastConnection());
         assertEquals(1, member.level());
         assertEquals(10 * Race.CRA.ordinal(), member.gfxId());
         assertEquals(1, member.rank());

@@ -30,6 +30,8 @@ import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.HashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -106,6 +108,19 @@ class GameGuildMemberTest extends GameBaseCase {
         assertFalse(member.isOnline());
         assertNull(player.guildMember());
         assertEquals(50, member.level());
+        assertEquals(0, member.hoursSinceLastConnection());
+    }
+
+    @Test
+    void hoursSinceLastConnection() throws Exception {
+        assertEquals(0, new GameGuildMember(guild, new GuildMember(5), "Robert", Race.ENIRIPSA, Gender.FEMALE, 12, Alignment.NEUTRAL).hoursSinceLastConnection());
+
+        GameGuildMember member = new GameGuildMember(guild, new GuildMember(5), "Robert", Race.ENIRIPSA, Gender.FEMALE, 12, Alignment.NEUTRAL, Instant.now().minus(Duration.ofHours(50)).minusSeconds(60));
+        assertEquals(50, member.hoursSinceLastConnection());
+
+        // Online : 0
+        member.attach(gamePlayer());
+        assertEquals(0, member.hoursSinceLastConnection());
     }
 
     @Test
