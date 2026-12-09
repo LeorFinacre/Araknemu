@@ -16,11 +16,11 @@
  *
  * Copyright (c) 2017-2026 Leor Finacre
  */
-
 package fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage;
 
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -28,6 +28,7 @@ import java.time.Duration;
 import java.util.concurrent.Executors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -39,8 +40,8 @@ class OpenPassageTest extends GameBaseCase {
     @BeforeEach
     public void setUp() throws Exception {
         super.setUp();
-
         dataSet.pushMaps().pushSubAreas().pushAreas();
+
         player = explorationPlayer();
         passage = new Passage(new int[] {267}, new int[] {280}, Duration.ofSeconds(120), Executors.newSingleThreadScheduledExecutor());
     }
@@ -51,6 +52,7 @@ class OpenPassageTest extends GameBaseCase {
 
         assertEquals(274, action.cell());
         assertSame(passage, action.passage());
+        assertEquals(0, action.plates().length);
     }
 
     @Test
@@ -59,5 +61,32 @@ class OpenPassageTest extends GameBaseCase {
 
         assertTrue(passage.opened());
         passage.close(player.map());
+    }
+
+    @Test
+    void performWithPlatesShouldNotOpenIfAPlateIsEmpty() {
+        OpenPassage action = new OpenPassage(100, passage, new int[] {100, 101});
+
+        player.changeCell(100);
+        action.perform(player);
+
+        assertFalse(passage.opened());
+    }
+
+    @Test
+    void performWithPlatesShouldOpenWhenAllPlatesAreOccupied() throws Exception {
+        ExplorationMap map = player.map();
+        ExplorationPlayer second = makeOtherExplorationPlayer();
+
+        player.changeCell(100);
+        OpenPassage first = new OpenPassage(100, passage, new int[] {100, 101});
+        first.perform(player);
+        assertFalse(passage.opened());
+
+        second.changeMap(map, 101);
+        new OpenPassage(101, passage, new int[] {100, 101}).perform(second);
+
+        assertTrue(passage.opened());
+        passage.close(map);
     }
 }
