@@ -27,17 +27,18 @@ import fr.quatrevieux.araknemu.game.exploration.house.GameHouse;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 /**
- * A chest of a house
- * The chest can be locked with a code by the house owner, and can be used by only one player at a time
+ * A chest of a house, or a public chest without house (i.e. a trash can), shared by all the players
+ * The chest of a house can be locked with a code by the house owner
+ * A chest can be used by only one player at a time
  */
 public final class GameChest {
     private final HouseChest entity;
-    private final GameHouse house;
+    private final @Nullable GameHouse house;
     private final HouseChestStorage storage;
 
     private @Nullable ExplorationPlayer user;
 
-    public GameChest(HouseChest entity, GameHouse house, HouseChestStorage storage) {
+    public GameChest(HouseChest entity, @Nullable GameHouse house, HouseChestStorage storage) {
         this.entity = entity;
         this.house = house;
         this.storage = storage;
@@ -49,9 +50,18 @@ public final class GameChest {
 
     /**
      * The house which contains the chest
+     *
+     * @return The house, or null for a public chest
      */
-    public GameHouse house() {
+    public @Nullable GameHouse house() {
         return house;
+    }
+
+    /**
+     * Check if the chest is public : it does not belong to a house, and can be used by all the players (i.e. a trash can)
+     */
+    public boolean isPublic() {
+        return house == null;
     }
 
     /**

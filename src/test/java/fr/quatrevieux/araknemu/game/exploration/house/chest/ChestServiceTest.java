@@ -237,6 +237,50 @@ class ChestServiceTest extends GameBaseCase {
     }
 
     @Test
+    void publicChest() throws Exception {
+        dataSet.pushHouseChest(new fr.quatrevieux.araknemu.data.world.entity.environment.HouseChest(20, fr.quatrevieux.araknemu.data.world.entity.environment.HouseChest.NO_HOUSE, new fr.quatrevieux.araknemu.data.value.Position(10340, 300)));
+        init();
+
+        GameChest chest = service.get(10340, 300);
+        ExplorationPlayer other = makeOtherExplorationPlayer();
+
+        assertTrue(chest.isPublic());
+        assertNull(chest.house());
+        assertFalse(service.get(10340, 150).isPublic());
+        assertTrue(service.canOpenWithoutCode(chest, player));
+        assertFalse(service.forbidden(chest, player));
+        assertFalse(service.lock(chest, player, "1234"));
+        assertEquals(2, service.packets(10340).size()); // Only the house chests
+
+        // Stored by a player
+        ItemEntry entry = player.inventory().add(itemService.create(39), 5);
+
+        assertTrue(service.open(chest, player));
+        assertFalse(service.open(chest, other));
+
+        ExchangeDialog dialog = player.interactions().get(ExchangeDialog.class);
+        dialog.kamas(1000);
+        dialog.item(entry.id(), 3);
+        dialog.leave();
+
+        // Retrieved by another player, after a reload
+        init();
+        chest = service.get(10340, 300);
+        final long kamas = other.inventory().kamas();
+
+        assertTrue(service.open(chest, other));
+        dialog = other.interactions().get(ExchangeDialog.class);
+        dialog.kamas(-1000);
+        dialog.item(1, -3);
+        dialog.leave();
+
+        assertEquals(kamas + 1000, other.inventory().kamas());
+        assertEquals(3, other.inventory().stream().filter(item -> item.templateId() == 39).mapToInt(ItemEntry::quantity).sum());
+        assertEquals(0, container.get(HouseChestStorageRepository.class).get(chest.storage()).kamas());
+        assertTrue(container.get(HouseChestItemRepository.class).byChest(chest.storage()).isEmpty());
+    }
+
+    @Test
     void capacity() {
         setConfigValue("economy.houseChest.maxItems", "2");
         ownHouse();

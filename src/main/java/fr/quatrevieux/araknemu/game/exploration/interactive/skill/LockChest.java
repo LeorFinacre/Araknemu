@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.exploration.interactive.skill;
 
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.game.exploration.house.GameHouse;
 import fr.quatrevieux.araknemu.game.exploration.house.chest.ChestService;
 import fr.quatrevieux.araknemu.game.exploration.house.chest.GameChest;
 import fr.quatrevieux.araknemu.game.exploration.interaction.house.ChestCodeDialog;
@@ -52,7 +53,13 @@ public final class LockChest extends AbstractInstantSkill {
     public boolean start(ExplorationPlayer player, InteractiveObject object) {
         final GameChest chest = service.get(object.map().id(), object.cell().id());
 
-        if (chest == null || !chest.house().ownedBy(player.account().id()) || player.interactions().busy()) {
+        if (chest == null) {
+            return false;
+        }
+
+        final GameHouse house = chest.house();
+
+        if (house == null || !house.ownedBy(player.account().id()) || player.interactions().busy()) {
             return false;
         }
 

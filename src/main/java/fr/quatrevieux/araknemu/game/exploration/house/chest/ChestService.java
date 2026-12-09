@@ -69,6 +69,7 @@ import java.util.stream.Collectors;
  * - a chest which is not locked can be opened by anyone
  * - a locked chest requires its code
  * - the chests of a house without owner cannot be opened
+ * - the public chests (i.e. the trash cans) can be opened by anyone, and cannot be locked
  *
  * When the house is sold, the content of its chests is moved to the bank of the seller, and the chests are unlocked.
  */
@@ -113,10 +114,12 @@ public final class ChestService implements PreloadableService, EventsSubscriber 
             storages.put(storage.chestId(), storage);
         }
 
-        for (HouseChest entity : repository.all()) {
-            final GameHouse house = houseService.get(entity.houseId());
+        int publicChests = 0;
 
-            if (house == null) {
+        for (HouseChest entity : repository.all()) {
+            final GameHouse house = entity.houseId() == HouseChest.NO_HOUSE ? null : houseService.get(entity.houseId());
+
+            if (house == null && entity.houseId() != HouseChest.NO_HOUSE) {
                 continue;
             }
 
@@ -125,10 +128,15 @@ public final class ChestService implements PreloadableService, EventsSubscriber 
 
             chestsByPosition.put(chest.position(), chest);
             chestsByMap.computeIfAbsent(chest.position().map(), id -> new ArrayList<>()).add(chest);
-            chestsByHouse.computeIfAbsent(house.id(), id -> new ArrayList<>()).add(chest);
+
+            if (house != null) {
+                chestsByHouse.computeIfAbsent(house.id(), id -> new ArrayList<>()).add(chest);
+            } else {
+                ++publicChests;
+            }
         }
 
-        logger.info("{} house chests loaded", chestsByPosition.size());
+        logger.info("{} house chests loaded ({} public chests)", chestsByPosition.size(), publicChests);
     }
 
     @Override
@@ -180,7 +188,10 @@ public final class ChestService implements PreloadableService, EventsSubscriber 
      * Check if the player can open the chest without entering its code
      */
     public boolean canOpenWithoutCode(GameChest chest, ExplorationPlayer player) {
-        return chest.house().freeAccess(player.account().id(), player.player().guildMember(), GuildHouseRight.ALLOW_CHESTS_GUILD)
+        final GameHouse house = chest.house();
+
+        return house == null
+            || house.freeAccess(player.account().id(), player.player().guildMember(), GuildHouseRight.ALLOW_CHESTS_GUILD)
             || !chest.locked()
         ;
     }
@@ -190,7 +201,9 @@ public final class ChestService implements PreloadableService, EventsSubscriber 
      * The house may forbid the access to its chests to the players which are not members of its guild
      */
     public boolean forbidden(GameChest chest, ExplorationPlayer player) {
-        return chest.house().forbidden(player.account().id(), player.player().guildMember(), GuildHouseRight.FORBID_CHESTS_OTHERS);
+        final GameHouse house = chest.house();
+
+        return house != null && house.forbidden(player.account().id(), player.player().guildMember(), GuildHouseRight.FORBID_CHESTS_OTHERS);
     }
 
     /**
@@ -200,9 +213,12 @@ public final class ChestService implements PreloadableService, EventsSubscriber 
      * @param player The player
      *
      * @return false if the chest cannot be opened (house without owner, or chest used by another player)
+     *         A public chest can always be opened if it is not used
      */
     public boolean open(GameChest chest, ExplorationPlayer player) {
-        if (!chest.house().owned() || forbidden(chest, player)) {
+        final GameHouse house = chest.house();
+
+        if ((house != null && !house.owned()) || forbidden(chest, player)) {
             return false;
         }
 
@@ -229,7 +245,9 @@ public final class ChestService implements PreloadableService, EventsSubscriber 
      * @return true on success, or false if the player is not the owner, or if the code is invalid
      */
     public synchronized boolean lock(GameChest chest, ExplorationPlayer player, String code) {
-        if (!chest.house().ownedBy(player.account().id()) || code.isEmpty() || code.length() > HouseService.LOCK_CODE_LENGTH) {
+        final GameHouse house = chest.house();
+
+        if (house == null || !house.ownedBy(player.account().id()) || code.isEmpty() || code.length() > HouseService.LOCK_CODE_LENGTH) {
             return false;
         }
 
@@ -244,7 +262,11 @@ public final class ChestService implements PreloadableService, EventsSubscriber 
      * Get the packets to send to a player who joins the given map
      */
     public Collection<Object> packets(int mapId) {
-        return byMap(mapId).stream().map(ChestLockState::new).collect(Collectors.toList());
+        return byMap(mapId).stream()
+            .filter(chest -> !chest.isPublic())
+            .map(ChestLockState::new)
+            .collect(Collectors.toList())
+        ;
     }
 
     /**

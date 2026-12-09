@@ -43,6 +43,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Ground items**: drop items from the inventory, pick them up by walking on the cell, removed after a delay
 - **Houses**: buy and sell (the seller receives the kamas in its bank, even offline), lock code, visits, kick a visitor, hearth potion, all the indoor maps of the houses, guild houses (sharing, rights, emblem on the door, guild houses list with their skills, teleport with the guild hearth potion opening the guild houses panel, rest), configurable number of houses per account
 - **House chests**: storage with its own lock code, content sent to the seller bank when the house is sold
+- **Trash cans**: public storages of Astrub shared by all the players (one at a time), like a bank ("Fouiller" skill)
 - **Mount parks**: owned by guilds, buy and sell, listed on the guild panel, teleport with the guild park potion, minimal guild age to buy one
 - Admin command `kamas` to add or remove kamas of a player
 
@@ -190,6 +191,7 @@ What remains to do, by theme.
 
 - [x] Kick a visitor from the house
 - [x] Hearth potion
+- [x] Trash cans (public storages)
 - [ ] Missing houses (indoor maps)
 - [x] Mounts: shed, riding, inventory, experience and capture
 - [x] Missing mount parks (data)
