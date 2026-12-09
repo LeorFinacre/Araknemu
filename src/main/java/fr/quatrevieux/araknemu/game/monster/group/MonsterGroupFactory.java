@@ -82,6 +82,32 @@ public final class MonsterGroupFactory {
     }
 
     /**
+     * Create a group released from a full soul stone
+     * Only the owner can attack the group during the given delay, and the group cannot be captured again
+     *
+     * @param handler The position of the group (without respawn)
+     * @param monsters The monsters captured into the soul stone
+     * @param ownerId The player which has released the group
+     * @param ownedUntil Until when only the owner can attack the group
+     */
+    public MonsterGroup createReleased(LivingMonsterGroupPosition handler, List<Monster> monsters, int ownerId, Instant ownedUntil) {
+        return new MonsterGroup(
+            handler,
+            lastGroupId.incrementAndGet(),
+            monsters,
+            Direction.SOUTH_EAST,
+            handler.cell(),
+            new Position(0, 0),
+            Instant.now(),
+            0,
+            0,
+            ownerId,
+            ownedUntil,
+            false
+        );
+    }
+
+    /**
      * Create the monster group from data
      */
     public MonsterGroup create(MonsterGroupData data, LivingMonsterGroupPosition handler) {

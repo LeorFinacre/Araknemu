@@ -55,6 +55,9 @@ public final class MonsterGroup implements ExplorationCreature {
     private final @NonNegative int bonusPerHour;
     private final @NonNegative int maxBonus;
     private final MonsterGroupSprite sprite;
+    private final int ownerId;
+    private final Instant ownedUntil;
+    private final boolean capturable;
 
     private Direction orientation;
     private ExplorationMapCell cell;
@@ -67,9 +70,21 @@ public final class MonsterGroup implements ExplorationCreature {
         this(handler, id, monsters, orientation, cell, winFightTeleportPosition, spawnedAt, DEFAULT_BONUS_PER_HOUR, DEFAULT_MAX_BONUS);
     }
 
-    @SuppressWarnings({"assignment", "argument"})
     public MonsterGroup(@Nullable LivingMonsterGroupPosition handler, int id, List<Monster> monsters, Direction orientation, ExplorationMapCell cell, Position winFightTeleportPosition, Instant spawnedAt, @NonNegative int bonusPerHour, @NonNegative int maxBonus) {
+        this(handler, id, monsters, orientation, cell, winFightTeleportPosition, spawnedAt, bonusPerHour, maxBonus, 0, Instant.MIN, true);
+    }
+
+    /**
+     * @param ownerId The player which can attack the group until ownedUntil, or 0 if the group can be attacked by anyone
+     * @param ownedUntil Until when only the owner can attack the group
+     * @param capturable Can the soul of the group be captured into a soul stone at the end of the fight ?
+     */
+    @SuppressWarnings({"assignment", "argument"})
+    public MonsterGroup(@Nullable LivingMonsterGroupPosition handler, int id, List<Monster> monsters, Direction orientation, ExplorationMapCell cell, Position winFightTeleportPosition, Instant spawnedAt, @NonNegative int bonusPerHour, @NonNegative int maxBonus, int ownerId, Instant ownedUntil, boolean capturable) {
         this.spawnedAt = spawnedAt;
+        this.ownerId = ownerId;
+        this.ownedUntil = ownedUntil;
+        this.capturable = capturable;
         this.bonusPerHour = bonusPerHour;
         this.maxBonus = maxBonus;
         this.handler = handler;
@@ -166,10 +181,28 @@ public final class MonsterGroup implements ExplorationCreature {
     }
 
     /**
+     * Can the soul of the group be captured into a soul stone at the end of the fight ?
+     * The groups released from a soul stone into an arena cannot be captured again
+     */
+    public boolean capturable() {
+        return capturable;
+    }
+
+    /**
+     * Check if the player can attack the group
+     * A group released from a soul stone can only be attacked by its owner during the first minutes
+     *
+     * @param player The attacker
+     */
+    public boolean canBeAttackedBy(ExplorationPlayer player) {
+        return ownerId == 0 || player.id() == ownerId || Instant.now().isAfter(ownedUntil);
+    }
+
+    /**
      * Attack the group and start a PvM fight
      * After this call, the monster group and the player will be removed from map to join the fight
      *
-     * Null is returned if the group is not on the map
+     * Null is returned if the group is not on the map, or if the player cannot attack the group (see {@link MonsterGroup#canBeAttackedBy(ExplorationPlayer)})
      *
      * Note: only one fight can be started with a group
      *
@@ -181,7 +214,7 @@ public final class MonsterGroup implements ExplorationCreature {
      */
     public @Nullable Fight startFight(ExplorationPlayer player) {
         // Dead players (tomb or ghost) cannot fight
-        if (!player.player().properties().energy().alive()) {
+        if (!player.player().properties().energy().alive() || !canBeAttackedBy(player)) {
             return null;
         }
 

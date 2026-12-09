@@ -32,12 +32,14 @@ import fr.quatrevieux.araknemu.game.fight.map.FightCell;
 import fr.quatrevieux.araknemu.game.spell.effect.SpellEffect;
 
 /**
- * Bonus to the experience won by the mount at the end of the fight (effect 751)
+ * Bonus applied at the end of the fight, like the bonus to the experience won by the mount (effect 751)
+ * or the bonus to the soul capture chance (effect 750)
  * The bonus is only a buff : it is applied if the buff is still active at the end of the fight
  *
  * @see fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmMountXpProvider
+ * @see fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmSoulCaptureProvider
  */
-public final class MountXpBonusHandler implements EffectHandler, BuffHook {
+public final class EndFightBonusHandler implements EffectHandler, BuffHook {
     @Override
     public void handle(FightCastScope cast, BaseCastScope<Fighter, FightCell>.EffectScope effect) {
         // Without duration, the bonus cannot be active at the end of the fight

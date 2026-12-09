@@ -74,7 +74,7 @@ public final class CaptureMount implements DropRewardAction {
         }
 
         player.inventory().bySlot(WeaponSlot.SLOT_ID).ifPresent(entry -> player.inventory().delete(entry.id()));
-        reward.setCapturedCertificate(service.template(mount.entity().modelId()).certificateId());
+        reward.setCapturedItem(service.template(mount.entity().modelId()).certificateId());
 
         player.send(new MountEquipped(mount));
         player.send(new MountXpPercent(mount.entity().xpPercent()));

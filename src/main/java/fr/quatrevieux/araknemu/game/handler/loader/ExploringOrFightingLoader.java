@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.core.network.parser.PacketHandler;
 import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
 import fr.quatrevieux.araknemu.game.mountpark.ParkItemService;
 import fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService;
+import fr.quatrevieux.araknemu.game.monster.soul.SoulStoneService;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.ActionFactory;
 import fr.quatrevieux.araknemu.game.handler.EnsureInactiveFight;
 import fr.quatrevieux.araknemu.game.handler.ExploringOrFightingSwitcher;
@@ -57,7 +58,7 @@ public final class ExploringOrFightingLoader implements Loader {
                 new TerminateTurnAction()
             ),
             new ExploringOrFightingSwitcher<>(
-                new UseObject(container.get(ResourceProtectorService.class), container.get(HouseService.class), container.get(ParkItemService.class)),
+                new UseObject(container.get(ResourceProtectorService.class), container.get(HouseService.class), container.get(ParkItemService.class), container.get(SoulStoneService.class)),
                 new EnsureInactiveFight<>(new UseObjectBeforeStart())
             ),
             new ExploringOrFightingSwitcher<>(

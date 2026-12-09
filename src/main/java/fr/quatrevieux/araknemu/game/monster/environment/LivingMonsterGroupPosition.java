@@ -27,6 +27,7 @@ import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
 import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.FightService;
 import fr.quatrevieux.araknemu.game.fight.builder.PvmBuilder;
+import fr.quatrevieux.araknemu.game.monster.Monster;
 import fr.quatrevieux.araknemu.game.monster.group.MonsterGroup;
 import fr.quatrevieux.araknemu.game.monster.group.MonsterGroupFactory;
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
@@ -34,6 +35,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.checker.nullness.qual.RequiresNonNull;
 import org.checkerframework.checker.nullness.util.NullnessUtil;
 
+import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -50,11 +52,20 @@ public final class LivingMonsterGroupPosition {
 
     private final MonsterGroupData data;
     private final SpawnCellSelector cellSelector;
+    private final boolean respawn;
 
     private @MonotonicNonNull ExplorationMap map;
 
     public LivingMonsterGroupPosition(MonsterGroupFactory factory, MonsterEnvironmentService environmentService, FightService fightService, MonsterGroupData data, SpawnCellSelector cellSelector, boolean fixed) {
+        this(factory, environmentService, fightService, data, cellSelector, fixed, true);
+    }
+
+    /**
+     * @param respawn Respawn a new group when a fight is started ? A group released from a soul stone does not respawn
+     */
+    public LivingMonsterGroupPosition(MonsterGroupFactory factory, MonsterEnvironmentService environmentService, FightService fightService, MonsterGroupData data, SpawnCellSelector cellSelector, boolean fixed, boolean respawn) {
         this.factory = factory;
+        this.respawn = respawn;
         this.fightService = fightService;
         this.environmentService = environmentService;
         this.data = data;
@@ -75,6 +86,28 @@ public final class LivingMonsterGroupPosition {
         for (long i = groupStream().count(); i < data.maxCount(); ++i) {
             spawn();
         }
+    }
+
+    /**
+     * Spawn on the map a group released from a full soul stone
+     * The position is linked to the map without spawning the groups of its data
+     *
+     * @param map The arena map
+     * @param monsters The monsters captured into the soul stone
+     * @param ownerId The player which has released the group
+     * @param ownedUntil Until when only the owner can attack the group
+     *
+     * @return The spawned group
+     */
+    public MonsterGroup spawnReleased(ExplorationMap map, List<Monster> monsters, int ownerId, Instant ownedUntil) {
+        this.map = map;
+        this.cellSelector.setMap(map);
+
+        final MonsterGroup group = factory.createReleased(this, monsters, ownerId, ownedUntil);
+
+        map.add(group);
+
+        return group;
     }
 
     /**
@@ -164,7 +197,9 @@ public final class LivingMonsterGroupPosition {
             return null;
         }
 
-        environmentService.respawn(this, data.respawnTime());
+        if (respawn) {
+            environmentService.respawn(this, data.respawnTime());
+        }
 
         final Fight fight = fightService.handler(PvmBuilder.class).start(
             builder -> builder
@@ -175,6 +210,7 @@ public final class LivingMonsterGroupPosition {
         );
 
         fight.dispatcher().register(new MonsterGroupFightEnded(this, group));
+        fight.attach(group);
 
         return fight;
     }

@@ -39,10 +39,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class MountXpBonusHandlerTest extends FightBaseCase {
+class EndFightBonusHandlerTest extends FightBaseCase {
     private Fight fight;
     private PlayerFighter caster;
-    private MountXpBonusHandler handler;
+    private EndFightBonusHandler handler;
 
     @Override
     @BeforeEach
@@ -54,7 +54,7 @@ class MountXpBonusHandlerTest extends FightBaseCase {
         fight.turnList().start();
 
         caster = player.fighter();
-        handler = new MountXpBonusHandler();
+        handler = new EndFightBonusHandler();
 
         requestStack.clear();
     }

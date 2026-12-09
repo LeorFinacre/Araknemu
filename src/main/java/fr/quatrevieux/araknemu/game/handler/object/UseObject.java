@@ -31,6 +31,7 @@ import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
 import fr.quatrevieux.araknemu.game.item.type.UsableItem;
 import fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService;
+import fr.quatrevieux.araknemu.game.monster.soul.SoulStoneService;
 import fr.quatrevieux.araknemu.game.mountpark.ParkItemService;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
@@ -49,11 +50,13 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
     private final ResourceProtectorService protectorService;
     private final HouseService houseService;
     private final ParkItemService parkItemService;
+    private final SoulStoneService soulStoneService;
 
-    public UseObject(ResourceProtectorService protectorService, HouseService houseService, ParkItemService parkItemService) {
+    public UseObject(ResourceProtectorService protectorService, HouseService houseService, ParkItemService parkItemService, SoulStoneService soulStoneService) {
         this.protectorService = protectorService;
         this.houseService = houseService;
         this.parkItemService = parkItemService;
+        this.soulStoneService = soulStoneService;
     }
 
     @Override
@@ -66,31 +69,7 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
 
         final InventoryEntry entry = player.inventory().get(packet.objectId());
 
-        // Bag of resources : give the resources instead of applying the effects
-        if (protectorService.isBag(entry.templateId())) {
-            consume(session, entry, protectorService.open(exploration, entry.templateId()));
-            return;
-        }
-
-        if (entry.templateId() == HouseService.HEARTH_POTION) {
-            consume(session, entry, houseService.hearth(exploration));
-            return;
-        }
-
-        // Guild potions : the player chooses the destination on the guild panel, and the potion is consumed by the teleport
-        if (entry.templateId() == GuildHouseService.GUILD_HEARTH_POTION) {
-            session.send(OpenGuildPanel.HOUSES);
-            return;
-        }
-
-        if (entry.templateId() == MountParkService.GUILD_PARK_POTION) {
-            session.send(OpenGuildPanel.MOUNT_PARKS);
-            return;
-        }
-
-        // Breeding item : placed on the target cell of the mount park
-        if (parkItemService.isBreedingItem(entry.item())) {
-            consume(session, entry, packet.isTarget() && parkItemService.place(exploration, entry.item(), packet.cell()));
+        if (handleSpecialItem(session, exploration, entry, packet)) {
             return;
         }
 
@@ -115,6 +94,49 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
     /**
      * Remove the used item on success
      */
+    /**
+     * Handle the items which are not used by applying their effects
+     *
+     * @return true if the item is handled
+     */
+    private boolean handleSpecialItem(GameSession session, ExplorationPlayer exploration, InventoryEntry entry, ObjectUseRequest packet) {
+        // Bag of resources : give the resources instead of applying the effects
+        if (protectorService.isBag(entry.templateId())) {
+            consume(session, entry, protectorService.open(exploration, entry.templateId()));
+            return true;
+        }
+
+        if (entry.templateId() == HouseService.HEARTH_POTION) {
+            consume(session, entry, houseService.hearth(exploration));
+            return true;
+        }
+
+        // Guild potions : the player chooses the destination on the guild panel, and the potion is consumed by the teleport
+        if (entry.templateId() == GuildHouseService.GUILD_HEARTH_POTION) {
+            session.send(OpenGuildPanel.HOUSES);
+            return true;
+        }
+
+        if (entry.templateId() == MountParkService.GUILD_PARK_POTION) {
+            session.send(OpenGuildPanel.MOUNT_PARKS);
+            return true;
+        }
+
+        // Full soul stone : release the captured group into the arena
+        if (soulStoneService.isFullStone(entry.item())) {
+            consume(session, entry, soulStoneService.release(exploration, entry.item()));
+            return true;
+        }
+
+        // Breeding item : placed on the target cell of the mount park
+        if (parkItemService.isBreedingItem(entry.item())) {
+            consume(session, entry, packet.isTarget() && parkItemService.place(exploration, entry.item(), packet.cell()));
+            return true;
+        }
+
+        return false;
+    }
+
     private void consume(GameSession session, InventoryEntry entry, boolean success) {
         if (success) {
             entry.remove(1);
