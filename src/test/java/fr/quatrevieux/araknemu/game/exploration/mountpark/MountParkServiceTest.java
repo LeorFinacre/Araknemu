@@ -29,18 +29,23 @@ import fr.quatrevieux.araknemu.data.living.entity.guild.MountParkOwner;
 import fr.quatrevieux.araknemu.data.living.repository.account.AccountBankRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.MountParkOwnerRepository;
 import fr.quatrevieux.araknemu.data.value.GuildEmblem;
+import fr.quatrevieux.araknemu.data.world.entity.environment.MountPark;
+import fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.guild.GameGuild;
 import fr.quatrevieux.araknemu.game.guild.GuildService;
 import fr.quatrevieux.araknemu.game.guild.event.GuildDeleted;
+import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
+import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -138,6 +143,42 @@ class MountParkServiceTest extends GameBaseCase {
         GameGuild otherGuild = guildService.create(other, "Other Guild", new GuildEmblem(1, 2, 3, 4));
 
         assertTrue(service.byGuild(otherGuild).isEmpty());
+    }
+
+    @Test
+    void teleportToGuildPark() throws Exception {
+        dataSet.pushItemTemplate(new ItemTemplate(MountParkService.GUILD_PARK_POTION, 12, "Potion d'enclos de Guilde", 1, new ArrayList<>(), 2, "", 0, "", 100));
+        service.init(container.get(Logger.class));
+
+        // Not owned by the guild
+        assertFalse(service.teleportToGuildPark(player, 10300));
+        assertFalse(service.teleportToGuildPark(player, 404));
+        requestStack.assertLast("Im1100;");
+
+        dataSet.push(new MountParkOwner(10340, configuration.id(), guild.id(), 1, 0));
+        dataSet.pushMountPark(new MountPark(10340, 5, 10, 5000, 250, new int[] {250, 251}));
+        service.init(container.get(Logger.class));
+
+        assertFalse(service.teleportToGuildPark(player, 10340));
+        requestStack.assertLast("Im1159;");
+
+        InventoryEntry potion = player.inventory().add(container.get(ItemService.class).create(MountParkService.GUILD_PARK_POTION), 2);
+
+        assertTrue(service.teleportToGuildPark(player, 10340));
+        assertEquals(10340, player.position().map());
+        assertEquals(250, player.position().cell());
+        assertEquals(1, potion.quantity());
+
+        // Already on the map
+        assertFalse(service.teleportToGuildPark(player, 10340));
+        assertEquals(1, potion.quantity());
+    }
+
+    @Test
+    void teleportToGuildParkWithoutGuild() throws Exception {
+        service.init(container.get(Logger.class));
+
+        assertFalse(service.teleportToGuildPark(new ExplorationPlayer(makeOtherPlayer()), 10300));
     }
 
     @Test

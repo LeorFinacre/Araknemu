@@ -141,6 +141,7 @@ class RemoveObjectTest extends GameBaseCase {
 
         assertEquals(0, entry1.quantity());
         assertEquals(2, entry2.quantity());
+        requestStack.assertLast("Im022;5~2425");
     }
 
     @Test
@@ -150,6 +151,7 @@ class RemoveObjectTest extends GameBaseCase {
         factory.create(new ResponseAction(1, "REM_OBJECT", "2425,5,0")).apply(player);
 
         assertEquals(0, entry.quantity());
+        requestStack.assertLast("Im022;3~2425");
     }
 
     @Test

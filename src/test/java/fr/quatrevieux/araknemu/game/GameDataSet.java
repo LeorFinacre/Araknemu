@@ -1373,6 +1373,16 @@ public class GameDataSet extends TestingDataSet {
     }
 
     /**
+     * Push the same monster as {@link GameDataSet#pushArchmonster()}, as a wanted monster
+     */
+    public GameDataSet pushWantedMonster() throws SQLException, ContainerException {
+        pushArchmonster();
+        connection.query("UPDATE `MONSTER_TEMPLATE` SET `MONSTER_RACE` = 32 WHERE `MONSTER_ID` = 2343");
+
+        return this;
+    }
+
+    /**
      * Push an archmonster template (race 78) : Pioufe la Maquillée (id 2343)
      */
     public GameDataSet pushArchmonster() throws SQLException, ContainerException {

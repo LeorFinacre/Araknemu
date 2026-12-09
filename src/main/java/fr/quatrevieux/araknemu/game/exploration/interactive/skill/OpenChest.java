@@ -25,10 +25,13 @@ import fr.quatrevieux.araknemu.game.exploration.house.chest.GameChest;
 import fr.quatrevieux.araknemu.game.exploration.interaction.house.ChestCodeDialog;
 import fr.quatrevieux.araknemu.game.exploration.interaction.house.HouseCodeDialog;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.TriggerCell;
 
 /**
  * Open a house chest
  * If the chest is locked, and the player is not the house owner, the code is asked
+ * If the chest does not belong to a house, the action of its cell is performed (like finding a quest item)
  */
 public final class OpenChest extends AbstractInstantSkill {
     public static final int SKILL_ID = 104;
@@ -48,7 +51,11 @@ public final class OpenChest extends AbstractInstantSkill {
     public boolean start(ExplorationPlayer player, InteractiveObject object) {
         final GameChest chest = service.get(object.map().id(), object.cell().id());
 
-        if (chest == null || !chest.house().owned() || player.interactions().busy() || service.forbidden(chest, player)) {
+        if (chest == null) {
+            return performCellAction(player, object.cell());
+        }
+
+        if (!chest.house().owned() || player.interactions().busy() || service.forbidden(chest, player)) {
             return false;
         }
 
@@ -57,6 +64,16 @@ public final class OpenChest extends AbstractInstantSkill {
         }
 
         player.interactions().start(new ChestCodeDialog(player, chest, service, HouseCodeDialog.Mode.UNLOCK));
+
+        return true;
+    }
+
+    private static boolean performCellAction(ExplorationPlayer player, ExplorationMapCell cell) {
+        if (!(cell instanceof TriggerCell) || player.interactions().busy()) {
+            return false;
+        }
+
+        ((TriggerCell) cell).onStop(player);
 
         return true;
     }

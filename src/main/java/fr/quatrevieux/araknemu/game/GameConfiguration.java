@@ -928,7 +928,7 @@ public final class GameConfiguration {
          * The values are map ids separated by a comma ","
          */
         public Set<Integer> phoenixMaps() {
-            return integers("player.energy.phoenixMaps", "268,270,844,1118,3360,5717,7796,7910,8054,8534,9227,9558,10430,10590,10672");
+            return integers("player.energy.phoenixMaps", "268,270,844,1118,3360,5717,7796,7910,8054,8534,9227,9558,10347,10430,10590,10672");
         }
 
         /**
@@ -937,7 +937,7 @@ public final class GameConfiguration {
          * The values are map ids separated by a comma ","
          */
         public Set<Integer> cemeteries() {
-            return integers("player.energy.cemeteries", "844,1118,4761,5717,7910,8054,8204,8534,9227,9558,10430,10590,10672");
+            return integers("player.energy.cemeteries", "844,1118,4761,5717,7910,8054,8204,8534,9227,9558,10340,10430,10590,10672");
         }
 
         /**

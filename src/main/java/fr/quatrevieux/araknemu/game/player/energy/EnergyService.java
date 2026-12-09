@@ -210,7 +210,7 @@ public final class EnergyService implements EventsSubscriber {
 
         refresh(player);
         player.send(ServerMessage.ghost());
-        player.send(new PhoenixPositions(phoenixes()));
+        player.send(new PhoenixPositions(phoenixes(player.map())));
         teleportToCemetery(player);
 
         return true;
@@ -296,6 +296,29 @@ public final class EnergyService implements EventsSubscriber {
     }
 
     /**
+     * Get the phoenix statues of the same world as the given map (i.e. a ghost of Incarnam cannot reach Amakna)
+     *
+     * @param map The current map, or null to get all the phoenix statues
+     */
+    public List<Phoenix> phoenixes(@Nullable ExplorationMap map) {
+        if (map == null) {
+            return phoenixes();
+        }
+
+        return phoenixes().stream()
+            .filter(phoenix -> sameWorld(map, mapService.load(phoenix.mapId())))
+            .collect(Collectors.toList())
+        ;
+    }
+
+    /**
+     * Check if the two maps are in the same super area
+     */
+    private static boolean sameWorld(ExplorationMap first, ExplorationMap second) {
+        return first.subArea().area().superarea() == second.subArea().area().superarea();
+    }
+
+    /**
      * Teleport the ghost on a random free cell of the nearest cemetery
      * Nothing is done if there is no cemetery, or no free cell
      */
@@ -326,10 +349,12 @@ public final class EnergyService implements EventsSubscriber {
 
     /**
      * Get the cemetery map nearest to the given map, using the world map coordinates
+     * Only the cemeteries of the same world are used, unless there is none
      */
     private @Nullable ExplorationMap nearestCemetery(@Nullable ExplorationMap map) {
         ExplorationMap nearest = null;
         long nearestDistance = Long.MAX_VALUE;
+        boolean nearestInSameWorld = false;
 
         for (ExplorationMap cemetery : cemeteries()) {
             if (map == null) {
@@ -340,9 +365,12 @@ public final class EnergyService implements EventsSubscriber {
             final long dy = cemetery.geolocation().y() - map.geolocation().y();
             final long distance = dx * dx + dy * dy;
 
-            if (distance < nearestDistance) {
+            final boolean inSameWorld = sameWorld(map, cemetery);
+
+            if (inSameWorld == nearestInSameWorld ? distance < nearestDistance : inSameWorld) {
                 nearest = cemetery;
                 nearestDistance = distance;
+                nearestInSameWorld = inSameWorld;
             }
         }
 
@@ -400,7 +428,7 @@ public final class EnergyService implements EventsSubscriber {
         if (energy.tomb()) {
             player.send(ServerMessage.tomb());
         } else {
-            player.send(new PhoenixPositions(phoenixes()));
+            player.send(new PhoenixPositions(phoenixes(player.map())));
         }
     }
 

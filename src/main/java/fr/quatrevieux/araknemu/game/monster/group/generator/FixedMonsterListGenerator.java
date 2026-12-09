@@ -85,7 +85,7 @@ public final class FixedMonsterListGenerator implements MonsterListGenerator {
         }
 
         for (Monster monster : monsters) {
-            if (monster.archmonster()) {
+            if (monster.unique()) {
                 archmonsters.release(monster.id());
             }
         }
@@ -97,6 +97,6 @@ public final class FixedMonsterListGenerator implements MonsterListGenerator {
     private boolean available(Monster monster) {
         final ArchmonsterService archmonsters = this.archmonsters;
 
-        return archmonsters == null || !monster.archmonster() || archmonsters.spawn(monster.id());
+        return archmonsters == null || !monster.unique() || archmonsters.spawn(monster.id());
     }
 }

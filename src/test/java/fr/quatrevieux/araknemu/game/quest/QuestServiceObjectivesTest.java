@@ -176,6 +176,26 @@ class QuestServiceObjectivesTest extends FightBaseCase {
     }
 
     @Test
+    void fightMonstersShouldBeValidatedWhenLost() throws Exception {
+        dataSet.pushQuestStep(new QuestStep(20, new int[] {200, 201, 202}, 0, 0, new LinkedHashMap<>(), new int[0], new int[0], new int[0]));
+        dataSet.pushQuestObjective(new QuestObjective(200, QuestObjective.FIGHT_MONSTERS, new String[] {"31", "1"}));
+        dataSet.pushQuestObjective(new QuestObjective(201, QuestObjective.FIGHT_MONSTERS, new String[] {"36", "1"}));
+        dataSet.pushQuestObjective(new QuestObjective(202, QuestObjective.KILL_MONSTERS_IN_FIGHT, new String[] {"31", "1"}));
+        dataSet.pushQuest(new Quest(5, new int[] {20}));
+
+        service.start(player, 5);
+        createPvmFight();
+
+        FightReward reward = Mockito.mock(FightReward.class);
+
+        Mockito.when(reward.type()).thenReturn(RewardType.LOOSER);
+        new ValidateFightObjectives(player.fighter(), service).on(new FightFinished(reward));
+        assertTrue(player.quests().get(5).validated(200));
+        assertFalse(player.quests().get(5).validated(201));
+        assertFalse(player.quests().get(5).validated(202));
+    }
+
+    @Test
     void sequentialStep() throws Exception {
         dataSet.pushQuestStep(new QuestStep(20, new int[] {200, 201, 202}, 0, 0, new LinkedHashMap<>(), new int[0], new int[0], new int[0], true));
         dataSet.pushQuestObjective(new QuestObjective(200, QuestObjective.TALK, new String[] {"472"}, "PG=404"));

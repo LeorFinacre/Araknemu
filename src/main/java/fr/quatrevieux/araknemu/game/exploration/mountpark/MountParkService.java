@@ -32,12 +32,17 @@ import fr.quatrevieux.araknemu.game.account.AccountService;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
 import fr.quatrevieux.araknemu.game.account.bank.Bank;
 import fr.quatrevieux.araknemu.game.account.bank.BankService;
+import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.TeleportationTarget;
+import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.guild.GameGuild;
 import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
 import fr.quatrevieux.araknemu.game.guild.GuildService;
 import fr.quatrevieux.araknemu.game.guild.event.GuildDeleted;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
+import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
+import fr.quatrevieux.araknemu.network.game.out.info.Error;
 import fr.quatrevieux.araknemu.network.game.out.mountpark.MountParkProperties;
 import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.index.qual.NonNegative;
@@ -60,6 +65,11 @@ public final class MountParkService implements PreloadableService, EventsSubscri
      * A guild can own one park at level 10, two at level 20...
      */
     public static final int GUILD_LEVELS_PER_PARK = 10;
+
+    /**
+     * Item template id of the guild mount park potion
+     */
+    public static final int GUILD_PARK_POTION = 9035;
 
     private final MountParkRepository repository;
     private final MountParkOwnerRepository ownerRepository;
@@ -297,6 +307,60 @@ public final class MountParkService implements PreloadableService, EventsSubscri
         refresh(park);
 
         return SaleResult.SUCCESS;
+    }
+
+    /**
+     * Teleport the player to a park owned by its guild, using a guild park potion
+     * The potion is consumed only if the player is teleported
+     *
+     * @param player The player to teleport
+     * @param mapId The map of the park
+     *
+     * @return true if the player is teleported
+     */
+    public boolean teleportToGuildPark(ExplorationPlayer player, int mapId) {
+        final GameGuildMember member = player.player().guildMember();
+
+        if (member == null) {
+            player.send(new Error(135));
+            return false;
+        }
+
+        final GameMountPark park = parks.get(mapId);
+
+        if (park == null || !park.ownedBy(member.guild().id())) {
+            player.send(new Error(100));
+            return false;
+        }
+
+        // Already on the park map : the potion is not consumed
+        if (player.position().map() == mapId) {
+            return false;
+        }
+
+        final InventoryEntry potion = player.inventory().stream()
+            .filter(entry -> entry.templateId() == GUILD_PARK_POTION)
+            .findFirst()
+            .orElse(null)
+        ;
+
+        if (potion == null) {
+            player.send(new Error(159));
+            return false;
+        }
+
+        final ExplorationMap map;
+
+        try {
+            map = mapService.load(park.mapId());
+        } catch (EntityNotFoundException e) {
+            return false;
+        }
+
+        new TeleportationTarget(map, park.mountCell()).ensureCellWalkable().apply(player);
+        potion.remove(1);
+
+        return true;
     }
 
     /**

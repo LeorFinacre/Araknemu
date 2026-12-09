@@ -40,6 +40,7 @@ import fr.quatrevieux.araknemu.game.handler.house.CloseHouseSale;
 import fr.quatrevieux.araknemu.game.handler.house.KickFromHouse;
 import fr.quatrevieux.araknemu.game.handler.house.ManageHouseGuild;
 import fr.quatrevieux.araknemu.game.handler.guild.TeleportToGuildHouse;
+import fr.quatrevieux.araknemu.game.handler.guild.TeleportToGuildPark;
 import fr.quatrevieux.araknemu.game.handler.mount.CastrateMount;
 import fr.quatrevieux.araknemu.game.handler.mount.FreeMount;
 import fr.quatrevieux.araknemu.game.handler.mount.MoveParkMount;
@@ -180,6 +181,7 @@ public final class ExploringLoader implements Loader {
             new KickFromHouse(container.get(HouseService.class)),
             new ManageHouseGuild(container.get(HouseService.class), container.get(GuildHouseService.class)),
             new TeleportToGuildHouse(container.get(GuildHouseService.class)),
+            new TeleportToGuildPark(container.get(MountParkService.class)),
             new ShowMountDetails(container.get(MountService.class)),
             new ShowParkMountDetails(container.get(ParkMountService.class)),
             new RideMount(container.get(MountService.class)),

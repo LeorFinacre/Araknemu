@@ -149,7 +149,7 @@ class GameConfigurationTest extends GameBaseCase {
         assertEquals(1000, configuration.energy().resurrectionEnergy());
         assertTrue(configuration.energy().restMaps().contains(10354));
         assertTrue(configuration.energy().restSubAreas().contains(13));
-        assertEquals(15, configuration.energy().phoenixMaps().size());
+        assertEquals(16, configuration.energy().phoenixMaps().size());
     }
 
     @Test

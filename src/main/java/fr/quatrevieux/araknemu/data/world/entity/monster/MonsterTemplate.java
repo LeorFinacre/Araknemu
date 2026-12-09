@@ -37,6 +37,11 @@ public final class MonsterTemplate {
      */
     public static final int ARCHMONSTER_RACE = 78;
 
+    /**
+     * The race of the wanted monsters (like Fouduglen)
+     */
+    public static final int WANTED_RACE = 32;
+
     private final int id;
     private final String name;
     private final int gfxId;
@@ -132,6 +137,13 @@ public final class MonsterTemplate {
      */
     public boolean archmonster() {
         return race == ARCHMONSTER_RACE;
+    }
+
+    /**
+     * Check if only one monster of this template can be alive on the server : archmonsters and wanted monsters
+     */
+    public boolean unique() {
+        return archmonster() || race == WANTED_RACE;
     }
 
     public static final class Grade {

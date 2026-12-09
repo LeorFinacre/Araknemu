@@ -91,7 +91,8 @@ public final class UsableItem implements Item {
             }
         }
 
-        return true;
+        // Without effect, the item would be consumed for nothing
+        return !useEffects.isEmpty();
     }
 
     /**
@@ -135,7 +136,7 @@ public final class UsableItem implements Item {
             }
         }
 
-        return true;
+        return !useEffects.isEmpty();
     }
 
     /**

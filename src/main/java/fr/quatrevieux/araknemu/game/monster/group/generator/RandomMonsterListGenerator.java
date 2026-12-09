@@ -59,7 +59,7 @@ public final class RandomMonsterListGenerator implements MonsterListGenerator {
 
     /**
      * @param service The monster service
-     * @param archmonsters The archmonster service. If null, archmonsters are handled as normal monsters
+     * @param archmonsters The archmonster service. If null, archmonsters and wanted monsters are handled as normal monsters
      */
     public RandomMonsterListGenerator(MonsterService service, @Nullable ArchmonsterService archmonsters) {
         this.service = service;
@@ -77,7 +77,7 @@ public final class RandomMonsterListGenerator implements MonsterListGenerator {
         final List<MonsterGroupData.Monster> archis = new ArrayList<>();
 
         for (MonsterGroupData.Monster monsterData : data.monsters()) {
-            if (archmonsters != null && service.load(monsterData.id()).all().get(0).archmonster()) {
+            if (archmonsters != null && service.load(monsterData.id()).all().get(0).unique()) {
                 archis.add(monsterData);
             } else {
                 normal.add(monsterData);
@@ -110,7 +110,7 @@ public final class RandomMonsterListGenerator implements MonsterListGenerator {
         }
 
         for (Monster monster : monsters) {
-            if (monster.archmonster()) {
+            if (monster.unique()) {
                 archmonsters.release(monster.id());
             }
         }

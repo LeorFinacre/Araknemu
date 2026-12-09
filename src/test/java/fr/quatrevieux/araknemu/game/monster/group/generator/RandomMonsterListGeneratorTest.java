@@ -87,6 +87,22 @@ class RandomMonsterListGeneratorTest  extends GameBaseCase {
         assertEquals(1, generator.generate(withArchmonster()).stream().filter(Monster::archmonster).count());
     }
 
+    @Test
+    void wantedMonsterShouldBeUnique() throws Exception {
+        dataSet.pushWantedMonster();
+        ArchmonsterService archmonsters = new ArchmonsterService(100, Duration.ZERO, Duration.ZERO);
+        generator = new RandomMonsterListGenerator(container.get(MonsterService.class), archmonsters);
+
+        List<Monster> monsters = generator.generate(withArchmonster());
+
+        assertEquals(1, monsters.stream().filter(Monster::unique).count());
+        assertTrue(monsters.stream().noneMatch(Monster::archmonster));
+        assertTrue(generator.generate(withArchmonster()).stream().noneMatch(Monster::unique));
+
+        generator.release(monsters);
+        assertTrue(archmonsters.available(2343));
+    }
+
     private MonsterGroupData withArchmonster() {
         return new MonsterGroupData(1, Duration.ZERO, 8, 1, Arrays.asList(new MonsterGroupData.Monster(31, new Interval(1, 100), 1), new MonsterGroupData.Monster(2343, new Interval(1, 100), 1)), "", new Position(0, 0), false);
     }
