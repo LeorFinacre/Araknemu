@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.game.exploration.npc.dialog;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.ResponseAction;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.Action;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.dialog.AutomaticResponse;
 
 import java.util.Collections;
 import java.util.List;
@@ -69,6 +70,15 @@ public final class Response {
     /**
      * Apply all actions to the player
      */
+    /**
+     * Check if the response is applied as soon as its question is displayed
+     *
+     * @see AutomaticResponse
+     */
+    public boolean automatic() {
+        return actions.stream().anyMatch(AutomaticResponse.class::isInstance);
+    }
+
     public void apply(ExplorationPlayer player) {
         for (Action action : actions) {
             action.apply(player);

@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.game.item.effect.SpecialEffect;
 import fr.quatrevieux.araknemu.game.item.effect.special.AddSpecialEffect;
 import fr.quatrevieux.araknemu.game.item.effect.special.BoostSpellEffect;
 import fr.quatrevieux.araknemu.game.item.effect.special.NullEffectHandler;
+import fr.quatrevieux.araknemu.game.item.effect.special.ReceivedDateEffect;
 import fr.quatrevieux.araknemu.game.item.effect.special.SetSpellModifierEffect;
 import fr.quatrevieux.araknemu.game.item.effect.special.SpecialEffectHandler;
 import fr.quatrevieux.araknemu.game.item.effect.special.SubSpecialEffect;
@@ -63,6 +64,8 @@ public final class EffectToSpecialMapping implements EffectMapper<SpecialEffect>
         handlers.put(Effect.SPELL_ADD_PER_TURN_CAST,    new BoostSpellEffect(SpellsBoosts.Modifier.LAUNCH_PER_TURN));
         handlers.put(Effect.SPELL_ADD_PER_TARGET_CAST,  new BoostSpellEffect(SpellsBoosts.Modifier.LAUNCH_PER_TARGET));
         handlers.put(Effect.SPELL_SET_DELAY,            new SetSpellModifierEffect(SpellsBoosts.Modifier.SET_DELAY));
+
+        handlers.put(Effect.RECEIVED_DATE, new ReceivedDateEffect());
     }
 
     @Override
