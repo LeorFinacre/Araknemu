@@ -71,7 +71,7 @@ import fr.quatrevieux.araknemu.game.fight.castable.effect.handler.misc.DispelHan
 import fr.quatrevieux.araknemu.game.fight.castable.effect.handler.misc.InvisibilityHandler;
 import fr.quatrevieux.araknemu.game.fight.castable.effect.handler.misc.KillHandler;
 import fr.quatrevieux.araknemu.game.fight.castable.effect.handler.misc.NoEffectHandler;
-import fr.quatrevieux.araknemu.game.fight.castable.effect.handler.misc.MountXpBonusHandler;
+import fr.quatrevieux.araknemu.game.fight.castable.effect.handler.misc.EndFightBonusHandler;
 import fr.quatrevieux.araknemu.game.fight.castable.effect.handler.misc.PushStateHandler;
 import fr.quatrevieux.araknemu.game.fight.castable.effect.handler.misc.RemoveStateHandler;
 import fr.quatrevieux.araknemu.game.fight.castable.effect.handler.misc.RevealInvisibleHandler;
@@ -154,7 +154,8 @@ public final class CommonEffectsModule implements FightModule {
         handler.register(149, new ChangeAppearanceHandler(fight));
         handler.register(950, new PushStateHandler());
         handler.register(951, new RemoveStateHandler());
-        handler.register(751, new MountXpBonusHandler());
+        handler.register(751, new EndFightBonusHandler());
+        handler.register(750, new EndFightBonusHandler());
         handler.register(141, new KillHandler());
         handler.register(150, new InvisibilityHandler(fight));
         handler.register(202, new RevealInvisibleHandler(fight));

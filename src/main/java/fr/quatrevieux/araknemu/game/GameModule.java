@@ -167,6 +167,7 @@ import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageMountPar
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenMountShed;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.condition.CheckCondition;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.emote.TeachEmote;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.spell.LearnSpell;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.marriage.Divorce;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.marriage.Marry;
 import fr.quatrevieux.araknemu.game.fight.builder.PvpBuilderFactory;
@@ -183,7 +184,9 @@ import fr.quatrevieux.araknemu.data.living.repository.mount.MountRepository;
 import fr.quatrevieux.araknemu.data.world.repository.mount.MountTemplateRepository;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.AddMountExperience;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.CaptureMount;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.CaptureSoul;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmMountCaptureProvider;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmSoulCaptureProvider;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmMountXpProvider;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenChest;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.SearchTrashCan;
@@ -389,6 +392,7 @@ import fr.quatrevieux.araknemu.game.monster.archmonster.ArchmonsterService;
 import fr.quatrevieux.araknemu.game.monster.aggression.MonsterAggressionService;
 import fr.quatrevieux.araknemu.game.monster.environment.MonsterEnvironmentService;
 import fr.quatrevieux.araknemu.game.monster.group.MonsterGroupFactory;
+import fr.quatrevieux.araknemu.game.monster.soul.SoulStoneService;
 import fr.quatrevieux.araknemu.game.monster.group.generator.FixedMonsterListGenerator;
 import fr.quatrevieux.araknemu.game.monster.group.generator.MonsterListGeneratorSwitch;
 import fr.quatrevieux.araknemu.game.monster.group.generator.RandomMonsterListGenerator;
@@ -943,6 +947,17 @@ public final class GameModule implements ContainerModule {
         );
 
         configurator.persist(
+            SoulStoneService.class,
+            container -> new SoulStoneService(
+                container.get(ItemService.class),
+                container.get(MonsterService.class),
+                container.get(MonsterGroupFactory.class),
+                container.get(MonsterEnvironmentService.class),
+                container.get(FightService.class)
+            )
+        );
+
+        configurator.persist(
             ActionFactory.class,
             container -> new ExplorationActionRegistry(
                 new MoveFactory(
@@ -1321,6 +1336,7 @@ public final class GameModule implements ContainerModule {
                         new JoinAlignment.Factory(),
                         new BecomeNeutral.Factory(),
                         new TeachEmote.Factory(),
+                        new LearnSpell.Factory(container.get(SpellService.class)),
                         new Marry.Factory(container.get(MarriageService.class)),
                         new Divorce.Factory(container.get(MarriageService.class)),
                         new CheckCondition.Factory(container.get(ConditionParser.class)),
@@ -1521,7 +1537,7 @@ public final class GameModule implements ContainerModule {
                 new PvmRewardsGenerator(
                     // Issue #192 (https://github.com/Arakne/Araknemu/issues/192) : Perform SynchronizeLife before AddExperience
                     // to ensure that level up (which trigger restore life) is performed after life synchronisation
-                    Arrays.asList(new SynchronizeLife(), new AddExperience(), new AddGuildExperience(), new AddMountExperience(() -> container.get(MountService.class)), new CaptureMount(() -> container.get(MountService.class)), new PetEatSouls(() -> container.get(PetService.class)), new AddKamas(), new AddItems(container.get(ItemService.class), container.get(Logger.class))),
+                    Arrays.asList(new SynchronizeLife(), new AddExperience(), new AddGuildExperience(), new AddMountExperience(() -> container.get(MountService.class)), new CaptureMount(() -> container.get(MountService.class)), new CaptureSoul(() -> container.get(SoulStoneService.class)), new PetEatSouls(() -> container.get(PetService.class)), new AddKamas(), new AddItems(container.get(ItemService.class), container.get(Logger.class))),
                     Arrays.asList(new SetDead(), new LoseEnergy(() -> container.get(EnergyService.class), LoseEnergy.PVM, container.get(GameConfiguration.class).energy().lossRate()), new PetLoseLife(() -> container.get(PetService.class)), new ReturnToSavePosition()),
                     Arrays.asList(
                         new PvmXpProvider(container.get(GameConfiguration.class).fight().xpRate()),
@@ -1530,6 +1546,7 @@ public final class GameModule implements ContainerModule {
                         new PvmKamasProvider(),
                         new PvmItemDropProvider(container.get(GameConfiguration.class).fight().dropRate()),
                         new PvmMountCaptureProvider(PvmMountCaptureProvider.WILD_MOUNTS, container.get(GameConfiguration.class).fight().captureRate()),
+                        new PvmSoulCaptureProvider(),
                         new PvmEndFightActionProvider()
                     ),
                     Arrays.asList(

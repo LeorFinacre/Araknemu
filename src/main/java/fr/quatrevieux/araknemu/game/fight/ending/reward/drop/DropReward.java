@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.DropRewardAc
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.operation.FighterOperation;
 import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
+import fr.quatrevieux.araknemu.game.monster.Monster;
 import fr.quatrevieux.araknemu.game.player.alignment.PlayerAlignment;
 import fr.quatrevieux.araknemu.util.CopyOnFirstWriteCollection;
 import org.checkerframework.checker.index.qual.NonNegative;
@@ -32,7 +33,9 @@ import org.checkerframework.checker.index.qual.Positive;
 import org.checkerframework.dataflow.qual.Pure;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -51,7 +54,8 @@ public final class DropReward implements FightReward {
     private @NonNegative long mountXp = 0;
     private @NonNegative long guildXp = 0;
     private int capturedMount = -1;
-    private int capturedCertificate = -1;
+    private int capturedItem = -1;
+    private List<Monster> capturedSoul = Collections.emptyList();
     private @NonNegative int kamas = 0;
     private boolean honourFight = false;
     private int honor = 0;
@@ -96,7 +100,7 @@ public final class DropReward implements FightReward {
             (mountXp() != 0 ? mountXp() : "") + ";" +
             Stream.concat(
                 items.entrySet().stream().map(entry -> entry.getKey() + "~" + entry.getValue()),
-                capturedCertificate > 0 ? Stream.of(capturedCertificate + "~1") : Stream.empty()
+                capturedItem > 0 ? Stream.of(capturedItem + "~1") : Stream.empty()
             ).collect(Collectors.joining(",")) + ";" +
             (kamas() != 0 ? kamas() : "")
         ;
@@ -198,13 +202,32 @@ public final class DropReward implements FightReward {
     }
 
     /**
-     * Display the certificate of the captured mount on the rewards
-     * The certificate item is not given to the player
+     * Get the monsters captured into the soul stone of the fighter
      *
-     * @param capturedCertificate The certificate item template id
+     * @return The captured monsters, or an empty list if no soul is captured
      */
-    public void setCapturedCertificate(int capturedCertificate) {
-        this.capturedCertificate = capturedCertificate;
+    public List<Monster> capturedSoul() {
+        return capturedSoul;
+    }
+
+    /**
+     * Set the monsters captured into the soul stone
+     *
+     * @see DropReward#capturedSoul()
+     */
+    public void setCapturedSoul(List<Monster> capturedSoul) {
+        this.capturedSoul = capturedSoul;
+    }
+
+    /**
+     * Display the captured item on the rewards (the certificate of the captured mount, or the full soul stone)
+     * The item is not given to the player by this method
+     * Note: the client sorts the displayed items by level, so the order of the items is not kept
+     *
+     * @param capturedItem The item template id
+     */
+    public void setCapturedItem(int capturedItem) {
+        this.capturedItem = capturedItem;
     }
 
     /**

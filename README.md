@@ -74,6 +74,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Archmonsters**: random replacement of a monster when a group is generated, only one alive per species on the server, also in the fixed groups (same rules for the wanted monsters, like Fouduglen)
 - **Training dummies**: the Poutch Ingball of the Kanojedo pass their turn
 - **Wanted monsters** (like Fouduglen): only one alive on the server
+- **Soul stones**: capture of the defeated group with the spell "Capture d'âmes" (taught at the end of the Bulbes dungeon) and an equipped soul stone (power, capture chance increased by the spell level), the full stone is released into the arenas of Bonta and Brâkmar (only its owner can attack the group during 10 minutes, the group cannot be captured again)
 - Usable items without effect are no longer consumed for nothing
 - Data fixes: no more random groups in the dungeon rooms of a fixed group, brigandin transporter with its 1.29 dialogs, Dark Vlad labyrinth (entrance with a Karne rider nail, teleport after the victory), Ogivol's double
 
@@ -203,7 +204,7 @@ What remains to do, by theme.
 ### Monsters
 
 - [ ] Aggression of aligned monsters
-- [ ] Soul stones (archmonsters capture)
+- [x] Soul stones (capture and arenas)
 - [x] Wanted monsters unique on the server
 
 ### Player

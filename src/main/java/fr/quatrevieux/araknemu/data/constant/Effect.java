@@ -188,6 +188,7 @@ public enum Effect {
     FORGOT_SPELL_LEVEL(616,  Type.USE),
     CONSULT(620,             Type.USE),
     INVOKE_CAPTURE(621,      Type.USE),
+    SOUL_STONE_MONSTER(623,  Type.SPECIAL), // A monster captured into a full soul stone
     FIREWORK(654,            Type.USE),
 
     CHANGE_ATTACK_ELEMENT(700, Type.SPECIAL),
