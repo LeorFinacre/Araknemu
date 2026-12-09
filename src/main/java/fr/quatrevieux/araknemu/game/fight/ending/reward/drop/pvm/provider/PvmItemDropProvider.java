@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider;
 
 import fr.arakne.utils.value.helper.RandomUtil;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterRewardItem;
+import fr.quatrevieux.araknemu.game.fight.challenge.ChallengeBonus;
 import fr.quatrevieux.araknemu.game.fight.ending.EndFightResults;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.DropReward;
 import fr.quatrevieux.araknemu.game.fight.fighter.monster.MonsterFighter;
@@ -71,7 +72,7 @@ public final class PvmItemDropProvider implements DropRewardProvider {
         return new Scope(
             random.shuffle(operation.dropsAndQuantity),
             (int) Math.ceil((double) operation.dropsAndQuantity.size() / (double) results.winners().size()),
-            rate * MonsterGroupBonus.rate(results)
+            rate * MonsterGroupBonus.rate(results) * ChallengeBonus.dropRate(results)
         );
     }
 

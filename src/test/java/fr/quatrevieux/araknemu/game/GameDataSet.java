@@ -41,6 +41,7 @@ import fr.quatrevieux.araknemu.data.world.entity.environment.House;
 import fr.quatrevieux.araknemu.data.world.entity.environment.HouseChest;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
+import fr.quatrevieux.araknemu.data.world.entity.fight.ChallengeTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.job.CraftRecipe;
 import fr.quatrevieux.araknemu.data.world.entity.quest.Quest;
 import fr.quatrevieux.araknemu.data.world.entity.quest.QuestObjective;
@@ -215,6 +216,26 @@ public class GameDataSet extends TestingDataSet {
         );
 
         return trigger;
+    }
+
+    public ChallengeTemplate pushChallenge(ChallengeTemplate template) throws ContainerException, SQLException {
+        use(ChallengeTemplate.class);
+
+        connection.prepare(
+            "INSERT INTO FIGHT_CHALLENGE (CHALLENGE_ID, CHALLENGE_NAME, XP_BONUS, DROP_BONUS, BONUS_PER_MONSTER, CONDITIONS) VALUES (?, ?, ?, ?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, template.id());
+                stmt.setString(2, template.name());
+                stmt.setInt(3, template.experienceBonus());
+                stmt.setInt(4, template.dropBonus());
+                stmt.setInt(5, template.bonusPerMonster());
+                stmt.setInt(6, template.conditions());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return template;
     }
 
     public InteractiveObjectTemplate pushInteractiveObject(InteractiveObjectTemplate template) throws ContainerException, SQLException {

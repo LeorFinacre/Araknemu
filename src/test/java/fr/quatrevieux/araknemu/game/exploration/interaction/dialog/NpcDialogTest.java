@@ -28,6 +28,12 @@ import fr.quatrevieux.araknemu.game.exploration.npc.GameNpc;
 import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.DialogService;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.NpcQuestion;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.Response;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.Action;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.dialog.AutomaticResponse;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.parameter.ParametersResolver;
+import fr.quatrevieux.araknemu.data.world.entity.environment.npc.Question;
+import org.mockito.Mockito;
 import fr.quatrevieux.araknemu.network.game.out.dialog.DialogCreated;
 import fr.quatrevieux.araknemu.network.game.out.dialog.DialogCreationError;
 import fr.quatrevieux.araknemu.network.game.out.dialog.DialogLeaved;
@@ -35,6 +41,7 @@ import fr.quatrevieux.araknemu.network.game.out.dialog.DialogQuestion;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.NoSuchElementException;
 
@@ -62,6 +69,32 @@ class NpcDialogTest extends GameBaseCase {
         dialogService = container.get(DialogService.class);
 
         requestStack.clear();
+    }
+
+    @Test
+    void nextShouldApplyAutomaticResponses() {
+        Action reward = Mockito.mock(Action.class);
+        Mockito.when(reward.check(player)).thenReturn(true);
+        Action choice = Mockito.mock(Action.class);
+        Mockito.when(choice.check(player)).thenReturn(true);
+
+        Response displayed = new Response(1, Collections.singletonList(choice));
+        Response automatic = new Response(2, Arrays.asList(reward, new AutomaticResponse()));
+        NpcQuestion question = new NpcQuestion(new Question(7106, new int[] {1, 2}, new String[0], ""), Arrays.asList(displayed, automatic), container.get(ParametersResolver.class));
+
+        assertFalse(displayed.automatic());
+        assertTrue(automatic.automatic());
+
+        NpcDialog dialog = new NpcDialog(player, service.get(472));
+        player.interactions().start(dialog);
+        requestStack.clear();
+
+        dialog.next(question);
+
+        Mockito.verify(reward).apply(player);
+        Mockito.verify(choice, Mockito.never()).apply(player);
+        requestStack.assertLast(new DialogQuestion(question, Collections.singletonList(displayed), player));
+        assertThrows(NoSuchElementException.class, () -> dialog.forQuestion(7106).answer(2));
     }
 
     @Test

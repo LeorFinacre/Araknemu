@@ -39,6 +39,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.stream.Collectors;
 
 /**
  * Interaction for dialog with NPC
@@ -104,9 +105,18 @@ public final class NpcDialog implements Interaction {
      * Start next dialog question
      */
     public void next(NpcQuestion question) {
-        this.current = new Current(question, question.responses(player));
+        final Collection<Response> available = question.responses(player);
+        final Collection<Response> displayed = available.stream().filter(response -> !response.automatic()).collect(Collectors.toList());
 
-        player.send(new DialogQuestion(question, current.responses, player));
+        this.current = new Current(question, displayed);
+        player.send(new DialogQuestion(question, displayed, player));
+
+        // Automatic responses are applied after the question is displayed, so the player can read it
+        for (Response response : available) {
+            if (response.automatic()) {
+                response.apply(player);
+            }
+        }
     }
 
     /**

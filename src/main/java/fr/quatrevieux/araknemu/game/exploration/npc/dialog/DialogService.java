@@ -28,6 +28,7 @@ import fr.quatrevieux.araknemu.game.PreloadableService;
 import fr.quatrevieux.araknemu.game.condition.ConditionParser;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.Action;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.ActionFactory;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.dialog.AutomaticResponse;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.dialog.LeaveDialog;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.dialog.NextQuestion;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.parameter.ParametersResolver;
@@ -298,5 +299,6 @@ public final class DialogService implements PreloadableService {
         // Register dialog actions
         registerActionFactory(new NextQuestion.Factory(this));
         registerActionFactory(new LeaveDialog.Factory());
+        registerActionFactory(new AutomaticResponse.Factory());
     }
 }

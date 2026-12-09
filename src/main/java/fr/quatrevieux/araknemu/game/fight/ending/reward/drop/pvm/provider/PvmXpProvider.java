@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider;
 
 import fr.quatrevieux.araknemu.data.constant.Characteristic;
+import fr.quatrevieux.araknemu.game.fight.challenge.ChallengeBonus;
 import fr.quatrevieux.araknemu.game.fight.ending.EndFightResults;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.DropReward;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
@@ -72,7 +73,7 @@ public final class PvmXpProvider implements DropRewardProvider {
     }
 
     private long totalXp(EndFightResults results) {
-        return (long) (results.applyToLoosers(new ExtractXp()).get() * rate * MonsterGroupBonus.rate(results));
+        return (long) (results.applyToLoosers(new ExtractXp()).get() * rate * MonsterGroupBonus.rate(results) * ChallengeBonus.experienceRate(results));
     }
 
     private double teamLevelDeviationBonus(EndFightResults results) {
