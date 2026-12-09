@@ -100,6 +100,7 @@ import fr.quatrevieux.araknemu.data.world.entity.environment.House;
 import fr.quatrevieux.araknemu.data.world.entity.environment.HouseChest;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
+import fr.quatrevieux.araknemu.data.world.entity.fight.ChallengeTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.job.CraftRecipe;
 import fr.quatrevieux.araknemu.data.world.entity.quest.Quest;
 import fr.quatrevieux.araknemu.data.world.entity.quest.QuestObjective;
@@ -137,6 +138,7 @@ import fr.quatrevieux.araknemu.data.world.repository.environment.HouseChestRepos
 import fr.quatrevieux.araknemu.data.world.repository.environment.HouseRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.InteractiveObjectTemplateRepository;
+import fr.quatrevieux.araknemu.data.world.repository.fight.ChallengeTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.job.CraftRecipeRepository;
 import fr.quatrevieux.araknemu.data.world.repository.quest.QuestObjectiveRepository;
 import fr.quatrevieux.araknemu.data.world.repository.quest.QuestRepository;
@@ -352,6 +354,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(MapTemplate.class, MapTemplateRepository.class)
             .declare(MapTrigger.class, MapTriggerRepository.class)
             .declare(InteractiveObjectTemplate.class, InteractiveObjectTemplateRepository.class)
+            .declare(ChallengeTemplate.class, ChallengeTemplateRepository.class)
             .declare(Waypoint.class, WaypointRepository.class)
             .declare(House.class, HouseRepository.class)
             .declare(HouseChest.class, HouseChestRepository.class)
@@ -416,6 +419,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .use(MarketplaceBotPrice.class)
             .use(fr.quatrevieux.araknemu.data.world.entity.job.ResourceProtector.class)
             .use(MarketplaceItem.class)
+            .use(ChallengeTemplate.class)
         ;
 
         session = server.createSession();

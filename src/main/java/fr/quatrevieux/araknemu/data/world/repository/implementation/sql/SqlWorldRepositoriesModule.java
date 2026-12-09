@@ -37,6 +37,7 @@ import fr.quatrevieux.araknemu.data.world.repository.environment.npc.Marketplace
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.MarketplaceBotPriceRepository;
 import fr.quatrevieux.araknemu.data.world.repository.job.ResourceProtectorRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.InteractiveObjectTemplateRepository;
+import fr.quatrevieux.araknemu.data.world.repository.fight.ChallengeTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTriggerRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MountParkRepository;
 import fr.quatrevieux.araknemu.data.world.repository.mount.MountTemplateRepository;
@@ -130,6 +131,11 @@ public final class SqlWorldRepositoriesModule implements ContainerModule {
         configurator.persist(
             InteractiveObjectTemplateRepository.class,
             container -> new SqlInteractiveObjectTemplateRepository(executor)
+        );
+
+        configurator.persist(
+            ChallengeTemplateRepository.class,
+            container -> new SqlChallengeTemplateRepository(executor)
         );
 
         configurator.persist(

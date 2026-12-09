@@ -85,6 +85,7 @@ import fr.quatrevieux.araknemu.data.world.repository.environment.npc.NpcReposito
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.NpcTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.QuestionRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.ResponseActionRepository;
+import fr.quatrevieux.araknemu.data.world.repository.fight.ChallengeTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemSetRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTypeRepository;
@@ -320,6 +321,9 @@ import fr.quatrevieux.araknemu.game.fight.fighter.DefaultFighterFactory;
 import fr.quatrevieux.araknemu.game.fight.fighter.FighterFactory;
 import fr.quatrevieux.araknemu.game.fight.fighter.PlayableFighter;
 import fr.quatrevieux.araknemu.game.fight.module.AiModule;
+import fr.quatrevieux.araknemu.game.fight.challenge.ChallengeModule;
+import fr.quatrevieux.araknemu.game.fight.challenge.ChallengeRules;
+import fr.quatrevieux.araknemu.game.fight.challenge.ChallengeService;
 import fr.quatrevieux.araknemu.game.fight.module.CarryingModule;
 import fr.quatrevieux.araknemu.game.fight.module.CommonEffectsModule;
 import fr.quatrevieux.araknemu.game.fight.module.FighterInitializationModule;
@@ -425,6 +429,7 @@ import java.time.Clock;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Random;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -471,6 +476,7 @@ public final class GameModule implements ContainerModule {
                     container.get(MapTriggerService.class),
                     container.get(InteractiveObjectService.class),
                     container.get(WaypointService.class),
+                    container.get(ChallengeService.class),
                     container.get(ExplorationMapService.class),
 
                     container.get(PlayerRaceService.class),
@@ -750,6 +756,15 @@ public final class GameModule implements ContainerModule {
     }
 
     private void configureServices(ContainerConfigurator configurator) {
+        configurator.persist(
+            ChallengeService.class,
+            container -> new ChallengeService(
+                container.get(ChallengeTemplateRepository.class),
+                new ChallengeRules(),
+                new Random()
+            )
+        );
+
         configurator.persist(
             ConnectorService.class,
             container -> new ConnectorService(
@@ -1290,6 +1305,7 @@ public final class GameModule implements ContainerModule {
                     fight -> new AiModule(container.get(AiFactory.class), fight, container.get(Logger.class)),
                     fight -> new MonsterInvocationModule(container.get(MonsterService.class), container.get(FighterFactory.class), fight),
                     SpiritualLeashModule::new,
+                    fight -> new ChallengeModule(fight, container.get(ChallengeService.class)),
                     CarryingModule::new,
                     fight -> new FighterInitializationModule(container.get(GameConfiguration.class).fight())
                 ),
