@@ -76,6 +76,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Training dummies**: the Poutch Ingball of the Kanojedo pass their turn
 - **Wanted monsters** (like Fouduglen): only one alive on the server
 - **Soul stones**: capture of the defeated group with the spell "Capture d'âmes" (taught at the end of the Bulbes dungeon) and an equipped soul stone (power, capture chance increased by the spell level), the full stone is released into the arenas of Bonta and Brâkmar (only its owner can attack the group during 10 minutes, the group cannot be captured again)
+- **Fight challenges**: two challenges drawn at the start of each PvM fight (36 challenges, conditions on the teams like several allies or both genders, incompatible challenges never drawn together), target shown on request, success or failure displayed during the fight and at its end, each succeeded challenge increases the experience and the drops of the fight
 - Usable items without effect are no longer consumed for nothing
 - Data fixes: no more random groups in the dungeon rooms of a fixed group, brigandin transporter with its 1.29 dialogs, Dark Vlad labyrinth (entrance with a Karne rider nail, teleport after the victory), Ogivol's double
 
@@ -117,7 +118,9 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 ### Dopeuls
 
 - Daily fight against the dopeul of each class temple, with a grade depending on the player level (levels 20 to 200)
-- Reward from the temple master: doploon of the class, kamas and experience depending on the player level
+- Reward from the temple master: doploon of the class, kamas and experience depending on the player level, given as soon as the master is talked to (dialog action `AUTO`)
+- Dopeul certificates dated with the day of the fight (effect "Reçu le")
+- Key ring listing the keys of the 38 dungeons
 - Doploons exchange with the temple masters: characteristic scrolls (each temple or this temple), special spell of the class, key ring, guildalogem
 - Temple merchants: sales and exchanges
 
@@ -139,7 +142,6 @@ What remains to do, by theme.
 - [ ] Harvest bonuses
 - [ ] Specializations and smithmagic
 - [x] Resource protectors (fight and bag of 50 resources)
-- [ ] Moving fish shoals
 - [ ] Harvest duration exceptions (silver, gold)
 - [ ] Job scrolls (job experience items)
 - [ ] Missing job master NPCs, tool shops and inaccessible workshops (data)
@@ -168,6 +170,7 @@ What remains to do, by theme.
 - [x] Quest items (doploons, keys...) can be created
 - [ ] Reset the characteristics to 0 against 1 doploon of the class (once per character, the scrolls are lost)
 - [ ] Forget a spell against 7 doploons of the class or 1 of each temple (client spell forget window `SF`)
+- [x] Key ring lists the keys of the 38 dungeons
 - [ ] Key ring : enter each dungeon once a week without key (the key ring is bought once, against 1 doploon)
 - [x] Data : dopeul monsters, the 12 temple masters and their dialogs, temple merchants (forget potions, exchanges)
 - [x] "Fight each dopeul" quest (quest 470) : the 12 dopeuls in any order, then the reward from any master
@@ -206,6 +209,8 @@ What remains to do, by theme.
 
 - [ ] Aggression of aligned monsters
 - [x] Soul stones (capture and arenas)
+- [x] Fight challenges
+- [ ] Remaining fight challenges: spells to cast when available (Jardinier, Fossoyeur, Casino Royal, Araknophile), Mains propres, Elémentaire, Imprévisible, Tueur à gages, Contamination
 - [x] Wanted monsters unique on the server
 
 ### Player
