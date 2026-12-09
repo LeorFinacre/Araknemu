@@ -67,6 +67,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 ### World
 
 - **Interactive objects**: wells, cave passages, skill registry used by the other features
+- **Cave passages on plates**: a cave can open only when several plates are stepped on by players at the same time (first use: the Incarnam dungeon entrance)
 - **Zaaps and zaapis**: discovered on use, travel cost by distance, save position
 - **Aggressive monsters**: a monster group attacks the players entering its aggression area (admin command `aggression` to toggle it)
 - The player stops on the cell before a targeted monster group

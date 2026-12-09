@@ -16,7 +16,6 @@
  *
  * Copyright (c) 2017-2026 Leor Finacre
  */
-
 package fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage;
 
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTrigger;
@@ -25,9 +24,13 @@ import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.CellActi
 import fr.quatrevieux.araknemu.util.Splitter;
 
 import java.time.Duration;
+import java.util.Arrays;
 
 /**
- * Create the open passage action
+ * Factory for {@link OpenPassage}
+ *
+ * The passage is identified by the trigger cell, or by the lowest plate cell when plates are given,
+ * so all the plates of a riddle share the same passage
  */
 public final class OpenPassageFactory implements CellActionFactory {
     private final PassageService service;
@@ -43,10 +46,14 @@ public final class OpenPassageFactory implements CellActionFactory {
         final int[] objects = splitter.nextSplit(',').toIntArray();
         final int[] cells = splitter.nextSplit(',').toIntArray();
         final Duration duration = Duration.ofSeconds(splitter.nextPositiveInt());
+        final int[] plates = splitter.hasNext() ? splitter.nextSplit(',').toIntArray() : new int[0];
+
+        final int key = plates.length == 0 ? trigger.cell() : Arrays.stream(plates).min().getAsInt();
 
         return new OpenPassage(
             trigger.cell(),
-            service.register(trigger.map(), trigger.cell(), objects, cells, duration)
+            service.register(trigger.map(), key, objects, cells, duration),
+            plates
         );
     }
 }

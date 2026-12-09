@@ -16,7 +16,6 @@
  *
  * Copyright (c) 2017-2026 Leor Finacre
  */
-
 package fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage;
 
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTrigger;
@@ -27,6 +26,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.util.concurrent.Executors;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -62,6 +62,18 @@ class OpenPassageFactoryTest {
         OpenPassage second = (OpenPassage) factory.create(new MapTrigger(1663, 274, OpenPassage.ACTION_ID, "153;138;120", ""));
 
         assertSame(first.passage(), second.passage());
+    }
+
+    @Test
+    void createWithPlatesShouldShareThePassageBetweenPlates() {
+        OpenPassage first = (OpenPassage) factory.create(new MapTrigger(10352, 299, OpenPassage.ACTION_ID, "98;98;120;299,355,327", ""));
+        OpenPassage second = (OpenPassage) factory.create(new MapTrigger(10352, 355, OpenPassage.ACTION_ID, "98;98;120;299,355,327", ""));
+
+        assertEquals(299, first.cell());
+        assertEquals(355, second.cell());
+        assertSame(first.passage(), second.passage());
+        assertTrue(service.locked(10352, 98));
+        assertArrayEquals(new int[] {299, 355, 327}, first.plates());
     }
 
     @Test
