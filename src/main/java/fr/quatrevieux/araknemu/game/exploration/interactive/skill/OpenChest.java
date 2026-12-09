@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.exploration.interactive.skill;
 
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.game.exploration.house.GameHouse;
 import fr.quatrevieux.araknemu.game.exploration.house.chest.ChestService;
 import fr.quatrevieux.araknemu.game.exploration.house.chest.GameChest;
 import fr.quatrevieux.araknemu.game.exploration.interaction.house.ChestCodeDialog;
@@ -55,7 +56,9 @@ public final class OpenChest extends AbstractInstantSkill {
             return performCellAction(player, object.cell());
         }
 
-        if (!chest.house().owned() || player.interactions().busy() || service.forbidden(chest, player)) {
+        final GameHouse house = chest.house();
+
+        if ((house != null && !house.owned()) || player.interactions().busy() || service.forbidden(chest, player)) {
             return false;
         }
 

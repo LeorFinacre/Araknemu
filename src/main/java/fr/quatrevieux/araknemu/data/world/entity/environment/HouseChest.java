@@ -23,10 +23,15 @@ import fr.quatrevieux.araknemu.data.value.Position;
 import org.checkerframework.checker.index.qual.NonNegative;
 
 /**
- * A chest placed inside a house
+ * A chest placed inside a house, or a public chest (i.e. a trash can) when its house id is {@link HouseChest#NO_HOUSE}
  * The chest is an interactive object, identified by its position
  */
 public final class HouseChest {
+    /**
+     * House id of the public chests, which do not belong to a house (i.e. the trash cans)
+     */
+    public static final int NO_HOUSE = 0;
+
     private final @NonNegative int id;
     private final @NonNegative int houseId;
     private final Position position;
@@ -45,7 +50,7 @@ public final class HouseChest {
     }
 
     /**
-     * The house which contains the chest
+     * The house which contains the chest, or {@link HouseChest#NO_HOUSE} for a public chest
      *
      * @see House#id()
      */

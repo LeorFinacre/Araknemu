@@ -186,6 +186,7 @@ import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.CaptureMount
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmMountCaptureProvider;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmMountXpProvider;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenChest;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.SearchTrashCan;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenCrafterBook;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenZaap;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenZaapi;
@@ -912,6 +913,7 @@ public final class GameModule implements ContainerModule {
                     new OpenChest(container.get(ChestService.class)),
                     new LockChest(LockChest.LOCK, container.get(ChestService.class)),
                     new LockChest(LockChest.UNLOCK, container.get(ChestService.class)),
+                    new SearchTrashCan(container.get(ChestService.class)),
                     new ManageMountParkSale(ManageMountParkSale.BUY, container.get(MountParkService.class)),
                     new ManageMountParkSale(ManageMountParkSale.SELL, container.get(MountParkService.class)),
                     new ManageMountParkSale(ManageMountParkSale.CHANGE_PRICE, container.get(MountParkService.class)),

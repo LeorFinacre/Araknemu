@@ -109,6 +109,26 @@ class ChestSkillsTest extends GameBaseCase {
     }
 
     @Test
+    void searchTrashCan() throws Exception {
+        dataSet.pushHouseChest(new HouseChest(11, HouseChest.NO_HOUSE, new Position(10300, 194)));
+        init(0, "");
+
+        SearchTrashCan skill = new SearchTrashCan(service);
+
+        assertEquals(153, skill.id());
+        assertTrue(skill.instant());
+
+        // The house chest is not a trash can
+        assertFalse(skill.start(player, chest));
+
+        assertTrue(skill.start(player, otherObject));
+        assertTrue(player.interactions().is(ExchangeDialog.class));
+
+        // Busy
+        assertFalse(skill.start(player, otherObject));
+    }
+
+    @Test
     void openAsOwner() {
         init(1, "1234____");
 
