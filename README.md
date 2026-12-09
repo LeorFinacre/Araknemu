@@ -4,7 +4,7 @@ A simple and modular open source Dofus 1.29 server emulator, implementing only b
 
 ## What's new in this fork
 
-Features added on top of the base server (see [Features](#features) for the original ones).
+Features added on top of the base server.
 Each feature is configurable when it makes sense (see `config.ini.dist`), and covered by automated tests.
 
 ### Social
@@ -41,9 +41,9 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
     - Never cheaper than the players, its kamas are destroyed, unsold items removed when they expire
     - Configurable: interval, maximum item level, equipments, offer size, prices, excluded item types and items
 - **Ground items**: drop items from the inventory, pick them up by walking on the cell, removed after a delay
-- **Houses**: buy and sell (the seller receives the kamas in its bank, even offline), lock code, visits, kick a visitor, hearth potion, all the indoor maps of the houses, guild houses (sharing, rights, emblem on the door, guild houses list with their skills, teleport with the guild hearth potion, rest), configurable number of houses per account
+- **Houses**: buy and sell (the seller receives the kamas in its bank, even offline), lock code, visits, kick a visitor, hearth potion, all the indoor maps of the houses, guild houses (sharing, rights, emblem on the door, guild houses list with their skills, teleport with the guild hearth potion opening the guild houses panel, rest), configurable number of houses per account
 - **House chests**: storage with its own lock code, content sent to the seller bank when the house is sold
-- **Mount parks**: owned by guilds, buy and sell, listed on the guild panel, minimal guild age to buy one
+- **Mount parks**: owned by guilds, buy and sell, listed on the guild panel, teleport with the guild park potion, minimal guild age to buy one
 - Admin command `kamas` to add or remove kamas of a player
 
 ### Pets
@@ -70,12 +70,15 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Aggressive monsters**: a monster group attacks the players entering its aggression area (admin command `aggression` to toggle it)
 - The player stops on the cell before a targeted monster group
 - **Monster group stars**: bonus over time on experience and drops, kept when the monsters win, admin command `stars`
-- **Archmonsters**: random replacement of a monster when a group is generated, only one alive per species on the server, also in the fixed groups
+- **Archmonsters**: random replacement of a monster when a group is generated, only one alive per species on the server, also in the fixed groups (same rules for the wanted monsters, like Fouduglen)
 - **Training dummies**: the Poutch Ingball of the Kanojedo pass their turn
+- **Wanted monsters** (like Fouduglen): only one alive on the server
+- Usable items without effect are no longer consumed for nothing
+- Data fixes: no more random groups in the dungeon rooms of a fixed group, brigandin transporter with its 1.29 dialogs, Dark Vlad labyrinth (entrance with a Karne rider nail, teleport after the victory), Ogivol's double
 
 ### Player
 
-- **Energy**: loss on defeat, tomb and ghost at 0 energy, cemeteries and phoenix statues, recovery offline (faster in taverns, temples and own house) and with items, admin command `energy`
+- **Energy**: loss on defeat, tomb and ghost at 0 energy, cemeteries and phoenix statues, recovery offline (faster in taverns, temples and own house) and with items, Incarnam ghosts sent to the Incarnam cemetery and phoenix, admin command `energy`
 - **Auras** at level 100 and 200
 - **Party only fight** option for the team leader
 - **Alignments**: neutral, Bontarian, Brakmarian and Mercenary, honor and dishonor points, grades 1 to 10, wings enabled from the conquest window (honor lost when disabling them, except for the mercenaries), mercenaries with the wings disguised as the "Disciple Mercenaire", "Neophyte" specialization on the alignment panel, alignment icon on the friends and guild lists, admin commands `alignment` and `honor`
@@ -100,10 +103,12 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 
 - Quests book with the steps and objectives, rewards (experience, kamas, items, emotes, jobs, spells), admin command `quest`
 - Quests started and objectives validated from the NPC dialogs, NPC questions depending on the player and the quests state
-- Objectives validated automatically: talk to a NPC, bring or show items, discover a map or an area, win a fight against monsters
+- Objectives validated automatically: talk to a NPC, bring or show items, discover a map or an area, win a fight against monsters, fight a NPC whatever the outcome, find a quest item into a chest
 - Race objectives, ordered objectives, "talk again" objective available once the others are done
 - Green "!" over the NPCs which offer a quest to the player
 - Incarnam quests wired to their NPCs (dialogs rebuilt from the 1.29 texts)
+- Astrub quests: general quests, class quests (except the Pandawa one) followed by the "Dévotion" quest, Anta Brok trades
+- Dialog actions to take kamas (`REM_KAMAS`) and change the energy (`ENERGY`), "You lost" message when a NPC takes items
 - Repeatable quests with a delay, fights started by a NPC, rewards depending on the player level
 
 ### Dopeuls
@@ -141,6 +146,9 @@ What remains to do, by theme.
 - [x] Quest engine, quests book and admin command
 - [x] NPC dialogs, automatic objectives and quest markers
 - [x] Incarnam quests
+- [x] Astrub quests : general quests, and class quests except the Pandawa one (with the "Dévotion" quest)
+- [x] Objective validated by a fight, won or lost, and quest item found into a chest
+- [ ] Pandawa class quest (requires Pandala)
 - [x] Fight started by a NPC (dialog action `FIGHT`, Incarnam quests 191 and 193)
 - [ ] Friend condition (Incarnam quest 189)
 - [x] Experience and kamas given by a dialog answer
@@ -152,6 +160,7 @@ What remains to do, by theme.
 - [x] Fight against a monster started by a NPC, with a grade depending on the player level
 - [x] Repeatable quests with a delay (dopeul hunts : once every 23 hours)
 - [x] Rewards depending on the player level (dialog actions `ADD_XP` and `ADD_KAMAS`)
+- [x] Energy changed by a NPC (dialog action `ENERGY`, Incarnam quests 190 and 194)
 - [x] Doploons exchange with the temple masters (dialog action `DOPLON_TRADE` : characteristic scrolls, special spell of the class, key ring, guildalogem)
 - [x] Quest items (doploons, keys...) can be created
 - [ ] Reset the characteristics to 0 against 1 doploon of the class (once per character, the scrolls are lost)
@@ -185,6 +194,7 @@ What remains to do, by theme.
 - [x] Mounts: shed, riding, inventory, experience and capture
 - [x] Missing mount parks (data)
 - [x] Mount park access
+- [x] Guild hearth and guild park potions (guild panel, teleport)
 - [x] Breeding items
 - [x] Mount breeding (reproduction, taming)
 
@@ -192,6 +202,7 @@ What remains to do, by theme.
 
 - [ ] Aggression of aligned monsters
 - [ ] Soul stones (archmonsters capture)
+- [x] Wanted monsters unique on the server
 
 ### Player
 
@@ -362,37 +373,6 @@ java -jar target/araknemu-0.12-alpha-jar-with-dependencies.jar
 
 The project is in pre-alpha development state, and thus, the architecture is not stable, and will change until v1.0 is released. 
 It can only be used for testing or development purposes.
-
-### Features
-
-To see all currently implemented features you can go to [closed feature issues](https://github.com/Arakne/Araknemu/issues?q=is%3Aissue+is%3Aclosed+label%3AFeature).
-
-- Monolithic server with game and auth server
-- Player
-    - Creation and deletion
-    - Experience and level up
-    - Characteristics (per class)
-    - Learn and upgrade spells
-    - Exchange
-- Maps
-    - Teleportation plot
-    - Teleport admin on double click
-- NPC
-    - Dialog
-    - Store
-    - Exchange
-    - Dungeon
-- Chat channels (private, map, trade, recruitment, admin...)
-- Items
-    - Characteristics
-    - Usable items (i.e. potions)
-    - Item sets
-- Bank
-- Combat
-    - Duel
-    - PvM
-    - AI
-    - [Spell effects](https://github.com/Arakne/Araknemu/issues/27)
 
 ### Questions & answers
 
