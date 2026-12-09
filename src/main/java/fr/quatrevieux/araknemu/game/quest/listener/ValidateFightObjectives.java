@@ -32,7 +32,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Validate the "defeat monsters in a single fight" objectives when the player wins a fight
+ * Validate the "defeat monsters in a single fight" objectives when the player wins a fight,
+ * and the "fight monsters" objectives at the end of the fight, whether it is won or lost
  */
 public final class ValidateFightObjectives implements Listener<FightFinished> {
     private final PlayerFighter fighter;
@@ -45,27 +46,24 @@ public final class ValidateFightObjectives implements Listener<FightFinished> {
 
     @Override
     public void on(FightFinished event) {
-        if (event.reward().type() != RewardType.WINNER) {
-            return;
-        }
-
-        final Map<Integer, Integer> defeated = new HashMap<>();
+        final boolean winner = event.reward().type() == RewardType.WINNER;
+        final Map<Integer, Integer> opponents = new HashMap<>();
 
         for (Fighter other : fighter.fight().fighters().all()) {
             if (other instanceof MonsterFighter && other.team() != fighter.team()) {
-                defeated.merge(((MonsterFighter) other).monster().id(), 1, Integer::sum);
+                opponents.merge(((MonsterFighter) other).monster().id(), 1, Integer::sum);
             }
         }
 
         for (QuestObjective objective : service.pendingObjectives(fighter.player())) {
-            if (objective.type() != QuestObjective.KILL_MONSTERS_IN_FIGHT) {
+            if (objective.type() != QuestObjective.FIGHT_MONSTERS && (!winner || objective.type() != QuestObjective.KILL_MONSTERS_IN_FIGHT)) {
                 continue;
             }
 
             final int monster = QuestService.intParameter(objective, 0, -1);
             final int count = Math.max(QuestService.intParameter(objective, 1, 1), 1);
 
-            if (defeated.getOrDefault(monster, 0) >= count) {
+            if (opponents.getOrDefault(monster, 0) >= count) {
                 service.complete(fighter.player(), objective.id());
             }
         }

@@ -110,6 +110,7 @@ import fr.quatrevieux.araknemu.network.game.in.house.BuyHouse;
 import fr.quatrevieux.araknemu.network.game.in.house.KickFromHouseRequest;
 import fr.quatrevieux.araknemu.network.game.in.house.HouseGuildRequest;
 import fr.quatrevieux.araknemu.network.game.in.guild.TeleportToGuildHouseRequest;
+import fr.quatrevieux.araknemu.network.game.in.guild.TeleportToGuildParkRequest;
 import fr.quatrevieux.araknemu.network.game.in.mount.CastrateMountRequest;
 import fr.quatrevieux.araknemu.network.game.in.mount.FreeMountRequest;
 import fr.quatrevieux.araknemu.network.game.in.mount.MountDetailsRequest;
@@ -248,6 +249,7 @@ public final class GameParserLoader implements ParserLoader {
             new KickFromHouseRequest.Parser(),
             new HouseGuildRequest.Parser(),
             new TeleportToGuildHouseRequest.Parser(),
+            new TeleportToGuildParkRequest.Parser(),
             new MountDetailsRequest.Parser(),
             new ParkMountDetailsRequest.Parser(),
             new RideMountRequest.Parser(),

@@ -31,6 +31,7 @@ import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.chat.ChannelType;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationService;
+import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.handler.event.Disconnected;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.PlayerService;
@@ -222,6 +223,21 @@ class EnergyServiceTest extends GameBaseCase {
         service.freeSoul(player);
 
         assertEquals(10340, player.player().position().map());
+    }
+
+    @Test
+    void phoenixesShouldBeOfTheSameWorld() throws Exception {
+        setConfigValue("player.energy.phoenixMaps", "10340,10540");
+        ExplorationPlayer player = explorationPlayer();
+
+        assertEquals(service.phoenixes(), service.phoenixes(null));
+
+        for (Phoenix phoenix : service.phoenixes(player.map())) {
+            assertEquals(
+                player.map().subArea().area().superarea(),
+                container.get(ExplorationMapService.class).load(phoenix.mapId()).subArea().area().superarea()
+            );
+        }
     }
 
     @Test

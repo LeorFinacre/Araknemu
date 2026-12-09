@@ -33,6 +33,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * Handle the archmonsters spawn
  *
  * Only one archmonster of each species can be alive on the server.
+ * The wanted monsters (like Fouduglen) follow the same rules.
  * When it's available, it has a chance to replace a normal monster when a group which can contain it is generated.
  * When it's killed without capture, it's immediately available.
  * When it's captured, its spawn is blocked for a random delay.

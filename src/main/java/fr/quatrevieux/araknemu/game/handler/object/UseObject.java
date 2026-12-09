@@ -25,7 +25,9 @@ import fr.quatrevieux.araknemu.game.exploration.creature.ExplorationCreature;
 import fr.quatrevieux.araknemu.game.exploration.creature.Operation;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
+import fr.quatrevieux.araknemu.game.exploration.house.GuildHouseService;
 import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
+import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
 import fr.quatrevieux.araknemu.game.item.type.UsableItem;
 import fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService;
@@ -35,6 +37,7 @@ import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectUseRequest;
 import fr.quatrevieux.araknemu.network.game.out.basic.Noop;
+import fr.quatrevieux.araknemu.network.game.out.guild.OpenGuildPanel;
 import fr.quatrevieux.araknemu.network.game.out.info.Error;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.checker.nullness.util.NullnessUtil;
@@ -71,6 +74,17 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
 
         if (entry.templateId() == HouseService.HEARTH_POTION) {
             consume(session, entry, houseService.hearth(exploration));
+            return;
+        }
+
+        // Guild potions : the player chooses the destination on the guild panel, and the potion is consumed by the teleport
+        if (entry.templateId() == GuildHouseService.GUILD_HEARTH_POTION) {
+            session.send(OpenGuildPanel.HOUSES);
+            return;
+        }
+
+        if (entry.templateId() == MountParkService.GUILD_PARK_POTION) {
+            session.send(OpenGuildPanel.MOUNT_PARKS);
             return;
         }
 

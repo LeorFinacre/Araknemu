@@ -100,6 +100,15 @@ public final class Monster {
     }
 
     /**
+     * Check if only one monster of this template can be alive on the server : archmonsters and wanted monsters
+     *
+     * @see fr.quatrevieux.araknemu.game.monster.archmonster.ArchmonsterService
+     */
+    public boolean unique() {
+        return template.unique();
+    }
+
+    /**
      * Colors of the sprite
      */
     public Colors colors() {

@@ -98,6 +98,20 @@ class UseObjectTest extends GameBaseCase {
     }
 
     @Test
+    void guildPotionsShouldOpenTheGuildPanelWithoutBeingConsumed() throws Exception {
+        for (int id : new int[] {8883, 9035}) {
+            dataSet.pushItemTemplate(new fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate(id, 12, "Guild potion", 1, new java.util.ArrayList<>(), 1, "", 0, "", 100));
+            InventoryEntry entry = explorationPlayer().inventory().add(container.get(ItemService.class).create(id));
+            requestStack.clear();
+
+            handler.handle(session, new ObjectUseRequest(entry.id(), 0, 0, false));
+
+            requestStack.assertAll(id == 8883 ? "gUT" : "gUF");
+            assertEquals(1, entry.quantity());
+        }
+    }
+
+    @Test
     void handleDoNothing() throws Exception {
         InventoryEntry entry = explorationPlayer().inventory().add(container.get(ItemService.class).create(468));
         requestStack.clear();

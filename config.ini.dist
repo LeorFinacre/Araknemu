@@ -187,9 +187,9 @@ id = ${GAME_SERVER_ID:-1}
 ; > Sub areas of the class temples, separated by a comma
 ;player.energy.restSubAreas = 13,14,15,16,17,18,19,20,21,26,41
 ; > Maps of the phoenix statues, which resurrect the ghosts, separated by a comma
-;player.energy.phoenixMaps = 268,270,844,1118,3360,5717,7796,7910,8054,8534,9227,9558,10430,10590,10672
+;player.energy.phoenixMaps = 268,270,844,1118,3360,5717,7796,7910,8054,8534,9227,9558,10347,10430,10590,10672
 ; > Maps of the cemeteries, separated by a comma. A ghost which frees his soul is teleported on a random free cell of the nearest one
-;player.energy.cemeteries = 844,1118,4761,5717,7910,8054,8204,8534,9227,9558,10430,10590,10672
+;player.energy.cemeteries = 844,1118,4761,5717,7910,8054,8204,8534,9227,9558,10340,10430,10590,10672
 ; > Energy points of a ghost resurrected by a phoenix statue
 ;player.energy.resurrection = 1000
 

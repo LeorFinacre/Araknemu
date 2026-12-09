@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.Action;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.ActionFactory;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
+import fr.quatrevieux.araknemu.network.game.out.info.ItemInformation;
 import fr.quatrevieux.araknemu.util.Splitter;
 import org.checkerframework.checker.index.qual.Positive;
 
@@ -31,7 +32,7 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 /**
- * Remove the object from inventory
+ * Remove the object from inventory, and inform the player of the lost quantity
  *
  * Arguments : [itemId],[quantity],[required]
  *
@@ -98,6 +99,12 @@ public final class RemoveObject implements Action {
             if (currentQuantity <= 0) {
                 break;
             }
+        }
+
+        final int removed = quantity - currentQuantity;
+
+        if (removed > 0) {
+            player.send(ItemInformation.lost(removed, itemId));
         }
     }
 

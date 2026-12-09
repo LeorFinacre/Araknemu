@@ -212,6 +212,8 @@ import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.guild.Gu
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.OpenPassage;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.OpenPassageFactory;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.PassageService;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.quest.FindQuestItem;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.quest.FindQuestItemFactory;
 import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.DialogService;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.alignment.BecomeNeutral;
@@ -223,8 +225,10 @@ import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.object.AddObje
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.object.RemoveObject;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.fight.StartMonsterFight;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.quest.StartQuest;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.reward.ChangeEnergy;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.reward.GiveExperience;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.reward.GiveKamas;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.reward.TakeKamas;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.quest.ValidateQuestObjective;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.teleport.GoToAstrub;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.parameter.BankCostResolver;
@@ -870,6 +874,7 @@ public final class GameModule implements ContainerModule {
                 .register(LearnEmote.ACTION_ID, new LearnEmoteFactory())
                 .register(OpenPassage.ACTION_ID, new OpenPassageFactory(container.get(PassageService.class)))
                 .register(GuildCreationPedestal.ACTION_ID, new GuildCreationPedestalFactory(container.get(GuildService.class)))
+                .register(FindQuestItem.ACTION_ID, new FindQuestItemFactory(container.get(ItemService.class)))
         );
 
         configurator.persist(
@@ -1309,6 +1314,8 @@ public final class GameModule implements ContainerModule {
                         new ValidateQuestObjective.Factory(container.get(QuestService.class)),
                         new GiveExperience.Factory(),
                         new GiveKamas.Factory(),
+                        new TakeKamas.Factory(),
+                        new ChangeEnergy.Factory(container.get(EnergyService.class)),
                         new JoinAlignment.Factory(),
                         new BecomeNeutral.Factory(),
                         new TeachEmote.Factory(),
