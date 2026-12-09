@@ -29,6 +29,9 @@ import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.index.qual.Positive;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+import java.time.Duration;
+import java.time.Instant;
+
 /**
  * Member of a guild
  * The member is always available, even if the character is offline
@@ -57,6 +60,7 @@ public final class GameGuildMember implements Sender {
     private @Positive int level;
     private Alignment alignment;
     private @Nullable GamePlayer player;
+    private @Nullable Instant lastConnection;
 
     /**
      * @param guild The guild
@@ -68,6 +72,21 @@ public final class GameGuildMember implements Sender {
      * @param alignment The character alignment, used when the character is offline
      */
     public GameGuildMember(GameGuild guild, GuildMember entity, String name, Race race, Gender gender, @Positive int level, Alignment alignment) {
+        this(guild, entity, name, race, gender, level, alignment, null);
+    }
+
+    /**
+     * @param guild The guild
+     * @param entity The membership entity
+     * @param name The character name
+     * @param race The character race
+     * @param gender The character gender
+     * @param level The character level, used when the character is offline
+     * @param alignment The character alignment, used when the character is offline
+     * @param lastConnection The disconnection instant of the character, or null if unknown
+     */
+    public GameGuildMember(GameGuild guild, GuildMember entity, String name, Race race, Gender gender, @Positive int level, Alignment alignment, @Nullable Instant lastConnection) {
+        this.lastConnection = lastConnection;
         this.alignment = alignment;
         this.guild = guild;
         this.entity = entity;
@@ -178,6 +197,20 @@ public final class GameGuildMember implements Sender {
     }
 
     /**
+     * Number of hours since the last connection of the character
+     * Returns 0 if the character is online, or if its last connection is unknown
+     */
+    public @NonNegative long hoursSinceLastConnection() {
+        final Instant lastConnection = this.lastConnection;
+
+        if (player != null || lastConnection == null) {
+            return 0;
+        }
+
+        return Math.max(0, Duration.between(lastConnection, Instant.now()).toHours());
+    }
+
+    /**
      * Get the connected character
      *
      * @return The player, or null if offline
@@ -239,7 +272,7 @@ public final class GameGuildMember implements Sender {
 
     /**
      * Unlink the character, when it disconnect or leave the guild
-     * The current level is kept for display it while offline
+     * The current level is kept for display it while offline, and the disconnection instant is saved
      */
     void detach() {
         level = level();
@@ -252,6 +285,7 @@ public final class GameGuildMember implements Sender {
         }
 
         this.player = null;
+        this.lastConnection = Instant.now();
     }
 
     GuildMember entity() {

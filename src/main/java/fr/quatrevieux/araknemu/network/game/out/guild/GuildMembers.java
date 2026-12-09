@@ -58,7 +58,7 @@ public final class GuildMembers {
             member.rights() + ";" +
             (member.isOnline() ? "1" : "0") + ";" +
             member.alignment().id() + ";" +
-            "0" // @todo hours since last connection
+            member.hoursSinceLastConnection()
         ;
     }
 }
