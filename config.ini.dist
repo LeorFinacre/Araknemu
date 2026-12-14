@@ -408,6 +408,9 @@ mount.rate.gestation = ${RATE_GESTATION:-1.0}
 ; > The value should be a positive decimal number.
 ; > Default value : 1.0
 job.rate.xp = ${RATE_JOB_XP:-1.0}
+; > Chance, in percent, to obtain the rare variant of a harvested resource (like a "Blé d'Or" or a "Goujon Kiye") in addition to the harvest
+; > Set to 0 to disable. Default value : 1.0
+;job.harvest.rareChance = 1.0
 ; > Get the experience multiplier of the quest rewards
 ; > The value should be a positive decimal number.
 ; > Default value : 1.0

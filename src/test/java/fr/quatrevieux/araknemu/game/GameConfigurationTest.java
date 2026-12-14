@@ -181,6 +181,12 @@ class GameConfigurationTest extends GameBaseCase {
         assertEquals(2.5, configuration.job().xpRate());
         setConfigValue("job.rate.xp", "-1");
         assertEquals(1.0, configuration.job().xpRate());
+
+        assertEquals(1.0, configuration.job().rareHarvestChance());
+        setConfigValue("job.harvest.rareChance", "0.5");
+        assertEquals(0.5, configuration.job().rareHarvestChance());
+        setConfigValue("job.harvest.rareChance", "-1");
+        assertEquals(0, configuration.job().rareHarvestChance());
     }
 
     @Test

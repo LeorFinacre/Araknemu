@@ -29,11 +29,13 @@ import fr.quatrevieux.araknemu.game.item.type.Weapon;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.InventoryException;
 import fr.quatrevieux.araknemu.game.job.GameJob;
 import fr.quatrevieux.araknemu.game.job.JobService;
+import fr.quatrevieux.araknemu.game.job.RareHarvestResources;
 import fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.WeaponSlot;
 import fr.quatrevieux.araknemu.network.game.out.info.Information;
+import fr.quatrevieux.araknemu.network.game.out.info.ItemInformation;
 import fr.quatrevieux.araknemu.network.game.out.info.QuantityGained;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
@@ -49,13 +51,22 @@ public final class Harvest implements Skill {
     private final ItemService itemService;
     private final RandomUtil random;
     private final ResourceProtectorService protectorService;
+    private final double rareChance;
 
     public Harvest(JobSkill skill, JobService jobService, ItemService itemService, RandomUtil random, ResourceProtectorService protectorService) {
+        this(skill, jobService, itemService, random, protectorService, 0);
+    }
+
+    /**
+     * @param rareChance Chance, in percent, to obtain the rare variant of the resource in addition to the harvest
+     */
+    public Harvest(JobSkill skill, JobService jobService, ItemService itemService, RandomUtil random, ResourceProtectorService protectorService, double rareChance) {
         this.skill = skill;
         this.jobService = jobService;
         this.itemService = itemService;
         this.random = random;
         this.protectorService = protectorService;
+        this.rareChance = rareChance;
     }
 
     @Override
@@ -111,6 +122,26 @@ public final class Harvest implements Skill {
 
         player.send(new QuantityGained(player.id(), quantity));
         jobService.gainExperience(gamePlayer, job, job.harvestExperience(skill));
+        harvestRare(player);
+    }
+
+    /**
+     * Try to obtain the rare variant of the resource, like a "Blé d'Or" when harvesting wheat
+     */
+    private void harvestRare(ExplorationPlayer player) {
+        final Integer rareId = RareHarvestResources.rare(skill.harvestedItemId());
+
+        if (rareId == null || rareChance <= 0 || random.decimal(100) >= rareChance || full(player.player())) {
+            return;
+        }
+
+        try {
+            player.player().inventory().add(itemService.create(rareId), 1);
+        } catch (InventoryException e) {
+            return;
+        }
+
+        player.send(ItemInformation.obtained(1, rareId));
     }
 
     @Override

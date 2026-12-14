@@ -345,6 +345,16 @@ public final class GameConfiguration {
 
             return rate > 0 ? rate : 1.0;
         }
+
+        /**
+         * Get the chance, in percent, to obtain a rare resource in addition to the normal harvest
+         * (like a "Blé d'Or" when harvesting wheat, or a "Goujon Kiye" when fishing a gudgeon)
+         * Set to 0 to disable the rare resources on harvest
+         * Default value : 1.0
+         */
+        public double rareHarvestChance() {
+            return Math.max(pool.decimal("job.harvest.rareChance", 1.0), 0);
+        }
     }
 
     public final class QuestConfiguration {
