@@ -23,6 +23,8 @@ import fr.arakne.utils.maps.constant.Direction;
 import fr.quatrevieux.araknemu.core.di.ContainerException;
 import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.constant.Characteristic;
+import fr.quatrevieux.araknemu.data.living.entity.mount.Mount;
+import fr.quatrevieux.araknemu.data.living.entity.mount.MountItem;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.FightBaseCase;
@@ -31,7 +33,10 @@ import fr.quatrevieux.araknemu.game.fight.FighterSprite;
 import fr.quatrevieux.araknemu.game.fight.fighter.invocation.DoubleFighter;
 import fr.quatrevieux.araknemu.game.fight.map.FightMap;
 import fr.quatrevieux.araknemu.game.fight.team.SimpleTeam;
+import fr.quatrevieux.araknemu.game.mount.GameMount;
+import fr.quatrevieux.araknemu.game.mount.MountService;
 import fr.quatrevieux.araknemu.game.world.creature.Sprite;
+import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -78,6 +83,43 @@ class PlayerFighterSpriteTest extends FightBaseCase {
 
         assertEquals(
             "222;1;0;1;Bob;1;8007^100;0;50;3,0,1,51;-1;-1;-1;,,,,;295;6;3;0;0;0;0;0;0;0;0;;",
+            sprite.toString()
+        );
+    }
+
+    @Test
+    void generateRidingMount() throws Exception {
+        dataSet.pushMountTemplates().use(Mount.class).use(MountItem.class);
+
+        MountService service = container.get(MountService.class);
+        service.preload(container.get(Logger.class));
+
+        GameMount mount = service.create(fighter.player(), 18, false);
+        service.equip(fighter.player(), mount);
+        mount.entity().setRiding(true);
+
+        assertEquals(
+            "222;1;0;1;Bob;1;10^100x100;0;50;0,0,0,51;7b;1c8;315;,,,,;295;6;3;0;0;0;0;0;0;0;0;" + mount.entity().modelId() + ";",
+            sprite.toString()
+        );
+    }
+
+    @Test
+    void generateRidingMountShouldNotBeDisguised() throws Exception {
+        dataSet.pushMountTemplates().use(Mount.class).use(MountItem.class);
+
+        MountService service = container.get(MountService.class);
+        service.preload(container.get(Logger.class));
+
+        GameMount mount = service.create(fighter.player(), 18, false);
+        service.equip(fighter.player(), mount);
+        mount.entity().setRiding(true);
+
+        fighter.player().properties().alignment().change(Alignment.MERCENARY);
+        fighter.player().properties().alignment().enablePvp();
+
+        assertEquals(
+            "222;1;0;1;Bob;1;10^100x100;0;50;3,0,1,51;7b;1c8;315;,,,,;295;6;3;0;0;0;0;0;0;0;0;" + mount.entity().modelId() + ";",
             sprite.toString()
         );
     }
