@@ -79,7 +79,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Soul stones**: capture of the defeated group with the spell "Capture d'âmes" (taught at the end of the Bulbes dungeon) and an equipped soul stone (power, capture chance increased by the spell level), the full stone is released into the arenas of Bonta and Brâkmar (only its owner can attack the group during 10 minutes, the group cannot be captured again)
 - **Fight challenges**: two challenges drawn at the start of each PvM fight (36 challenges, conditions on the teams like several allies or both genders, incompatible challenges never drawn together), target shown on request, success or failure displayed during the fight and at its end, each succeeded challenge increases the experience and the drops of the fight ("Hardi" and "Collant" no longer fail when no fighter to stand next to is left alive, "Partage" and "Chacun son monstre" only drawn with several players)
 - Usable items without effect are no longer consumed for nothing
-- Data fixes: no more random groups in the dungeon rooms of a fixed group, brigandin transporter with its 1.29 dialogs, Dark Vlad labyrinth (entrance with a Karne rider nail, teleport after the victory), Ogivol's double, scroll seller of Astrub (5,-20) removed
+- Data fixes: no more random groups in the dungeon rooms of a fixed group, brigandin transporter with its 1.29 dialogs, Dark Vlad labyrinth (entrance with a Karne rider nail, teleport after the victory), Ogivol's double, scroll seller of Astrub (5,-20) removed, reward of the Wa Wabbit (staff, cape or crown, dialog of the 1.29 lang), spell "Pile ou Face" with a single heal line
 
 ### Player
 

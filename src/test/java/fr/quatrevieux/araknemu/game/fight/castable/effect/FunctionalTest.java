@@ -234,6 +234,46 @@ public class FunctionalTest extends FightBaseCase {
     }
 
     @Test
+    void returnSpellLowLevelReturnsSameLevel() {
+        int lifeBefore = fighter2.life().current();
+
+        castNormal(4, 1, fighter1.cell()); // Return spell level 1
+        fighter1.turn().stop();
+
+        castNormal(109, 1, fighter1.cell()); // Bluff level 1
+
+        assertTrue(lifeBefore > fighter2.life().current());
+        requestStack.assertOne(ActionEffect.returnSpell(fighter1, true));
+    }
+
+    @Test
+    void returnSpellLowLevelDoesNotReturnHigherLevel() {
+        int lifeBefore = fighter1.life().current();
+
+        castNormal(4, 1, fighter1.cell()); // Return spell level 1
+        fighter1.turn().stop();
+
+        castNormal(109, 2, fighter1.cell()); // Bluff level 2
+
+        assertTrue(lifeBefore > fighter1.life().current());
+        requestStack.assertOne(ActionEffect.returnSpell(fighter1, false));
+    }
+
+    @Test
+    void returnSpellShouldLastUntilTheNextTurnOfTheCaster() {
+        castNormal(4, 5, fighter1.cell()); // Return spell
+        fighter1.turn().stop();
+        fighter2.turn().stop();
+
+        int lifeBefore = fighter1.life().current();
+        fighter1.turn().stop();
+
+        castNormal(109, 5, fighter1.cell()); // Bluff, on the second turn of the enemy
+
+        assertTrue(lifeBefore > fighter1.life().current());
+    }
+
+    @Test
     void pointsChange() {
         castNormal(115, fighter1.cell()); // Odorat
 
