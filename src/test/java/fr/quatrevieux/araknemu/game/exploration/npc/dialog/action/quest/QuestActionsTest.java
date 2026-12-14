@@ -144,6 +144,34 @@ class QuestActionsTest extends GameBaseCase {
     }
 
     @Test
+    void validateSeveralObjectives() {
+        Action action = new ValidateQuestObjective.Factory(service).create(new ResponseAction(1, "QUEST_OBJ", "100, 101"));
+
+        service.start(player.player(), 3);
+        assertFalse(action.check(player));
+
+        player.player().inventory().add(container.get(ItemService.class).create(284), 3);
+        assertTrue(action.check(player));
+
+        action.apply(player);
+
+        assertEquals(11, player.player().quests().get(3).stepId());
+        assertEquals(2, salt());
+        assertFalse(action.check(player));
+    }
+
+    @Test
+    void validateSeveralObjectivesShouldNotBeAvailableIfOneIsAlreadyValidated() {
+        Action action = new ValidateQuestObjective(service, 100, 101);
+
+        service.start(player.player(), 3);
+        player.player().inventory().add(container.get(ItemService.class).create(284), 3);
+        service.validate(player.player(), 100);
+
+        assertFalse(action.check(player));
+    }
+
+    @Test
     void applyWithoutItemsShouldDoNothing() {
         service.start(player.player(), 3);
         new ValidateQuestObjective(service, 101).apply(player);

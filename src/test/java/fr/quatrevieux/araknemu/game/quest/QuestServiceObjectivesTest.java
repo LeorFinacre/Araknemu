@@ -176,6 +176,16 @@ class QuestServiceObjectivesTest extends FightBaseCase {
     }
 
     @Test
+    void talkToShouldIgnoreObjectivesValidatedByDialogWithSeveralObjectives() throws Exception {
+        dataSet.pushResponseAction(new ResponseAction(9999, "QUEST_OBJ", "101,100"));
+        service.start(player, 3);
+
+        service.talkTo(player, 472);
+
+        assertFalse(player.quests().get(3).validated(100));
+    }
+
+    @Test
     void discoverMap() throws Exception {
         dataSet.pushQuestStep(new QuestStep(20, new int[] {200, 201}, 0, 0, new LinkedHashMap<>(), new int[0], new int[0], new int[0]));
         dataSet.pushQuestObjective(new QuestObjective(200, QuestObjective.DISCOVER_MAP, new String[] {"10340"}));

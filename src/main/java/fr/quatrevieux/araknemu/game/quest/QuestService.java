@@ -46,6 +46,7 @@ import fr.quatrevieux.araknemu.game.quest.listener.ValidateFightObjectives;
 import fr.quatrevieux.araknemu.game.quest.listener.ValidateMapObjectives;
 import fr.quatrevieux.araknemu.network.game.out.info.Information;
 import fr.quatrevieux.araknemu.network.game.out.info.ItemInformation;
+import org.apache.commons.lang3.StringUtils;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -441,11 +442,12 @@ public final class QuestService implements EventsSubscriber {
             for (List<ResponseAction> actions : responseActionRepository.all().values()) {
                 for (ResponseAction action : actions) {
                     if (DIALOG_VALIDATION_ACTION.equals(action.action())) {
-                        try {
-                            ids.add(Integer.parseInt(action.arguments().trim()));
-                        } catch (NumberFormatException e) {
-                            // Invalid argument : ignored
-                        }
+                        // Several objectives can be validated by the same action, separated by a comma. Invalid ids are ignored
+                        Arrays.stream(StringUtils.split(action.arguments(), ","))
+                            .map(String::trim)
+                            .filter(StringUtils::isNumeric)
+                            .forEach(id -> ids.add(Integer.parseInt(id)))
+                        ;
                     }
                 }
             }
