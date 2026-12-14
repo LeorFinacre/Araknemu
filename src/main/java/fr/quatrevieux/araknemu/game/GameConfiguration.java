@@ -236,6 +236,46 @@ public final class GameConfiguration {
         return new MountConfiguration();
     }
 
+    /**
+     * Get the configuration for the jobs
+     */
+    public JobConfiguration job() {
+        return new JobConfiguration();
+    }
+
+    /**
+     * Get the configuration for the quests
+     */
+    public QuestConfiguration quest() {
+        return new QuestConfiguration();
+    }
+
+    public final class JobConfiguration {
+        /**
+         * Get the job experience multiplier, applied on the harvest and craft experience
+         * The value should be a positive decimal number.
+         * Default value : 1.0
+         */
+        public double xpRate() {
+            final double rate = pool.decimal("job.rate.xp", 1.0);
+
+            return rate > 0 ? rate : 1.0;
+        }
+    }
+
+    public final class QuestConfiguration {
+        /**
+         * Get the experience multiplier of the quest rewards
+         * The value should be a positive decimal number.
+         * Default value : 1.0
+         */
+        public double xpRate() {
+            final double rate = pool.decimal("quest.rate.xp", 1.0);
+
+            return rate > 0 ? rate : 1.0;
+        }
+    }
+
     public final class MountConfiguration {
         /**
          * Get the gestation speed multiplier of the mounts

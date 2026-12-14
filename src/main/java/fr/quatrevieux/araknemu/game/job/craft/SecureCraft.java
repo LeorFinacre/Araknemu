@@ -299,7 +299,7 @@ public final class SecureCraft {
         final int experience = job.craftExperience(recipe.ingredients().size());
 
         if (experience > 0) {
-            service.craftService().jobService().addExperience(crafter.player(), job, experience);
+            service.craftService().jobService().gainExperience(crafter.player(), job, experience);
         }
     }
 

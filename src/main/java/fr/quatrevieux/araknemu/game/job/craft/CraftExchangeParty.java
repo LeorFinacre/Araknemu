@@ -346,7 +346,7 @@ public final class CraftExchangeParty implements ExchangeParty {
         final int experience = job.craftExperience(recipe.ingredients().size());
 
         if (experience > 0) {
-            service.jobService().addExperience(player.player(), job, experience);
+            service.jobService().gainExperience(player.player(), job, experience);
         }
     }
 

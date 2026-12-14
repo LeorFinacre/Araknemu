@@ -1123,7 +1123,8 @@ public final class GameModule implements ContainerModule {
             container -> new JobService(
                 container.get(PlayerJobRepository.class),
                 container.get(JobSkillRepository.class),
-                container.get(JobToolRepository.class)
+                container.get(JobToolRepository.class),
+                container.get(GameConfiguration.class).job().xpRate()
             )
         );
 
@@ -1139,7 +1140,8 @@ public final class GameModule implements ContainerModule {
                 new QuestRewards(
                     container.get(ItemService.class),
                     container.get(SpellService.class),
-                    container.get(JobService.class)
+                    container.get(JobService.class),
+                    container.get(GameConfiguration.class).quest().xpRate()
                 )
             )
         );

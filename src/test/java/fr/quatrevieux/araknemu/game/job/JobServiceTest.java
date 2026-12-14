@@ -212,6 +212,32 @@ class JobServiceTest extends GameBaseCase {
     }
 
     @Test
+    void gainExperienceWithDefaultRate() {
+        GameJob job = service.learn(player, Job.LUMBERJACK);
+        requestStack.clear();
+
+        assertEquals(0, service.gainExperience(player, job, 10));
+
+        assertEquals(10, repository.get(new PlayerJob(player.id(), 2)).experience());
+        requestStack.assertAll("JX|2;1;0;10;50");
+    }
+
+    @Test
+    void gainExperienceShouldApplyTheRate() {
+        service = new JobService(container.get(PlayerJobRepository.class), container.get(JobSkillRepository.class), container.get(JobToolRepository.class), 2.5);
+
+        GameJob job = service.learn(player, Job.LUMBERJACK);
+        requestStack.clear();
+
+        assertEquals(0, service.gainExperience(player, job, 10));
+        assertEquals(25, repository.get(new PlayerJob(player.id(), 2)).experience());
+
+        // The admin experience is not multiplied
+        service.addExperience(player, job, 10);
+        assertEquals(35, repository.get(new PlayerJob(player.id(), 2)).experience());
+    }
+
+    @Test
     void loadAndSendOnGameJoined() throws Exception {
         GamePlayer other = makeSimpleGamePlayer(10);
         repository.add(new PlayerJob(10, 2, 2000));

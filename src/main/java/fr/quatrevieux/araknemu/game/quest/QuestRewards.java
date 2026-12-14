@@ -43,20 +43,27 @@ public final class QuestRewards {
     private final ItemService itemService;
     private final SpellService spellService;
     private final JobService jobService;
+    private final double xpRate;
 
-    public QuestRewards(ItemService itemService, SpellService spellService, JobService jobService) {
+    /**
+     * @param xpRate The multiplier of the experience given by the quest steps
+     */
+    public QuestRewards(ItemService itemService, SpellService spellService, JobService jobService, double xpRate) {
         this.itemService = itemService;
         this.spellService = spellService;
         this.jobService = jobService;
+        this.xpRate = xpRate;
     }
 
     /**
      * Give the rewards of the step to the player
      */
     public void give(GamePlayer player, QuestStep step) {
-        if (step.experience() > 0) {
-            player.properties().experience().add(step.experience());
-            player.send(ItemInformation.experienceEarned(step.experience()));
+        final long experience = Math.max(Math.round(step.experience() * xpRate), 0);
+
+        if (experience > 0) {
+            player.properties().experience().add(experience);
+            player.send(ItemInformation.experienceEarned(experience));
         }
 
         final long kamas = step.kamas();

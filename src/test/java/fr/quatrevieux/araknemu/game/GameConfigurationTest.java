@@ -153,6 +153,24 @@ class GameConfigurationTest extends GameBaseCase {
     }
 
     @Test
+    void job() {
+        assertEquals(1.0, configuration.job().xpRate());
+        setConfigValue("job.rate.xp", "2.5");
+        assertEquals(2.5, configuration.job().xpRate());
+        setConfigValue("job.rate.xp", "-1");
+        assertEquals(1.0, configuration.job().xpRate());
+    }
+
+    @Test
+    void quest() {
+        assertEquals(1.0, configuration.quest().xpRate());
+        setConfigValue("quest.rate.xp", "3");
+        assertEquals(3.0, configuration.quest().xpRate());
+        setConfigValue("quest.rate.xp", "0");
+        assertEquals(1.0, configuration.quest().xpRate());
+    }
+
+    @Test
     void fight() {
         assertEquals(4, configuration.fight().threadsCount());
         setConfigValue("fight.threadsCount", "8");
