@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.job.JobService;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
+import fr.quatrevieux.araknemu.game.spell.SpellService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -97,6 +98,19 @@ class PlayerConditionsTest extends GameBaseCase {
 
         // Invalid job : ignored
         assertTrue(parser.parse("PJ=404").check(player));
+    }
+
+    @Test
+    void spell() throws Exception {
+        dataSet.pushSpells();
+
+        assertFalse(parser.parse("SP=202").check(player));
+        assertTrue(parser.parse("SP!202").check(player));
+
+        player.properties().spells().learn(container.get(SpellService.class).get(202));
+
+        assertTrue(parser.parse("SP=202").check(player));
+        assertFalse(parser.parse("SP!202").check(player));
     }
 
     @Test

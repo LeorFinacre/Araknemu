@@ -31,6 +31,7 @@ import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
  * - PK : the player kamas, like "PK>99"
  * - PO : the player has the item, like "PO=8545" or "PO=289,6" for a quantity, and "PO!8545" if the player has not the item
  * - PJ : the player knows the job, like "PJ=36"
+ * - SP : the player knows the spell, like "SP=413", or "SP!413" if the player does not know the spell
  * - Ps : the player alignment id, like "Ps=1" for a Bontarian, or "Ps=0" for a neutral player
  * - PP : the player alignment grade, like "PP>2" (0 if the player is not aligned)
  * - PD : the player dishonor points, like "PD>0"
@@ -100,6 +101,11 @@ public final class PlayerConditions {
                 }
 
                 return player -> ConditionParser.is(operator, player.jobs().has(job));
+            })
+            .register("SP", (operator, value) -> {
+                final int spellId = Integer.parseInt(value);
+
+                return player -> ConditionParser.is(operator, player.properties().spells().has(spellId));
             })
         ;
     }

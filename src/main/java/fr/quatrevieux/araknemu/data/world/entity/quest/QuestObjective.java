@@ -65,6 +65,11 @@ public final class QuestObjective {
     public static final int TALK_AGAIN = 9;
 
     /**
+     * Bring the souls of a monster, captured into full soul stones, to a NPC. Parameters : npc template, monster template, quantity
+     */
+    public static final int BRING_SOUL = 12;
+
+    /**
      * Fight monsters, whether the fight is won or lost. Parameters : monster template, quantity
      * This type exists only on the server : the client uses the objective type of its lang files
      */

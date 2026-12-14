@@ -40,6 +40,7 @@ import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.event.PlayerLoaded;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.game.quest.event.QuestStateChanged;
+import fr.quatrevieux.araknemu.game.quest.listener.CaptureKralamoureSoul;
 import fr.quatrevieux.araknemu.game.quest.listener.RefreshNpcQuestMarkers;
 import fr.quatrevieux.araknemu.game.quest.listener.ValidateFightObjectives;
 import fr.quatrevieux.araknemu.game.quest.listener.ValidateMapObjectives;
@@ -86,6 +87,7 @@ public final class QuestService implements EventsSubscriber {
     private final ResponseActionRepository responseActionRepository;
     private final ConditionParser conditionParser;
     private final QuestRewards rewards;
+    private final QuestSouls souls;
     private final NpcQuestMarkers markers = new NpcQuestMarkers();
 
     private @MonotonicNonNull Map<Integer, Quest> quests;
@@ -94,7 +96,7 @@ public final class QuestService implements EventsSubscriber {
     private @MonotonicNonNull Map<Integer, PlayerCondition> conditions;
     private @MonotonicNonNull Set<Integer> dialogObjectives;
 
-    public QuestService(QuestRepository questRepository, QuestStepRepository stepRepository, QuestObjectiveRepository objectiveRepository, PlayerQuestRepository playerQuestRepository, ResponseActionRepository responseActionRepository, ConditionParser conditionParser, QuestRewards rewards) {
+    public QuestService(QuestRepository questRepository, QuestStepRepository stepRepository, QuestObjectiveRepository objectiveRepository, PlayerQuestRepository playerQuestRepository, ResponseActionRepository responseActionRepository, ConditionParser conditionParser, QuestRewards rewards, QuestSouls souls) {
         this.questRepository = questRepository;
         this.stepRepository = stepRepository;
         this.objectiveRepository = objectiveRepository;
@@ -102,6 +104,7 @@ public final class QuestService implements EventsSubscriber {
         this.responseActionRepository = responseActionRepository;
         this.conditionParser = conditionParser;
         this.rewards = rewards;
+        this.souls = souls;
     }
 
     @Override
@@ -136,6 +139,7 @@ public final class QuestService implements EventsSubscriber {
                 @Override
                 public void on(PlayerFighterCreated event) {
                     event.fighter().dispatcher().add(new ValidateFightObjectives(event.fighter(), service));
+                    event.fighter().dispatcher().add(new CaptureKralamoureSoul(event.fighter(), souls));
                 }
 
                 @Override
@@ -297,7 +301,7 @@ public final class QuestService implements EventsSubscriber {
     }
 
     /**
-     * Check if the objective can be completed : it's pending, and the player has the required items (for the "show" and "bring" objectives)
+     * Check if the objective can be completed : it's pending, and the player has the required items (for the "show" and "bring" objectives), or the required souls (for the "bring soul" objectives)
      */
     public boolean canComplete(GamePlayer player, int objectiveId) {
         if (pending(player, objectiveId) == null) {
@@ -306,11 +310,19 @@ public final class QuestService implements EventsSubscriber {
 
         final QuestObjective objective = objective(objectiveId);
 
-        return objective == null || !requiresItems(objective) || PlayerConditions.quantity(player, itemId(objective)) >= quantity(objective);
+        if (objective == null) {
+            return true;
+        }
+
+        if (objective.type() == QuestObjective.BRING_SOUL) {
+            return souls.count(player, monsterId(objective)) >= quantity(objective);
+        }
+
+        return !requiresItems(objective) || PlayerConditions.quantity(player, itemId(objective)) >= quantity(objective);
     }
 
     /**
-     * Complete an objective : the items of a "bring" objective are removed, and the objective is validated
+     * Complete an objective : the items of a "bring" objective, or the souls of a "bring soul" objective, are removed, and the objective is validated
      *
      * @return false if the objective cannot be completed
      *
@@ -325,6 +337,8 @@ public final class QuestService implements EventsSubscriber {
 
         if (objective != null && objective.type() == QuestObjective.BRING_ITEM) {
             removeItems(player, itemId(objective), quantity(objective));
+        } else if (objective != null && objective.type() == QuestObjective.BRING_SOUL) {
+            souls.take(player, monsterId(objective), quantity(objective));
         }
 
         return validate(player, objectiveId);
@@ -492,6 +506,7 @@ public final class QuestService implements EventsSubscriber {
             case QuestObjective.SHOW_ITEM:
             case QuestObjective.BRING_ITEM:
             case QuestObjective.TALK_AGAIN:
+            case QuestObjective.BRING_SOUL:
                 return true;
 
             default:
@@ -507,6 +522,13 @@ public final class QuestService implements EventsSubscriber {
      * The item template of a show or bring objective (second parameter)
      */
     private static int itemId(QuestObjective objective) {
+        return intParameter(objective, 1, 0);
+    }
+
+    /**
+     * The monster template of a bring soul objective (second parameter)
+     */
+    private static int monsterId(QuestObjective objective) {
         return intParameter(objective, 1, 0);
     }
 
