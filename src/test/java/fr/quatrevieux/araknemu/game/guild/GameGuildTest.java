@@ -197,6 +197,83 @@ class GameGuildTest extends GameBaseCase {
     }
 
     @Test
+    void forgetCharacteristic() {
+        guild.addExperience(15000);
+        guild.boost(boss, GuildBoost.PODS);
+        guild.boost(boss, GuildBoost.TAX_COLLECTORS);
+        assertEquals(4, guild.boostPoints());
+
+        assertTrue(guild.canForget(boss, GuildBoost.PODS));
+        guild.forget(boss, GuildBoost.PODS);
+        assertEquals(1000, guild.characteristic(GuildBoost.PODS));
+        assertEquals(5, guild.boostPoints());
+
+        guild.forget(boss, GuildBoost.TAX_COLLECTORS);
+        assertEquals(1, guild.characteristic(GuildBoost.TAX_COLLECTORS));
+        assertEquals(15, guild.boostPoints());
+
+        Guild entity = reload();
+
+        assertEquals(1000, entity.taxCollectorPods());
+        assertEquals(1, entity.maxTaxCollectors());
+        assertEquals(15, entity.boostPoints());
+    }
+
+    @Test
+    void forgetCharacteristicErrors() throws Exception {
+        for (GuildBoost boost : GuildBoost.values()) {
+            assertFalse(guild.canForget(boss, boost));
+            assertGuildError(GuildException.Reason.INVALID_VALUE, () -> guild.forget(boss, boost));
+        }
+
+        guild.entity().setTaxCollectorWisdom(150);
+
+        GameGuildMember member = recruit(5);
+        assertFalse(guild.canForget(member, GuildBoost.WISDOM));
+        assertGuildError(GuildException.Reason.NOT_ENOUGH_RIGHTS, () -> guild.forget(member, GuildBoost.WISDOM));
+
+        GameGuildMember other = recruit(6, GuildRight.MANAGE_BOOST);
+        assertTrue(guild.canForget(other, GuildBoost.WISDOM));
+        guild.forget(other, GuildBoost.WISDOM);
+        assertEquals(149, guild.characteristic(GuildBoost.WISDOM));
+        assertEquals(1, guild.boostPoints());
+    }
+
+    @Test
+    void forgetSpell() {
+        guild.addExperience(15000);
+        guild.boostSpell(boss, 462);
+        guild.boostSpell(boss, 462);
+        assertEquals(5, guild.boostPoints());
+
+        assertTrue(guild.canForgetSpell(boss, 462));
+        guild.forgetSpell(boss, 462);
+
+        assertEquals(1, guild.spells().get(462));
+        assertEquals(10, guild.boostPoints());
+        assertEquals(1, reload().spells().get(462));
+        assertEquals(10, reload().boostPoints());
+    }
+
+    @Test
+    void forgetSpellErrors() throws Exception {
+        assertFalse(guild.canForgetSpell(boss, 404));
+        assertGuildError(GuildException.Reason.INVALID_SPELL, () -> guild.forgetSpell(boss, 404));
+
+        assertFalse(guild.canForgetSpell(boss, 462));
+        assertGuildError(GuildException.Reason.INVALID_VALUE, () -> guild.forgetSpell(boss, 462));
+
+        guild.entity().spells().put(462, 2);
+
+        GameGuildMember member = recruit(5);
+        assertFalse(guild.canForgetSpell(member, 462));
+        assertGuildError(GuildException.Reason.NOT_ENOUGH_RIGHTS, () -> guild.forgetSpell(member, 462));
+
+        assertEquals(2, guild.spells().get(462));
+        assertEquals(0, guild.boostPoints());
+    }
+
+    @Test
     void join() throws Exception {
         GamePlayer player = makeSimpleGamePlayer(5);
         AtomicReference<GuildJoined> joined = new AtomicReference<>();

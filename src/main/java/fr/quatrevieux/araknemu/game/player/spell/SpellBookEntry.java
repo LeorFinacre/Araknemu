@@ -104,6 +104,60 @@ public final class SpellBookEntry {
     }
 
     /**
+     * Forget one level of the spell, and give back the upgrade points spent for this level
+     *
+     * @return The given back upgrade points
+     *
+     * @throws IllegalStateException When the spell is at level 1
+     */
+    @SuppressWarnings("argument") // The level is checked to be higher than 1
+    public int downgrade() {
+        if (entity.level() <= 1) {
+            throw new IllegalStateException("Minimum spell level reached");
+        }
+
+        final int points = spellBook.refundPointsForUpgrade(spell());
+        entity.setLevel(entity.level() - 1);
+
+        spellBook.dispatch(new SpellUpgraded(this));
+
+        return points;
+    }
+
+    /**
+     * Forget all the levels of the spell : the spell is set to level 1, and all the spent upgrade points are given back
+     *
+     * @return The given back upgrade points
+     *
+     * @throws IllegalStateException When the spell is at level 1
+     */
+    @SuppressWarnings("argument") // The level is checked to be higher than 1
+    public int forget() {
+        if (entity.level() <= 1) {
+            throw new IllegalStateException("Minimum spell level reached");
+        }
+
+        int points = 0;
+
+        while (entity.level() > 1) {
+            points += spellBook.refundPointsForUpgrade(spell());
+            entity.setLevel(entity.level() - 1);
+        }
+
+        spellBook.dispatch(new SpellUpgraded(this));
+
+        return points;
+    }
+
+    /**
+     * Can the spell be downgraded or forgotten ? (i.e. the spell level is higher than 1)
+     */
+    @Pure
+    public boolean forgettable() {
+        return entity.level() > 1;
+    }
+
+    /**
      * Get the entity
      *
      * /!\ Internal method for listeners

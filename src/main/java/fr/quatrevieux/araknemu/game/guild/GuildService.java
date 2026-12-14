@@ -240,10 +240,10 @@ public final class GuildService implements PreloadableService, EventsSubscriber 
             1,
             0,
             0,
-            1000,
-            100,
-            100,
-            1,
+            GuildBoost.PODS.initial(),
+            GuildBoost.PROSPECTING.initial(),
+            GuildBoost.WISDOM.initial(),
+            GuildBoost.TAX_COLLECTORS.initial(),
             spells
         ));
 

@@ -23,6 +23,9 @@ import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.item.effect.UseEffect;
+import fr.quatrevieux.araknemu.game.item.effect.use.ForgetJobEffect;
+import fr.quatrevieux.araknemu.game.item.effect.use.ForgetSpellLevelEffect;
+import fr.quatrevieux.araknemu.game.job.JobService;
 import fr.quatrevieux.araknemu.game.player.energy.EnergyService;
 import fr.quatrevieux.araknemu.game.spell.SpellService;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,7 +47,8 @@ class EffectToUseMappingTest extends GameBaseCase {
 
         mapping = new EffectToUseMapping(
             container.get(SpellService.class),
-            () -> container.get(EnergyService.class)
+            () -> container.get(EnergyService.class),
+            () -> container.get(JobService.class)
         );
     }
 
@@ -62,6 +66,12 @@ class EffectToUseMappingTest extends GameBaseCase {
 
         assertEquals(Effect.ADD_CHARACT_AGILITY, effect.effect());
         assertArrayEquals(new int[] {1, 2, 0}, effect.arguments());
+    }
+
+    @Test
+    void createForgetEffects() throws Exception {
+        assertInstanceOf(ForgetSpellLevelEffect.class, this.<Object>readField(mapping.create(new ItemTemplateEffectEntry(Effect.FORGOT_SPELL_LEVEL, 0, 0, 3, "")), "handler"));
+        assertInstanceOf(ForgetJobEffect.class, this.<Object>readField(mapping.create(new ItemTemplateEffectEntry(Effect.FORGOT_JOB, 0, 0, 2, "")), "handler"));
     }
 
     @Test

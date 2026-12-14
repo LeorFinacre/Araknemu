@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -250,5 +251,76 @@ class SpellBookEntryTest extends GameBaseCase {
 
         assertEquals(5, entry.spell().level());
         assertEquals(6, book.upgradePoints());
+    }
+
+    @Test
+    void forgettable() {
+        assertTrue(entry.forgettable());
+        assertFalse(new SpellBookEntry(book, new PlayerSpell(1, 202, false, 1, 63), service.get(202)).forgettable());
+    }
+
+    @Test
+    void downgradeLevel1() {
+        entry = new SpellBookEntry(book, new PlayerSpell(1, 202, false, 1, 63), service.get(202));
+
+        assertThrows(IllegalStateException.class, () -> entry.downgrade(), "Minimum spell level reached");
+        assertEquals(1, entry.spell().level());
+    }
+
+    @Test
+    void downgrade() throws NoSuchFieldException, IllegalAccessException {
+        this.<Player>readField(book, "player").setSpellPoints(10);
+
+        AtomicReference<SpellUpgraded> ref = new AtomicReference<>();
+        dispatcher.add(SpellUpgraded.class, ref::set);
+
+        assertEquals(4, entry.downgrade());
+        assertEquals(4, entry.spell().level());
+        assertEquals(14, book.upgradePoints());
+        assertSame(entry, ref.get().entry());
+
+        assertEquals(3, entry.downgrade());
+        assertEquals(2, entry.downgrade());
+        assertEquals(1, entry.downgrade());
+        assertEquals(1, entry.spell().level());
+        assertEquals(20, book.upgradePoints());
+        assertFalse(entry.forgettable());
+    }
+
+    @Test
+    void forgetLevel1() {
+        entry = new SpellBookEntry(book, new PlayerSpell(1, 202, false, 1, 63), service.get(202));
+
+        assertThrows(IllegalStateException.class, () -> entry.forget(), "Minimum spell level reached");
+    }
+
+    @Test
+    void forget() throws NoSuchFieldException, IllegalAccessException {
+        this.<Player>readField(book, "player").setSpellPoints(2);
+
+        List<SpellUpgraded> events = new ArrayList<>();
+        dispatcher.add(SpellUpgraded.class, events::add);
+
+        assertEquals(10, entry.forget()); // 1 + 2 + 3 + 4
+        assertEquals(1, entry.spell().level());
+        assertEquals(12, book.upgradePoints());
+        assertEquals(1, events.size());
+        assertSame(entry, events.get(0).entry());
+    }
+
+    @Test
+    void forgetShouldGiveBackPointsSpentForUpgrade() throws NoSuchFieldException, IllegalAccessException {
+        this.<Player>readField(book, "player").setSpellPoints(10);
+
+        entry = new SpellBookEntry(book, new PlayerSpell(1, 202, false, 1, 63), service.get(202));
+
+        entry.upgrade();
+        entry.upgrade();
+        entry.upgrade();
+        assertEquals(4, entry.spell().level());
+        assertEquals(4, book.upgradePoints());
+
+        assertEquals(6, entry.forget());
+        assertEquals(10, book.upgradePoints());
     }
 }

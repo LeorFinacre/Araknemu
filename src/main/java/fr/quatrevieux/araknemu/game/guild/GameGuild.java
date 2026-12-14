@@ -276,6 +276,86 @@ public final class GameGuild implements Sender {
     }
 
     /**
+     * Check if one boost of the tax collector characteristic can be forgotten by the member
+     * The characteristic cannot be lower than its initial value
+     *
+     * @param member The member who performs the action
+     * @param boost The characteristic to check
+     */
+    public boolean canForget(GameGuildMember member, GuildBoost boost) {
+        return members.get(member.id()) == member
+            && member.can(GuildRight.MANAGE_BOOST)
+            && boost.get(entity) - boost.gain() >= boost.initial()
+        ;
+    }
+
+    /**
+     * Check if one level of the tax collector spell can be forgotten by the member
+     *
+     * @param member The member who performs the action
+     * @param spellId The spell to check
+     */
+    public boolean canForgetSpell(GameGuildMember member, int spellId) {
+        final Integer level = entity.spells().get(spellId);
+
+        return members.get(member.id()) == member
+            && member.can(GuildRight.MANAGE_BOOST)
+            && level != null
+            && level > 0
+        ;
+    }
+
+    /**
+     * Forget one boost of a tax collector characteristic, and give back its boost points
+     *
+     * @param member The member who performs the action
+     * @param boost The characteristic to decrease
+     *
+     * @throws GuildException When the boost cannot be forgotten
+     */
+    public synchronized void forget(GameGuildMember member, GuildBoost boost) {
+        checkMember(member);
+        checkRight(member, GuildRight.MANAGE_BOOST);
+
+        final int value = boost.get(entity) - boost.gain();
+
+        if (value < boost.initial()) {
+            throw new GuildException(GuildException.Reason.INVALID_VALUE);
+        }
+
+        boost.set(entity, value);
+        entity.setBoostPoints(entity.boostPoints() + boost.cost());
+        service.save(this);
+    }
+
+    /**
+     * Forget one level of a tax collector spell, and give back its boost points
+     *
+     * @param member The member who performs the action
+     * @param spellId The spell to downgrade
+     *
+     * @throws GuildException When the spell cannot be forgotten
+     */
+    public synchronized void forgetSpell(GameGuildMember member, int spellId) {
+        checkMember(member);
+        checkRight(member, GuildRight.MANAGE_BOOST);
+
+        final Integer level = entity.spells().get(spellId);
+
+        if (level == null) {
+            throw new GuildException(GuildException.Reason.INVALID_SPELL);
+        }
+
+        if (level <= 0) {
+            throw new GuildException(GuildException.Reason.INVALID_VALUE);
+        }
+
+        entity.spells().put(spellId, level - 1);
+        entity.setBoostPoints(entity.boostPoints() + SPELL_BOOST_COST);
+        service.save(this);
+    }
+
+    /**
      * Add the player to the guild as a new recruit
      *
      * @param player The player to recruit

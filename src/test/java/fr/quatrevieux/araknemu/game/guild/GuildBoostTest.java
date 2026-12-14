@@ -46,6 +46,11 @@ class GuildBoostTest {
         assertEquals(5000, GuildBoost.PODS.max());
         assertEquals(10, GuildBoost.TAX_COLLECTORS.cost());
         assertEquals(50, GuildBoost.TAX_COLLECTORS.max());
+
+        assertEquals(100, GuildBoost.PROSPECTING.initial());
+        assertEquals(100, GuildBoost.WISDOM.initial());
+        assertEquals(1000, GuildBoost.PODS.initial());
+        assertEquals(1, GuildBoost.TAX_COLLECTORS.initial());
         assertEquals(500, GuildBoost.PROSPECTING.max());
         assertEquals(400, GuildBoost.WISDOM.max());
     }

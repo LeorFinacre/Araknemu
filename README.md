@@ -71,7 +71,9 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Interactive objects**: wells, cave passages, skill registry used by the other features
 - **Cave passages on plates**: a cave can open only when several plates are stepped on by players at the same time (first use: the Incarnam dungeon entrance)
 - **Class statues of Astrub**: go back to the start position of the class in Incarnam, up to the level 15 (configurable with `player.incarnam.maxLevel`)
-- **Fée Risette** in the Incarnam tavern: free and unlimited reset of the characteristics up to the level 30 (dialog action `RESET_STATS` with the maximal level as argument ; the scrolls are lost)
+- **Fée Risette** in the Incarnam tavern: free and unlimited reset of the characteristics up to the level 30 (dialog action `RESET_STATS` with the maximal level as argument ; the scrolls are lost), and spell forget up to the level 30 (dialog action `SPELL_FORGET`)
+- **Spell forget window** of the client (`SF`): the chosen spell goes back to the level 1 and all its spell points are given back, opened by the dialog action `SPELL_FORGET` (with an optional maximal level) or the admin command `spellforget`
+- **Forget potions**: spells and weapon masteries (one level forgotten, its spell points given back), jobs (all the experience is lost), tax collectors (one level of a spell or of a characteristic of the guild, its boost points given back ; the member must be allowed to manage the boosts)
 - **Zaaps and zaapis**: discovered on use, travel cost by distance, save position
 - **Aggressive monsters**: a monster group attacks the players entering its aggression area (admin command `aggression` to toggle it)
 - The player stops on the cell before a targeted monster group
@@ -244,7 +246,8 @@ What remains to do, by theme.
 - [ ] Remaining passages (e.g. Sufokia) and Forgerons dungeon maps (hi emote pedestal)
 - [x] Return to Incarnam with the class statues of Astrub
 - [x] Free reset of the characteristics with the Fée Risette (dialog action `RESET_STATS`)
-- [ ] Forget a spell with the Fée Risette (client spell forget window `SF`)
+- [x] Forget a spell with the Fée Risette (client spell forget window `SF`, dialog action `SPELL_FORGET`)
+- [x] Forget potions of the spells, weapon masteries, jobs and tax collectors
 - [ ] NPC dialogs data repair (only the job and Incarnam dialogs are repaired)
 
 ### Server

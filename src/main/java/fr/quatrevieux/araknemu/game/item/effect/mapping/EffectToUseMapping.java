@@ -27,9 +27,12 @@ import fr.quatrevieux.araknemu.game.item.effect.use.AddCharacteristicEffect;
 import fr.quatrevieux.araknemu.game.item.effect.use.AddEnergyEffect;
 import fr.quatrevieux.araknemu.game.item.effect.use.AddLifeEffect;
 import fr.quatrevieux.araknemu.game.item.effect.use.FireworkEffect;
+import fr.quatrevieux.araknemu.game.item.effect.use.ForgetJobEffect;
+import fr.quatrevieux.araknemu.game.item.effect.use.ForgetSpellLevelEffect;
 import fr.quatrevieux.araknemu.game.item.effect.use.LearnSpellEffect;
 import fr.quatrevieux.araknemu.game.item.effect.use.NullEffectHandler;
 import fr.quatrevieux.araknemu.game.item.effect.use.UseEffectHandler;
+import fr.quatrevieux.araknemu.game.job.JobService;
 import fr.quatrevieux.araknemu.game.player.energy.EnergyService;
 import fr.quatrevieux.araknemu.game.spell.SpellService;
 
@@ -45,7 +48,7 @@ import java.util.stream.Collectors;
 public final class EffectToUseMapping implements EffectMapper<UseEffect> {
     private final Map<Effect, UseEffectHandler> handlers = new EnumMap<>(Effect.class);
 
-    public EffectToUseMapping(SpellService spellService, Supplier<EnergyService> energyService) {
+    public EffectToUseMapping(SpellService spellService, Supplier<EnergyService> energyService, Supplier<JobService> jobService) {
         handlers.put(Effect.ADD_CHARACT_WISDOM,       new AddCharacteristicEffect(Characteristic.WISDOM));
         handlers.put(Effect.ADD_CHARACT_STRENGTH,     new AddCharacteristicEffect(Characteristic.STRENGTH));
         handlers.put(Effect.ADD_CHARACT_LUCK,         new AddCharacteristicEffect(Characteristic.LUCK));
@@ -58,6 +61,8 @@ public final class EffectToUseMapping implements EffectMapper<UseEffect> {
 
         handlers.put(Effect.FIREWORK,    new FireworkEffect());
         handlers.put(Effect.LEARN_SPELL, new LearnSpellEffect(spellService));
+        handlers.put(Effect.FORGOT_SPELL_LEVEL, new ForgetSpellLevelEffect());
+        handlers.put(Effect.FORGOT_JOB, new ForgetJobEffect(jobService));
     }
 
     @Override

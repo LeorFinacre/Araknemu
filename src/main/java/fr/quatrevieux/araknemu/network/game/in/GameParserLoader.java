@@ -143,6 +143,7 @@ import fr.quatrevieux.araknemu.network.game.in.party.LocateMembersRequest;
 import fr.quatrevieux.araknemu.network.game.in.party.PartyInvitationRequest;
 import fr.quatrevieux.araknemu.network.game.in.party.RefusePartyInvitation;
 import fr.quatrevieux.araknemu.network.game.in.spell.SpellMove;
+import fr.quatrevieux.araknemu.network.game.in.spell.SpellForget;
 import fr.quatrevieux.araknemu.network.game.in.spell.SpellUpgrade;
 import fr.quatrevieux.araknemu.network.game.in.waypoint.LeaveZaap;
 import fr.quatrevieux.araknemu.network.game.in.waypoint.LeaveZaapi;
@@ -192,6 +193,7 @@ public final class GameParserLoader implements ParserLoader {
             new ObjectUseRequest.Parser(),
             new SpellMove.Parser(),
             new SpellUpgrade.Parser(),
+            new SpellForget.Parser(),
             new FighterChangePlace.Parser(),
             new FighterReady.Parser(),
             new TurnEnd.Parser(),

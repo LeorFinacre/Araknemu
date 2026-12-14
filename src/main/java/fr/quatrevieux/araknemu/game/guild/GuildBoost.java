@@ -28,20 +28,22 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * Tax collector characteristics which can be boosted using guild boost points
  */
 public enum GuildBoost {
-    PROSPECTING('p', 1, 1, 500),
-    WISDOM('x', 1, 1, 400),
-    PODS('o', 1, 20, 5000),
-    TAX_COLLECTORS('k', 10, 1, 50);
+    PROSPECTING('p', 1, 1, 100, 500),
+    WISDOM('x', 1, 1, 100, 400),
+    PODS('o', 1, 20, 1000, 5000),
+    TAX_COLLECTORS('k', 10, 1, 1, 50);
 
     private final char code;
     private final @Positive int cost;
     private final @Positive int gain;
+    private final @Positive int initial;
     private final @Positive int max;
 
-    GuildBoost(char code, @Positive int cost, @Positive int gain, @Positive int max) {
+    GuildBoost(char code, @Positive int cost, @Positive int gain, @Positive int initial, @Positive int max) {
         this.code = code;
         this.cost = cost;
         this.gain = gain;
+        this.initial = initial;
         this.max = max;
     }
 
@@ -64,6 +66,13 @@ public enum GuildBoost {
      */
     public @Positive int gain() {
         return gain;
+    }
+
+    /**
+     * The value of the characteristic on a new guild : the characteristic cannot be lower
+     */
+    public @Positive int initial() {
+        return initial;
     }
 
     /**
