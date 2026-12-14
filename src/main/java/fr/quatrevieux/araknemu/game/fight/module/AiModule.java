@@ -80,10 +80,14 @@ public final class AiModule implements FightModule {
      * Initialize the AI for the fighter (if supported)
      */
     private void init(PlayableFighter fighter) {
-        factory.create(fighter).ifPresent(ai -> {
-            logger.debug("AI initialized for {}", fighter);
-            fighter.attach(ai);
-        });
+        try {
+            factory.create(fighter).ifPresent(ai -> {
+                logger.debug("AI initialized for {}", fighter);
+                fighter.attach(ai);
+            });
+        } catch (RuntimeException e) {
+            logger.error("Cannot initialize the AI of " + fighter, e);
+        }
     }
 
     /**

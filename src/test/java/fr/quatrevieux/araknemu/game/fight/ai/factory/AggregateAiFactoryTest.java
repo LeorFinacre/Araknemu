@@ -68,6 +68,33 @@ class AggregateAiFactoryTest extends FightBaseCase {
     }
 
     @Test
+    void createWithFallback() {
+        AggregateAiFactory factory = new AggregateAiFactory(
+            Collections.singletonList(new ListAiFactoryLoader<>(new Foo(), new Bar())),
+            fighter -> "5",
+            "bar"
+        );
+
+        Optional<AI> ai = factory.create(player.fighter());
+        assertTrue(ai.isPresent());
+        assertEquals("bar", ai.get().get(AI_TYPE));
+
+        ai = factory.create(player.fighter(), "foo");
+        assertEquals("foo", ai.get().get(AI_TYPE));
+    }
+
+    @Test
+    void createWithUnknownFallback() {
+        AggregateAiFactory factory = new AggregateAiFactory(
+            Collections.singletonList(new ListAiFactoryLoader<>(new Foo(), new Bar())),
+            fighter -> "5",
+            "baz"
+        );
+
+        assertThrows(IllegalArgumentException.class, () -> factory.create(player.fighter()));
+    }
+
+    @Test
     void createWithoutName() {
         AggregateAiFactory factory = new AggregateAiFactory(
             Collections.singletonList(new ListAiFactoryLoader<>(new Foo(), new Bar())),

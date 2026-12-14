@@ -1866,7 +1866,8 @@ public final class GameModule implements ContainerModule {
 
                 return new AggregateAiFactory<PlayableFighter>(
                     loaders,
-                    new AiNameResolver()
+                    new AiNameResolver(),
+                    "AGGRESSIVE" // Fallback for the unknown AI types
                 );
             }
         );
