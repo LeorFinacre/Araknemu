@@ -97,6 +97,12 @@ abstract class AbstractGlyph implements BattlefieldObject {
 
     @Override
     public final void disappear() {
+        // The client identifies a zone by its cell, size and color : removing it would also remove
+        // the drawing of another glyph with the same zone (e.g. the same spell cast twice on the same cell)
+        if (fight.map().objects().anyMatch(other -> other != this && other.cell().equals(cell) && other.size() == size && other.color() == color)) {
+            return;
+        }
+
         fight.send(new RemoveZone(this));
     }
 
