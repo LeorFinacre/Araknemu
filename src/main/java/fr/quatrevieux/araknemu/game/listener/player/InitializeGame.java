@@ -19,14 +19,21 @@
 
 package fr.quatrevieux.araknemu.game.listener.player;
 
+import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
 import fr.quatrevieux.araknemu.core.event.Listener;
+import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.event.StartExploration;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.TeleportationTarget;
+import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.network.game.out.account.Stats;
 
 /**
  * Initialize game for the player
+ *
+ * If the map of the player does not exist anymore (deleted or broken map), the player is sent to its saved position
+ * If the cell is not valid or not walkable, the nearest walkable cell is used
  */
 public final class InitializeGame implements Listener<StartExploration> {
     private final ExplorationPlayer player;
@@ -41,13 +48,27 @@ public final class InitializeGame implements Listener<StartExploration> {
     public void on(StartExploration event) {
         player.send(new Stats(player.properties()));
 
-        player.join(
-            mapService.load(player.position().map()) // @todo handle entity not found
-        );
+        final TeleportationTarget target = target().ensureCellWalkable();
+
+        player.player().setPosition(new Position(target.map().id(), target.cell()));
+        player.join(target.map());
     }
 
     @Override
     public Class<StartExploration> event() {
         return StartExploration.class;
+    }
+
+    private TeleportationTarget target() {
+        final Position position = player.position();
+
+        try {
+            return new TeleportationTarget(mapService.load(position.map()), position.cell());
+        } catch (EntityNotFoundException e) {
+            final Position saved = player.player().savedPosition();
+            final ExplorationMap map = mapService.load(saved.map());
+
+            return new TeleportationTarget(map, saved.cell());
+        }
     }
 }
