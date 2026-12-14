@@ -37,6 +37,7 @@ import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.WeaponSlot;
 import fr.quatrevieux.araknemu.network.game.out.game.ObjectFrame;
 import fr.quatrevieux.araknemu.network.game.out.info.Information;
+import fr.quatrevieux.araknemu.network.game.out.info.ItemInformation;
 import fr.quatrevieux.araknemu.network.game.out.info.QuantityGained;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -248,6 +249,50 @@ class HarvestTest extends GameBaseCase {
         assertEquals(1, skill.range(player, object));
     }
 
+    @Test
+    void endWithRareResource() throws Exception {
+        dataSet.pushItemTemplate(new ItemTemplate(289, 38, "Blé", 1, new ArrayList<>(), 1, "", 0, "", 1));
+        dataSet.pushItemTemplate(new ItemTemplate(2018, 38, "Blé d'Or", 1, new ArrayList<>(), 1, "", 0, "", 1));
+        skill = new Harvest(new JobSkill(6, 2, 289, 1), jobService, container.get(ItemService.class), new RandomUtil(), protectorService, 100);
+
+        learnAndEquip();
+        skill.start(player, object);
+        skill.end(player, object);
+
+        assertNotNull(resource(289));
+        assertEquals(1, resource(2018).quantity());
+        requestStack.assertLast(ItemInformation.obtained(1, 2018));
+    }
+
+    @Test
+    void endWithoutRareChance() throws Exception {
+        dataSet.pushItemTemplate(new ItemTemplate(289, 38, "Blé", 1, new ArrayList<>(), 1, "", 0, "", 1));
+        dataSet.pushItemTemplate(new ItemTemplate(2018, 38, "Blé d'Or", 1, new ArrayList<>(), 1, "", 0, "", 1));
+        skill = new Harvest(new JobSkill(6, 2, 289, 1), jobService, container.get(ItemService.class), new RandomUtil(), protectorService, 0);
+
+        learnAndEquip();
+        skill.start(player, object);
+        skill.end(player, object);
+
+        assertNotNull(resource(289));
+        assertNull(resource(2018));
+    }
+
+    @Test
+    void endResourceWithoutRareVariant() throws Exception {
+        skill = new Harvest(new JobSkill(6, 2, 303, 1), jobService, container.get(ItemService.class), new RandomUtil(), protectorService, 100);
+
+        learnAndEquip();
+        skill.start(player, object);
+        skill.end(player, object);
+
+        assertNotNull(resource());
+
+        for (InventoryEntry entry : player.inventory()) {
+            assertTrue(entry.templateId() == 303 || entry.templateId() == 2416, "Only the tool and the wood");
+        }
+    }
+
     private InventoryEntry learnAndEquip() throws Exception {
         jobService.learn(player.player(), Job.LUMBERJACK);
 
@@ -263,8 +308,12 @@ class HarvestTest extends GameBaseCase {
     }
 
     private InventoryEntry resource() {
+        return resource(303);
+    }
+
+    private InventoryEntry resource(int templateId) {
         for (InventoryEntry entry : player.inventory()) {
-            if (entry.templateId() == 303) {
+            if (entry.templateId() == templateId) {
                 return entry;
             }
         }

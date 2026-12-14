@@ -960,7 +960,7 @@ public final class GameModule implements ContainerModule {
                 },
                 () -> Stream.of(
                     container.get(JobService.class).harvestSkills().stream()
-                        .map(skill -> (Skill) new Harvest(skill, container.get(JobService.class), container.get(ItemService.class), new RandomUtil(), container.get(ResourceProtectorService.class))),
+                        .map(skill -> (Skill) new Harvest(skill, container.get(JobService.class), container.get(ItemService.class), new RandomUtil(), container.get(ResourceProtectorService.class), container.get(GameConfiguration.class).job().rareHarvestChance())),
                     container.get(CraftService.class).skills().stream()
                         .map(skill -> (Skill) new Craft(skill, container.get(JobService.class), container.get(CraftService.class))),
                     Stream.of((Skill) new OpenCrafterBook(container.get(CraftPublicModeService.class)))
