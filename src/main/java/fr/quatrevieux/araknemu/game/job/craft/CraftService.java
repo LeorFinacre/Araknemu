@@ -48,7 +48,7 @@ public final class CraftService {
     /**
      * Delay between two crafts of a repeated craft, in milliseconds
      */
-    public static final int REPEAT_DELAY = 500;
+    public static final int REPEAT_DELAY = 1000;
 
     private final CraftRecipeRepository repository;
     private final JobService jobService;

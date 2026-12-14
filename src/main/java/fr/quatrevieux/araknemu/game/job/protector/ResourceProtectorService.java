@@ -51,6 +51,11 @@ public final class ResourceProtectorService {
      */
     private static final int LEVELS_BY_GRADE = 20;
 
+    /**
+     * Minimal job level from which the protectors can appear
+     */
+    public static final int MIN_JOB_LEVEL = 20;
+
     private final ResourceProtectorRepository repository;
     private final MonsterService monsterService;
     private final MonsterGroupFactory groupFactory;
@@ -87,7 +92,7 @@ public final class ResourceProtectorService {
         final ExplorationMap map = player.map();
         final ResourceProtector protector = byResource().get(resourceItemId);
 
-        if (protector == null || chance <= 0 || map == null) {
+        if (protector == null || chance <= 0 || map == null || job.level() < MIN_JOB_LEVEL) {
             return false;
         }
 
