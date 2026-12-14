@@ -27,6 +27,7 @@ import fr.quatrevieux.araknemu.game.monster.Monster;
 import fr.quatrevieux.araknemu.game.monster.environment.LivingMonsterGroupPosition;
 import fr.quatrevieux.araknemu.game.monster.group.generator.MonsterListGenerator;
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.checkerframework.checker.index.qual.Positive;
 
 import java.time.Instant;
 import java.util.List;
@@ -39,6 +40,7 @@ public final class MonsterGroupFactory {
     private final MonsterListGenerator generator;
     private final @NonNegative int bonusPerHour;
     private final @NonNegative int maxBonus;
+    private final @Positive int wonFightBonusRate;
 
     /**
      * Last group id for generate id sequence
@@ -46,7 +48,7 @@ public final class MonsterGroupFactory {
     private final AtomicInteger lastGroupId = new AtomicInteger();
 
     public MonsterGroupFactory(MonsterListGenerator generator) {
-        this(generator, MonsterGroup.DEFAULT_BONUS_PER_HOUR, MonsterGroup.DEFAULT_MAX_BONUS);
+        this(generator, MonsterGroup.DEFAULT_BONUS_PER_HOUR, MonsterGroup.DEFAULT_MAX_BONUS, MonsterGroup.DEFAULT_WON_FIGHT_BONUS_RATE);
     }
 
     /**
@@ -55,6 +57,17 @@ public final class MonsterGroupFactory {
      * @param maxBonus The maximum bonus of a group, in percent
      */
     public MonsterGroupFactory(MonsterListGenerator generator, @NonNegative int bonusPerHour, @NonNegative int maxBonus) {
+        this(generator, bonusPerHour, maxBonus, MonsterGroup.DEFAULT_WON_FIGHT_BONUS_RATE);
+    }
+
+    /**
+     * @param generator The monster list generator
+     * @param bonusPerHour The bonus (stars), in percent, earned by a group per hour
+     * @param maxBonus The maximum bonus of a group, in percent
+     * @param wonFightBonusRate Multiplier of the bonus increase of a group which has won a fight against players
+     */
+    public MonsterGroupFactory(MonsterListGenerator generator, @NonNegative int bonusPerHour, @NonNegative int maxBonus, @Positive int wonFightBonusRate) {
+        this.wonFightBonusRate = wonFightBonusRate;
         this.generator = generator;
         this.bonusPerHour = bonusPerHour;
         this.maxBonus = maxBonus;
@@ -130,6 +143,15 @@ public final class MonsterGroupFactory {
      *
      * @param group The group to release
      */
+    /**
+     * Apply the faster bonus increase on a group which has won a fight against players
+     *
+     * @param group The winner group
+     */
+    public void wonFight(MonsterGroup group) {
+        group.accelerateBonus(wonFightBonusRate);
+    }
+
     public void release(MonsterGroup group) {
         generator.release(group.monsters());
     }

@@ -275,6 +275,9 @@ activity.monsters.respawnSpeedFactor = ${RESPAWN_SPEED_FACTOR:-1}
 ; > The maximum bonus of a monster group, in percent. One star is displayed for 20%, red stars after 100%
 ; > By default 200 (experience and drops multiplied by 3)
 ;activity.monsters.maxBonus = 200
+; > Multiplier of the bonus increase of a monster group which has won a fight against players (it keeps its bonus)
+; > By default 2 (twice faster). Use 1 to disable
+;activity.monsters.wonFightBonusRate = 2
 ; > The chance, in percent, that an available archmonster replaces a monster when a group which can contain it is generated
 ; > Only one archmonster of each species can be alive on the server
 ; > By default 10

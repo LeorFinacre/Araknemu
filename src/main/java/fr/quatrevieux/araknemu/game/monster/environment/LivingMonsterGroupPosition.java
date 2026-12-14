@@ -231,6 +231,7 @@ public final class LivingMonsterGroupPosition {
             return false;
         }
 
+        factory.wonFight(group);
         this.map.add(group);
 
         return true;

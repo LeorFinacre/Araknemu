@@ -579,6 +579,15 @@ public final class GameConfiguration {
         }
 
         /**
+         * Multiplier of the bonus increase (stars) of a monster group which has won a fight against players
+         * The group keeps its bonus, which then increases faster
+         * By default 2 (i.e. 4% per hour with the default bonus per hour). Use 1 to disable
+         */
+        public @Positive int monsterWonFightBonusRate() {
+            return pool.positiveInteger("activity.monsters.wonFightBonusRate", 2);
+        }
+
+        /**
          * The chance, in percent, that an available archmonster replaces a monster when a group which can contain it is generated
          * Only one archmonster of each species can be alive on the server
          * By default 10%

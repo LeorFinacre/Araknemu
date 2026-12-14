@@ -300,6 +300,20 @@ public final class Information extends AbstractInformationMessage {
     }
 
     /**
+     * The two-handed weapon has been unequipped to equip a shield
+     */
+    public static Information twoHandedWeaponUnequippedForShield() {
+        return new Information(78);
+    }
+
+    /**
+     * The shield has been unequipped to equip a two-handed weapon
+     */
+    public static Information shieldUnequippedForTwoHandedWeapon() {
+        return new Information(79);
+    }
+
+    /**
      * A friend has joined the game
      * The character name is displayed as a link which opens the player menu
      *

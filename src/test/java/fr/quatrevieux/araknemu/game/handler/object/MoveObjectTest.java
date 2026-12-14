@@ -19,10 +19,15 @@
 
 package fr.quatrevieux.araknemu.game.handler.object;
 
+import fr.quatrevieux.araknemu.data.constant.Characteristic;
+import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerItem;
+import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
+import fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate;
 import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.FightBaseCase;
 import fr.quatrevieux.araknemu.game.fight.turn.order.AlternateTeamFighterOrder;
+import fr.quatrevieux.araknemu.game.item.Item;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.InventoryException;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
@@ -30,13 +35,18 @@ import fr.quatrevieux.araknemu.game.player.inventory.slot.DofusSlot;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.MantleSlot;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.PetSlot;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.RingSlot;
+import fr.quatrevieux.araknemu.game.player.inventory.slot.ShieldSlot;
+import fr.quatrevieux.araknemu.game.player.inventory.slot.WeaponSlot;
 import fr.quatrevieux.araknemu.game.player.pet.PetService;
 import fr.quatrevieux.araknemu.game.item.type.Pet;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectMoveRequest;
 import fr.quatrevieux.araknemu.network.game.out.info.Error;
+import fr.quatrevieux.araknemu.network.game.out.info.Information;
 import fr.quatrevieux.araknemu.network.game.out.object.AddItemError;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -61,6 +71,7 @@ class MoveObjectTest extends FightBaseCase {
 
         dataSet
             .pushItemTemplates()
+            .pushWeaponTemplates()
             .pushItemSets()
         ;
         dataSet.use(PlayerItem.class);
@@ -90,6 +101,69 @@ class MoveObjectTest extends FightBaseCase {
 
         assertEquals(-1, gamePlayer().inventory().get(1).position());
         assertEquals(1, gamePlayer().inventory().get(1).quantity());
+    }
+
+    @Test
+    void equipShieldWithOneHandedWeapon() throws Exception {
+        InventoryEntry shield = gamePlayer().inventory().add(createShield());
+        requestStack.clear();
+
+        handler.handle(session, new ObjectMoveRequest(shield.id(), ShieldSlot.SLOT_ID, 1));
+
+        assertEquals(ShieldSlot.SLOT_ID, shield.position());
+        assertEquals(WeaponSlot.SLOT_ID, gamePlayer().inventory().get(2).position());
+        requestStack.assertNotContainsPrefix("Im078");
+        assertEquals(10, gamePlayer().properties().characteristics().stuff().get(Characteristic.VITALITY));
+    }
+
+    @Test
+    void equipShieldWithTwoHandedWeaponShouldUnequipTheWeapon() throws Exception {
+        InventoryEntry weapon = gamePlayer().inventory().add(itemService.create(89));
+        handler.handle(session, new ObjectMoveRequest(weapon.id(), WeaponSlot.SLOT_ID, 1));
+        assertEquals(WeaponSlot.SLOT_ID, weapon.position());
+
+        InventoryEntry shield = gamePlayer().inventory().add(createShield());
+        requestStack.clear();
+
+        handler.handle(session, new ObjectMoveRequest(shield.id(), ShieldSlot.SLOT_ID, 1));
+
+        assertEquals(ShieldSlot.SLOT_ID, shield.position());
+        assertEquals(-1, weapon.position());
+        requestStack.assertOne(Information.twoHandedWeaponUnequippedForShield());
+    }
+
+    @Test
+    void equipTwoHandedWeaponWithShieldShouldUnequipTheShield() throws Exception {
+        InventoryEntry shield = gamePlayer().inventory().add(createShield(), 1, ShieldSlot.SLOT_ID);
+        InventoryEntry weapon = gamePlayer().inventory().add(itemService.create(89));
+        requestStack.clear();
+
+        handler.handle(session, new ObjectMoveRequest(weapon.id(), WeaponSlot.SLOT_ID, 1));
+
+        assertEquals(WeaponSlot.SLOT_ID, weapon.position());
+        assertEquals(-1, shield.position());
+        assertEquals(-1, gamePlayer().inventory().get(2).position());
+        requestStack.assertOne(Information.shieldUnequippedForTwoHandedWeapon());
+    }
+
+    @Test
+    void equipOneHandedWeaponWithShieldShouldKeepTheShield() throws Exception {
+        InventoryEntry shield = gamePlayer().inventory().add(createShield(), 1, ShieldSlot.SLOT_ID);
+        InventoryEntry weapon = gamePlayer().inventory().get(2);
+        handler.handle(session, new ObjectMoveRequest(weapon.id(), -1, 1));
+        requestStack.clear();
+
+        handler.handle(session, new ObjectMoveRequest(weapon.id(), WeaponSlot.SLOT_ID, 1));
+
+        assertEquals(WeaponSlot.SLOT_ID, weapon.position());
+        assertEquals(ShieldSlot.SLOT_ID, shield.position());
+        requestStack.assertNotContainsPrefix("Im079");
+    }
+
+    private Item createShield() throws Exception {
+        dataSet.pushItemTemplate(new ItemTemplate(9100, 82, "Bouclier test", 1, Arrays.asList(new ItemTemplateEffectEntry(Effect.ADD_VITALITY, 10, 0, 0, "0d0+10")), 10, "", 0, "", 100));
+
+        return itemService.create(9100);
     }
 
     @Test

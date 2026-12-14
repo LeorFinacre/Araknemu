@@ -75,7 +75,7 @@ class FightEndTest extends FightBaseCase {
         Fight fight = createPvmFight();
         fight.nextState();
 
-        Field field = MonsterGroup.class.getDeclaredField("spawnedAt");
+        Field field = MonsterGroup.class.getDeclaredField("bonusSince");
         field.setAccessible(true);
         field.set(((MonsterGroupTeam) fight.team(1)).group(), Instant.now().minus(Duration.ofHours(25)));
 

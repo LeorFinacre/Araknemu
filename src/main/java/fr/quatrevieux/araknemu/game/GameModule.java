@@ -1561,7 +1561,8 @@ public final class GameModule implements ContainerModule {
                     new FixedMonsterListGenerator(container.get(MonsterService.class), container.get(ArchmonsterService.class))
                 ),
                 container.get(GameConfiguration.class).activity().monsterBonusPerHour(),
-                container.get(GameConfiguration.class).activity().monsterMaxBonus()
+                container.get(GameConfiguration.class).activity().monsterMaxBonus(),
+                container.get(GameConfiguration.class).activity().monsterWonFightBonusRate()
             )
         );
 

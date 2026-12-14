@@ -32,6 +32,7 @@ import fr.quatrevieux.araknemu.game.monster.Monster;
 import fr.quatrevieux.araknemu.game.monster.environment.LivingMonsterGroupPosition;
 import fr.quatrevieux.araknemu.game.world.creature.Sprite;
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.checkerframework.checker.index.qual.Positive;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.time.Duration;
@@ -45,13 +46,17 @@ import java.util.List;
 public final class MonsterGroup implements ExplorationCreature {
     public static final int DEFAULT_BONUS_PER_HOUR = 2;
     public static final int DEFAULT_MAX_BONUS = 200;
+    public static final int DEFAULT_WON_FIGHT_BONUS_RATE = 2;
 
     private final @Nullable LivingMonsterGroupPosition handler;
     private final int id;
     private final List<Monster> monsters;
     private final Position winFightTeleportPosition;
 
-    private Instant spawnedAt;
+    // The bonus is bonusBase + (hours since bonusSince) * bonusPerHour * bonusRate
+    private Instant bonusSince;
+    private @NonNegative int bonusBase = 0;
+    private @Positive int bonusRate = 1;
     private final @NonNegative int bonusPerHour;
     private final @NonNegative int maxBonus;
     private final MonsterGroupSprite sprite;
@@ -81,7 +86,7 @@ public final class MonsterGroup implements ExplorationCreature {
      */
     @SuppressWarnings({"assignment", "argument"})
     public MonsterGroup(@Nullable LivingMonsterGroupPosition handler, int id, List<Monster> monsters, Direction orientation, ExplorationMapCell cell, Position winFightTeleportPosition, Instant spawnedAt, @NonNegative int bonusPerHour, @NonNegative int maxBonus, int ownerId, Instant ownedUntil, boolean capturable) {
-        this.spawnedAt = spawnedAt;
+        this.bonusSince = spawnedAt;
         this.ownerId = ownerId;
         this.ownedUntil = ownedUntil;
         this.capturable = capturable;
@@ -136,15 +141,17 @@ public final class MonsterGroup implements ExplorationCreature {
      * Get the bonus of the group, in percent, applied on the experience and the item drops
      * The group earns a configured percent per hour since its spawn (2% by default), up to a maximum (200% by default)
      * The bonus is displayed as stars by the client : one star for 20%, red stars after 100%
+     *
+     * @see MonsterGroup#accelerateBonus(int) for a group which has won a fight
      */
     public @NonNegative int bonus() {
-        final long hours = Duration.between(spawnedAt, Instant.now()).toHours();
+        final long hours = Duration.between(bonusSince, Instant.now()).toHours();
 
-        return (int) Math.max(0, Math.min(maxBonus, hours * bonusPerHour));
+        return (int) Math.max(0, Math.min(maxBonus, bonusBase + hours * bonusPerHour * bonusRate));
     }
 
     /**
-     * Change the bonus of the group, by moving back its spawn date
+     * Change the bonus of the group, by moving back the start of its increase
      * The bonus will continue to increase normally, up to the maximum bonus
      * If the bonus is not a multiple of the bonus per hour, it will be rounded up
      *
@@ -154,12 +161,36 @@ public final class MonsterGroup implements ExplorationCreature {
      */
     public @NonNegative int setBonus(@NonNegative int percent) {
         if (bonusPerHour > 0) {
-            final long hours = (Math.min(percent, maxBonus) + bonusPerHour - 1) / bonusPerHour;
+            final int perHour = bonusPerHour * bonusRate;
+            final long hours = (Math.min(percent, maxBonus) + perHour - 1) / perHour;
 
-            spawnedAt = Instant.now().minus(Duration.ofHours(hours));
+            bonusBase = 0;
+            bonusSince = Instant.now().minus(Duration.ofHours(hours));
         }
 
         return bonus();
+    }
+
+    /**
+     * Increase faster the bonus of the group, used when the group has won a fight against players
+     * The current bonus is kept, and the next hours will give the bonus per hour multiplied by the rate
+     * The rate is not cumulative : winning another fight keeps the same rate
+     *
+     * @param rate The bonus increase multiplier
+     */
+    public void accelerateBonus(@Positive int rate) {
+        final long hours = Math.max(0, Duration.between(bonusSince, Instant.now()).toHours());
+
+        bonusBase = (int) Math.min(maxBonus, bonusBase + hours * bonusPerHour * bonusRate);
+        bonusSince = bonusSince.plus(Duration.ofHours(hours));
+        bonusRate = rate;
+    }
+
+    /**
+     * The multiplier of the bonus increase (1 by default, more after a won fight)
+     */
+    public @Positive int bonusRate() {
+        return bonusRate;
     }
 
     /**

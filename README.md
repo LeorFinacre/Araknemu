@@ -41,6 +41,8 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
     - Never cheaper than the players, its kamas are destroyed, unsold items removed when they expire
     - Configurable: interval, maximum item level, equipments, offer size, prices, excluded item types and items
 - **Ground items**: drop items from the inventory, pick them up by walking on the cell, removed after a delay
+- **Ethereal weapons**: the resistance (effect 812) of the equipped weapon decreases by one at the end of each fight (or when leaving it with a penalty), the weapon is destroyed at 0
+- **Shields**: shield slot, a two-handed weapon and a shield cannot be equipped together (the other item is unequipped, like on the official servers)
 - **Houses**: buy and sell (the seller receives the kamas in its bank, even offline), lock code, visits, kick a visitor, hearth potion, all the indoor maps of the houses, guild houses (sharing, rights, emblem on the door, guild houses list with their skills, teleport with the guild hearth potion opening the guild houses panel, rest), configurable number of houses per account
 - **House chests**: storage with its own lock code, content sent to the seller bank when the house is sold
 - **Trash cans**: public storages of Astrub shared by all the players (one at a time), like a bank ("Fouiller" skill)
@@ -73,7 +75,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Zaaps and zaapis**: discovered on use, travel cost by distance, save position
 - **Aggressive monsters**: a monster group attacks the players entering its aggression area (admin command `aggression` to toggle it)
 - The player stops on the cell before a targeted monster group
-- **Monster group stars**: bonus over time on experience and drops, kept when the monsters win, admin command `stars`
+- **Monster group stars**: bonus over time on experience and drops, kept when the monsters win and then increasing twice faster (configurable with `activity.monsters.wonFightBonusRate`), admin command `stars`
 - **Archmonsters**: random replacement of a monster when a group is generated, only one alive per species on the server, also in the fixed groups (same rules for the wanted monsters, like Fouduglen)
 - **Training dummies**: the Poutch Ingball of the Kanojedo pass their turn
 - **Wanted monsters** (like Fouduglen): only one alive on the server
@@ -130,6 +132,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 
 - **Traces** for debugging, written into `logs/trace.log` and enabled by category in `config.ini`: connections (sessions with IP, account and player, players entering the game), characters (creation, deletion, level up), fights (creation, start, end with duration and winners, cancellation), exchanges (accepted exchanges with players and NPCs, NPC stores and merchants purchases and sales), marketplaces (items put on sale with the tax, taken back, bought), server (start, stop, saves, scheduled shutdown), map changes and packets (disabled by default, verbose)
 - **Rates** of the job experience and of the quest experience
+- **Client admin menu** (`resources/client/menuadmin.xml`, to copy next to the client `loader.swf`): SHIFT + right click on a player with an admin account, to run the admin commands without typing them (player information, teleport, life and energy, experience, kamas, characteristics, alignment and honor, jobs, mounts, sanctions, stars and spawn of the map, boss groups, server). All its commands are checked by a test
 
 ## Roadmap
 
@@ -248,6 +251,7 @@ What remains to do, by theme.
 
 - [x] Job and quest experience rates
 - [x] Traces by category : connections, characters, fights, exchanges, marketplaces, server, maps and packets
+- [x] Client admin menu (SHIFT + right click)
 - [ ] Traces of the marketplace expirations (unsold items moved to the bank) and of the bank, house and mount park transactions
 
 ## Getting started

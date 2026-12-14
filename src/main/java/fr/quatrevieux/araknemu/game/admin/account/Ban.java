@@ -65,7 +65,7 @@ public final class Ban extends AbstractCommand<Ban.Arguments> implements SubArgu
                     .example("#John ban list", "Display all ban entries of the 'John' account")
                     .example("#John ban for 5d", "Ban 'John' for 5 days")
                     .example("@Alan ban for 10m", "Ban 'Alan' account for 10 minutes")
-                    .example("@Alan unban", "Unban 'Alan' account")
+                    .example("@Alan ban unban", "Unban 'Alan' account")
             )
             .requires(Permission.MANAGE_ACCOUNT)
             .arguments(Arguments::new)

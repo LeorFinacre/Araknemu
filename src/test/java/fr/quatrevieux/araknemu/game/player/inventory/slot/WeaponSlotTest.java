@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.data.living.entity.player.PlayerItem;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.item.inventory.ItemStorage;
+import fr.quatrevieux.araknemu.game.item.inventory.SimpleItemStorage;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.BadLevelException;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.InventoryException;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
@@ -52,7 +53,7 @@ class WeaponSlotTest extends GameBaseCase {
             .pushItemSets()
         ;
 
-        slot = new WeaponSlot(new DefaultListenerAggregate(), Mockito.mock(ItemStorage.class), gamePlayer());
+        slot = new WeaponSlot(new DefaultListenerAggregate(), Mockito.mock(ItemStorage.class), gamePlayer(), new InventorySlots(new DefaultListenerAggregate(), new SimpleItemStorage<>(new DefaultListenerAggregate(), null, new ArrayList<>()), gamePlayer()));
     }
 
     @Test

@@ -76,7 +76,7 @@ class PvmXpProviderTest extends FightBaseCase {
 
     @Test
     void withGroupBonus() throws Exception {
-        Field field = MonsterGroup.class.getDeclaredField("spawnedAt");
+        Field field = MonsterGroup.class.getDeclaredField("bonusSince");
         field.setAccessible(true);
         field.set(((MonsterGroupTeam) fight.team(1)).group(), Instant.now().minus(Duration.ofHours(50)));
 
