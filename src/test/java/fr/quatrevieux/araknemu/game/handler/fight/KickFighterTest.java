@@ -29,7 +29,6 @@ import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
 import fr.quatrevieux.araknemu.game.fight.state.PlacementState;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 import fr.quatrevieux.araknemu.network.game.in.fight.KickFighterRequest;
-import fr.quatrevieux.araknemu.network.game.out.basic.Noop;
 import fr.quatrevieux.araknemu.network.game.out.fight.CancelFight;
 import fr.quatrevieux.araknemu.network.game.out.game.RemoveSprite;
 import fr.quatrevieux.araknemu.network.game.out.info.Error;
@@ -69,7 +68,7 @@ class KickFighterTest extends FightBaseCase {
         handlePacket(new KickFighterRequest(enemy.id()));
 
         assertTrue(fight.fighters().all().contains(enemy));
-        requestStack.assertLast(new Noop());
+        requestStack.assertLast(Error.conditionsNotSatisfied());
     }
 
     @RepeatedIfExceptionsTest
@@ -78,7 +77,7 @@ class KickFighterTest extends FightBaseCase {
 
         handlePacket(new KickFighterRequest(404));
 
-        requestStack.assertLast(new Noop());
+        requestStack.assertLast(Error.conditionsNotSatisfied());
     }
 
     @RepeatedIfExceptionsTest
@@ -90,7 +89,7 @@ class KickFighterTest extends FightBaseCase {
 
         handlePacket(new KickFighterRequest(me.id()));
 
-        requestStack.assertLast(new Noop());
+        requestStack.assertLast(Error.conditionsNotSatisfied());
         assertTrue(fight.fighters().all().contains(me));
     }
 

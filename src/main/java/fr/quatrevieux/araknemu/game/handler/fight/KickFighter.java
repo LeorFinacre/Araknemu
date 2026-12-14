@@ -27,7 +27,6 @@ import fr.quatrevieux.araknemu.game.fight.state.PlacementState;
 import fr.quatrevieux.araknemu.game.handler.AbstractFightingPacketHandler;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 import fr.quatrevieux.araknemu.network.game.in.fight.KickFighterRequest;
-import fr.quatrevieux.araknemu.network.game.out.basic.Noop;
 import fr.quatrevieux.araknemu.network.game.out.info.Error;
 
 /**
@@ -46,8 +45,7 @@ public final class KickFighter extends AbstractFightingPacketHandler<KickFighter
         }
 
         if (!fighter.isTeamLeader() || packet.fighterId() == fighter.id()) {
-            // @todo Im error ?
-            throw new ErrorPacket("Cannot kick himself, or if not leader", new Noop());
+            throw new ErrorPacket("Cannot kick himself, or if not leader", Error.conditionsNotSatisfied());
         }
 
         boolean success = false;
@@ -60,8 +58,7 @@ public final class KickFighter extends AbstractFightingPacketHandler<KickFighter
         }
 
         if (!success) {
-            // @todo Im error ?
-            session.send(new Noop());
+            session.send(Error.conditionsNotSatisfied());
         }
     }
 
