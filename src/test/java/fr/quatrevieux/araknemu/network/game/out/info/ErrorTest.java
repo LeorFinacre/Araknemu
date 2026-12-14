@@ -31,6 +31,7 @@ class ErrorTest {
         assertEquals("Im182;", Error.notEnoughKamas().toString());
         assertEquals("Im1135;", Error.notInGuild().toString());
         assertEquals("Im1127;", Error.incarnamNotAccessible().toString());
+        assertEquals("Im160;", Error.etherealWeaponBroken().toString());
     }
 
     @Test

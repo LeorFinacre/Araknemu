@@ -35,6 +35,7 @@ import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.ItemNotFoundException;
 import fr.quatrevieux.araknemu.game.listener.fight.fighter.SendFighterAccessories;
+import fr.quatrevieux.araknemu.game.listener.fight.fighter.UseBreakableWeapon;
 import fr.quatrevieux.araknemu.game.listener.map.SendAccessories;
 import fr.quatrevieux.araknemu.game.listener.player.inventory.SaveInventoryChange;
 import fr.quatrevieux.araknemu.game.listener.player.inventory.SendInventoryUpdate;
@@ -135,6 +136,8 @@ class InventoryServiceTest extends GameBaseCase {
         dispatcher.dispatch(new PlayerFighterCreated(fighter));
 
         assertTrue(fighter.dispatcher().has(SendFighterAccessories.class));
+        assertTrue(fighter.dispatcher().has(UseBreakableWeapon.OnFinish.class));
+        assertTrue(fighter.dispatcher().has(UseBreakableWeapon.OnLeave.class));
     }
 
     @Test

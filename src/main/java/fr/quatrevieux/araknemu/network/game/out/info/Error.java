@@ -275,6 +275,13 @@ public final class Error extends AbstractInformationMessage {
         return forCode(127);
     }
 
+    /**
+     * The ethereal weapon of the player has no more durability, and has been destroyed
+     */
+    public static Error etherealWeaponBroken() {
+        return forCode(60);
+    }
+
     private static Error forCode(int code) {
         return simpleErrorsByCode.computeIfAbsent(code, Error::new);
     }
