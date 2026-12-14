@@ -33,6 +33,7 @@ import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeType;
 import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.ExchangeDialog;
+import fr.quatrevieux.araknemu.game.condition.PlayerConditions;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.job.GameJob;
 import fr.quatrevieux.araknemu.game.job.JobExperience;
@@ -50,6 +51,7 @@ import org.mockito.Mockito;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static fr.quatrevieux.araknemu.game.job.smithmagic.SmithmagicEffectsTest.assertEffect;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -258,7 +260,29 @@ class SmithmagicExchangePartyTest extends GameBaseCase {
         assertEquals(JobExperience.min(1), job.experience());
 
         requestStack.assertOne(Information.smithmagicFailure());
+        requestStack.assertOne(CraftResult.failed());
         requestStack.assertOne(CraftIcon.failed(player.id(), 90010));
+    }
+
+    @Test
+    void failureWithTheLastRuneShouldClearTheTableBeforeRemovingTheRune() throws Exception {
+        Mockito.when(random.rand(1, 100)).thenReturn(90);
+        Mockito.when(random.rand(0, 2)).thenReturn(2);
+        Mockito.when(random.rand(1, 1)).thenReturn(1);
+
+        rune.remove(4);
+        party.item(amulet.id(), 1);
+        party.item(rune.id(), 1);
+        requestStack.clear();
+
+        party.toggleAccept();
+
+        // Packets in the sending order
+        List<String> packets = requestStack.channel.getMessages().stream().map(Object::toString).collect(Collectors.toList());
+
+        assertTrue(packets.contains("EMKO-" + rune.id()));
+        assertTrue(packets.indexOf(CraftResult.failed().toString()) < packets.indexOf("EMKO-" + rune.id()));
+        assertEquals(0, PlayerConditions.quantity(player.player(), 1519));
     }
 
     @Test
