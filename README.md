@@ -126,7 +126,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 
 ### Server
 
-- **Traces** for debugging, written into `logs/trace.log` and enabled by category in `config.ini`: connections (sessions with IP, account and player, players entering the game), characters (creation, deletion, level up), fights (creation, start, end with duration and winners, cancellation), server (start, stop, saves, scheduled shutdown), map changes and packets (disabled by default, verbose)
+- **Traces** for debugging, written into `logs/trace.log` and enabled by category in `config.ini`: connections (sessions with IP, account and player, players entering the game), characters (creation, deletion, level up), fights (creation, start, end with duration and winners, cancellation), exchanges (accepted exchanges with players and NPCs, NPC stores and merchants purchases and sales), marketplaces (items put on sale with the tax, taken back, bought), server (start, stop, saves, scheduled shutdown), map changes and packets (disabled by default, verbose)
 - **Rates** of the job experience and of the quest experience
 
 ## Roadmap
@@ -141,6 +141,7 @@ What remains to do, by theme.
 - [x] Repeated craft
 - [x] Marketplaces (Astrub, Bonta, Brâkmar, Pandala)
 - [x] Marketplace bot (configurable offer of resources and equipments)
+- [x] Marketplace bot prices depending on the item rarity (drop rates, harvests and crafts)
 - [ ] Marketplace tax of 1% in the city of the player alignment (requires the alignments)
 - [x] Public mode (secure craft for other players)
 - [x] Craftsmen book
@@ -238,6 +239,12 @@ What remains to do, by theme.
 - [ ] Remaining passages (e.g. Sufokia) and Forgerons dungeon maps (hi emote pedestal)
 - [ ] NPC dialogs data repair (only the job and Incarnam dialogs are repaired)
 
+### Server
+
+- [x] Job and quest experience rates
+- [x] Traces by category : connections, characters, fights, exchanges, marketplaces, server, maps and packets
+- [ ] Traces of the marketplace expirations (unsold items moved to the bank) and of the bank, house and mount park transactions
+
 ## Getting started
 
 These instructions will get you a copy of the project up and running on your local machine for development and testing purposes.
@@ -302,6 +309,8 @@ Environment variables:
 | `TRACE_CONNECTION`          | Enable the connection traces (sessions opened and closed, players entering the game) into `logs/trace.log`. Values `1`, `true`, `yes`, `on` will enable it.                                                                                                                                                                                                                                                                                                                                                                                                                 | `true`                                  |
 | `TRACE_CHARACTER`           | Enable the character traces (creation, deletion and level up) into `logs/trace.log`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `true`                                  |
 | `TRACE_FIGHT`               | Enable the fight traces (creation, start, end and cancellation) into `logs/trace.log`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `true`                                  |
+| `TRACE_EXCHANGE`            | Enable the exchange traces (accepted exchanges with players and NPCs, NPC stores and merchants purchases and sales) into `logs/trace.log`.                                                                                                                                                                                                                                                                                                                                                                                                                                  | `true`                                  |
+| `TRACE_MARKETPLACE`         | Enable the marketplace traces (items put on sale, taken back and bought) into `logs/trace.log`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `true`                                  |
 | `TRACE_SERVER`              | Enable the server traces (start, stop, save, scheduled shutdown) into `logs/trace.log`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `true`                                  |
 | `TRACE_MAP`                 | Enable the traces of the map changes of the players into `logs/trace.log` (verbose).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `false`                                 |
 | `TRACE_PACKETS`             | Enable the traces of all the received and sent packets into `logs/trace.log` (very verbose).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `false`                                 |

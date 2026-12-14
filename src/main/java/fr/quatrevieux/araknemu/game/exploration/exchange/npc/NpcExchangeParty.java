@@ -54,7 +54,7 @@ public final class NpcExchangeParty extends AbstractPlayerExchangeParty {
         super(
             player,
             new ExchangeProcessor(
-                new PlayerExchangePartyProcessor(player, storage),
+                new PlayerExchangePartyProcessor(player, storage, "npc " + npc.templateId()),
                 npcExchangePartyProcessor
             ),
             storage

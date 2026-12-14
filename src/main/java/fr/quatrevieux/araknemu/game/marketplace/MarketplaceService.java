@@ -43,6 +43,9 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.marketplace
 import fr.quatrevieux.araknemu.game.exploration.npc.ExchangeProvider;
 import fr.quatrevieux.araknemu.game.exploration.npc.GameNpc;
 import fr.quatrevieux.araknemu.game.item.Item;
+import fr.quatrevieux.araknemu.game.marketplace.event.MarketplaceItemAdded;
+import fr.quatrevieux.araknemu.game.marketplace.event.MarketplaceItemBought;
+import fr.quatrevieux.araknemu.game.marketplace.event.MarketplaceItemTakenBack;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.InventoryException;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
@@ -216,7 +219,11 @@ public final class MarketplaceService implements PreloadableService, EventsSubsc
 
         entry.remove(quantity);
 
-        return marketplace.add(accountId, item, quantity, price, Instant.now());
+        final MarketplaceListing listing = marketplace.add(accountId, item, quantity, price, Instant.now());
+
+        seller.dispatch(new MarketplaceItemAdded(marketplace, listing, tax));
+
+        return listing;
     }
 
     /**
@@ -240,6 +247,7 @@ public final class MarketplaceService implements PreloadableService, EventsSubsc
 
         itemRepository.delete(listing.entity());
         player.inventory().add(listing.item(), listing.quantity());
+        player.dispatch(new MarketplaceItemTakenBack(marketplace, listing));
 
         return listing;
     }
@@ -290,6 +298,7 @@ public final class MarketplaceService implements PreloadableService, EventsSubsc
         sales.computeIfAbsent(listing.templateId(), templateId -> new Sales()).add(listing.price() / listing.quantity());
 
         paySeller(listing);
+        buyer.dispatch(new MarketplaceItemBought(marketplace, listing));
 
         return listing;
     }

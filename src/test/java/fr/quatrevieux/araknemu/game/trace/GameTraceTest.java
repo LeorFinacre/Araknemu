@@ -19,6 +19,18 @@
 
 package fr.quatrevieux.araknemu.game.trace;
 
+import fr.quatrevieux.araknemu.data.world.entity.environment.npc.Marketplace;
+import fr.quatrevieux.araknemu.game.exploration.exchange.event.ExchangeAccepted;
+import fr.quatrevieux.araknemu.game.exploration.exchange.event.StoreItemsBought;
+import fr.quatrevieux.araknemu.game.exploration.exchange.event.StoreItemsSold;
+import fr.quatrevieux.araknemu.game.item.Item;
+import fr.quatrevieux.araknemu.game.item.ItemService;
+import fr.quatrevieux.araknemu.game.marketplace.GameMarketplace;
+import fr.quatrevieux.araknemu.game.marketplace.MarketplaceListing;
+import fr.quatrevieux.araknemu.game.marketplace.event.MarketplaceItemAdded;
+import fr.quatrevieux.araknemu.game.marketplace.event.MarketplaceItemBought;
+import fr.quatrevieux.araknemu.game.marketplace.event.MarketplaceItemTakenBack;
+import java.util.Collections;
 import fr.quatrevieux.araknemu.core.event.DefaultListenerAggregate;
 import fr.quatrevieux.araknemu.core.event.ListenerAggregate;
 import fr.arakne.utils.value.constant.Race;
@@ -67,7 +79,7 @@ class GameTraceTest extends FightBaseCase {
 
         loggers = new HashMap<>();
 
-        for (String category : new String[] {"connection", "character", "fight", "server", "map"}) {
+        for (String category : new String[] {"connection", "character", "fight", "server", "map", "exchange", "marketplace"}) {
             loggers.put(category, Mockito.mock(Logger.class));
         }
     }
@@ -85,7 +97,7 @@ class GameTraceTest extends FightBaseCase {
 
     @Test
     void allDisabled() {
-        for (String category : new String[] {"connection", "character", "fight", "server", "map", "packets"}) {
+        for (String category : new String[] {"connection", "character", "fight", "server", "map", "exchange", "marketplace", "packets"}) {
             setConfigValue("trace." + category, "false");
         }
 
@@ -175,5 +187,58 @@ class GameTraceTest extends FightBaseCase {
 
         fight.dispatcher().dispatch(new FightCancelled(fight));
         Mockito.verify(loggers.get("fight")).info("[fight={}] Fight cancelled", 1);
+    }
+
+    @Test
+    void exchange() throws Exception {
+        dataSet.pushItemTemplates();
+
+        ListenerAggregate dispatcher = dispatcher();
+        GamePlayer player = gamePlayer();
+        Item item = container.get(ItemService.class).create(39);
+
+        dispatcher.dispatch(new PlayerLoaded(player));
+        player.dispatcher().dispatch(new ExchangeAccepted("npc 42", Collections.singletonMap(item, 2), 100, Collections.emptyMap(), 25));
+        player.dispatcher().dispatch(new StoreItemsBought("npc 42", Collections.singletonMap(item, 3), 300));
+        player.dispatcher().dispatch(new StoreItemsSold("npc 42", Collections.singletonMap(item, 1), 10));
+
+        String name = item.template().name() + " (39)";
+
+        Mockito.verify(loggers.get("exchange")).info(
+            "[{}] Exchange with {} : gave {} kamas and items=[{}]; received {} kamas and items=[{}]",
+            describe(player), "npc 42", 100L, name + " x2", 25L, ""
+        );
+        Mockito.verify(loggers.get("exchange")).info("[{}] Bought to {} : items=[{}]; price={}", describe(player), "npc 42", name + " x3", 300L);
+        Mockito.verify(loggers.get("exchange")).info("[{}] Sold to {} : items=[{}]; price={}", describe(player), "npc 42", name + " x1", 10L);
+    }
+
+    @Test
+    void marketplace() throws Exception {
+        dataSet.pushItemTemplates();
+
+        ListenerAggregate dispatcher = dispatcher();
+        GamePlayer player = gamePlayer();
+        Item item = container.get(ItemService.class).create(39);
+
+        GameMarketplace marketplace = Mockito.mock(GameMarketplace.class);
+        Mockito.when(marketplace.entity()).thenReturn(new Marketplace(546, new int[] {1}, 2, 10, 20, 72));
+
+        MarketplaceListing listing = Mockito.mock(MarketplaceListing.class);
+        Mockito.when(listing.item()).thenReturn(item);
+        Mockito.when(listing.templateId()).thenReturn(39);
+        Mockito.when(listing.quantity()).thenReturn(1);
+        Mockito.when(listing.price()).thenReturn(500L);
+        Mockito.when(listing.accountId()).thenReturn(7);
+
+        dispatcher.dispatch(new PlayerLoaded(player));
+        player.dispatcher().dispatch(new MarketplaceItemAdded(marketplace, listing, 10));
+        player.dispatcher().dispatch(new MarketplaceItemTakenBack(marketplace, listing));
+        player.dispatcher().dispatch(new MarketplaceItemBought(marketplace, listing));
+
+        String description = item.template().name() + " (39) x1; price=500";
+
+        Mockito.verify(loggers.get("marketplace")).info("[{}] Put on sale on {} : {}; tax={}", describe(player), "marketplace 546", description, 10L);
+        Mockito.verify(loggers.get("marketplace")).info("[{}] Taken back from {} : {}", describe(player), "marketplace 546", description);
+        Mockito.verify(loggers.get("marketplace")).info("[{}] Bought on {} : {}; seller account={}", describe(player), "marketplace 546", description, 7);
     }
 }

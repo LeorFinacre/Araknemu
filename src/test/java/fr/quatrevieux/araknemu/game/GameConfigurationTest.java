@@ -79,6 +79,8 @@ class GameConfigurationTest extends GameBaseCase {
         assertTrue(trace.connection());
         assertTrue(trace.character());
         assertTrue(trace.fight());
+        assertTrue(trace.exchange());
+        assertTrue(trace.marketplace());
         assertTrue(trace.server());
         assertFalse(trace.map());
         assertFalse(trace.packets());

@@ -19,6 +19,10 @@
 
 package fr.quatrevieux.araknemu.game.exploration.exchange.player;
 
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
+import fr.quatrevieux.araknemu.game.exploration.exchange.event.ExchangeAccepted;
+import fr.quatrevieux.araknemu.core.event.SimpleListener;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangePartyProcessor;
@@ -33,6 +37,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -52,7 +57,7 @@ class PlayerExchangePartyProcessorTest extends GameBaseCase {
         ;
 
         player = explorationPlayer();
-        processor = new PlayerExchangePartyProcessor(player, storage = new PlayerExchangeStorage(player));
+        processor = new PlayerExchangePartyProcessor(player, storage = new PlayerExchangeStorage(player), "npc 42");
     }
 
     @Test
@@ -165,5 +170,46 @@ class PlayerExchangePartyProcessorTest extends GameBaseCase {
 
         Mockito.verify(otherProcess, Mockito.never()).addItem(Mockito.any(Item.class), Mockito.anyInt());
         Mockito.verify(otherProcess, Mockito.never()).addKamas(Mockito.anyInt());
+    }
+
+    @Test
+    void terminateAcceptedShouldDispatchExchangeAccepted() {
+        AtomicReference<ExchangeAccepted> ref = new AtomicReference<>();
+        player.dispatcher().add(new SimpleListener<>(ExchangeAccepted.class, ref::set));
+
+        ExchangeInteraction interaction = Mockito.mock(ExchangeInteraction.class);
+        Mockito.when(interaction.start()).thenReturn(interaction);
+        player.interactions().start(interaction);
+
+        ItemEntry entry = player.inventory().add(container.get(ItemService.class).create(2422));
+        Item received = container.get(ItemService.class).create(39);
+
+        storage.setItem(entry, 1);
+        storage.setKamas(100);
+
+        processor.process(Mockito.mock(ExchangePartyProcessor.class));
+        processor.addKamas(25);
+        processor.addItem(received, 2);
+        processor.terminate(true);
+
+        assertEquals("npc 42", ref.get().partner());
+        assertEquals(100, ref.get().givenKamas());
+        assertEquals(Map.of(entry.item(), 1), ref.get().givenItems());
+        assertEquals(25, ref.get().receivedKamas());
+        assertEquals(Map.of(received, 2), ref.get().receivedItems());
+    }
+
+    @Test
+    void terminateNotAcceptedShouldNotDispatchExchangeAccepted() {
+        AtomicReference<ExchangeAccepted> ref = new AtomicReference<>();
+        player.dispatcher().add(new SimpleListener<>(ExchangeAccepted.class, ref::set));
+
+        ExchangeInteraction interaction = Mockito.mock(ExchangeInteraction.class);
+        Mockito.when(interaction.start()).thenReturn(interaction);
+        player.interactions().start(interaction);
+
+        processor.terminate(false);
+
+        assertNull(ref.get());
     }
 }

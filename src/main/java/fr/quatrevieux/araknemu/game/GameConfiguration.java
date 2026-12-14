@@ -283,6 +283,22 @@ public final class GameConfiguration {
         }
 
         /**
+         * Trace the exchanges : accepted exchanges with a player or a NPC, items bought and sold in the NPC stores and merchants
+         * By default true
+         */
+        public boolean exchange() {
+            return pool.bool("trace.exchange", true);
+        }
+
+        /**
+         * Trace the marketplaces : items put on sale, taken back and bought
+         * By default true
+         */
+        public boolean marketplace() {
+            return pool.bool("trace.marketplace", true);
+        }
+
+        /**
          * Trace the server : start, stop, save and scheduled shutdown
          * By default true
          */

@@ -19,6 +19,10 @@
 
 package fr.quatrevieux.araknemu.game.exploration.exchange.npc;
 
+import java.util.concurrent.atomic.AtomicReference;
+import fr.quatrevieux.araknemu.game.exploration.exchange.event.StoreItemsSold;
+import fr.quatrevieux.araknemu.game.exploration.exchange.event.StoreItemsBought;
+import fr.quatrevieux.araknemu.core.event.SimpleListener;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeType;
@@ -159,5 +163,31 @@ class NpcStoreExchangeTest extends GameBaseCase {
         exchange.sell(entry.id(), 100);
         assertEquals(15225, player.inventory().kamas());
         assertEquals(0, entry.quantity());
+    }
+
+    @Test
+    void buyShouldDispatchEvent() {
+        AtomicReference<StoreItemsBought> ref = new AtomicReference<>();
+        player.dispatcher().add(new SimpleListener<>(StoreItemsBought.class, ref::set));
+
+        exchange.buy(39, 2);
+
+        assertEquals("npc " + npc.templateId(), ref.get().seller());
+        assertEquals(200, ref.get().price());
+        assertEquals(2, ref.get().items().values().stream().mapToInt(Integer::intValue).sum());
+        assertEquals(39, ref.get().items().keySet().iterator().next().template().id());
+    }
+
+    @Test
+    void sellShouldDispatchEvent() {
+        AtomicReference<StoreItemsSold> ref = new AtomicReference<>();
+        player.dispatcher().add(new SimpleListener<>(StoreItemsSold.class, ref::set));
+
+        ItemEntry entry = player.inventory().add(container.get(ItemService.class).create(39), 3);
+        exchange.sell(entry.id(), 2);
+
+        assertEquals("npc " + npc.templateId(), ref.get().buyer());
+        assertEquals(20, ref.get().price());
+        assertEquals(java.util.Map.of(entry.item(), 2), ref.get().items());
     }
 }

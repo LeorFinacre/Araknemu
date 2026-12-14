@@ -32,6 +32,9 @@ import fr.quatrevieux.araknemu.game.event.GameStopped;
 import fr.quatrevieux.araknemu.game.event.SavingGame;
 import fr.quatrevieux.araknemu.game.event.ShutdownScheduled;
 import fr.quatrevieux.araknemu.game.exploration.event.MapChanged;
+import fr.quatrevieux.araknemu.game.exploration.exchange.event.ExchangeAccepted;
+import fr.quatrevieux.araknemu.game.exploration.exchange.event.StoreItemsBought;
+import fr.quatrevieux.araknemu.game.exploration.exchange.event.StoreItemsSold;
 import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.event.FightCancelled;
 import fr.quatrevieux.araknemu.game.fight.event.FightCreated;
@@ -39,6 +42,12 @@ import fr.quatrevieux.araknemu.game.fight.event.FightStarted;
 import fr.quatrevieux.araknemu.game.fight.event.FightStopped;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.fight.team.FightTeam;
+import fr.quatrevieux.araknemu.game.item.Item;
+import fr.quatrevieux.araknemu.game.marketplace.GameMarketplace;
+import fr.quatrevieux.araknemu.game.marketplace.MarketplaceListing;
+import fr.quatrevieux.araknemu.game.marketplace.event.MarketplaceItemAdded;
+import fr.quatrevieux.araknemu.game.marketplace.event.MarketplaceItemBought;
+import fr.quatrevieux.araknemu.game.marketplace.event.MarketplaceItemTakenBack;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.event.GameJoined;
 import fr.quatrevieux.araknemu.game.player.event.PlayerLoaded;
@@ -48,6 +57,7 @@ import org.apache.logging.log4j.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -116,7 +126,7 @@ public final class GameTrace implements EventsSubscriber {
             });
         }
 
-        if (configuration.connection() || configuration.character() || configuration.map()) {
+        if (playerTraced()) {
             listeners.add(new AbstractTraceListener<PlayerLoaded>(PlayerLoaded.class) {
                 @Override
                 public void on(PlayerLoaded event) {
@@ -175,6 +185,27 @@ public final class GameTrace implements EventsSubscriber {
     }
 
     /**
+     * Check if at least one category of traces of the players is enabled
+     */
+    private boolean playerTraced() {
+        final boolean[] categories = {
+            configuration.connection(),
+            configuration.character(),
+            configuration.map(),
+            configuration.exchange(),
+            configuration.marketplace(),
+        };
+
+        for (boolean enabled : categories) {
+            if (enabled) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Register the listeners on the loaded player
      */
     private void playerLoaded(GamePlayer player) {
@@ -212,6 +243,72 @@ public final class GameTrace implements EventsSubscriber {
                 }
             });
         }
+
+        if (configuration.exchange()) {
+            exchange(loggers.apply("exchange"), player);
+        }
+
+        if (configuration.marketplace()) {
+            marketplace(loggers.apply("marketplace"), player);
+        }
+    }
+
+    private void exchange(Logger logger, GamePlayer player) {
+        final ListenerAggregate dispatcher = player.dispatcher();
+
+        dispatcher.add(new AbstractTraceListener<ExchangeAccepted>(ExchangeAccepted.class) {
+            @Override
+            public void on(ExchangeAccepted event) {
+                logger.info(
+                    "[{}] Exchange with {} : gave {} kamas and items=[{}]; received {} kamas and items=[{}]",
+                    player(player),
+                    event.partner(),
+                    event.givenKamas(),
+                    items(event.givenItems()),
+                    event.receivedKamas(),
+                    items(event.receivedItems())
+                );
+            }
+        });
+
+        dispatcher.add(new AbstractTraceListener<StoreItemsBought>(StoreItemsBought.class) {
+            @Override
+            public void on(StoreItemsBought event) {
+                logger.info("[{}] Bought to {} : items=[{}]; price={}", player(player), event.seller(), items(event.items()), event.price());
+            }
+        });
+
+        dispatcher.add(new AbstractTraceListener<StoreItemsSold>(StoreItemsSold.class) {
+            @Override
+            public void on(StoreItemsSold event) {
+                logger.info("[{}] Sold to {} : items=[{}]; price={}", player(player), event.buyer(), items(event.items()), event.price());
+            }
+        });
+    }
+
+    private void marketplace(Logger logger, GamePlayer player) {
+        final ListenerAggregate dispatcher = player.dispatcher();
+
+        dispatcher.add(new AbstractTraceListener<MarketplaceItemAdded>(MarketplaceItemAdded.class) {
+            @Override
+            public void on(MarketplaceItemAdded event) {
+                logger.info("[{}] Put on sale on {} : {}; tax={}", player(player), marketplace(event.marketplace()), listing(event.listing()), event.tax());
+            }
+        });
+
+        dispatcher.add(new AbstractTraceListener<MarketplaceItemTakenBack>(MarketplaceItemTakenBack.class) {
+            @Override
+            public void on(MarketplaceItemTakenBack event) {
+                logger.info("[{}] Taken back from {} : {}", player(player), marketplace(event.marketplace()), listing(event.listing()));
+            }
+        });
+
+        dispatcher.add(new AbstractTraceListener<MarketplaceItemBought>(MarketplaceItemBought.class) {
+            @Override
+            public void on(MarketplaceItemBought event) {
+                logger.info("[{}] Bought on {} : {}; seller account={}", player(player), marketplace(event.marketplace()), listing(event.listing()), event.listing().accountId());
+            }
+        });
     }
 
     /**
@@ -245,6 +342,21 @@ public final class GameTrace implements EventsSubscriber {
                 );
             }
         });
+    }
+
+    private static String items(Map<Item, ? extends Number> items) {
+        return items.entrySet().stream()
+            .map(entry -> entry.getKey().template().name() + " (" + entry.getKey().template().id() + ") x" + entry.getValue())
+            .collect(Collectors.joining(", "))
+        ;
+    }
+
+    private static String marketplace(GameMarketplace marketplace) {
+        return "marketplace " + marketplace.entity().npcTemplateId();
+    }
+
+    private static String listing(MarketplaceListing listing) {
+        return listing.item().template().name() + " (" + listing.templateId() + ") x" + listing.quantity() + "; price=" + listing.price();
     }
 
     private static String player(GamePlayer player) {

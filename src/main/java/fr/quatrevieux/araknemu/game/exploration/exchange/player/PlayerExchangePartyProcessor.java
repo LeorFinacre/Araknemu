@@ -21,11 +21,14 @@ package fr.quatrevieux.araknemu.game.exploration.exchange.player;
 
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangePartyProcessor;
+import fr.quatrevieux.araknemu.game.exploration.exchange.event.ExchangeAccepted;
 import fr.quatrevieux.araknemu.game.item.Item;
 import fr.quatrevieux.araknemu.game.item.inventory.ItemEntry;
 import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeLeaved;
+import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.index.qual.Positive;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -34,10 +37,22 @@ import java.util.Map;
 public final class PlayerExchangePartyProcessor implements ExchangePartyProcessor {
     private final ExplorationPlayer player;
     private final PlayerExchangeStorage storage;
+    private final String partner;
 
-    public PlayerExchangePartyProcessor(ExplorationPlayer player, PlayerExchangeStorage storage) {
+    private final Map<Item, @Positive Integer> givenItems = new LinkedHashMap<>();
+    private @NonNegative long givenKamas = 0;
+    private final Map<Item, @Positive Integer> receivedItems = new LinkedHashMap<>();
+    private @NonNegative long receivedKamas = 0;
+
+    /**
+     * @param player The player
+     * @param storage The exchange storage of the player
+     * @param partner Description of the other party, used by the {@link ExchangeAccepted} event
+     */
+    public PlayerExchangePartyProcessor(ExplorationPlayer player, PlayerExchangeStorage storage, String partner) {
         this.player = player;
         this.storage = storage;
+        this.partner = partner;
     }
 
     @Override
@@ -68,12 +83,14 @@ public final class PlayerExchangePartyProcessor implements ExchangePartyProcesso
         if (kamas > 0) {
             player.inventory().removeKamas(kamas);
             distant.addKamas(kamas);
+            givenKamas += kamas;
         }
 
         storage.items().forEach((entry, quantity) -> {
             if (quantity > 0) {
                 entry.remove(quantity);
                 distant.addItem(entry.item(), quantity);
+                givenItems.merge(entry.item(), quantity, PlayerExchangePartyProcessor::sum);
             }
         });
     }
@@ -82,6 +99,10 @@ public final class PlayerExchangePartyProcessor implements ExchangePartyProcesso
     public void terminate(boolean accepted) {
         player.interactions().remove();
         player.send(new ExchangeLeaved(accepted));
+
+        if (accepted) {
+            player.dispatch(new ExchangeAccepted(partner, givenItems, givenKamas, receivedItems, receivedKamas));
+        }
     }
 
     @Override
@@ -97,10 +118,16 @@ public final class PlayerExchangePartyProcessor implements ExchangePartyProcesso
     @Override
     public void addKamas(@Positive long kamas) {
         player.inventory().addKamas(kamas);
+        receivedKamas += kamas;
     }
 
     @Override
     public void addItem(Item item, @Positive int quantity) {
         player.inventory().add(item, quantity);
+        receivedItems.merge(item, quantity, PlayerExchangePartyProcessor::sum);
+    }
+
+    private static @Positive int sum(@Positive int first, @Positive int second) {
+        return first + second;
     }
 }

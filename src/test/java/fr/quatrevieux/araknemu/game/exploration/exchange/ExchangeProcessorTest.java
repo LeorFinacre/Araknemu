@@ -64,8 +64,8 @@ class ExchangeProcessorTest extends GameBaseCase {
         player2.interactions().start(interaction2);
 
         processor = new ExchangeProcessor(
-            new PlayerExchangePartyProcessor(player1, storage1 = new PlayerExchangeStorage(player1)),
-            new PlayerExchangePartyProcessor(player2, storage2 = new PlayerExchangeStorage(player2))
+            new PlayerExchangePartyProcessor(player1, storage1 = new PlayerExchangeStorage(player1), "player 2"),
+            new PlayerExchangePartyProcessor(player2, storage2 = new PlayerExchangeStorage(player2), "player 1")
         );
     }
 

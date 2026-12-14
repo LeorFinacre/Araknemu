@@ -353,6 +353,10 @@ trace.connection = ${TRACE_CONNECTION:-true}
 trace.character = ${TRACE_CHARACTER:-true}
 ; > Fights created (type, map, teams), started, finished (duration and winners) and cancelled. Default: true
 trace.fight = ${TRACE_FIGHT:-true}
+; > Exchanges accepted with a player or a NPC (given and received items and kamas), items bought and sold in the NPC stores and merchants. Default: true
+trace.exchange = ${TRACE_EXCHANGE:-true}
+; > Marketplaces: items put on sale (with the tax), taken back, and bought (with the seller account). Default: true
+trace.marketplace = ${TRACE_MARKETPLACE:-true}
 ; > Server started, stopped, saved, and shutdown scheduled. Default: true
 trace.server = ${TRACE_SERVER:-true}
 ; > Map changes of the players (verbose). Default: false

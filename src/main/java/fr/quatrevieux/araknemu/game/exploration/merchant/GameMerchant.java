@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.data.living.repository.player.MerchantRepository;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.creature.ExplorationCreature;
 import fr.quatrevieux.araknemu.game.exploration.creature.Operation;
+import fr.quatrevieux.araknemu.game.exploration.exchange.event.StoreItemsBought;
 import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.store.MerchantStoreDialog;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
@@ -35,6 +36,7 @@ import fr.quatrevieux.araknemu.network.game.out.exchange.store.PlayerStoreItemMo
 import org.checkerframework.checker.index.qual.Positive;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -170,6 +172,7 @@ public final class GameMerchant implements ExplorationCreature {
 
         entry.remove(quantity);
         buyer.inventory().add(entry.item(), quantity);
+        buyer.dispatch(new StoreItemsBought("merchant " + sprite.name() + " (" + playerId() + ")", Collections.singletonMap(entry.item(), quantity), price));
 
         entity.setEarnedKamas(entity.earnedKamas() + price);
         repository.update(entity);
