@@ -24,9 +24,15 @@ import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.fight.team.FightTeam;
 import fr.quatrevieux.araknemu.game.fight.turn.FightTurn;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Characters must, or must not, end their turn next to an enemy or an ally
  * Challenges "Hardi", "Collant", "Anachorète" and "Pusillanime"
+ *
+ * When the adjacency is required, the turn is not checked if there is no other living fighter to be adjacent to
+ * (e.g. the last enemy is killed during the last turn of the fight)
  */
 public final class TurnEndAdjacency implements ChallengeRule {
     private final boolean enemies;
@@ -45,24 +51,52 @@ public final class TurnEndAdjacency implements ChallengeRule {
     public void onTurnTerminated(FightChallenge challenge, FightTurn turn) {
         final Fighter fighter = turn.fighter();
 
-        if (challenge.challenges().isCharacter(fighter) && hasAdjacent(challenge, fighter) != required) {
+        if (!challenge.challenges().isCharacter(fighter)) {
+            return;
+        }
+
+        boolean alive = false;
+
+        for (Fighter other : others(challenge, fighter)) {
+            if (other.dead()) {
+                continue;
+            }
+
+            if (fighter.cell().coordinate().distance(other.cell()) == 1) {
+                if (!required) {
+                    challenge.fail(fighter);
+                }
+
+                return;
+            }
+
+            alive = true;
+        }
+
+        // Not adjacent : fail only if a living fighter could have been joined
+        if (required && alive) {
             challenge.fail(fighter);
         }
     }
 
-    private boolean hasAdjacent(FightChallenge challenge, Fighter fighter) {
+    /**
+     * Get the fighters to check : the enemies, or the allies without the fighter itself
+     */
+    private List<Fighter> others(FightChallenge challenge, Fighter fighter) {
+        final List<Fighter> others = new ArrayList<>();
+
         for (FightTeam team : challenge.challenges().fight().teams()) {
             if ((team == fighter.team()) == enemies) {
                 continue;
             }
 
             for (Fighter other : team.fighters()) {
-                if (other != fighter && !other.dead() && fighter.cell().coordinate().distance(other.cell()) == 1) {
-                    return true;
+                if (other != fighter) {
+                    others.add(other);
                 }
             }
         }
 
-        return false;
+        return others;
     }
 }

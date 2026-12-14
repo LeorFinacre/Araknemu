@@ -30,6 +30,7 @@ class ErrorTest {
     void notEnoughKamasAndNotInGuild() {
         assertEquals("Im182;", Error.notEnoughKamas().toString());
         assertEquals("Im1135;", Error.notInGuild().toString());
+        assertEquals("Im1127;", Error.incarnamNotAccessible().toString());
     }
 
     @Test

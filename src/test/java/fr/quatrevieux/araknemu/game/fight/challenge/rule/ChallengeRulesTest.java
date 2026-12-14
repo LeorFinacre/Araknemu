@@ -27,6 +27,8 @@ import fr.quatrevieux.araknemu.game.fight.challenge.ChallengeRules;
 import fr.quatrevieux.araknemu.game.fight.challenge.FightChallenge;
 import fr.quatrevieux.araknemu.game.fight.challenge.FightChallenges;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
+import fr.quatrevieux.araknemu.game.fight.fighter.PlayableFighter;
+import fr.quatrevieux.araknemu.game.fight.map.FightCell;
 import fr.quatrevieux.araknemu.game.fight.turn.FightTurn;
 import fr.quatrevieux.araknemu.game.spell.Spell;
 import fr.quatrevieux.araknemu.game.spell.effect.SpellEffect;
@@ -329,6 +331,81 @@ class ChallengeRulesTest extends FightBaseCase {
         blitzkrieg.rule().onLifeChanged(blitzkrieg, fighter, monsters.get(0), -10);
         blitzkrieg.rule().onTurnStarted(blitzkrieg, turn);
         assertTrue(blitzkrieg.running());
+    }
+
+    @Test
+    void turnEndAdjacency() {
+        FightTurn turn = Mockito.mock(FightTurn.class);
+        Mockito.when(turn.fighter()).thenReturn((PlayableFighter) fighter);
+
+        assertTrue(monsters.stream().noneMatch(monster -> fighter.cell().coordinate().distance(monster.cell()) == 1));
+
+        // Hardi : not adjacent to a living enemy
+        FightChallenge bold = challenge(new TurnEndAdjacency(true, true));
+        bold.rule().onTurnTerminated(bold, turn);
+        assertFalse(bold.running());
+
+        // Pusillanime : not adjacent to an enemy
+        FightChallenge coward = challenge(new TurnEndAdjacency(true, false));
+        coward.rule().onTurnTerminated(coward, turn);
+        assertTrue(coward.running());
+
+        // Collant and Anachorète : no ally to be adjacent to
+        FightChallenge sticky = challenge(new TurnEndAdjacency(false, true));
+        sticky.rule().onTurnTerminated(sticky, turn);
+        assertTrue(sticky.running(), "Cannot be adjacent to an ally without ally");
+
+        FightChallenge anchorite = challenge(new TurnEndAdjacency(false, false));
+        anchorite.rule().onTurnTerminated(anchorite, turn);
+        assertTrue(anchorite.running());
+
+        // Turn of a monster : ignored
+        FightTurn monsterTurn = Mockito.mock(FightTurn.class);
+        Mockito.when(monsterTurn.fighter()).thenReturn((PlayableFighter) monsters.get(0));
+        FightChallenge ignored = challenge(new TurnEndAdjacency(true, true));
+        ignored.rule().onTurnTerminated(ignored, monsterTurn);
+        assertTrue(ignored.running());
+    }
+
+    @Test
+    void turnEndAdjacencyNextToEnemy() {
+        FightTurn turn = Mockito.mock(FightTurn.class);
+        Mockito.when(turn.fighter()).thenReturn((PlayableFighter) fighter);
+
+        Fighter monster = monsters.get(0);
+        FightCell adjacent = null;
+
+        for (int cellId = 0; cellId < fight.map().size(); ++cellId) {
+            FightCell cell = fight.map().get(cellId);
+
+            if (cell.walkable() && cell.fighter() == null && cell.coordinate().distance(monster.cell()) == 1) {
+                adjacent = cell;
+                break;
+            }
+        }
+
+        fighter.move(adjacent);
+
+        FightChallenge bold = challenge(new TurnEndAdjacency(true, true));
+        bold.rule().onTurnTerminated(bold, turn);
+        assertTrue(bold.running());
+
+        FightChallenge coward = challenge(new TurnEndAdjacency(true, false));
+        coward.rule().onTurnTerminated(coward, turn);
+        assertFalse(coward.running());
+    }
+
+    @Test
+    void turnEndAdjacencyAllEnemiesDead() {
+        FightTurn turn = Mockito.mock(FightTurn.class);
+        Mockito.when(turn.fighter()).thenReturn((PlayableFighter) fighter);
+
+        // The last enemy is killed during the last turn of the fight
+        monsters.forEach(monster -> monster.life().kill(fighter));
+
+        FightChallenge bold = challenge(new TurnEndAdjacency(true, true));
+        bold.rule().onTurnTerminated(bold, turn);
+        assertTrue(bold.running());
     }
 
     private FightChallenge challenge(ChallengeRule rule) {

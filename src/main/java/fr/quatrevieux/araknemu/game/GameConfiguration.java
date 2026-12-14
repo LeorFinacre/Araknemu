@@ -407,6 +407,14 @@ public final class GameConfiguration {
         }
 
         /**
+         * Maximum level of the players which can go back to Incarnam with the class statues of Astrub
+         * By default 15 (the players of level lower than 16)
+         */
+        public @Positive int incarnamMaxLevel() {
+            return pool.positiveInteger("player.incarnam.maxLevel", 15);
+        }
+
+        /**
          * Minimum level which needs secret answer for delete the character
          * By default, value is set to 20
          *

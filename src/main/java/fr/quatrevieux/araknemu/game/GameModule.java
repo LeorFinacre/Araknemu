@@ -169,6 +169,7 @@ import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenMountShed;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.condition.CheckCondition;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.emote.TeachEmote;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.spell.LearnSpell;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.characteristic.ResetCharacteristics;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.marriage.Divorce;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.marriage.Marry;
 import fr.quatrevieux.araknemu.game.fight.builder.PvpBuilderFactory;
@@ -195,6 +196,7 @@ import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenCrafterBoo
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenZaap;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenZaapi;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.SaveZaapPosition;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ReturnToIncarnam;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.Skill;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.map.GeolocationService;
@@ -934,6 +936,7 @@ public final class GameModule implements ContainerModule {
                     new DrawWater(container.get(ItemService.class), new RandomUtil()),
                     new OpenZaap(container.get(WaypointService.class), container.get(ExplorationMapService.class)),
                     new SaveZaapPosition(container.get(WaypointService.class)),
+                    new ReturnToIncarnam(container.get(ExplorationMapService.class), container.get(GameConfiguration.class).player().incarnamMaxLevel()),
                     new OpenZaapi(container.get(WaypointService.class), container.get(ExplorationMapService.class)),
                     new EnterHouse(container.get(HouseService.class)),
                     new LockHouse(LockHouse.LOCK, container.get(HouseService.class)),
@@ -1367,6 +1370,7 @@ public final class GameModule implements ContainerModule {
                         new BecomeNeutral.Factory(),
                         new TeachEmote.Factory(),
                         new LearnSpell.Factory(container.get(SpellService.class)),
+                        new ResetCharacteristics.Factory(container.get(GameConfiguration.class).player()),
                         new Marry.Factory(container.get(MarriageService.class)),
                         new Divorce.Factory(container.get(MarriageService.class)),
                         new CheckCondition.Factory(container.get(ConditionParser.class)),

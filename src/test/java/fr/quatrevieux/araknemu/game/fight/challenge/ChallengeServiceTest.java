@@ -113,6 +113,16 @@ class ChallengeServiceTest extends FightBaseCase {
     }
 
     @Test
+    void sharedKillsChallengesShouldNotBeDrawnForASinglePlayer() throws Exception {
+        // Conditions of the 2026-12-14 data fix : several allies and at least as many enemies as allies
+        dataSet.pushChallenge(new ChallengeTemplate(44, "Partage", 30, 30, 3, ChallengeTemplate.SEVERAL_ALLIES | ChallengeTemplate.MORE_ENEMIES));
+        dataSet.pushChallenge(new ChallengeTemplate(46, "Chacun son monstre", 65, 65, 10, ChallengeTemplate.SEVERAL_ALLIES | ChallengeTemplate.MORE_ENEMIES));
+        dataSet.pushChallenge(new ChallengeTemplate(17, "Intouchable", 40, 40, 5, 0));
+
+        assertEquals(Set.of(17), ids(service.create(createPvmFight())));
+    }
+
+    @Test
     void preloadShouldLoadTemplates() throws Exception {
         dataSet.pushChallenge(new ChallengeTemplate(17, "Intouchable", 40, 40, 5, 0));
 

@@ -68,6 +68,8 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 
 - **Interactive objects**: wells, cave passages, skill registry used by the other features
 - **Cave passages on plates**: a cave can open only when several plates are stepped on by players at the same time (first use: the Incarnam dungeon entrance)
+- **Class statues of Astrub**: go back to the start position of the class in Incarnam, up to the level 15 (configurable with `player.incarnam.maxLevel`)
+- **Fée Risette** in the Incarnam tavern: free and unlimited reset of the characteristics up to the level 30 (dialog action `RESET_STATS` with the maximal level as argument ; the scrolls are lost)
 - **Zaaps and zaapis**: discovered on use, travel cost by distance, save position
 - **Aggressive monsters**: a monster group attacks the players entering its aggression area (admin command `aggression` to toggle it)
 - The player stops on the cell before a targeted monster group
@@ -76,9 +78,9 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Training dummies**: the Poutch Ingball of the Kanojedo pass their turn
 - **Wanted monsters** (like Fouduglen): only one alive on the server
 - **Soul stones**: capture of the defeated group with the spell "Capture d'âmes" (taught at the end of the Bulbes dungeon) and an equipped soul stone (power, capture chance increased by the spell level), the full stone is released into the arenas of Bonta and Brâkmar (only its owner can attack the group during 10 minutes, the group cannot be captured again)
-- **Fight challenges**: two challenges drawn at the start of each PvM fight (36 challenges, conditions on the teams like several allies or both genders, incompatible challenges never drawn together), target shown on request, success or failure displayed during the fight and at its end, each succeeded challenge increases the experience and the drops of the fight
+- **Fight challenges**: two challenges drawn at the start of each PvM fight (36 challenges, conditions on the teams like several allies or both genders, incompatible challenges never drawn together), target shown on request, success or failure displayed during the fight and at its end, each succeeded challenge increases the experience and the drops of the fight ("Hardi" and "Collant" no longer fail when no fighter to stand next to is left alive, "Partage" and "Chacun son monstre" only drawn with several players)
 - Usable items without effect are no longer consumed for nothing
-- Data fixes: no more random groups in the dungeon rooms of a fixed group, brigandin transporter with its 1.29 dialogs, Dark Vlad labyrinth (entrance with a Karne rider nail, teleport after the victory), Ogivol's double
+- Data fixes: no more random groups in the dungeon rooms of a fixed group, brigandin transporter with its 1.29 dialogs, Dark Vlad labyrinth (entrance with a Karne rider nail, teleport after the victory), Ogivol's double, scroll seller of Astrub (5,-20) removed, reward of the Wa Wabbit (staff, cape or crown, dialog of the 1.29 lang), spell "Pile ou Face" with a single heal line
 
 ### Player
 
@@ -237,6 +239,9 @@ What remains to do, by theme.
 
 - [ ] Conquest information on the world map
 - [ ] Remaining passages (e.g. Sufokia) and Forgerons dungeon maps (hi emote pedestal)
+- [x] Return to Incarnam with the class statues of Astrub
+- [x] Free reset of the characteristics with the Fée Risette (dialog action `RESET_STATS`)
+- [ ] Forget a spell with the Fée Risette (client spell forget window `SF`)
 - [ ] NPC dialogs data repair (only the job and Incarnam dialogs are repaired)
 
 ### Server
