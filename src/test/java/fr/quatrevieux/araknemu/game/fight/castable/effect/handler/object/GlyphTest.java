@@ -133,6 +133,26 @@ class GlyphTest extends FightBaseCase {
     }
 
     @Test
+    void disappearShouldKeepTheZoneOfAnotherGlyphOnTheSameCell() {
+        Glyph first = new Glyph(fight, fight.map().get(123), caster, 2, 4, 1, container.get(SpellService.class).get(183).level(3));
+        Glyph second = new Glyph(fight, fight.map().get(123), caster, 2, 4, 3, container.get(SpellService.class).get(183).level(3));
+        Glyph otherColor = new Glyph(fight, fight.map().get(123), caster, 2, 5, 3, container.get(SpellService.class).get(183).level(3));
+
+        fight.map().objects().add(first);
+        fight.map().objects().add(second);
+        fight.map().objects().add(otherColor);
+        requestStack.clear();
+
+        // The second glyph uses the same zone : the drawing is kept
+        fight.map().objects().remove(first);
+        requestStack.assertEmpty();
+
+        // Last glyph of the zone : the drawing is removed
+        fight.map().objects().remove(second);
+        requestStack.assertLast(new RemoveZone(second));
+    }
+
+    @Test
     void onStartTurnInArea() {
         Glyph glyph = new Glyph(
             fight,

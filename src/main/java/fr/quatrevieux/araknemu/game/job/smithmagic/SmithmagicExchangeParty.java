@@ -150,6 +150,8 @@ public final class SmithmagicExchangeParty implements ExchangeParty {
             sendToMap(CraftIcon.success(player.id(), template.id()));
             service.jobService().gainExperience(player.player(), job, service.experience(template.level(), operation.weight));
         } else {
+            // The result packet clears the table of the client : without it, the consumed runes would be displayed again in the inventory
+            send(CraftResult.failed());
             sendToMap(CraftIcon.failed(player.id(), template.id()));
         }
 
