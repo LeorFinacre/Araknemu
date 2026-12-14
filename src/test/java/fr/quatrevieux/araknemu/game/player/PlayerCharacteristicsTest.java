@@ -47,9 +47,11 @@ import java.util.NoSuchElementException;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PlayerCharacteristicsTest extends GameBaseCase {
     private PlayerCharacteristics characteristics;
@@ -199,6 +201,19 @@ class PlayerCharacteristicsTest extends GameBaseCase {
         assertEquals(0, gamePlayer().entity().stats().get(Characteristic.ACTION_POINT));
         assertEquals(gamePlayer().race().baseStats(50).get(Characteristic.ACTION_POINT), characteristics.base().get(Characteristic.ACTION_POINT));
         assertEquals(245, gamePlayer().entity().boostPoints());
+    }
+
+    @Test
+    void resetWithDoploon() throws SQLException, ContainerException {
+        characteristics.base().add(Characteristic.STRENGTH, 10);
+        assertFalse(characteristics.doploonResetUsed());
+
+        characteristics.resetWithDoploon(20);
+
+        assertTrue(characteristics.doploonResetUsed());
+        assertTrue(gamePlayer().entity().doploonReset());
+        assertEquals(0, gamePlayer().entity().stats().get(Characteristic.STRENGTH));
+        assertEquals(20, gamePlayer().entity().boostPoints());
     }
 
     @Test

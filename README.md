@@ -146,6 +146,7 @@ Current version : **0.4.0** (git tags `vX.Y.Z`).
 - Dopeul certificates dated with the day of the fight (effect "Reçu le")
 - Key ring listing the keys of the 38 dungeons
 - Doploons exchange with the temple masters: characteristic scrolls (each temple or this temple), special spell of the class, key ring, guildalogem
+- Temple master services against doploons: reset of the characteristics to 0 against 1 doploon of the class (once per character, the scrolls are lost), spell forget against 7 doploons of the class or 1 of each temple (paid only when a spell is forgotten)
 - Temple merchants: sales and exchanges
 
 ### Server
@@ -200,8 +201,8 @@ What remains to do, by theme.
 - [x] Energy changed by a NPC (dialog action `ENERGY`, Incarnam quests 190 and 194)
 - [x] Doploons exchange with the temple masters (dialog action `DOPLON_TRADE` : characteristic scrolls, special spell of the class, key ring, guildalogem)
 - [x] Quest items (doploons, keys...) can be created
-- [ ] Reset the characteristics to 0 against 1 doploon of the class (once per character, the scrolls are lost)
-- [ ] Forget a spell against 7 doploons of the class or 1 of each temple (client spell forget window `SF`)
+- [x] Reset the characteristics to 0 against 1 doploon of the class (once per character, the scrolls are lost) (dialog action `DOPLON_TRADE` `reset`)
+- [x] Forget a spell against 7 doploons of the class or 1 of each temple (client spell forget window `SF`), paid only when a spell is forgotten (dialog action `DOPLON_TRADE` `forget`)
 - [x] Key ring lists the keys of the 38 dungeons
 - [ ] Key ring : enter each dungeon once a week without key (the key ring is bought once, against 1 doploon)
 - [x] Data : dopeul monsters, the 12 temple masters and their dialogs, temple merchants (forget potions, exchanges)

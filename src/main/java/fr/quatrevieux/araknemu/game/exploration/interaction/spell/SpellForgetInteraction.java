@@ -27,16 +27,28 @@ import fr.quatrevieux.araknemu.network.game.out.spell.SpellForgetDialog;
 import fr.quatrevieux.araknemu.network.game.out.spell.SpellUpgradeError;
 
 import java.util.NoSuchElementException;
+import java.util.function.BooleanSupplier;
 
 /**
  * Dialog for forget a spell : the chosen spell is set to level 1, and all its upgrade points are given back
  * Only one spell can be forgotten : the dialog is closed after
+ * The forget may have a cost (like doploons), paid only when the spell is forgotten
  */
 public final class SpellForgetInteraction implements Interaction {
     private final ExplorationPlayer player;
+    private final BooleanSupplier payment;
 
     public SpellForgetInteraction(ExplorationPlayer player) {
+        this(player, () -> true);
+    }
+
+    /**
+     * @param player The player
+     * @param payment Pay the forget, called just before forgetting the spell. Returns false if the player cannot pay : the spell is not forgotten
+     */
+    public SpellForgetInteraction(ExplorationPlayer player, BooleanSupplier payment) {
         this.player = player;
+        this.payment = payment;
     }
 
     @Override
@@ -70,6 +82,11 @@ public final class SpellForgetInteraction implements Interaction {
         }
 
         if (!entry.forgettable()) {
+            player.send(new SpellUpgradeError());
+            return;
+        }
+
+        if (!payment.getAsBoolean()) {
             player.send(new SpellUpgradeError());
             return;
         }
