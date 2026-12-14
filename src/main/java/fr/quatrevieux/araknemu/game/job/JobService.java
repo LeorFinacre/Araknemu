@@ -73,14 +73,23 @@ public final class JobService implements EventsSubscriber {
     private final PlayerJobRepository repository;
     private final JobSkillRepository skillRepository;
     private final JobToolRepository toolRepository;
+    private final double xpRate;
 
     private @MonotonicNonNull Map<Job, List<JobSkill>> skills;
     private @MonotonicNonNull Map<Integer, List<Job>> tools;
 
     public JobService(PlayerJobRepository repository, JobSkillRepository skillRepository, JobToolRepository toolRepository) {
+        this(repository, skillRepository, toolRepository, 1.0);
+    }
+
+    /**
+     * @param xpRate The multiplier of the experience gained by harvesting and crafting
+     */
+    public JobService(PlayerJobRepository repository, JobSkillRepository skillRepository, JobToolRepository toolRepository, double xpRate) {
         this.repository = repository;
         this.skillRepository = skillRepository;
         this.toolRepository = toolRepository;
+        this.xpRate = xpRate;
     }
 
     @Override
@@ -171,6 +180,21 @@ public final class JobService implements EventsSubscriber {
         repository.add(job.entity());
 
         player.send(new JobOptions(player.jobs().index(job), job));
+    }
+
+    /**
+     * Give the experience earned by practicing the job (harvest or craft), multiplied by the configured rate
+     *
+     * @param player The player
+     * @param job The job
+     * @param experience The base experience, before applying the rate
+     *
+     * @return The number of gained levels
+     *
+     * @see JobService#addExperience(GamePlayer, GameJob, long) To add the experience without the rate
+     */
+    public @NonNegative int gainExperience(GamePlayer player, GameJob job, @NonNegative long experience) {
+        return addExperience(player, job, Math.max(Math.round(experience * xpRate), 0));
     }
 
     /**

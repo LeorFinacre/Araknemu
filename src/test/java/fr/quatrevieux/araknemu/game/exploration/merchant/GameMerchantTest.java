@@ -19,6 +19,9 @@
 
 package fr.quatrevieux.araknemu.game.exploration.merchant;
 
+import java.util.concurrent.atomic.AtomicReference;
+import fr.quatrevieux.araknemu.game.exploration.exchange.event.StoreItemsBought;
+import fr.quatrevieux.araknemu.core.event.SimpleListener;
 import fr.quatrevieux.araknemu.data.living.entity.player.Merchant;
 import fr.quatrevieux.araknemu.data.living.repository.player.MerchantRepository;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
@@ -166,5 +169,18 @@ class GameMerchantTest extends GameBaseCase {
 
         merchant.removeCustomer(customer);
         assertTrue(merchant.customers().isEmpty());
+    }
+
+    @Test
+    void buyShouldDispatchEvent() throws Exception {
+        AtomicReference<StoreItemsBought> ref = new AtomicReference<>();
+        buyer.player().dispatcher().add(new SimpleListener<>(StoreItemsBought.class, ref::set));
+
+        merchant.buy(buyer, 1, 3);
+
+        assertEquals("merchant " + seller.player().name() + " (" + seller.id() + ")", ref.get().seller());
+        assertEquals(300, ref.get().price());
+        assertEquals(3, ref.get().items().values().iterator().next());
+        assertEquals(40, ref.get().items().keySet().iterator().next().template().id());
     }
 }

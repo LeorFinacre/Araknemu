@@ -19,6 +19,11 @@
 
 package fr.quatrevieux.araknemu.game.marketplace;
 
+import java.util.concurrent.atomic.AtomicReference;
+import fr.quatrevieux.araknemu.game.marketplace.event.MarketplaceItemTakenBack;
+import fr.quatrevieux.araknemu.game.marketplace.event.MarketplaceItemBought;
+import fr.quatrevieux.araknemu.game.marketplace.event.MarketplaceItemAdded;
+import fr.quatrevieux.araknemu.core.event.SimpleListener;
 import fr.quatrevieux.araknemu.core.event.Listener;
 import fr.quatrevieux.araknemu.data.living.entity.account.Account;
 import fr.quatrevieux.araknemu.data.living.entity.account.AccountBank;
@@ -53,6 +58,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -332,5 +338,36 @@ class MarketplaceServiceTest extends GameBaseCase {
 
     private void assertReason(MarketplaceException.Reason reason, Runnable action) {
         assertEquals(reason, assertThrows(MarketplaceException.class, action::run).reason());
+    }
+
+    @Test
+    void sellTakeBackAndBuyShouldDispatchEvents() throws Exception {
+        AtomicReference<MarketplaceItemAdded> added = new AtomicReference<>();
+        AtomicReference<MarketplaceItemTakenBack> takenBack = new AtomicReference<>();
+        AtomicReference<MarketplaceItemBought> bought = new AtomicReference<>();
+
+        player.player().dispatcher().add(new SimpleListener<>(MarketplaceItemAdded.class, added::set));
+        // Only one SimpleListener per dispatcher : use the exploration dispatcher (the events are dispatched to all the session scopes)
+        player.dispatcher().add(new SimpleListener<>(MarketplaceItemTakenBack.class, takenBack::set));
+
+        InventoryEntry entry = player.inventory().add(itemService.create(284), 20);
+        MarketplaceListing listing = service.sell(marketplace, player, entry.id(), 2, 500);
+
+        assertSame(marketplace, added.get().marketplace());
+        assertSame(listing, added.get().listing());
+        assertEquals(10, added.get().tax());
+
+        service.takeBack(marketplace, player, listing.id());
+        assertSame(listing, takenBack.get().listing());
+
+        MarketplaceListing onSale = marketplace.add(2, itemService.create(284), 10, 500, Instant.now());
+        ExplorationPlayer buyer = makeOtherExplorationPlayer();
+        buyer.inventory().addKamas(1000);
+        buyer.player().dispatcher().add(new SimpleListener<>(MarketplaceItemBought.class, bought::set));
+
+        service.buy(marketplace, buyer, onSale.lineId(), 2, 500);
+
+        assertSame(marketplace, bought.get().marketplace());
+        assertSame(onSale, bought.get().listing());
     }
 }

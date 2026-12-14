@@ -33,6 +33,7 @@ import fr.quatrevieux.araknemu.game.fight.fighter.monster.MonsterFighter;
 import fr.quatrevieux.araknemu.game.fight.type.PvmType;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.job.GameJob;
+import fr.quatrevieux.araknemu.game.job.JobExperience;
 import fr.quatrevieux.araknemu.game.monster.MonsterService;
 import fr.quatrevieux.araknemu.game.monster.group.MonsterGroupFactory;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
@@ -87,7 +88,7 @@ class ResourceProtectorServiceTest extends GameBaseCase {
 
     @Test
     void attack() {
-        assertTrue(service.attack(player, job(0), 39));
+        assertTrue(service.attack(player, job(JobExperience.min(ResourceProtectorService.MIN_JOB_LEVEL)), 39));
 
         Fight fight = container.get(FightService.class).fightsByMap(10340).iterator().next();
 
@@ -98,6 +99,13 @@ class ResourceProtectorServiceTest extends GameBaseCase {
 
         assertEquals(36, monster.monster().id());
         assertEquals(container.get(MonsterService.class).load(36).all().get(0).level(), monster.monster().level());
+    }
+
+    @Test
+    void attackBelowMinimalJobLevel() {
+        assertFalse(service.attack(player, job(0), 39));
+        assertFalse(service.attack(player, job(JobExperience.min(ResourceProtectorService.MIN_JOB_LEVEL - 1)), 39));
+        assertTrue(container.get(FightService.class).fightsByMap(10340).isEmpty());
     }
 
     @Test
@@ -114,10 +122,10 @@ class ResourceProtectorServiceTest extends GameBaseCase {
 
     @Test
     void attackDisabledOrNotProtected() {
-        assertFalse(service.attack(player, job(0), 303));
+        assertFalse(service.attack(player, job(JobExperience.min(ResourceProtectorService.MIN_JOB_LEVEL)), 303));
 
         Mockito.when(configuration.resourceProtectorChance()).thenReturn(0);
-        assertFalse(service.attack(player, job(0), 39));
+        assertFalse(service.attack(player, job(JobExperience.min(ResourceProtectorService.MIN_JOB_LEVEL)), 39));
         assertTrue(container.get(FightService.class).fightsByMap(10340).isEmpty());
     }
 
@@ -125,7 +133,7 @@ class ResourceProtectorServiceTest extends GameBaseCase {
     void attackDeadPlayer() {
         player.player().properties().energy().remove(10000);
 
-        assertFalse(service.attack(player, job(0), 39));
+        assertFalse(service.attack(player, job(JobExperience.min(ResourceProtectorService.MIN_JOB_LEVEL)), 39));
     }
 
     @Test

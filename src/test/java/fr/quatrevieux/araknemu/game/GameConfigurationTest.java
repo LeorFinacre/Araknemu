@@ -65,8 +65,25 @@ class GameConfigurationTest extends GameBaseCase {
         assertEquals(1, bot.priceRate());
         assertEquals(.15, bot.priceVariation());
         assertEquals(.05, bot.bulkDiscount());
+        assertEquals(1, bot.rarityReferenceRate());
+        assertEquals(.75, bot.rarityExponent());
+        assertEquals(1000, bot.maxRarity());
         assertTrue(bot.excludedTypes().isEmpty());
         assertTrue(bot.excludedItems().isEmpty());
+    }
+
+    @Test
+    void traceDefaults() {
+        GameConfiguration.TraceConfiguration trace = configuration.trace();
+
+        assertTrue(trace.connection());
+        assertTrue(trace.character());
+        assertTrue(trace.fight());
+        assertTrue(trace.exchange());
+        assertTrue(trace.marketplace());
+        assertTrue(trace.server());
+        assertFalse(trace.map());
+        assertFalse(trace.packets());
     }
 
     @Test
@@ -150,6 +167,24 @@ class GameConfigurationTest extends GameBaseCase {
         assertTrue(configuration.energy().restMaps().contains(10354));
         assertTrue(configuration.energy().restSubAreas().contains(13));
         assertEquals(16, configuration.energy().phoenixMaps().size());
+    }
+
+    @Test
+    void job() {
+        assertEquals(1.0, configuration.job().xpRate());
+        setConfigValue("job.rate.xp", "2.5");
+        assertEquals(2.5, configuration.job().xpRate());
+        setConfigValue("job.rate.xp", "-1");
+        assertEquals(1.0, configuration.job().xpRate());
+    }
+
+    @Test
+    void quest() {
+        assertEquals(1.0, configuration.quest().xpRate());
+        setConfigValue("quest.rate.xp", "3");
+        assertEquals(3.0, configuration.quest().xpRate());
+        setConfigValue("quest.rate.xp", "0");
+        assertEquals(1.0, configuration.quest().xpRate());
     }
 
     @Test

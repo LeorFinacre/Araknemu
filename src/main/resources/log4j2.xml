@@ -83,6 +83,18 @@
             </Filters>
         </RollingFile>
 
+        <!-- Traces of the actions of the players and the server : enabled by categories with the "trace.*" options of config.ini -->
+        <RollingFile name="trace" fileName="logs/trace.log"
+                     filePattern="logs/$${date:yyyy-MM}/trace-%d{MM-dd-yyyy}-%i.log.gz"
+                     append="true"
+        >
+            <PatternLayout pattern="%d %p [%c{1}] %m%n" />
+            <Policies>
+                <TimeBasedTriggeringPolicy />
+                <SizeBasedTriggeringPolicy size="250 MB"/>
+            </Policies>
+        </RollingFile>
+
         <Console name="STDOUT" target="SYSTEM_OUT">
             <PatternLayout pattern="%d %p %m%n"/>
         </Console>
@@ -96,6 +108,9 @@
         </Logger>
         <Logger name="fr.quatrevieux.araknemu.game.admin.AdminModule">
             <AppenderRef ref="admin" level="INFO" />
+        </Logger>
+        <Logger name="araknemu.trace" level="INFO" additivity="false">
+            <AppenderRef ref="trace" />
         </Logger>
         <Root level="INFO">
             <AppenderRef ref="STDOUT" level="TRACE"/>

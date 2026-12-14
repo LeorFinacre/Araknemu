@@ -330,10 +330,39 @@ activity.monsters.respawnSpeedFactor = ${RESPAWN_SPEED_FACTOR:-1}
 ;marketplace.bot.priceVariation = 0.15
 ; > Unit price discount for each bigger lot size. Default: 0.05 (lots of 10 are 5% cheaper, lots of 100 are 10% cheaper)
 ;marketplace.bot.bulkDiscount = 0.05
+; > The price of the items hard to obtain is multiplied by their rarity : (rarityReferenceRate / best drop rate) ^ rarityExponent
+; > The harvested items are common, the crafted items have the rarity of their rarest ingredient, and the very rare resources are sold by unit
+; > Drop rate, in percent, from which a dropped item is considered as common. Default: 1.0
+;marketplace.bot.rarityReferenceRate = 1.0
+; > Exponent of the rarity (0 to disable). With the defaults, an item dropped at 0.1% is 5.6x more expensive, at 0.001% 178x. Default: 0.75
+;marketplace.bot.rarityExponent = 0.75
+; > Maximum price multiplier of the rare items. Default: 1000
+;marketplace.bot.maxRarity = 1000
 ; > Item types never put on sale, separated by a comma. Default: empty
 ;marketplace.bot.excludedTypes =
 ; > Item templates never put on sale, separated by a comma. Default: empty
 ;marketplace.bot.excludedItems =
+
+; Traces
+; ------
+; > Logs of the actions of the players and of the behavior of the server, for debugging purpose
+; > They are written into logs/trace.log, prefixed by their category
+; > Sessions opened and closed (IP address, account, player and position), and players entering the game. Default: true
+trace.connection = ${TRACE_CONNECTION:-true}
+; > Characters created, deleted, and level up. Default: true
+trace.character = ${TRACE_CHARACTER:-true}
+; > Fights created (type, map, teams), started, finished (duration and winners) and cancelled. Default: true
+trace.fight = ${TRACE_FIGHT:-true}
+; > Exchanges accepted with a player or a NPC (given and received items and kamas), items bought and sold in the NPC stores and merchants. Default: true
+trace.exchange = ${TRACE_EXCHANGE:-true}
+; > Marketplaces: items put on sale (with the tax), taken back, and bought (with the seller account). Default: true
+trace.marketplace = ${TRACE_MARKETPLACE:-true}
+; > Server started, stopped, saved, and shutdown scheduled. Default: true
+trace.server = ${TRACE_SERVER:-true}
+; > Map changes of the players (verbose). Default: false
+trace.map = ${TRACE_MAP:-false}
+; > All the packets received and sent by the sessions (very verbose). Default: false
+trace.packets = ${TRACE_PACKETS:-false}
 
 ; Fight
 ; -----
@@ -369,6 +398,14 @@ fight.rate.capture = ${RATE_CAPTURE:-1.0}
 ; > The gestation duration is divided by this value : use 60 to change the hours to minutes.
 ; > Default value : 1.0
 mount.rate.gestation = ${RATE_GESTATION:-1.0}
+; > Get the job experience multiplier, applied on the harvest and craft experience
+; > The value should be a positive decimal number.
+; > Default value : 1.0
+job.rate.xp = ${RATE_JOB_XP:-1.0}
+; > Get the experience multiplier of the quest rewards
+; > The value should be a positive decimal number.
+; > Default value : 1.0
+quest.rate.xp = ${RATE_QUEST_XP:-1.0}
 ; > Get the initial erosion rate for fighters
 ; > This value is a percentage, representing the percent of damage that will be transformed to permanent life loss
 ; > It must be between 0 and 100, where 0 means no erosion and 100 means all damage are permanent

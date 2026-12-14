@@ -110,7 +110,7 @@ public final class Harvest implements Skill {
         }
 
         player.send(new QuantityGained(player.id(), quantity));
-        jobService.addExperience(gamePlayer, job, job.harvestExperience(skill));
+        jobService.gainExperience(gamePlayer, job, job.harvestExperience(skill));
     }
 
     @Override

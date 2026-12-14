@@ -63,8 +63,8 @@ public final class PlayerExchangeParty extends AbstractPlayerExchangeParty {
         final PlayerExchangeStorage initiatorStorage = new PlayerExchangeStorage(initiator);
         final PlayerExchangeStorage targetStorage = new PlayerExchangeStorage(target);
 
-        final ExchangePartyProcessor initiatorPartyProcessor = new PlayerExchangePartyProcessor(initiator, initiatorStorage);
-        final ExchangePartyProcessor targetPartyProcessor = new PlayerExchangePartyProcessor(target, targetStorage);
+        final ExchangePartyProcessor initiatorPartyProcessor = new PlayerExchangePartyProcessor(initiator, initiatorStorage, "player " + target.player().name() + " (" + target.id() + ")");
+        final ExchangePartyProcessor targetPartyProcessor = new PlayerExchangePartyProcessor(target, targetStorage, "player " + initiator.player().name() + " (" + initiator.id() + ")");
 
         final ExchangeProcessor processor = new ExchangeProcessor(initiatorPartyProcessor, targetPartyProcessor);
 

@@ -23,6 +23,9 @@ import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.MarketplaceBotPrice;
 import fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.MarketplaceBotPriceRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.CraftRecipeRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.JobSkillRepository;
+import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterRewardItemRepository;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.activity.ActivityService;
 import fr.quatrevieux.araknemu.game.activity.SimpleTask;
@@ -50,7 +53,8 @@ import java.util.Set;
  * Bot which puts resources and equipments on sale on the marketplaces, to simulate the offer of players on servers with a small population
  *
  * The bot keeps a minimal offer of item templates for each item type of each marketplace,
- * at a price around the reference price of the item.
+ * at a price around the reference price of the item, multiplied by its rarity (see {@link ItemRarity}) :
+ * an item hard to obtain is more expensive, and the very rare resources are only sold by unit.
  * The bot never sells cheaper than the players, but its offer stays on the marketplace.
  * The kamas of the sales of the bot are destroyed, and its unsold items are removed when they expire.
  */
@@ -60,21 +64,32 @@ public final class MarketplaceBot implements PreloadableService {
      */
     public static final int ACCOUNT_ID = 0;
 
+    /**
+     * Minimal rarity of the resources which are only sold by unit
+     */
+    public static final double UNIT_SALE_RARITY = 10;
+
     private final MarketplaceService service;
     private final MarketplaceBotPriceRepository priceRepository;
     private final ItemService itemService;
     private final GameConfiguration.MarketplaceBotConfiguration configuration;
     private final ActivityService activityService;
+    private final MonsterRewardItemRepository dropRepository;
+    private final JobSkillRepository skillRepository;
+    private final CraftRecipeRepository recipeRepository;
     private final Random random = new Random();
 
     private @MonotonicNonNull Map<Integer, List<Candidate>> candidates;
 
-    public MarketplaceBot(MarketplaceService service, MarketplaceBotPriceRepository priceRepository, ItemService itemService, GameConfiguration.MarketplaceBotConfiguration configuration, ActivityService activityService) {
+    public MarketplaceBot(MarketplaceService service, MarketplaceBotPriceRepository priceRepository, ItemService itemService, GameConfiguration.MarketplaceBotConfiguration configuration, ActivityService activityService, MonsterRewardItemRepository dropRepository, JobSkillRepository skillRepository, CraftRecipeRepository recipeRepository) {
         this.service = service;
         this.priceRepository = priceRepository;
         this.itemService = itemService;
         this.configuration = configuration;
         this.activityService = activityService;
+        this.dropRepository = dropRepository;
+        this.skillRepository = skillRepository;
+        this.recipeRepository = recipeRepository;
     }
 
     @Override
@@ -152,6 +167,7 @@ public final class MarketplaceBot implements PreloadableService {
     /**
      * Put lots of the item on sale
      * Equipments are sold by unit, with different characteristics
+     * The very rare resources are sold by unit, with only one lot
      */
     private int sell(GameMarketplace marketplace, Candidate candidate, Instant now) {
         final List<Integer> lots = new ArrayList<>();
@@ -161,6 +177,8 @@ public final class MarketplaceBot implements PreloadableService {
             for (int i = 0; i < lotsCount; ++i) {
                 lots.add(1);
             }
+        } else if (candidate.rarity >= UNIT_SALE_RARITY) {
+            lots.add(1);
         } else {
             for (int i = 1; GameMarketplace.lotSize(i) > 0; ++i) {
                 lots.add(i);
@@ -185,12 +203,12 @@ public final class MarketplaceBot implements PreloadableService {
 
     /**
      * Compute the price of a lot
-     * The price varies around the reference price, the bigger lots are cheaper,
+     * The price varies around the reference price multiplied by the rarity of the item, the bigger lots are cheaper,
      * and the price is never lower than the cheapest lot of the players
      */
     private @Positive long price(GameMarketplace marketplace, Candidate candidate, int index, @Positive int quantity) {
         final double variation = configuration.priceVariation() * (random.nextDouble() * 2 - 1);
-        final double price = candidate.price * configuration.priceRate() * (1 + variation) * quantity * Math.max(1 - configuration.bulkDiscount() * (index - 1), 0.1);
+        final double price = candidate.price * candidate.rarity * configuration.priceRate() * (1 + variation) * quantity * Math.max(1 - configuration.bulkDiscount() * (index - 1), 0.1);
 
         long lotPrice = Math.max(round(price), (long) candidate.template.price() * quantity);
 
@@ -227,6 +245,14 @@ public final class MarketplaceBot implements PreloadableService {
         final Map<Integer, List<Candidate>> loaded = new HashMap<>();
         final Set<Integer> excludedTypes = configuration.excludedTypes();
         final Set<Integer> excludedItems = configuration.excludedItems();
+        final ItemRarity rarity = new ItemRarity(
+            dropRepository,
+            skillRepository,
+            recipeRepository,
+            configuration.rarityReferenceRate(),
+            configuration.rarityExponent(),
+            configuration.maxRarity()
+        );
 
         for (MarketplaceBotPrice price : priceRepository.all()) {
             if (excludedItems.contains(price.itemTemplateId())) {
@@ -249,7 +275,7 @@ public final class MarketplaceBot implements PreloadableService {
                 continue;
             }
 
-            loaded.computeIfAbsent(template.type(), type -> new ArrayList<>()).add(new Candidate(template, equipment, price.price()));
+            loaded.computeIfAbsent(template.type(), type -> new ArrayList<>()).add(new Candidate(template, equipment, price.price(), rarity.get(template.id())));
         }
 
         return candidates = loaded;
@@ -259,11 +285,13 @@ public final class MarketplaceBot implements PreloadableService {
         private final ItemTemplate template;
         private final boolean equipment;
         private final @Positive long price;
+        private final double rarity;
 
-        private Candidate(ItemTemplate template, boolean equipment, @Positive long price) {
+        private Candidate(ItemTemplate template, boolean equipment, @Positive long price, double rarity) {
             this.template = template;
             this.equipment = equipment;
             this.price = price;
+            this.rarity = rarity;
         }
     }
 }

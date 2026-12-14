@@ -236,6 +236,119 @@ public final class GameConfiguration {
         return new MountConfiguration();
     }
 
+    /**
+     * Get the configuration for the jobs
+     */
+    public JobConfiguration job() {
+        return new JobConfiguration();
+    }
+
+    /**
+     * Get the configuration for the quests
+     */
+    public QuestConfiguration quest() {
+        return new QuestConfiguration();
+    }
+
+    /**
+     * Get the configuration of the traces : logs of the actions of the players and of the server
+     */
+    public TraceConfiguration trace() {
+        return new TraceConfiguration();
+    }
+
+    public final class TraceConfiguration {
+        /**
+         * Trace the sessions (opened and closed, with the IP address, account and player), and the players entering the game
+         * By default true
+         */
+        public boolean connection() {
+            return pool.bool("trace.connection", true);
+        }
+
+        /**
+         * Trace the characters : creation, deletion and level up
+         * By default true
+         */
+        public boolean character() {
+            return pool.bool("trace.character", true);
+        }
+
+        /**
+         * Trace the fights : creation, start, end and cancellation
+         * By default true
+         */
+        public boolean fight() {
+            return pool.bool("trace.fight", true);
+        }
+
+        /**
+         * Trace the exchanges : accepted exchanges with a player or a NPC, items bought and sold in the NPC stores and merchants
+         * By default true
+         */
+        public boolean exchange() {
+            return pool.bool("trace.exchange", true);
+        }
+
+        /**
+         * Trace the marketplaces : items put on sale, taken back and bought
+         * By default true
+         */
+        public boolean marketplace() {
+            return pool.bool("trace.marketplace", true);
+        }
+
+        /**
+         * Trace the server : start, stop, save and scheduled shutdown
+         * By default true
+         */
+        public boolean server() {
+            return pool.bool("trace.server", true);
+        }
+
+        /**
+         * Trace the map changes of the players
+         * By default false (verbose)
+         */
+        public boolean map() {
+            return pool.bool("trace.map", false);
+        }
+
+        /**
+         * Trace all the packets received and sent by the sessions
+         * By default false (very verbose)
+         */
+        public boolean packets() {
+            return pool.bool("trace.packets", false);
+        }
+    }
+
+    public final class JobConfiguration {
+        /**
+         * Get the job experience multiplier, applied on the harvest and craft experience
+         * The value should be a positive decimal number.
+         * Default value : 1.0
+         */
+        public double xpRate() {
+            final double rate = pool.decimal("job.rate.xp", 1.0);
+
+            return rate > 0 ? rate : 1.0;
+        }
+    }
+
+    public final class QuestConfiguration {
+        /**
+         * Get the experience multiplier of the quest rewards
+         * The value should be a positive decimal number.
+         * Default value : 1.0
+         */
+        public double xpRate() {
+            final double rate = pool.decimal("quest.rate.xp", 1.0);
+
+            return rate > 0 ? rate : 1.0;
+        }
+    }
+
     public final class MountConfiguration {
         /**
          * Get the gestation speed multiplier of the mounts
@@ -566,6 +679,34 @@ public final class GameConfiguration {
          */
         public double bulkDiscount() {
             return pool.decimal("marketplace.bot.bulkDiscount", .05d);
+        }
+
+        /**
+         * Drop rate, in percent, from which a dropped item is considered as common : its price is not increased
+         * The price of the rarer items is multiplied by (rarityReferenceRate / best drop rate) ^ rarityExponent
+         * The harvested items are always common, and the crafted items have the rarity of their rarest ingredient
+         * By default 1.0 (1%)
+         */
+        public double rarityReferenceRate() {
+            return pool.decimal("marketplace.bot.rarityReferenceRate", 1d);
+        }
+
+        /**
+         * Exponent applied on the drop rate ratio to compute the rarity of an item
+         * With the default values, an item dropped at 0.1% is 5.6 times more expensive, and at 0.001% 178 times more expensive
+         * Use 0 to disable the rarity
+         * By default 0.75
+         */
+        public double rarityExponent() {
+            return pool.decimal("marketplace.bot.rarityExponent", .75d);
+        }
+
+        /**
+         * Maximum price multiplier of the rare items
+         * By default 1000
+         */
+        public double maxRarity() {
+            return pool.decimal("marketplace.bot.maxRarity", 1000d);
         }
 
         /**

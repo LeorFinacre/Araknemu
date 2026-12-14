@@ -209,6 +209,8 @@ import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.teleport
 import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.marketplace.MarketplaceService;
 import fr.quatrevieux.araknemu.game.marketplace.MarketplaceBot;
+import fr.quatrevieux.araknemu.game.trace.GameTrace;
+import fr.quatrevieux.araknemu.game.trace.SessionTrace;
 import fr.quatrevieux.araknemu.game.exploration.waypoint.WaypointService;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.emote.LearnEmote;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.emote.LearnEmoteFactory;
@@ -540,7 +542,8 @@ public final class GameModule implements ContainerModule {
                     new SendTaxCollectorAttackNotifications(container.get(ExplorationMapService.class)),
                     container.get(ShutdownService.class),
                     container.get(GameBanIpSynchronizer.class),
-                    container.get(SavingService.class)
+                    container.get(SavingService.class),
+                    container.get(GameTrace.class)
                 )
             )
         );
@@ -564,6 +567,7 @@ public final class GameModule implements ContainerModule {
             container -> new SessionConfigurator<>(GameSession::new)
                 .add(new BanIpCheck<>(container.get(BanIpService.class)))
                 .add(new RateLimiter.Configurator<>(container.get(GameConfiguration.class).packetRateLimit()))
+                .add(new SessionTrace.Configurator<>(container.get(GameConfiguration.class).trace()))
                 .add(new SessionLogger.Configurator<>(container.get(Logger.class)))
                 .add(new GameExceptionConfigurator(container.get(Logger.class)))
                 .add(new GamePacketConfigurator(
@@ -742,13 +746,21 @@ public final class GameModule implements ContainerModule {
         );
 
         configurator.persist(
+            GameTrace.class,
+            container -> new GameTrace(container.get(GameConfiguration.class).trace())
+        );
+
+        configurator.persist(
             MarketplaceBot.class,
             container -> new MarketplaceBot(
                 container.get(MarketplaceService.class),
                 container.get(MarketplaceBotPriceRepository.class),
                 container.get(ItemService.class),
                 container.get(GameConfiguration.class).marketplaceBot(),
-                container.get(ActivityService.class)
+                container.get(ActivityService.class),
+                container.get(MonsterRewardItemRepository.class),
+                container.get(JobSkillRepository.class),
+                container.get(CraftRecipeRepository.class)
             )
         );
 
@@ -1123,7 +1135,8 @@ public final class GameModule implements ContainerModule {
             container -> new JobService(
                 container.get(PlayerJobRepository.class),
                 container.get(JobSkillRepository.class),
-                container.get(JobToolRepository.class)
+                container.get(JobToolRepository.class),
+                container.get(GameConfiguration.class).job().xpRate()
             )
         );
 
@@ -1139,7 +1152,8 @@ public final class GameModule implements ContainerModule {
                 new QuestRewards(
                     container.get(ItemService.class),
                     container.get(SpellService.class),
-                    container.get(JobService.class)
+                    container.get(JobService.class),
+                    container.get(GameConfiguration.class).quest().xpRate()
                 )
             )
         );

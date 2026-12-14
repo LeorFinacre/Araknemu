@@ -21,13 +21,19 @@ package fr.quatrevieux.araknemu.game.exploration.exchange.npc;
 
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.exchange.Exchange;
+import fr.quatrevieux.araknemu.game.exploration.exchange.event.StoreItemsBought;
+import fr.quatrevieux.araknemu.game.exploration.exchange.event.StoreItemsSold;
 import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.npc.StoreDialog;
 import fr.quatrevieux.araknemu.game.exploration.npc.GameNpc;
 import fr.quatrevieux.araknemu.game.exploration.npc.store.NpcStore;
+import fr.quatrevieux.araknemu.game.item.Item;
 import fr.quatrevieux.araknemu.game.item.inventory.ItemEntry;
 import fr.quatrevieux.araknemu.game.world.util.Sender;
 import fr.quatrevieux.araknemu.network.game.out.exchange.store.NpcStoreList;
 import org.checkerframework.checker.index.qual.Positive;
+
+import java.util.Collections;
+import java.util.Map;
 
 /**
  * Exchange logic for the NPC store
@@ -98,7 +104,10 @@ public final class NpcStoreExchange implements Exchange, Sender {
             player.inventory().removeKamas(price);
         }
 
-        sell.items().forEach((item, itemQuantity) -> player.inventory().add(item, itemQuantity));
+        final Map<Item, @Positive Integer> items = sell.items();
+
+        items.forEach((item, itemQuantity) -> player.inventory().add(item, itemQuantity));
+        player.dispatch(new StoreItemsBought("npc " + seller.templateId(), items, price));
     }
 
     /**
@@ -118,5 +127,7 @@ public final class NpcStoreExchange implements Exchange, Sender {
         if (price > 0) {
             player.inventory().addKamas(price);
         }
+
+        player.dispatch(new StoreItemsSold("npc " + seller.templateId(), Collections.singletonMap(entry.item(), quantity), price));
     }
 }
