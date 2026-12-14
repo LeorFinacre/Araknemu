@@ -95,6 +95,7 @@ final class SqlPlayerRepository implements PlayerRepository {
                     "PVP_ENABLED TINYINT(1) NOT NULL DEFAULT 0," +
                     "ALIGNMENT_CHANGED_AT DATETIME NULL DEFAULT NULL," +
                     "SPOUSE_ID INTEGER NOT NULL DEFAULT 0," +
+                    "DOPLOON_RESET TINYINT(1) NOT NULL DEFAULT 0," +
                     "DELETED_AT DATETIME NULL DEFAULT NULL," +
                     "UNIQUE (PLAYER_NAME, SERVER_ID)" +
                 ")"
@@ -119,8 +120,8 @@ final class SqlPlayerRepository implements PlayerRepository {
     public Player add(Player entity) throws RepositoryException {
         return utils.update(
             "INSERT INTO PLAYER " +
-                "(ACCOUNT_ID, SERVER_ID, PLAYER_NAME, RACE, SEX, COLOR1, COLOR2, COLOR3, PLAYER_LEVEL, PLAYER_STATS, MAP_ID, CELL_ID, CHANNELS, BOOST_POINTS, SPELL_POINTS, LIFE_POINTS, PLAYER_EXPERIENCE, SAVED_MAP_ID, SAVED_CELL_ID, PLAYER_KAMAS, PLAYER_EMOTES, ENERGY, OFFLINE_SINCE, ALIGNMENT, HONOR, DISHONOR, PVP_ENABLED, ALIGNMENT_CHANGED_AT, SPOUSE_ID) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "(ACCOUNT_ID, SERVER_ID, PLAYER_NAME, RACE, SEX, COLOR1, COLOR2, COLOR3, PLAYER_LEVEL, PLAYER_STATS, MAP_ID, CELL_ID, CHANNELS, BOOST_POINTS, SPELL_POINTS, LIFE_POINTS, PLAYER_EXPERIENCE, SAVED_MAP_ID, SAVED_CELL_ID, PLAYER_KAMAS, PLAYER_EMOTES, ENERGY, OFFLINE_SINCE, ALIGNMENT, HONOR, DISHONOR, PVP_ENABLED, ALIGNMENT_CHANGED_AT, SPOUSE_ID, DOPLOON_RESET) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             stmt -> {
                 stmt.setInt(1,     entity.accountId());
                 stmt.setInt(2,     entity.serverId());
@@ -151,6 +152,7 @@ final class SqlPlayerRepository implements PlayerRepository {
                 stmt.setBoolean(27, entity.pvpEnabled());
                 stmt.setString(28, serializeInstant(entity.alignmentChangedAt()));
                 stmt.setInt(29,    entity.spouseId());
+                stmt.setBoolean(30, entity.doploonReset());
             },
             entity
         );
@@ -286,7 +288,7 @@ final class SqlPlayerRepository implements PlayerRepository {
     public void save(Player player) {
         final int rows = utils.update(
             "UPDATE PLAYER SET " +
-                "PLAYER_LEVEL = ?, PLAYER_STATS = ?, MAP_ID = ?, CELL_ID = ?, CHANNELS = ?, BOOST_POINTS = ?, SPELL_POINTS = ?, LIFE_POINTS = ?, PLAYER_EXPERIENCE = ?, SAVED_MAP_ID = ?, SAVED_CELL_ID = ?, PLAYER_KAMAS = ?, PLAYER_EMOTES = ?, ENERGY = ?, OFFLINE_SINCE = ?, ALIGNMENT = ?, HONOR = ?, DISHONOR = ?, PVP_ENABLED = ?, ALIGNMENT_CHANGED_AT = ?, SPOUSE_ID = ? " +
+                "PLAYER_LEVEL = ?, PLAYER_STATS = ?, MAP_ID = ?, CELL_ID = ?, CHANNELS = ?, BOOST_POINTS = ?, SPELL_POINTS = ?, LIFE_POINTS = ?, PLAYER_EXPERIENCE = ?, SAVED_MAP_ID = ?, SAVED_CELL_ID = ?, PLAYER_KAMAS = ?, PLAYER_EMOTES = ?, ENERGY = ?, OFFLINE_SINCE = ?, ALIGNMENT = ?, HONOR = ?, DISHONOR = ?, PVP_ENABLED = ?, ALIGNMENT_CHANGED_AT = ?, SPOUSE_ID = ?, DOPLOON_RESET = ? " +
                 "WHERE PLAYER_ID = ?",
             stmt -> {
                 stmt.setInt(1,    player.level());
@@ -310,7 +312,8 @@ final class SqlPlayerRepository implements PlayerRepository {
                 stmt.setBoolean(19, player.pvpEnabled());
                 stmt.setString(20, serializeInstant(player.alignmentChangedAt()));
                 stmt.setInt(21,   player.spouseId());
-                stmt.setInt(22,   player.id());
+                stmt.setBoolean(22, player.doploonReset());
+                stmt.setInt(23,   player.id());
             }
         );
 
@@ -363,6 +366,7 @@ final class SqlPlayerRepository implements PlayerRepository {
             player.setPvpEnabled(record.getBoolean("PVP_ENABLED"));
             player.setAlignmentChangedAt(record.nullableUnserialize("ALIGNMENT_CHANGED_AT", instantTransformer));
             player.setSpouseId(record.getInt("SPOUSE_ID"));
+            player.setDoploonReset(record.getBoolean("DOPLOON_RESET"));
 
             return player;
         }

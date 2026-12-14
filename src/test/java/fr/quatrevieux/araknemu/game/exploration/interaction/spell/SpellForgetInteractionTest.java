@@ -91,6 +91,24 @@ class SpellForgetInteractionTest extends GameBaseCase {
     }
 
     @Test
+    void forgetNotPaidShouldNotForgetTheSpell() throws Exception {
+        this.<Player>readField(gamePlayer(), "entity").setSpellPoints(10);
+
+        SpellBookEntry entry = player.properties().spells().entry(3);
+        entry.upgrade();
+
+        interaction = new SpellForgetInteraction(player, () -> false);
+        player.interactions().start(interaction);
+        requestStack.clear();
+
+        interaction.forget(3);
+
+        assertEquals(2, entry.spell().level());
+        assertFalse(player.interactions().interacting());
+        requestStack.assertLast(new SpellUpgradeError());
+    }
+
+    @Test
     void forgetSpellAtLevel1() throws Exception {
         player.interactions().start(interaction);
         requestStack.clear();

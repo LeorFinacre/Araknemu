@@ -1406,7 +1406,7 @@ public final class GameModule implements ContainerModule {
                 service.registerActionFactory(new LearnJob.Factory(container.get(JobService.class), service));
 
                 // The doploons exchange displays a question when the player has not enough doploons
-                service.registerActionFactory(new DoplonTrade.Factory(container.get(ItemService.class), service));
+                service.registerActionFactory(new DoplonTrade.Factory(container.get(ItemService.class), service, container.get(GameConfiguration.class).player()));
 
                 return service;
             }

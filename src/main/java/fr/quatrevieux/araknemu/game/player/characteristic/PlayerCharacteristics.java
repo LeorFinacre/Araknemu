@@ -132,6 +132,26 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
         dispatcher.dispatch(new CharacteristicsChanged());
     }
 
+    /**
+     * Check if the characteristics have already been reset against a doploon of a class temple
+     * This reset is allowed only once per character
+     */
+    public boolean doploonResetUsed() {
+        return entity.doploonReset();
+    }
+
+    /**
+     * Reset the characteristics against a doploon : the reset will not be allowed anymore
+     *
+     * @param boostPoints The new characteristic boost points of the player
+     *
+     * @see PlayerCharacteristics#reset(int)
+     */
+    public void resetWithDoploon(@NonNegative int boostPoints) {
+        entity.setDoploonReset(true);
+        reset(boostPoints);
+    }
+
     @Override
     public int boostPoints() {
         return entity.boostPoints();

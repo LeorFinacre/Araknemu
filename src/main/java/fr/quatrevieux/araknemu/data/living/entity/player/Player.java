@@ -72,6 +72,7 @@ public final class Player implements WalletEntity {
     private boolean pvpEnabled = false;
     private @Nullable Instant alignmentChangedAt = null;
     private int spouseId = 0;
+    private boolean doploonReset = false;
 
     public Player(int id, int accountId, int serverId, String name, Race race, Gender gender, Colors colors, @Positive int level, MutableCharacteristics stats, Position position, Set<ChannelType> channels, @NonNegative int boostPoints, @NonNegative int spellPoints, @NonNegative int life, @NonNegative long experience, Position savedPosition, @NonNegative long kamas, @NonNegative long emotes, @NonNegative int energy, @Nullable Instant offlineSince) {
         this.id = id;
@@ -313,6 +314,17 @@ public final class Player implements WalletEntity {
     }
 
     /**
+     * Does the characteristics have been reset against a doploon (allowed once per character)
+     */
+    public boolean doploonReset() {
+        return doploonReset;
+    }
+
+    public void setDoploonReset(boolean doploonReset) {
+        this.doploonReset = doploonReset;
+    }
+
+    /**
      * Create a new player with new race
      *
      * @param newId The new race
@@ -347,6 +359,7 @@ public final class Player implements WalletEntity {
         player.pvpEnabled = pvpEnabled;
         player.alignmentChangedAt = alignmentChangedAt;
         player.spouseId = spouseId;
+        player.doploonReset = doploonReset;
 
         return player;
     }

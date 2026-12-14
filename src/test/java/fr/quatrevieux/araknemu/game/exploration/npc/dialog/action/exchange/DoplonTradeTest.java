@@ -22,16 +22,22 @@ package fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.exchange;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.Question;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.ResponseAction;
 import fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate;
+import fr.quatrevieux.araknemu.data.constant.Characteristic;
+import fr.quatrevieux.araknemu.data.living.entity.player.Player;
+import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.interaction.dialog.NpcDialog;
+import fr.quatrevieux.araknemu.game.exploration.interaction.spell.SpellForgetInteraction;
 import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.DialogService;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.Action;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
+import fr.quatrevieux.araknemu.game.player.spell.SpellBookEntry;
 import fr.quatrevieux.araknemu.network.game.out.dialog.DialogLeaved;
 import fr.quatrevieux.araknemu.network.game.out.info.ItemInformation;
+import fr.quatrevieux.araknemu.network.game.out.spell.SpellUpgradeError;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -68,7 +74,7 @@ class DoplonTradeTest extends GameBaseCase {
         player = explorationPlayer();
         dialog = new NpcDialog(player, container.get(NpcService.class).get(472));
         player.interactions().start(dialog);
-        factory = new DoplonTrade.Factory(container.get(ItemService.class), container.get(DialogService.class));
+        factory = new DoplonTrade.Factory(container.get(ItemService.class), container.get(DialogService.class), container.get(GameConfiguration.class).player());
         requestStack.clear();
     }
 
@@ -209,6 +215,125 @@ class DoplonTradeTest extends GameBaseCase {
 
         assertEquals(0, quantity(10307));
         assertEquals(1, quantity(731));
+    }
+
+    @Test
+    void factoryServices() {
+        assertThrows(IllegalArgumentException.class, () -> factory.create(new ResponseAction(1, "DOPLON_TRADE", "reset:foo:1")));
+        assertThrows(IllegalArgumentException.class, () -> factory.create(new ResponseAction(1, "DOPLON_TRADE", "forget:class")));
+        assertTrue(factory.create(new ResponseAction(1, "DOPLON_TRADE", "forget:each:1")).check(player));
+    }
+
+    @Test
+    void resetCharacteristicsWithClassDoploon() throws Exception {
+        this.<Player>readField(gamePlayer(), "entity").setBoostPoints(0);
+        this.<Player>readField(gamePlayer(), "entity").stats().set(Characteristic.STRENGTH, 101);
+        this.<Player>readField(gamePlayer(), "entity").stats().set(Characteristic.VITALITY, 50);
+        give(classDoploon(), 2);
+        requestStack.clear();
+
+        Action action = factory.create(new ResponseAction(1, "DOPLON_TRADE", "reset:class:1:7519"));
+        assertTrue(action.check(player));
+
+        action.apply(player);
+
+        assertEquals(1, quantity(classDoploon()));
+        assertEquals(0, this.<Player>readField(gamePlayer(), "entity").stats().get(Characteristic.STRENGTH));
+        assertEquals(0, this.<Player>readField(gamePlayer(), "entity").stats().get(Characteristic.VITALITY));
+        assertEquals((gamePlayer().properties().experience().level() - 1) * 5, gamePlayer().properties().characteristics().boostPoints());
+        assertTrue(gamePlayer().properties().characteristics().doploonResetUsed());
+        assertFalse(player.interactions().interacting());
+        requestStack.assertOne(ItemInformation.lost(1, classDoploon()));
+        requestStack.assertLast(new DialogLeaved());
+
+        // Once per character
+        assertFalse(action.check(player));
+    }
+
+    @Test
+    void resetCharacteristicsWithoutDoploonShouldDisplayTheQuestion() throws Exception {
+        this.<Player>readField(gamePlayer(), "entity").stats().set(Characteristic.STRENGTH, 101);
+        give(DoplonTrade.DOPLOONS.stream().filter(doploon -> doploon != classDoploon()).findFirst().get(), 1);
+
+        factory.create(new ResponseAction(1, "DOPLON_TRADE", "reset:class:1:7519")).apply(player);
+
+        assertEquals(101, this.<Player>readField(gamePlayer(), "entity").stats().get(Characteristic.STRENGTH));
+        assertFalse(gamePlayer().properties().characteristics().doploonResetUsed());
+        assertTrue(player.interactions().interacting());
+        dialog.forQuestion(7519);
+    }
+
+    @Test
+    void forgetSpellWithClassDoploons() throws Exception {
+        this.<Player>readField(gamePlayer(), "entity").setSpellPoints(10);
+        SpellBookEntry entry = gamePlayer().properties().spells().entry(3);
+        entry.upgrade();
+        entry.upgrade();
+        give(classDoploon(), 8);
+
+        factory.create(new ResponseAction(1, "DOPLON_TRADE", "forget:class:7:7519")).apply(player);
+
+        // Not paid before the spell is forgotten
+        assertEquals(8, quantity(classDoploon()));
+        assertTrue(player.interactions().is(SpellForgetInteraction.class));
+
+        player.interactions().get(SpellForgetInteraction.class).forget(3);
+
+        assertEquals(1, quantity(classDoploon()));
+        assertEquals(1, entry.spell().level());
+        assertEquals(10, gamePlayer().properties().spells().upgradePoints());
+        requestStack.assertOne(ItemInformation.lost(7, classDoploon()));
+    }
+
+    @Test
+    void forgetSpellWithDoploonOfEachTemple() throws Exception {
+        this.<Player>readField(gamePlayer(), "entity").setSpellPoints(10);
+        SpellBookEntry entry = gamePlayer().properties().spells().entry(3);
+        entry.upgrade();
+        DoplonTrade.DOPLOONS.forEach(doploon -> give(doploon, 1));
+
+        factory.create(new ResponseAction(1, "DOPLON_TRADE", "forget:each:1:7519")).apply(player);
+        player.interactions().get(SpellForgetInteraction.class).forget(3);
+
+        assertEquals(1, entry.spell().level());
+        DoplonTrade.DOPLOONS.forEach(doploon -> assertEquals(0, quantity(doploon)));
+    }
+
+    @Test
+    void forgetSpellCancelledShouldNotPay() {
+        give(classDoploon(), 7);
+
+        factory.create(new ResponseAction(1, "DOPLON_TRADE", "forget:class:7:7519")).apply(player);
+        player.interactions().get(SpellForgetInteraction.class).cancel();
+
+        assertEquals(7, quantity(classDoploon()));
+        assertFalse(player.interactions().interacting());
+    }
+
+    @Test
+    void forgetSpellNotForgettableShouldNotPay() {
+        give(classDoploon(), 7);
+
+        factory.create(new ResponseAction(1, "DOPLON_TRADE", "forget:class:7:7519")).apply(player);
+        player.interactions().get(SpellForgetInteraction.class).forget(3);
+
+        assertEquals(7, quantity(classDoploon()));
+        requestStack.assertLast(new SpellUpgradeError());
+    }
+
+    @Test
+    void forgetSpellWithoutDoploonsShouldDisplayTheQuestion() {
+        give(classDoploon(), 6);
+
+        factory.create(new ResponseAction(1, "DOPLON_TRADE", "forget:class:7:7519")).apply(player);
+
+        assertEquals(6, quantity(classDoploon()));
+        assertTrue(player.interactions().is(NpcDialog.class));
+        dialog.forQuestion(7519);
+    }
+
+    private int classDoploon() {
+        return DoplonTrade.CLASS_DOPLOONS.get(player.player().race().race().ordinal() - 1);
     }
 
     private void give(int item, int quantity) {
