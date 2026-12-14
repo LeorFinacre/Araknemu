@@ -80,7 +80,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Training dummies**: the Poutch Ingball of the Kanojedo pass their turn
 - **Wanted monsters** (like Fouduglen): only one alive on the server
 - **Soul stones**: capture of the defeated group with the spell "Capture d'âmes" (taught at the end of the Bulbes dungeon) and an equipped soul stone (power, capture chance increased by the spell level), the full stone is released into the arenas of Bonta and Brâkmar (only its owner can attack the group during 10 minutes, the group cannot be captured again)
-- **Fight challenges**: two challenges drawn at the start of each PvM fight (45 challenges, conditions on the teams like several allies or both genders, on the known spells like Cawotte level 5 for "Jardinier" or a heal spell for "Incurable", or on the monsters levels for "Cruel" and "Ordonné", incompatible challenges never drawn together), target shown on request, success or failure displayed during the fight and at its end, each succeeded challenge increases the experience and the drops of the fight ("Hardi" and "Collant" no longer fail when no fighter to stand next to is left alive, "Partage" and "Chacun son monstre" only drawn with several players)
+- **Fight challenges**: one challenge drawn at the start of each PvM fight, two against a dungeon group, configurable (45 challenges, conditions on the teams like several allies or both genders, on the known spells like Cawotte level 5 for "Jardinier" or a heal spell for "Incurable", or on the monsters levels for "Cruel" and "Ordonné", incompatible challenges never drawn together, Barbare, Intouchable, Borné and Contamination never drawn against a dungeon boss or a dopeul, bonus +30% when the characters are outnumbered by a strong enough group), target shown on request, success or failure displayed during the fight and at its end, each succeeded challenge increases the experience and the drops of the fight ("Hardi" and "Collant" no longer fail when no fighter to stand next to is left alive, "Partage" and "Chacun son monstre" only drawn with several players)
 - Usable items without effect are no longer consumed for nothing
 - Data fixes: no more random groups in the dungeon rooms of a fixed group, brigandin transporter with its 1.29 dialogs, Dark Vlad labyrinth (entrance with a Karne rider nail, teleport after the victory), Ogivol's double, scroll seller of Astrub (5,-20) removed, reward of the Wa Wabbit (staff, cape or crown, dialog of the 1.29 lang), spell "Pile ou Face" with a single heal line
 
@@ -221,7 +221,7 @@ What remains to do, by theme.
 - [ ] Aggression of aligned monsters
 - [x] Soul stones (capture and arenas)
 - [x] Fight challenges
-- [x] Remaining fight challenges: spells to cast when available (Jardinier, Fossoyeur, Casino Royal, Araknophile), Mains propres, Elémentaire, Imprévisible, Tueur à gages, Contamination
+- [x] Remaining fight challenges: spells to cast when available (Jardinier, Fossoyeur, Casino Royal, Araknophile), Mains propres, Elémentaire, Imprévisible, Tueur à gages, Contamination, one challenge outside the dungeons, bosses exclusions, outnumbered bonus
 - [x] Wanted monsters unique on the server
 
 ### Player

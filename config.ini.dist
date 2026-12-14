@@ -434,6 +434,12 @@ fight.ai.scripts.path = "${AI_SCRIPT_PATH:-scripts/ai}"
 ; > because when a new AI is requested, all scripts are reloaded.
 ; > Default value : false
 ;fight.ai.scripts.hot-reload = false
+; > Number of challenges drawn at the start of a PvM fight, and of a fight against a dungeon group (fixed team)
+;fight.challenges.count = 1
+;fight.challenges.dungeonCount = 2
+; > Monster ids of the dungeon bosses and dopeuls, separated by commas : the challenges Barbare, Intouchable, Borné and Contamination
+; > are not drawn against them. By default the bosses of the main dungeons and all the dopeuls
+;fight.challenges.bosses = 58,85,86,430,113,147,382,457,568,669,670,797,800,928,939,940,943,1027,1045,1051,107,173,180,226,232,257,289,374,375,377,423,478,514,605,612,780,827,854,865,866,1057,1072,1085,1086,1087,1159,1188,160,161,162,163,164,165,166,167,168,169,422,455,505,955,957,958,959,960,961,962,963,964,969,2608,2609,2691
 
 ; Auto save
 ; ---------

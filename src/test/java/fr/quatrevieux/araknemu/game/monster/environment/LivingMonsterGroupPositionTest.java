@@ -133,6 +133,21 @@ class LivingMonsterGroupPositionTest extends GameBaseCase {
     }
 
     @Test
+    void dungeonGroup() {
+        monsterGroupPosition = new LivingMonsterGroupPosition(
+            container.get(MonsterGroupFactory.class),
+            container.get(MonsterEnvironmentService.class),
+            container.get(FightService.class),
+            new MonsterGroupData(3, Duration.ZERO, 0, 1, Arrays.asList(
+                new MonsterGroupData.Monster(36, new Interval(5, 5), 1)
+            ), "", new Position(0, 0), true),
+            new FixedCellSelector(123), true
+        );
+
+        assertTrue(monsterGroupPosition.dungeon());
+    }
+
+    @Test
     void fixedGroup() {
         monsterGroupPosition = new LivingMonsterGroupPosition(
             container.get(MonsterGroupFactory.class),
@@ -148,6 +163,7 @@ class LivingMonsterGroupPositionTest extends GameBaseCase {
         monsterGroupPosition.populate(map);
 
         assertTrue(monsterGroupPosition.fixed());
+        assertFalse(monsterGroupPosition.dungeon());
         assertEquals(map.get(123), monsterGroupPosition.cell());
 
         assertCount(1, monsterGroupPosition.available());

@@ -51,6 +51,17 @@ public final class GameConfiguration {
         }
     };
 
+    /**
+     * Dungeon bosses (Gelées Royales, Dragon Cochon, Bouftou Royal, Tofu Royal, Shin Larve, Tanukouï San, Craqueleur Légendaire,
+     * Koulosse, Scarabosse Doré, Batofu, Mob l'Eponge, Rat Blanc and Rat Noir, Corailleur Magistral, Kimbo, Gourlo le Terrible,
+     * Abraknyde Ancestral, Bandits de Cania, Blop Multicolore Royal, Bworker, Chêne Mou, Crocabulia, Dark Vlad, Grozilla and Grasmera,
+     * Kralamoure Géant, Maître Corbac, Maître Pandore, Meulou, Minotot, Moon, Ougah, Peki Peki, Skeunk, Tynril, Wa Wabbit, Roissingue)
+     * and dopeuls
+     */
+    private static final String DEFAULT_CHALLENGES_BOSSES = "58,85,86,430,113,147,382,457,568,669,670,797,800,928,939,940,943,1027,1045,1051,"
+        + "107,173,180,226,232,257,289,374,375,377,423,478,514,605,612,780,827,854,865,866,1057,1072,1085,1086,1087,1159,1188,"
+        + "160,161,162,163,164,165,166,167,168,169,422,455,505,955,957,958,959,960,961,962,963,964,969,2608,2609,2691";
+
     private final PoolUtils pool;
 
     public GameConfiguration(Pool pool) {
@@ -1026,6 +1037,36 @@ public final class GameConfiguration {
          */
         public boolean scriptsHotReload() {
             return pool.bool("fight.ai.scripts.hot-reload", false);
+        }
+
+        /**
+         * Number of challenges drawn at the start of a PvM fight
+         * By default 1
+         */
+        public @NonNegative int challengesCount() {
+            return pool.nonNegativeInteger("fight.challenges.count", 1);
+        }
+
+        /**
+         * Number of challenges drawn at the start of a fight against a dungeon group (i.e. group with a fixed team)
+         * By default 2
+         */
+        public @NonNegative int dungeonChallengesCount() {
+            return pool.nonNegativeInteger("fight.challenges.dungeonCount", 2);
+        }
+
+        /**
+         * Monsters ids of the dungeon bosses and of the dopeuls
+         * Some challenges, like "Borné", "Barbare", "Intouchable" and "Contamination", are not drawn against them
+         * By default the bosses of the main dungeons and all the dopeuls
+         */
+        public Set<Integer> challengesBosses() {
+            return Arrays.stream(StringUtils.split(pool.string("fight.challenges.bosses", DEFAULT_CHALLENGES_BOSSES), ","))
+                .map(String::trim)
+                .filter(value -> !value.isEmpty())
+                .map(Integer::parseInt)
+                .collect(Collectors.toSet())
+            ;
         }
     }
 

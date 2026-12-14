@@ -775,7 +775,10 @@ public final class GameModule implements ContainerModule {
             container -> new ChallengeService(
                 container.get(ChallengeTemplateRepository.class),
                 new ChallengeRules(),
-                new Random()
+                new Random(),
+                container.get(GameConfiguration.class).fight().challengesCount(),
+                container.get(GameConfiguration.class).fight().dungeonChallengesCount(),
+                container.get(GameConfiguration.class).fight().challengesBosses()
             )
         );
 

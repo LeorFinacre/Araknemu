@@ -22,14 +22,23 @@ import fr.quatrevieux.araknemu.data.world.entity.fight.ChallengeTemplate;
 import fr.quatrevieux.araknemu.data.world.repository.fight.ChallengeTemplateRepository;
 import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.FightBaseCase;
+import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
+import fr.quatrevieux.araknemu.game.fight.team.MonsterGroupTeam;
+import fr.quatrevieux.araknemu.game.monster.environment.LivingMonsterGroupPosition;
+import fr.quatrevieux.araknemu.game.monster.group.MonsterGroup;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -93,9 +102,98 @@ class ChallengeServiceTest extends FightBaseCase {
 
     @Test
     void createShouldIgnoreNotImplementedChallenges() throws Exception {
+        dataSet.pushChallenge(new ChallengeTemplate(50, "Le cheat des devs", 1, 1, 0, 0));
+
+        assertTrue(service.create(createPvmFight()).all().isEmpty());
+    }
+
+    @Test
+    void createShouldIgnoreNotEligibleChallenges() throws Exception {
+        // The player does not know the Cawotte spell
         dataSet.pushChallenge(new ChallengeTemplate(7, "Jardinier", 15, 15, 1, 0));
 
         assertTrue(service.create(createPvmFight()).all().isEmpty());
+    }
+
+    @Test
+    void createShouldDrawTheConfiguredNumberOfChallenges() throws Exception {
+        dataSet.pushChallenge(new ChallengeTemplate(9, "Barbare", 60, 60, 3, 0));
+        dataSet.pushChallenge(new ChallengeTemplate(17, "Intouchable", 40, 40, 5, 0));
+
+        ChallengeService service = new ChallengeService(container.get(ChallengeTemplateRepository.class), new ChallengeRules(), new Random(), 1, 2, Collections.emptySet());
+        assertEquals(1, service.create(createPvmFight()).all().size());
+
+        service = new ChallengeService(container.get(ChallengeTemplateRepository.class), new ChallengeRules(), new Random(), 0, 2, Collections.emptySet());
+        assertTrue(service.create(createPvmFight()).all().isEmpty());
+    }
+
+    @Test
+    void createAgainstBossShouldExcludeSomeChallenges() throws Exception {
+        dataSet.pushChallenge(new ChallengeTemplate(9, "Barbare", 60, 60, 3, 0));
+        dataSet.pushChallenge(new ChallengeTemplate(17, "Intouchable", 40, 40, 5, 0));
+        dataSet.pushChallenge(new ChallengeTemplate(24, "Borné", 70, 70, 5, 0));
+        dataSet.pushChallenge(new ChallengeTemplate(1, "Zombie", 40, 40, 2, 0));
+
+        ChallengeService service = new ChallengeService(container.get(ChallengeTemplateRepository.class), new ChallengeRules(), new Random(), 2, 2, Collections.singleton(31));
+
+        for (int i = 0; i < 5; ++i) {
+            assertEquals(Set.of(1), ids(service.create(createPvmFight())));
+        }
+
+        // Not a boss of the fight
+        service = new ChallengeService(container.get(ChallengeTemplateRepository.class), new ChallengeRules(), new Random(), 4, 4, Collections.singleton(999));
+        assertEquals(3, service.create(createPvmFight()).all().size()); // Barbare and Borné are incompatible
+    }
+
+    @Test
+    void dungeon() throws Exception {
+        assertFalse(ChallengeService.dungeon(createPvmFight()));
+
+        LivingMonsterGroupPosition handler = Mockito.mock(LivingMonsterGroupPosition.class);
+        MonsterGroup group = Mockito.mock(MonsterGroup.class);
+        MonsterGroupTeam team = Mockito.mock(MonsterGroupTeam.class);
+        Fight fight = Mockito.mock(Fight.class);
+
+        Mockito.when(team.group()).thenReturn(group);
+        Mockito.when(group.handler()).thenReturn(handler);
+        Mockito.when(fight.teams()).thenReturn(Collections.singletonList(team));
+
+        Mockito.when(handler.dungeon()).thenReturn(true);
+        assertTrue(ChallengeService.dungeon(fight));
+
+        Mockito.when(handler.dungeon()).thenReturn(false);
+        assertFalse(ChallengeService.dungeon(fight));
+
+        Mockito.when(group.handler()).thenReturn(null);
+        assertFalse(ChallengeService.dungeon(fight));
+    }
+
+    @Test
+    void outnumbered() {
+        assertTrue(ChallengeService.outnumbered(challenges(Arrays.asList(50), Arrays.asList(20, 30))));
+        assertTrue(ChallengeService.outnumbered(challenges(Arrays.asList(50, 10), Arrays.asList(20, 20, 20))));
+        assertFalse(ChallengeService.outnumbered(challenges(Arrays.asList(50), Arrays.asList(20, 20))), "Monsters too weak");
+        assertFalse(ChallengeService.outnumbered(challenges(Arrays.asList(50, 50), Arrays.asList(100, 100))), "Not outnumbered");
+    }
+
+    private FightChallenges challenges(List<Integer> charactersLevels, List<Integer> enemiesLevels) {
+        FightChallenges challenges = Mockito.mock(FightChallenges.class);
+        List<Fighter> characters = fighters(charactersLevels);
+        List<Fighter> enemies = fighters(enemiesLevels);
+
+        Mockito.when(challenges.characters()).thenReturn(characters);
+        Mockito.when(challenges.enemies()).thenReturn(enemies);
+
+        return challenges;
+    }
+
+    private List<Fighter> fighters(List<Integer> levels) {
+        return levels.stream().map(level -> {
+            Fighter fighter = Mockito.mock(Fighter.class);
+            Mockito.when(fighter.level()).thenReturn(level);
+
+            return fighter;
+        }).collect(Collectors.toList());
     }
 
     @Test
