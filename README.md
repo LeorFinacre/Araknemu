@@ -124,6 +124,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - Astrub quests: general quests, class quests (except the Pandawa one) followed by the "Dévotion" quest, Anta Brok trades
 - Dialog actions to take kamas (`REM_KAMAS`) and change the energy (`ENERGY`), "You lost" message when a NPC takes items
 - Repeatable quests with a delay, fights started by a NPC, rewards depending on the player level
+- "L'éternelle moisson" (Dofus Ocre): started by Otomaï with the "Capture d'âmes" spell from level 40, souls taken by his assistant from the full soul stones (only the required monsters, the other souls stay into the stones), perfect soul stones (100% capture) given at each step, giant Kralamoure soul captured with the gargantuan stone at the end of a won fight, condition `SP` on the known spells
 
 ### Dopeuls
 
@@ -171,6 +172,7 @@ What remains to do, by theme.
 - [x] Astrub quests : general quests, and class quests except the Pandawa one (with the "Dévotion" quest)
 - [x] Objective validated by a fight, won or lost, and quest item found into a chest
 - [ ] Pandawa class quest (requires Pandala)
+- [x] "L'éternelle moisson" quest (bring soul objectives)
 - [x] Fight started by a NPC (dialog action `FIGHT`, Incarnam quests 191 and 193)
 - [ ] Friend condition (Incarnam quest 189)
 - [x] Experience and kamas given by a dialog answer

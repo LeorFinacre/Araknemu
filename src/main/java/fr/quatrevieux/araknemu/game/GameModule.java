@@ -420,6 +420,7 @@ import fr.quatrevieux.araknemu.game.player.spell.SpellBookService;
 import fr.quatrevieux.araknemu.game.quest.QuestConditions;
 import fr.quatrevieux.araknemu.game.quest.QuestRewards;
 import fr.quatrevieux.araknemu.game.quest.QuestService;
+import fr.quatrevieux.araknemu.game.quest.QuestSouls;
 import fr.quatrevieux.araknemu.game.spell.SpellService;
 import fr.quatrevieux.araknemu.game.spell.effect.SpellEffectService;
 import fr.quatrevieux.araknemu.network.game.GameExceptionConfigurator;
@@ -1166,7 +1167,8 @@ public final class GameModule implements ContainerModule {
                     container.get(SpellService.class),
                     container.get(JobService.class),
                     container.get(GameConfiguration.class).quest().xpRate()
-                )
+                ),
+                new QuestSouls(container.get(ItemService.class))
             )
         );
 

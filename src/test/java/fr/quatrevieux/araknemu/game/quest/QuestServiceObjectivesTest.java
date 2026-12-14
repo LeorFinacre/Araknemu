@@ -19,7 +19,10 @@
 
 package fr.quatrevieux.araknemu.game.quest;
 
+import fr.quatrevieux.araknemu.data.constant.Effect;
+import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.ResponseAction;
+import fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.quest.Quest;
 import fr.quatrevieux.araknemu.data.world.entity.quest.QuestObjective;
 import fr.quatrevieux.araknemu.data.world.entity.quest.QuestStep;
@@ -33,6 +36,7 @@ import fr.quatrevieux.araknemu.game.fight.ending.reward.FightReward;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.RewardType;
 import fr.quatrevieux.araknemu.game.fight.event.FightFinished;
 import fr.quatrevieux.araknemu.game.item.ItemService;
+import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.game.quest.listener.ValidateFightObjectives;
 import fr.quatrevieux.araknemu.game.quest.listener.ValidateMapObjectives;
 import fr.quatrevieux.araknemu.network.game.out.info.ItemInformation;
@@ -40,6 +44,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.stream.Collectors;
 
@@ -121,6 +127,42 @@ class QuestServiceObjectivesTest extends FightBaseCase {
 
         service.talkTo(player, 878);
         assertTrue(player.quests().get(3).finished());
+    }
+
+    @Test
+    void bringSouls() throws Exception {
+        dataSet.pushItemTemplate(new ItemTemplate(7010, 85, "Pierre d'âme pleine", 1, Collections.emptyList(), 1, "", 0, "", 10));
+        dataSet.pushQuestStep(new QuestStep(20, new int[] {200, 201}, 0, 0, new LinkedHashMap<>(), new int[0], new int[0], new int[0]));
+        dataSet.pushQuestObjective(new QuestObjective(200, QuestObjective.BRING_SOUL, new String[] {"1077", "31", "2"}));
+        dataSet.pushQuestObjective(new QuestObjective(201, QuestObjective.BRING_SOUL, new String[] {"1077", "34", "1"}));
+        dataSet.pushQuest(new Quest(5, new int[] {20}));
+
+        service.start(player, 5);
+
+        assertFalse(service.canComplete(player, 200));
+        assertFalse(service.canComplete(player, 201));
+
+        player.inventory().add(container.get(ItemService.class).retrieve(7010, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.SOUL_STONE_MONSTER, 1, 10, 31, ""),
+            new ItemTemplateEffectEntry(Effect.SOUL_STONE_MONSTER, 1, 10, 36, ""),
+            new ItemTemplateEffectEntry(Effect.SOUL_STONE_MONSTER, 1, 10, 31, "")
+        )));
+
+        assertTrue(service.canComplete(player, 200));
+        assertFalse(service.canComplete(player, 201));
+
+        // Only the npc of the objective validates the souls
+        service.talkTo(player, 472);
+        assertFalse(player.quests().get(5).validated(200));
+
+        service.talkTo(player, 1077);
+        assertTrue(player.quests().get(5).validated(200));
+        assertFalse(player.quests().get(5).validated(201));
+
+        // The other souls are kept into the stone
+        InventoryEntry stone = player.inventory().stream().filter(entry -> entry.templateId() == 7010).findFirst().get();
+        assertEquals(1, stone.effects().size());
+        assertEquals(36, stone.effects().get(0).special());
     }
 
     @Test
