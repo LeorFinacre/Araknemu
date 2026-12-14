@@ -132,6 +132,13 @@ public final class GamePlayerRace {
     }
 
     /**
+     * The start position of the race, near its Incarnam statue
+     */
+    public Position startPosition() {
+        return entity.startPosition();
+    }
+
+    /**
      * The Astrub statue position
      */
     public Position astrubPosition() {

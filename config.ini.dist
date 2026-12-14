@@ -148,6 +148,9 @@ id = ${GAME_SERVER_ID:-1}
 ;player.name.generated.minLength = 4
 ; > Maximum number for characters per account per server
 ;player.max = 5
+; > Maximum level of the players which can go back to Incarnam with the class statues of Astrub
+; > By default, value is set to 15 (players of level lower than 16)
+;player.incarnam.maxLevel = 15
 ; > Minimum level which needs secret answer for delete the character
 ; > By default, value is set to 20
 ; > To change this value, you should also change in lang.swf, the value `C.SECRET_ANSWER_SINCE_LEVEL`

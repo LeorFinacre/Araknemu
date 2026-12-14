@@ -254,6 +254,12 @@
         <property name="files" value="GameConfiguration.java$"/>
     </module>
 
+    <!-- Error is the catalogue of the error messages : one factory method per message -->
+    <module name="SuppressionSingleFilter">
+        <property name="checks" value="MethodCount"/>
+        <property name="files" value="out[\\/]info[\\/]Error.java$"/>
+    </module>
+
     <!-- GamePlayer is the entry point of player features (inventory, spells, guild...) -->
     <module name="SuppressionSingleFilter">
         <property name="checks" value="MethodCount"/>

@@ -268,6 +268,13 @@ public final class Error extends AbstractInformationMessage {
         return forCode(135);
     }
 
+    /**
+     * Incarnam is no longer accessible : the player level is too high
+     */
+    public static Error incarnamNotAccessible() {
+        return forCode(127);
+    }
+
     private static Error forCode(int code) {
         return simpleErrorsByCode.computeIfAbsent(code, Error::new);
     }

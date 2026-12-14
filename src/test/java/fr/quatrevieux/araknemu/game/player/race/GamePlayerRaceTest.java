@@ -130,6 +130,11 @@ class GamePlayerRaceTest extends GameBaseCase {
     }
 
     @Test
+    void startPosition() {
+        assertEquals(new Position(10300, 320), service.get(Race.ENUTROF).startPosition());
+    }
+
+    @Test
     void astrubPosition() {
         assertEquals(new Position(10340, 250), service.get(Race.ENUTROF).astrubPosition());
     }

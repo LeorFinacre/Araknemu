@@ -195,6 +195,7 @@ import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenCrafterBoo
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenZaap;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenZaapi;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.SaveZaapPosition;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ReturnToIncarnam;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.Skill;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.map.GeolocationService;
@@ -934,6 +935,7 @@ public final class GameModule implements ContainerModule {
                     new DrawWater(container.get(ItemService.class), new RandomUtil()),
                     new OpenZaap(container.get(WaypointService.class), container.get(ExplorationMapService.class)),
                     new SaveZaapPosition(container.get(WaypointService.class)),
+                    new ReturnToIncarnam(container.get(ExplorationMapService.class), container.get(GameConfiguration.class).player().incarnamMaxLevel()),
                     new OpenZaapi(container.get(WaypointService.class), container.get(ExplorationMapService.class)),
                     new EnterHouse(container.get(HouseService.class)),
                     new LockHouse(LockHouse.LOCK, container.get(HouseService.class)),
