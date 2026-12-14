@@ -106,6 +106,15 @@ class TeleportationTargetTest extends GameBaseCase {
     }
 
     @Test
+    void ensureCellWalkableShouldUseTheNearestWalkableCell() {
+        TeleportationTarget target = new TeleportationTarget(service.load(10340), 301);
+        TeleportationTarget target2 = target.ensureCellWalkable();
+
+        assertEquals(287, target2.cell());
+        assertEquals(1, service.load(10340).get(301).coordinate().distance(service.load(10340).get(287)));
+    }
+
+    @Test
     void ensureCellWalkableInvalidMap() {
         TeleportationTarget target = new TeleportationTarget(
             new ExplorationMap(

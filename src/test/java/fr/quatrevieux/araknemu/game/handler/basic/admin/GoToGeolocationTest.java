@@ -59,7 +59,7 @@ class GoToGeolocationTest extends GameBaseCase {
         handlePacket(new AdminMove(new Geolocation(3, 6)));
 
         assertEquals(10340, player.map().id());
-        assertEquals(15, player.cell().id());
+        assertEquals(293, player.cell().id());
         assertTrue(player.cell().walkable());
     }
 

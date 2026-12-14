@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.game.exploration.interaction.action.move;
 
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
 import org.checkerframework.checker.index.qual.IndexFor;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.dataflow.qual.Pure;
@@ -68,20 +69,48 @@ public final class TeleportationTarget {
 
     /**
      * Ensure the target cell is valid and walkable
-     * If the defined cell is not walkable, any walkable cell will be used instead
+     * If the defined cell is not walkable, the nearest walkable cell will be used instead
+     * If the defined cell is not on the map, the first walkable cell of the map is used
      *
      * @return a new instance with a valid walkable cell (can be the same instance if the cell is already valid)
      */
     public TeleportationTarget ensureCellWalkable() {
         final ExplorationMap map = map();
 
-        // @todo better algo : get nearest walkable cell
-        // @todo save real cell
-        if (cell < map.size() && map.get(cell).walkable()) {
+        if (cell >= map.size()) {
+            return firstWalkableCell(map);
+        }
+
+        final ExplorationMapCell origin = map.get(cell);
+
+        if (origin.walkable()) {
             return this;
         }
 
-        // @todo utility class for find valid cell ?
+        int target = -1;
+        int targetDistance = Integer.MAX_VALUE;
+
+        for (int cellId = 0; cellId < map.size(); ++cellId) {
+            final ExplorationMapCell candidate = map.get(cellId);
+
+            if (candidate.walkable()) {
+                final int distance = origin.coordinate().distance(candidate);
+
+                if (distance < targetDistance) {
+                    target = cellId;
+                    targetDistance = distance;
+                }
+            }
+        }
+
+        if (target < 0) {
+            throw new IllegalStateException("No walkable cell can be found on map " + map.id());
+        }
+
+        return new TeleportationTarget(map, target);
+    }
+
+    private static TeleportationTarget firstWalkableCell(ExplorationMap map) {
         for (int cellId = 0; cellId < map.size(); ++cellId) {
             if (map.get(cellId).walkable()) {
                 return new TeleportationTarget(map, cellId);

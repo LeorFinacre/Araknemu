@@ -64,7 +64,7 @@ class GotoTest extends CommandTestCase {
         execute("goto", "map", "10340");
 
         assertEquals(10340, player.map().id());
-        assertOutput("Teleport Bob to [3,6] (10340) at cell 15");
+        assertOutput("Teleport Bob to [3,6] (10340) at cell 293");
     }
 
     @Test
@@ -74,7 +74,7 @@ class GotoTest extends CommandTestCase {
         execute("goto", "position", "3;6");
 
         assertEquals(10340, player.map().id());
-        assertOutput("Teleport Bob to [3,6] (10340) at cell 15");
+        assertOutput("Teleport Bob to [3,6] (10340) at cell 293");
     }
 
     @Test
@@ -85,7 +85,7 @@ class GotoTest extends CommandTestCase {
         execute("goto", "player", other.player().name());
 
         assertEquals(10540, player.map().id());
-        assertOutput("Teleport Bob to [-51,10] (10540) at cell 15");
+        assertOutput("Teleport Bob to [-51,10] (10540) at cell 264");
     }
 
     @Test
@@ -175,11 +175,11 @@ class GotoTest extends CommandTestCase {
         assertFalse(player.interactions().interacting());
 
         assertEquals(10340, player.map().id());
-        assertEquals(15, player.position().cell());
+        assertEquals(293, player.position().cell());
 
         assertOutput(
             "Player is busy. Stop all there interactions.",
-            "Teleport Bob to [3,6] (10340) at cell 15"
+            "Teleport Bob to [3,6] (10340) at cell 293"
         );
     }
 
