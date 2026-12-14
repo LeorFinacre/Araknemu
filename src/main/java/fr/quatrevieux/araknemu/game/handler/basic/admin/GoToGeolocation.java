@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.TeleportationTarget;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.GeolocationService;
+import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 import fr.quatrevieux.araknemu.network.game.in.basic.admin.AdminMove;
@@ -34,9 +35,11 @@ import fr.quatrevieux.araknemu.network.game.out.basic.Noop;
  */
 public final class GoToGeolocation extends AbstractExploringPacketHandler<AdminMove> {
     private final GeolocationService service;
+    private final MountParkService mountParkService;
 
-    public GoToGeolocation(GeolocationService service) {
+    public GoToGeolocation(GeolocationService service, MountParkService mountParkService) {
         this.service = service;
+        this.mountParkService = mountParkService;
     }
 
     @Override
@@ -53,10 +56,8 @@ public final class GoToGeolocation extends AbstractExploringPacketHandler<AdminM
                 : new GeolocationService.GeolocationContext()
         );
 
-        new TeleportationTarget(targetMap, exploration.cell().id())
-            .ensureCellWalkable()
-            .apply(exploration)
-        ;
+        // The current cell is kept on the new map : avoid landing inside a mount park
+        mountParkService.outsidePark(new TeleportationTarget(targetMap, exploration.cell().id())).apply(exploration);
     }
 
     @Override

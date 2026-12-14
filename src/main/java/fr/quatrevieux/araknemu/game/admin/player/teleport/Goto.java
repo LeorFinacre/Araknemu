@@ -29,6 +29,7 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.TeleportationTarget;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
+import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import org.kohsuke.args4j.Argument;
 import org.kohsuke.args4j.Option;
@@ -43,15 +44,17 @@ import java.util.Map;
 public final class Goto extends AbstractCommand<Goto.Arguments> {
     private final GamePlayer player;
     private final ExplorationMapService mapService;
+    private final MountParkService mountParkService;
     private final Map<String, LocationResolver> resolvers = new LinkedHashMap<>();
 
     /**
      * @param player The teleported player
      * @param resolvers Position resolvers
      */
-    public Goto(GamePlayer player, ExplorationMapService mapService, LocationResolver[] resolvers) {
+    public Goto(GamePlayer player, ExplorationMapService mapService, MountParkService mountParkService, LocationResolver[] resolvers) {
         this.player = player;
         this.mapService = mapService;
+        this.mountParkService = mountParkService;
 
         for (LocationResolver resolver : resolvers) {
             register(resolver);
@@ -136,6 +139,11 @@ public final class Goto extends AbstractCommand<Goto.Arguments> {
             }
 
             target = autoResolve(argument, target);
+        }
+
+        // The cell of the player is kept on the new map if no cell is given : avoid landing inside a mount park
+        if (target.map().id() != player.position().map() && target.hasCell(player.position().cell())) {
+            return mountParkService.outsidePark(target);
         }
 
         return target.ensureCellWalkable();

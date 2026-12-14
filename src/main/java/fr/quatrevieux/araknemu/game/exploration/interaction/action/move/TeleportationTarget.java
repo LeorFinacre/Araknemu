@@ -26,6 +26,8 @@ import org.checkerframework.checker.index.qual.IndexFor;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.dataflow.qual.Pure;
 
+import java.util.function.IntPredicate;
+
 /**
  * The teleportation target
  * This class is immutable, so a new instance is created when changing the target map or cell
@@ -75,16 +77,49 @@ public final class TeleportationTarget {
      * @return a new instance with a valid walkable cell (can be the same instance if the cell is already valid)
      */
     public TeleportationTarget ensureCellWalkable() {
+        final int target = walkableCell(cellId -> true);
+
+        if (target < 0) {
+            throw new IllegalStateException("No walkable cell can be found on map " + map.id());
+        }
+
+        return target == cell ? this : new TeleportationTarget(map, target);
+    }
+
+    /**
+     * Ensure the target cell is valid, walkable and allowed
+     * Works like {@link #ensureCellWalkable()}, but the cells refused by the filter are not used, unless no other walkable cell exists
+     *
+     * @param allowed Filter on the cell id. Return false to forbid the cell (ex: cells of a mount park)
+     *
+     * @return a new instance with a valid walkable cell (can be the same instance if the cell is already valid)
+     */
+    public TeleportationTarget ensureCellWalkable(IntPredicate allowed) {
+        final int target = walkableCell(allowed);
+
+        if (target < 0) {
+            return ensureCellWalkable();
+        }
+
+        return target == cell ? this : new TeleportationTarget(map, target);
+    }
+
+    /**
+     * Find the walkable and allowed cell to use : the current one, the nearest one, or the first one of the map if the current cell is not on the map
+     *
+     * @return The cell id, or -1 if no cell can be found
+     */
+    private int walkableCell(IntPredicate allowed) {
         final ExplorationMap map = map();
 
         if (cell >= map.size()) {
-            return firstWalkableCell(map);
+            return firstWalkableCell(map, allowed);
         }
 
         final ExplorationMapCell origin = map.get(cell);
 
-        if (origin.walkable()) {
-            return this;
+        if (origin.walkable() && allowed.test(cell)) {
+            return cell;
         }
 
         int target = -1;
@@ -93,7 +128,7 @@ public final class TeleportationTarget {
         for (int cellId = 0; cellId < map.size(); ++cellId) {
             final ExplorationMapCell candidate = map.get(cellId);
 
-            if (candidate.walkable()) {
+            if (candidate.walkable() && allowed.test(cellId)) {
                 final int distance = origin.coordinate().distance(candidate);
 
                 if (distance < targetDistance) {
@@ -103,21 +138,25 @@ public final class TeleportationTarget {
             }
         }
 
-        if (target < 0) {
-            throw new IllegalStateException("No walkable cell can be found on map " + map.id());
-        }
-
-        return new TeleportationTarget(map, target);
+        return target;
     }
 
-    private static TeleportationTarget firstWalkableCell(ExplorationMap map) {
+    private static int firstWalkableCell(ExplorationMap map, IntPredicate allowed) {
         for (int cellId = 0; cellId < map.size(); ++cellId) {
-            if (map.get(cellId).walkable()) {
-                return new TeleportationTarget(map, cellId);
+            if (map.get(cellId).walkable() && allowed.test(cellId)) {
+                return cellId;
             }
         }
 
-        throw new IllegalStateException("No walkable cell can be found on map " + map.id());
+        return -1;
+    }
+
+    /**
+     * Check if the target cell is the given one
+     * Unlike {@link #cell()}, the cell is not checked
+     */
+    public boolean hasCell(int cellId) {
+        return cell == cellId;
     }
 
     /**

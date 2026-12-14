@@ -172,7 +172,7 @@ public final class ExploringLoader implements Loader {
             new SendMerchantModeTax(container.get(MerchantService.class), container.get(GameConfiguration.class).economy()),
             new EnableMerchantMode(container.get(MerchantService.class)),
             new SellItem(),
-            new GoToGeolocation(container.get(GeolocationService.class)),
+            new GoToGeolocation(container.get(GeolocationService.class), container.get(MountParkService.class)),
             new CreateGuild(),
             new CancelGuildCreation(),
             new TravelByZaap(),
