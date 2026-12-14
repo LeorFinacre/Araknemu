@@ -19,13 +19,10 @@
 
 package fr.quatrevieux.araknemu.game.fight.ai.action;
 
-import fr.arakne.utils.maps.CoordinateCell;
 import fr.quatrevieux.araknemu.game.fight.ai.AI;
 import fr.quatrevieux.araknemu.game.fight.fighter.FighterData;
-import fr.quatrevieux.araknemu.game.fight.map.BattlefieldCell;
 import fr.quatrevieux.araknemu.game.fight.turn.action.Action;
 
-import java.util.Comparator;
 import java.util.Optional;
 
 /**
@@ -57,14 +54,6 @@ public final class BlockNearestEnemy implements ActionGenerator {
             return ai.enemy();
         }
 
-        final CoordinateCell<BattlefieldCell> currentCell = invoker.cell().coordinate();
-
-        return ai.helper().enemies().stream()
-            .filter(fighter -> !fighter.hidden())
-            .min(Comparator
-                .<FighterData>comparingInt(f -> currentCell.distance(f.cell()))
-                .thenComparingInt(f -> f.life().current())
-            )
-            ;
+        return ai.helper().enemies().nearestFrom(invoker.cell());
     }
 }

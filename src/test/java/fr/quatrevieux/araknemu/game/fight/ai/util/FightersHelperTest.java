@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.game.fight.ai.util;
 
 import fr.arakne.utils.value.Interval;
 import fr.quatrevieux.araknemu.game.fight.ai.AiBaseCase;
+import fr.quatrevieux.araknemu.game.fight.fighter.FighterData;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -69,7 +70,7 @@ class FightersHelperTest extends AiBaseCase {
     }
 
     @Test
-    void adjacentShouldFilterHiddenFighters() {
+    void adjacentShouldFilterHiddenFightersWhichHaveMoved() {
         configureFight(fb -> fb
             .addSelf(b -> b.cell(210))
             .addEnemy(b -> b.cell(195))
@@ -77,12 +78,17 @@ class FightersHelperTest extends AiBaseCase {
             .addEnemy(b -> b.cell(123))
         );
 
+        // Hidden, but still on its known cell
         getEnemy(1).setHidden(getEnemy(1), true);
+        assertEquals(2, helper().adjacent().count());
+
+        getEnemy(1).move(fight.map().get(270));
 
         assertArrayEquals(new Object[] {getEnemy(0)}, helper().adjacent().toArray());
         assertArrayEquals(new Object[] {getEnemy(2)}, helper().adjacent(ai.map().get(138)).toArray());
         assertArrayEquals(new Object[] {}, helper().adjacent(ai.map().get(120)).toArray());
     }
+
 
     @Test
     void cells() {
@@ -96,7 +102,7 @@ class FightersHelperTest extends AiBaseCase {
     }
 
     @Test
-    void cellsShouldFilterHiddenFighter() {
+    void cellsShouldUseKnownCellOfHiddenFighter() {
         configureFight(fb -> fb
             .addSelf(b -> b.cell(123))
             .addEnemy(b -> b.cell(125))
@@ -104,9 +110,11 @@ class FightersHelperTest extends AiBaseCase {
         );
 
         getEnemy(0).setHidden(getEnemy(0), true);
+        getEnemy(0).move(fight.map().get(270));
 
-        assertArrayEquals(new Object[] {ai.map().get(135)}, helper().cells().toArray());
+        assertArrayEquals(new Object[] {ai.map().get(125), ai.map().get(135)}, helper().cells().toArray());
     }
+
 
     @Test
     void count() {
@@ -175,7 +183,7 @@ class FightersHelperTest extends AiBaseCase {
     }
 
     @Test
-    void nearestWithHiddenFighterShouldBeIgnored() {
+    void nearestWithHiddenFighterShouldUseItsKnownCell() {
         configureFight(fb -> fb
             .addSelf(b -> b.cell(123))
             .addEnemy(b -> b.cell(125))
@@ -183,11 +191,15 @@ class FightersHelperTest extends AiBaseCase {
         );
 
         getEnemy(0).setHidden(getEnemy(0), true);
-        assertEquals(getEnemy(1), helper().nearest().get());
+        getEnemy(0).move(fight.map().get(270));
 
-        getEnemy(1).setHidden(getEnemy(0), true);
-        assertFalse(helper().nearest().isPresent());
+        assertEquals(getEnemy(0).id(), helper().nearest().get().id());
+        assertEquals(125, helper().nearest().get().cell().id());
+
+        getEnemy(0).revealCell();
+        assertEquals(getEnemy(1), helper().nearest().get());
     }
+
 
     @Test
     void inRange() {
@@ -204,7 +216,7 @@ class FightersHelperTest extends AiBaseCase {
     }
 
     @Test
-    void inRangeWithHiddenFighterShouldBeIgnored() {
+    void inRangeWithHiddenFighterShouldUseItsKnownCell() {
         configureFight(fb -> fb
             .addSelf(b -> b.cell(123))
             .addEnemy(b -> b.cell(125))
@@ -212,10 +224,12 @@ class FightersHelperTest extends AiBaseCase {
         );
 
         getEnemy(0).setHidden(getEnemy(0), true);
+        getEnemy(0).move(fight.map().get(270));
 
-        assertArrayEquals(new Object[] {}, helper().inRange(new Interval(0, 4)).toArray());
-        assertArrayEquals(new Object[] {getEnemy(1)}, helper().inRange(new Interval(0, 5)).toArray());
+        assertArrayEquals(new Object[] {getEnemy(0).id()}, helper().inRange(new Interval(0, 4)).map(FighterData::id).toArray());
+        assertArrayEquals(new Object[] {getEnemy(0).id(), getEnemy(1).id()}, helper().inRange(new Interval(0, 5)).map(FighterData::id).toArray());
     }
+
 
     private FightersHelper helper() {
         return ai.helper().enemies();

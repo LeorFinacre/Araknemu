@@ -81,6 +81,17 @@ public interface FighterData extends Creature<BattlefieldCell> {
     public boolean hidden();
 
     /**
+     * Get the cell where the fighter is known to be by the other fighters
+     *
+     * For a visible fighter, this is its current cell.
+     * For a hidden fighter, this is the cell where it became invisible, or the last cell revealed by one of its spell casts.
+     * So the AI can target the last known position of an invisible fighter, like on the official servers.
+     */
+    public default BattlefieldCell knownCell() {
+        return cell();
+    }
+
+    /**
      * Check if the player is dead
      */
     public boolean dead();

@@ -299,6 +299,47 @@ class InvisibilityHandlerTest extends FightBaseCase {
     }
 
     @Test
+    void knownCellShouldBeTheCellWhereTheFighterBecameHiddenAndUpdatedOnCast() {
+        SpellEffect effect = Mockito.mock(SpellEffect.class);
+        Spell spell = Mockito.mock(Spell.class);
+        SpellConstraints constraints = Mockito.mock(SpellConstraints.class);
+
+        Mockito.when(effect.special()).thenReturn(1234);
+        Mockito.when(effect.area()).thenReturn(new CellArea());
+        Mockito.when(effect.target()).thenReturn(SpellEffectTarget.DEFAULT);
+        Mockito.when(effect.duration()).thenReturn(5);
+        Mockito.when(spell.constraints()).thenReturn(constraints);
+        Mockito.when(constraints.freeCell()).thenReturn(false);
+
+        assertEquals(123, target.knownCell().id());
+
+        FightCastScope scope = makeCastScope(caster, spell, effect, target.cell());
+        handler.buff(scope, scope.effects().get(0));
+
+        // The hidden fighter moves : the known cell is the cell where it became hidden
+        target.move(fight.map().get(270));
+        assertTrue(target.hidden());
+        assertEquals(123, target.knownCell().id());
+
+        // A cast without damage reveals the cell
+        SpellEffect boostEffect = Mockito.mock(SpellEffect.class);
+
+        Mockito.when(boostEffect.area()).thenReturn(new CellArea());
+        Mockito.when(boostEffect.effect()).thenReturn(84);
+        Mockito.when(boostEffect.target()).thenReturn(SpellEffectTarget.DEFAULT);
+
+        target.buffs().onCast(makeCastScope(caster, spell, boostEffect, target.cell()));
+
+        assertTrue(target.hidden());
+        assertEquals(270, target.knownCell().id());
+
+        // Visible again : the known cell is the current cell
+        target.setHidden(target, false);
+        target.move(fight.map().get(123));
+        assertEquals(123, target.knownCell().id());
+    }
+
+    @Test
     void onCastShouldNotShowFighterCellIfAlreadyVisible() {
         SpellEffect effect = Mockito.mock(SpellEffect.class);
         Spell spell = Mockito.mock(Spell.class);

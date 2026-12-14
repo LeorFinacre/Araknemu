@@ -87,13 +87,14 @@ class InvokeDoubleSimulatorTest extends FightBaseCase {
     }
 
     @Test
-    void simulateWithHiddenEnemy() {
+    void simulateWithHiddenEnemyShouldUseItsKnownCell() {
         target.setHidden(target, true);
+        target.move(fight.map().get(270));
 
-        assertEquals(255.0, simulate(195).invocation());
-        assertEquals(255.0, simulate(181).invocation());
-        assertEquals(255.0, simulate(167).invocation());
-        assertEquals(255.0, simulate(153).invocation());
+        assertEquals(250.0, simulate(195).invocation());
+        assertEquals(251.0, simulate(181).invocation());
+        assertEquals(252.0, simulate(167).invocation());
+        assertEquals(253.0, simulate(153).invocation());
 
         assertEquals(0.0, simulate(195).enemiesLife());
     }

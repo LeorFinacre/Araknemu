@@ -107,6 +107,7 @@ public final class InvisibilityHandler implements EffectHandler, BuffHook {
 
         // Show cell only on the first buff
         if (isFirstInvisibilityBuff(target, buff)) {
+            target.revealCell();
             fight.send(new CellShown(target, target.cell().id()));
         }
     }

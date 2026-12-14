@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.game.fight.ai.simulation;
 import fr.quatrevieux.araknemu.game.fight.ai.AI;
 import fr.quatrevieux.araknemu.game.fight.ai.simulation.effect.BuffEffectSimulator;
 import fr.quatrevieux.araknemu.game.fight.ai.simulation.effect.EffectSimulator;
+import fr.quatrevieux.araknemu.game.fight.ai.util.FightersHelper;
 import fr.quatrevieux.araknemu.game.fight.castable.CastScope;
 import fr.quatrevieux.araknemu.game.fight.castable.effect.buff.Buff;
 import fr.quatrevieux.araknemu.game.fight.castable.effect.handler.damage.Damage;
@@ -174,9 +175,9 @@ public final class Simulator {
      * @param ai The AI of the current fighter
      */
     private CastSimulation simulate(Spell spell, AI ai, CastScope<FighterData, BattlefieldCell> scope) {
-        // Remove invisible fighters from simulation
+        // Remove invisible fighters from simulation, unless they are still on their last known cell
         scope.targets().forEach(target -> {
-            if (target.hidden()) {
+            if (!FightersHelper.located(target)) {
                 scope.removeTarget(target);
             }
         });

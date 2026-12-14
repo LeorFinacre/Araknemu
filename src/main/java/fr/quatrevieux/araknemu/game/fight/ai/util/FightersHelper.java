@@ -72,7 +72,7 @@ public final class FightersHelper implements Iterable<FighterData> {
         return helper.cells().adjacent(cell)
             .map(BattlefieldCell::fighter)
             .filter(Objects::nonNull)
-            .filter(fighter -> !fighter.hidden())
+            .filter(FightersHelper::located)
             .filter(filter)
         ;
     }
@@ -109,7 +109,7 @@ public final class FightersHelper implements Iterable<FighterData> {
         final CoordinateCell<BattlefieldCell> currentCell = cell.coordinate();
 
         return stream()
-            .filter(fighter -> !fighter.hidden())
+            .map(FightersHelper::perceived)
             .min(Comparator
                 .<FighterData>comparingInt(f -> currentCell.distance(f.cell()))
                 .thenComparingInt(f -> f.life().current())
@@ -123,7 +123,7 @@ public final class FightersHelper implements Iterable<FighterData> {
      * @return Stream of cells
      */
     public Stream<BattlefieldCell> cells() {
-        return stream().filter(fighter -> !fighter.hidden()).map(FighterData::cell);
+        return stream().map(FighterData::knownCell);
     }
 
     /**
@@ -136,7 +136,7 @@ public final class FightersHelper implements Iterable<FighterData> {
     public Stream<? extends FighterData> inRange(Interval range) {
         final CoordinateCell<BattlefieldCell> currentCell = ai.fighter().cell().coordinate();
 
-        return stream().filter(fighter -> !fighter.hidden()).filter(fighter -> range.contains(currentCell.distance(fighter.cell())));
+        return stream().map(FightersHelper::perceived).filter(fighter -> range.contains(currentCell.distance(fighter.cell())));
     }
 
     /**
@@ -146,6 +146,28 @@ public final class FightersHelper implements Iterable<FighterData> {
      */
     public int count() {
         return (int) stream().count();
+    }
+
+    /**
+     * Get the fighter as perceived by the AI
+     * A hidden fighter is located on its last known cell, so the AI will move to, or attack, this cell
+     *
+     * @param fighter The fighter
+     *
+     * @return The fighter itself if it's visible or if it's still on its known cell, or a {@link KnownPositionFighter}
+     */
+    public static FighterData perceived(FighterData fighter) {
+        return located(fighter) ? fighter : new KnownPositionFighter(fighter);
+    }
+
+    /**
+     * Check if the AI knows the actual position of the fighter
+     * i.e. the fighter is visible, or it's hidden but has not moved since its last known position
+     *
+     * @param fighter The fighter
+     */
+    public static boolean located(FighterData fighter) {
+        return !fighter.hidden() || fighter.knownCell().id() == fighter.cell().id();
     }
 
     @Override
