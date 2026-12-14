@@ -23,7 +23,13 @@ import fr.quatrevieux.araknemu.data.living.entity.account.Account;
 import fr.quatrevieux.araknemu.data.living.entity.account.AccountBank;
 import fr.quatrevieux.araknemu.data.living.repository.marketplace.MarketplaceItemRepository;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.Marketplace;
+import fr.quatrevieux.araknemu.data.world.entity.job.CraftRecipe;
+import fr.quatrevieux.araknemu.data.world.entity.job.JobSkill;
+import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterRewardItem;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.MarketplaceBotPriceRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.CraftRecipeRepository;
+import fr.quatrevieux.araknemu.data.world.repository.job.JobSkillRepository;
+import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterRewardItemRepository;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.activity.ActivityService;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
@@ -63,6 +69,9 @@ class MarketplaceBotTest extends GameBaseCase {
             .pushMarketplaceBotPrice(40404, 50) // Unknown item : ignored
             .use(Account.class)
             .use(AccountBank.class)
+            .use(MonsterRewardItem.class)
+            .use(JobSkill.class)
+            .use(CraftRecipe.class)
         ;
 
         dataSet.pushMarketplace(new Marketplace(546, new int[] {48}, 2, 10, 20, 72));
@@ -82,8 +91,63 @@ class MarketplaceBotTest extends GameBaseCase {
             container.get(MarketplaceBotPriceRepository.class),
             itemService,
             configuration.marketplaceBot(),
-            container.get(ActivityService.class)
+            container.get(ActivityService.class),
+            container.get(MonsterRewardItemRepository.class),
+            container.get(JobSkillRepository.class),
+            container.get(CraftRecipeRepository.class)
         );
+    }
+
+    @Test
+    void refillRareResourceShouldBeExpensiveAndSoldByUnit() throws Exception {
+        setConfigValue("marketplace.bot.linesPerType", "1");
+        setConfigValue("marketplace.bot.lotsPerLine", "3");
+        setConfigValue("marketplace.bot.equipments", "false");
+
+        // Dropped at 0.001% : rarity of (1 / 0.001) ^ 0.75 = 177.8
+        dataSet.pushRewardItem(new MonsterRewardItem(36, 284, 1, 100, 0.001));
+
+        assertEquals(1, bot().refill(Instant.now()));
+
+        MarketplaceListing listing = resources.listings(MarketplaceBot.ACCOUNT_ID).get(0);
+        double expected = 10 * Math.pow(1000, 0.75);
+
+        assertEquals(284, listing.templateId());
+        assertEquals(1, listing.quantity());
+        assertTrue(listing.price() >= Math.round(expected * 0.84), "price " + listing.price());
+        assertTrue(listing.price() <= Math.round(expected * 1.16), "price " + listing.price());
+    }
+
+    @Test
+    void refillHarvestedResourceShouldIgnoreTheDropRate() throws Exception {
+        setConfigValue("marketplace.bot.linesPerType", "1");
+        setConfigValue("marketplace.bot.lotsPerLine", "3");
+        setConfigValue("marketplace.bot.equipments", "false");
+
+        dataSet.pushRewardItem(new MonsterRewardItem(36, 284, 1, 100, 0.001));
+        dataSet.pushJobSkill(new JobSkill(1000, 36, 284, 1));
+
+        assertEquals(3, bot().refill(Instant.now()));
+
+        for (MarketplaceListing listing : resources.listings(MarketplaceBot.ACCOUNT_ID)) {
+            assertTrue(listing.price() <= Math.round(listing.quantity() * 10 * 1.15) + 1, "price " + listing.price());
+        }
+    }
+
+    @Test
+    void refillRarityDisabled() throws Exception {
+        setConfigValue("marketplace.bot.linesPerType", "1");
+        setConfigValue("marketplace.bot.lotsPerLine", "3");
+        setConfigValue("marketplace.bot.equipments", "false");
+        setConfigValue("marketplace.bot.rarityExponent", "0");
+
+        dataSet.pushRewardItem(new MonsterRewardItem(36, 284, 1, 100, 0.001));
+
+        assertEquals(3, bot().refill(Instant.now()));
+
+        for (MarketplaceListing listing : resources.listings(MarketplaceBot.ACCOUNT_ID)) {
+            assertTrue(listing.price() <= Math.round(listing.quantity() * 10 * 1.15) + 1, "price " + listing.price());
+        }
     }
 
     @Test

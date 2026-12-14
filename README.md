@@ -36,7 +36,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Marketplaces** ("hôtels de vente") of Astrub, Bonta, Brâkmar and Pandala: sell by lots of 1, 10 or 100 with a tax, categories, maximum level and items per account, buy the cheapest lot of a line, search and average price
     - The price of a sold item is credited on the seller bank, unsold items go back to the bank after the sell duration, with a notification at the next login
     - Astrub: items of level 20 max, 5 items per account, tax 5%, 72 hours; the other cities: 20 items, tax 2%, 2 weeks
-- **Marketplace bot** (not on the official servers, disabled by default): keeps an offer of resources and equipments on the marketplaces for servers with a small population
+- **Marketplace bot** (not on the official servers, disabled by default): keeps an offer of resources and equipments on the marketplaces for servers with a small population, priced according to how hard the items are to obtain
     - Reference prices table (market prices of the scroll resources, then estimated from the drops, harvests and crafts), random variation, cheaper big lots
     - Never cheaper than the players, its kamas are destroyed, unsold items removed when they expire
     - Configurable: interval, maximum item level, equipments, offer size, prices, excluded item types and items

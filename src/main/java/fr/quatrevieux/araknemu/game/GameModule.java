@@ -748,7 +748,10 @@ public final class GameModule implements ContainerModule {
                 container.get(MarketplaceBotPriceRepository.class),
                 container.get(ItemService.class),
                 container.get(GameConfiguration.class).marketplaceBot(),
-                container.get(ActivityService.class)
+                container.get(ActivityService.class),
+                container.get(MonsterRewardItemRepository.class),
+                container.get(JobSkillRepository.class),
+                container.get(CraftRecipeRepository.class)
             )
         );
 

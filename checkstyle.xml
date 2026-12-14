@@ -248,6 +248,12 @@
         <property name="files" value="GameModule"/>
     </module>
 
+    <!-- Ignore line number of GameConfiguration - TODO the configuration sections should be split in their own files -->
+    <module name="SuppressionSingleFilter">
+        <property name="checks" value="FileLength"/>
+        <property name="files" value="GameConfiguration.java$"/>
+    </module>
+
     <!-- GamePlayer is the entry point of player features (inventory, spells, guild...) -->
     <module name="SuppressionSingleFilter">
         <property name="checks" value="MethodCount"/>

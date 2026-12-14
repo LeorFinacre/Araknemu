@@ -609,6 +609,34 @@ public final class GameConfiguration {
         }
 
         /**
+         * Drop rate, in percent, from which a dropped item is considered as common : its price is not increased
+         * The price of the rarer items is multiplied by (rarityReferenceRate / best drop rate) ^ rarityExponent
+         * The harvested items are always common, and the crafted items have the rarity of their rarest ingredient
+         * By default 1.0 (1%)
+         */
+        public double rarityReferenceRate() {
+            return pool.decimal("marketplace.bot.rarityReferenceRate", 1d);
+        }
+
+        /**
+         * Exponent applied on the drop rate ratio to compute the rarity of an item
+         * With the default values, an item dropped at 0.1% is 5.6 times more expensive, and at 0.001% 178 times more expensive
+         * Use 0 to disable the rarity
+         * By default 0.75
+         */
+        public double rarityExponent() {
+            return pool.decimal("marketplace.bot.rarityExponent", .75d);
+        }
+
+        /**
+         * Maximum price multiplier of the rare items
+         * By default 1000
+         */
+        public double maxRarity() {
+            return pool.decimal("marketplace.bot.maxRarity", 1000d);
+        }
+
+        /**
          * Item types never put on sale, separated by a comma
          * By default empty
          */

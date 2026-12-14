@@ -65,6 +65,9 @@ class GameConfigurationTest extends GameBaseCase {
         assertEquals(1, bot.priceRate());
         assertEquals(.15, bot.priceVariation());
         assertEquals(.05, bot.bulkDiscount());
+        assertEquals(1, bot.rarityReferenceRate());
+        assertEquals(.75, bot.rarityExponent());
+        assertEquals(1000, bot.maxRarity());
         assertTrue(bot.excludedTypes().isEmpty());
         assertTrue(bot.excludedItems().isEmpty());
     }

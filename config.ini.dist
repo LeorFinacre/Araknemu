@@ -330,6 +330,14 @@ activity.monsters.respawnSpeedFactor = ${RESPAWN_SPEED_FACTOR:-1}
 ;marketplace.bot.priceVariation = 0.15
 ; > Unit price discount for each bigger lot size. Default: 0.05 (lots of 10 are 5% cheaper, lots of 100 are 10% cheaper)
 ;marketplace.bot.bulkDiscount = 0.05
+; > The price of the items hard to obtain is multiplied by their rarity : (rarityReferenceRate / best drop rate) ^ rarityExponent
+; > The harvested items are common, the crafted items have the rarity of their rarest ingredient, and the very rare resources are sold by unit
+; > Drop rate, in percent, from which a dropped item is considered as common. Default: 1.0
+;marketplace.bot.rarityReferenceRate = 1.0
+; > Exponent of the rarity (0 to disable). With the defaults, an item dropped at 0.1% is 5.6x more expensive, at 0.001% 178x. Default: 0.75
+;marketplace.bot.rarityExponent = 0.75
+; > Maximum price multiplier of the rare items. Default: 1000
+;marketplace.bot.maxRarity = 1000
 ; > Item types never put on sale, separated by a comma. Default: empty
 ;marketplace.bot.excludedTypes =
 ; > Item templates never put on sale, separated by a comma. Default: empty
