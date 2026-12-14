@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.game.fight.ai.FighterAI;
 import fr.quatrevieux.araknemu.game.fight.ai.factory.AiFactory;
 import fr.quatrevieux.araknemu.game.fight.ai.memory.MemoryKey;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
+import fr.quatrevieux.araknemu.game.fight.fighter.PlayableFighter;
 import fr.quatrevieux.araknemu.game.fight.turn.FightTurn;
 import groovy.util.logging.Log;
 import io.github.artsok.RepeatedIfExceptionsTest;
@@ -51,6 +52,24 @@ class AiModuleTest extends FightBaseCase {
         }
 
         assertNull(player.fighter().attachment(FighterAI.class));
+    }
+
+    @Test
+    void fighterInitializedWithErrorShouldBeLogged() throws Exception {
+        Logger logger = Mockito.mock(Logger.class);
+        AiFactory<PlayableFighter> factory = Mockito.mock(AiFactory.class);
+        Mockito.when(factory.create(Mockito.any())).thenThrow(new IllegalArgumentException("Unsupported AI type 5"));
+
+        Fight fight = createPvmFight();
+
+        fight.register(new AiModule(factory, fight, logger));
+        fight.nextState();
+
+        for (Fighter monster : fight.team(1).fighters()) {
+            assertNull(monster.attachment(FighterAI.class));
+        }
+
+        Mockito.verify(logger, Mockito.atLeastOnce()).error(Mockito.startsWith("Cannot initialize the AI of "), Mockito.any(IllegalArgumentException.class));
     }
 
     @Test

@@ -39,13 +39,24 @@ public final class AggregateAiFactory<F extends ActiveFighter> implements AiFact
     private final Map<String, NamedAiFactory<F>> factories = new HashMap<>();
     private final Function<F, @Nullable String> aiNameResolver;
     private final List<AiFactoryLoader<F>> lazyLoaders = new ArrayList<>();
+    private final @Nullable String fallback;
 
     /**
      * @param loaders List of AI factories loaders
      * @param aiNameResolver Resolve the AI name from the fighter. Return null if the fighter has no AI.
      */
     public AggregateAiFactory(Iterable<AiFactoryLoader<F>> loaders, Function<F, @Nullable String> aiNameResolver) {
+        this(loaders, aiNameResolver, null);
+    }
+
+    /**
+     * @param loaders List of AI factories loaders
+     * @param aiNameResolver Resolve the AI name from the fighter. Return null if the fighter has no AI.
+     * @param fallback AI type used when the AI type of the fighter is not supported (like a wrong value in the database). If null, an exception is thrown instead.
+     */
+    public AggregateAiFactory(Iterable<AiFactoryLoader<F>> loaders, Function<F, @Nullable String> aiNameResolver, @Nullable String fallback) {
         this.aiNameResolver = aiNameResolver;
+        this.fallback = fallback;
 
         for (AiFactoryLoader<F> loader : loaders) {
             if (loader.lazy()) {
@@ -74,7 +85,7 @@ public final class AggregateAiFactory<F extends ActiveFighter> implements AiFact
      * @param name The AI type name
      *
      * @return The AI instance wrapped in an Optional
-     * @throws IllegalArgumentException If the AI type is not supported
+     * @throws IllegalArgumentException If the AI type is not supported, and there is no fallback AI type
      */
     public Optional<AI> create(F fighter, String name) {
         NamedAiFactory<F> factory = factories.get(name.toUpperCase());
@@ -92,6 +103,10 @@ public final class AggregateAiFactory<F extends ActiveFighter> implements AiFact
         }
 
         if (factory == null) {
+            if (fallback != null && !fallback.equalsIgnoreCase(name)) {
+                return create(fighter, fallback);
+            }
+
             throw new IllegalArgumentException("Unsupported AI type " + name);
         }
 
