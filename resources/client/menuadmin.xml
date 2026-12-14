@@ -1,0 +1,366 @@
+<commands>
+	<!--
+  Admin menu of the Dofus 1.29 client for Araknemu
+  Copy this file next to the client (loader.swf) with the name menuadmin.xml
+  The menu is shown with SHIFT + left click on a player, for the accounts with the admin rights
+  Variables replaced by the client : %p clicked player, %n self player, %m current map, %c cell of the clicked player
+  Commands use the Araknemu admin console syntax : @Player command (see the "help" command in the console)
+	-->
+	<item type="static" label="Araknemu : %p" />
+	<item type="loadXML" label="Recharger le menu" />
+	<item type="openConsole" label="Ouvrir la console" />
+	<item type="menu" label="Joueur">
+		<item type="static" label="%p" />
+		<item type="sendCommand" label="Informations" command="@%p info" />
+		<item type="sendCommand" label="Informations du compte" command="@%p &gt; account info" />
+		<item type="sendCommand" label="Sauvegarder" command="@%p save" />
+		<item type="menu" label="Téléportation">
+			<item type="sendCommand" label="Aller vers le joueur" command="goto player %p" />
+			<item type="sendCommand" label="Faire venir le joueur" command="@%p goto player %n" />
+			<item type="sendCommand" label="Envoyer à Astrub" command="@%p goto map 7411" />
+			<item type="sendCommand" label="Envoyer à Incarnam" command="@%p goto map 10354" />
+		</item>
+		<item type="menu" label="Vie et énergie">
+			<item type="sendCommand" label="Rendre toute la vie" command="@%p setlife max" />
+			<item type="sendCommand" label="Donner 10000 points d'énergie" command="@%p energy 10000" />
+			<item type="sendCommand" label="Ressusciter (tombe ou fantôme)" command="@%p energy --resurrect" />
+		</item>
+		<item type="menu" label="Expérience">
+			<item type="sendCommand" label="Niveau 10" command="@%p addxp --level 10" />
+			<item type="sendCommand" label="Niveau 20" command="@%p addxp --level 20" />
+			<item type="sendCommand" label="Niveau 50" command="@%p addxp --level 50" />
+			<item type="sendCommand" label="Niveau 100" command="@%p addxp --level 100" />
+			<item type="sendCommand" label="Niveau 150" command="@%p addxp --level 150" />
+			<item type="sendCommand" label="Niveau 200" command="@%p addxp --level 200" />
+			<item type="sendCommand" label="+ 1 million d'XP" command="@%p addxp 1000000" />
+		</item>
+		<item type="menu" label="Kamas">
+			<item type="sendCommand" label="+ 10 000" command="@%p kamas 10000" />
+			<item type="sendCommand" label="+ 100 000" command="@%p kamas 100000" />
+			<item type="sendCommand" label="+ 1 million" command="@%p kamas 1000000" />
+			<item type="sendCommand" label="+ 10 millions" command="@%p kamas 10000000" />
+			<item type="sendCommand" label="- 100 000" command="@%p kamas --remove 100000" />
+		</item>
+		<item type="menu" label="Caractéristiques">
+			<item type="sendCommand" label="+ 100 Vitalité" command="@%p addstats vitality 100" />
+			<item type="sendCommand" label="+ 100 Sagesse" command="@%p addstats wisdom 100" />
+			<item type="sendCommand" label="+ 100 Force" command="@%p addstats strength 100" />
+			<item type="sendCommand" label="+ 100 Intelligence" command="@%p addstats intelligence 100" />
+			<item type="sendCommand" label="+ 100 Chance" command="@%p addstats luck 100" />
+			<item type="sendCommand" label="+ 100 Agilité" command="@%p addstats agility 100" />
+		</item>
+		<item type="menu" label="Alignement">
+			<item type="sendCommand" label="Neutre" command="@%p alignment neutral" />
+			<item type="sendCommand" label="Bontarien" command="@%p alignment bontarian" />
+			<item type="sendCommand" label="Brâkmarien" command="@%p alignment brakmarian" />
+			<item type="sendCommand" label="Mercenaire" command="@%p alignment mercenary" />
+			<item type="static" label="Honneur ajouté" />
+			<item type="sendCommand" label="+ 500 (grade 2 depuis 0)" command="@%p honor 500" />
+			<item type="sendCommand" label="+ 1500 (grade 3 depuis 0)" command="@%p honor 1500" />
+			<item type="sendCommand" label="+ 3000 (grade 4 depuis 0)" command="@%p honor 3000" />
+			<item type="sendCommand" label="+ 5000 (grade 5 depuis 0)" command="@%p honor 5000" />
+			<item type="sendCommand" label="+ 7500 (grade 6 depuis 0)" command="@%p honor 7500" />
+			<item type="sendCommand" label="+ 10000 (grade 7 depuis 0)" command="@%p honor 10000" />
+			<item type="sendCommand" label="+ 12500 (grade 8 depuis 0)" command="@%p honor 12500" />
+			<item type="sendCommand" label="+ 15000 (grade 9 depuis 0)" command="@%p honor 15000" />
+			<item type="sendCommand" label="+ 17500 (grade 10 depuis 0)" command="@%p honor 17500" />
+		</item>
+		<item type="menu" label="Métiers">
+			<item type="menu" label="Bûcheron">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 2" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 2 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 2 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 2 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 2" />
+			</item>
+			<item type="menu" label="Mineur">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 24" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 24 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 24 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 24 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 24" />
+			</item>
+			<item type="menu" label="Paysan">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 28" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 28 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 28 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 28 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 28" />
+			</item>
+			<item type="menu" label="Alchimiste">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 26" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 26 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 26 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 26 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 26" />
+			</item>
+			<item type="menu" label="Pêcheur">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 36" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 36 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 36 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 36 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 36" />
+			</item>
+			<item type="menu" label="Chasseur">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 41" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 41 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 41 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 41 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 41" />
+			</item>
+			<item type="menu" label="Boulanger">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 25" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 25 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 25 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 25 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 25" />
+			</item>
+			<item type="menu" label="Boucher">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 56" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 56 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 56 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 56 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 56" />
+			</item>
+			<item type="menu" label="Poissonnier">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 58" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 58 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 58 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 58 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 58" />
+			</item>
+			<item type="menu" label="Bijoutier">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 16" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 16 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 16 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 16 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 16" />
+			</item>
+			<item type="menu" label="Cordonnier">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 15" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 15 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 15 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 15 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 15" />
+			</item>
+			<item type="menu" label="Tailleur">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 27" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 27 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 27 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 27 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 27" />
+			</item>
+			<item type="menu" label="Bricoleur">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 65" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 65 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 65 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 65 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 65" />
+			</item>
+			<item type="menu" label="Forgeur d'épées">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 11" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 11 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 11 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 11 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 11" />
+			</item>
+			<item type="menu" label="Forgeur de dagues">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 17" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 17 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 17 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 17 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 17" />
+			</item>
+			<item type="menu" label="Forgeur de marteaux">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 14" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 14 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 14 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 14 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 14" />
+			</item>
+			<item type="menu" label="Forgeur de pelles">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 20" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 20 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 20 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 20 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 20" />
+			</item>
+			<item type="menu" label="Forgeur de haches">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 31" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 31 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 31 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 31 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 31" />
+			</item>
+			<item type="menu" label="Forgeur de boucliers">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 60" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 60 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 60 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 60 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 60" />
+			</item>
+			<item type="menu" label="Sculpteur d'arcs">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 13" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 13 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 13 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 13 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 13" />
+			</item>
+			<item type="menu" label="Sculpteur de bâtons">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 18" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 18 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 18 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 18 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 18" />
+			</item>
+			<item type="menu" label="Sculpteur de baguettes">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 19" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 19 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 19 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 19 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 19" />
+			</item>
+			<item type="menu" label="Forgemage d'épées">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 44" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 44 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 44 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 44 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 44" />
+			</item>
+			<item type="menu" label="Forgemage de dagues">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 43" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 43 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 43 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 43 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 43" />
+			</item>
+			<item type="menu" label="Forgemage de marteaux">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 45" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 45 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 45 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 45 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 45" />
+			</item>
+			<item type="menu" label="Forgemage de pelles">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 46" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 46 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 46 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 46 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 46" />
+			</item>
+			<item type="menu" label="Forgemage de haches">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 47" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 47 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 47 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 47 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 47" />
+			</item>
+			<item type="menu" label="Sculptemage d'arcs">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 48" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 48 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 48 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 48 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 48" />
+			</item>
+			<item type="menu" label="Sculptemage de bâtons">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 50" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 50 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 50 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 50 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 50" />
+			</item>
+			<item type="menu" label="Sculptemage de baguettes">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 49" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 49 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 49 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 49 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 49" />
+			</item>
+			<item type="menu" label="Joaillomage">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 63" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 63 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 63 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 63 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 63" />
+			</item>
+			<item type="menu" label="Cordomage">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 62" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 62 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 62 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 62 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 62" />
+			</item>
+			<item type="menu" label="Costumage">
+				<item type="sendCommand" label="Apprendre" command="@%p job learn 64" />
+				<item type="sendCommand" label="Niveau 30" command="@%p job level 64 30" />
+				<item type="sendCommand" label="Niveau 65" command="@%p job level 64 65" />
+				<item type="sendCommand" label="Niveau 100" command="@%p job level 64 100" />
+				<item type="sendCommand" label="Oublier" command="@%p job forget 64" />
+			</item>
+		</item>
+		<item type="menu" label="Monture">
+			<item type="sendCommand" label="Dragodinde amande niveau 1" command="@%p givemount 20" />
+			<item type="sendCommand" label="Dragodinde dorée niveau 100" command="@%p givemount 18 --level 100" />
+			<item type="sendCommand" label="Dragodinde amande sauvage" command="@%p givemount 1 --wild" />
+		</item>
+		<item type="menu" label="Sanctions">
+			<item type="sendCommand" label="Expulser" command="@%p kick Expulsé par un administrateur" />
+			<item type="sendCommand" label="Bannir 10 minutes" command="@%p ban for 10m Banni par un administrateur" />
+			<item type="sendCommand" label="Bannir 1 heure" command="@%p ban for 1h Banni par un administrateur" />
+			<item type="sendCommand" label="Bannir 1 jour" command="@%p ban for 1d Banni par un administrateur" />
+			<item type="sendCommand" label="Débannir" command="@%p ban unban" />
+			<item type="sendCommand" label="Interdire le chat" command="@%p restriction +DENY_CHAT" />
+			<item type="sendCommand" label="Autoriser le chat" command="@%p restriction -DENY_CHAT" />
+		</item>
+		<item type="sendCommand" label="Basculer l'agression des monstres" command="@%p aggression" />
+	</item>
+	<item type="menu" label="Map %m">
+		<item type="sendCommand" label="Étoiles des groupes : 0" command="stars 0" />
+		<item type="sendCommand" label="Étoiles des groupes : 100 %" command="stars 100" />
+		<item type="sendCommand" label="Étoiles des groupes : maximum" command="stars 200" />
+		<item type="sendCommand" label="Faire apparaître un groupe de la map" command="spawn --auto" />
+		<item type="menu" label="Faire apparaître un boss">
+			<item type="sendCommand" label="Abraknyde Ancestral" command="spawn 173,200,240|651,80,92|651,80,92|651,80,92|917,40,48|917,40,48|917,40,48|917,40,48" />
+			<item type="sendCommand" label="Bandits de Cania" command="spawn 374,100,120|375,100,120|377,100,120" />
+			<item type="sendCommand" label="Blop Multicolore Royal" command="spawn 1184,100,120|1185,100,120|1186,100,120|1187,100,120|1188,150,170" />
+			<item type="sendCommand" label="Bworker" command="spawn 478,400,440|488,165,185|488,165,185|488,165,185|479,90,98|479,90,98|484,125,133" />
+			<item type="sendCommand" label="Chêne Mou" command="spawn 257,800,980|258,100,140|260,100,140" />
+			<item type="sendCommand" label="Crocabulia" command="spawn 854,400,480|862,80,96|862,80,96|855,70,78|858,100,108|878,100,108|879,100,108|905,100,108" />
+			<item type="sendCommand" label="Dark Vlad" command="spawn 107,120,140|110,25,37|110,25,37|110,25,37|291,40,48|291,40,48|54,32,40|54,32,40" />
+			<item type="sendCommand" label="Grozilla et Grasmera" command="spawn 865,800,920|866,800,920" />
+			<item type="sendCommand" label="Kralamoure Géant" command="spawn 423,1600,1640" />
+			<item type="sendCommand" label="Maître Corbac" command="spawn 289,120,200|819,60,68|820,60,68|824,80,88" />
+			<item type="sendCommand" label="Maître Pandore" command="spawn 514,200,200|612,200,240|607,100,100|566,40,52|578,45,53|579,55,55|580,85,85|537,200,240" />
+			<item type="sendCommand" label="Meulou" command="spawn 232,158,198|159,18,26|159,18,26|102,60,80|102,60,80|287,60,105|287,60,105|301,45,57" />
+			<item type="sendCommand" label="Minotot" command="spawn 827,400,440|121,125,133|831,100,120|832,100,120|668,40,48|829,50,58|830,30,38|830,30,38" />
+			<item type="sendCommand" label="Moon" command="spawn 226,200,200" />
+			<item type="sendCommand" label="Ougah" command="spawn 1159,900,940|1158,149,201|1154,113,169|1157,144,204|1156,152,224|1155,134,190|1153,125,181|1153,125,181" />
+			<item type="sendCommand" label="Peki Peki" command="spawn 605,800,840" />
+			<item type="sendCommand" label="Rat Blanc et Rat Noir (Sphincter Cell)" command="spawn 943,400,440|939,100,140|940,100,140|936,80,100|941,80,100|935,70,110|942,70,110|442,42,58" />
+			<item type="sendCommand" label="Skeunk" command="spawn 780,200,220|677,100,120|673,100,120|675,100,120|681,100,120" />
+			<item type="sendCommand" label="Tynril" command="spawn 1072,200,240|1085,200,240|1086,200,240|1087,200,240" />
+			<item type="sendCommand" label="Wa Wabbit" command="spawn 180,160,200|181,45,53|181,45,53" />
+			<item type="sendCommand" label="Roissingue (seul)" command="spawn 1057,203,239" />
+		</item>
+		<item type="menu" label="Debug">
+			<item type="sendCommand" label="Cases de placement" command=":fightpos" />
+			<item type="sendCommand" label="Ligne de vue" command=":lineofsight" />
+		</item>
+	</item>
+	<item type="menu" label="Moi">
+		<item type="sendCommand" label="Informations" command="!info" />
+		<item type="sendCommand" label="Rendre toute la vie" command="!setlife max" />
+		<item type="sendCommand" label="Basculer l'agression des monstres" command="!aggression" />
+		<item type="sendCommand" label="Aller à Astrub" command="!goto map 7411" />
+		<item type="sendCommand" label="Aller à Incarnam" command="!goto map 10354" />
+	</item>
+	<item type="menu" label="Serveur">
+		<item type="sendCommand" label="Joueurs connectés" command="*online" />
+		<item type="sendCommand" label="Informations" command="*info" />
+		<item type="sendCommand" label="Sauvegarder les joueurs" command="*save" />
+		<item type="menu" label="Arrêt">
+			<item type="sendCommand" label="Arrêter dans 30 minutes" command="*shutdown in 30m" />
+			<item type="sendCommand" label="Arrêter dans 5 minutes" command="*shutdown in 5m" />
+		</item>
+	</item>
+</commands>

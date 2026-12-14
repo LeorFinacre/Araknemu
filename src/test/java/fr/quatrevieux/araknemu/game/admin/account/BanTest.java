@@ -178,7 +178,7 @@ class BanTest extends CommandTestCase {
                 "\t#John ban list    - Display all ban entries of the 'John' account",
                 "\t#John ban for 5d  - Ban 'John' for 5 days",
                 "\t@Alan ban for 10m - Ban 'Alan' account for 10 minutes",
-                "\t@Alan unban       - Unban 'Alan' account",
+                "\t@Alan ban unban   - Unban 'Alan' account",
             "PERMISSIONS",
                 "\t[ACCESS, MANAGE_ACCOUNT]"
         );

@@ -130,6 +130,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 
 - **Traces** for debugging, written into `logs/trace.log` and enabled by category in `config.ini`: connections (sessions with IP, account and player, players entering the game), characters (creation, deletion, level up), fights (creation, start, end with duration and winners, cancellation), exchanges (accepted exchanges with players and NPCs, NPC stores and merchants purchases and sales), marketplaces (items put on sale with the tax, taken back, bought), server (start, stop, saves, scheduled shutdown), map changes and packets (disabled by default, verbose)
 - **Rates** of the job experience and of the quest experience
+- **Client admin menu** (`resources/client/menuadmin.xml`, to copy next to the client `loader.swf`): SHIFT + right click on a player with an admin account, to run the admin commands without typing them (player information, teleport, life and energy, experience, kamas, characteristics, alignment and honor, jobs, mounts, sanctions, stars and spawn of the map, boss groups, server). All its commands are checked by a test
 
 ## Roadmap
 
@@ -248,6 +249,7 @@ What remains to do, by theme.
 
 - [x] Job and quest experience rates
 - [x] Traces by category : connections, characters, fights, exchanges, marketplaces, server, maps and packets
+- [x] Client admin menu (SHIFT + right click)
 - [ ] Traces of the marketplace expirations (unsold items moved to the bank) and of the bank, house and mount park transactions
 
 ## Getting started
