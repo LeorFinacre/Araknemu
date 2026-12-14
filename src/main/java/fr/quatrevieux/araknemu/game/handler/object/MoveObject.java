@@ -20,18 +20,24 @@
 package fr.quatrevieux.araknemu.game.handler.object;
 
 import fr.quatrevieux.araknemu.game.handler.AbstractPlayingPacketHandler;
+import fr.quatrevieux.araknemu.game.item.SuperType;
 import fr.quatrevieux.araknemu.game.item.inventory.ItemEntry;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.AlreadyEquippedException;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.BadLevelException;
+import fr.quatrevieux.araknemu.game.item.inventory.exception.TwoHandedWeaponException;
 import fr.quatrevieux.araknemu.game.item.type.Pet;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.game.player.inventory.PlayerInventory;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.InventorySlots;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.PetSlot;
+import fr.quatrevieux.araknemu.game.player.inventory.slot.ShieldSlot;
+import fr.quatrevieux.araknemu.game.player.inventory.slot.WeaponSlot;
+import fr.quatrevieux.araknemu.game.player.inventory.slot.constraint.TwoHandedWeaponConstraint;
 import fr.quatrevieux.araknemu.game.player.pet.PetService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectMoveRequest;
+import fr.quatrevieux.araknemu.network.game.out.info.Information;
 import fr.quatrevieux.araknemu.network.game.out.object.AddItemError;
 import org.checkerframework.common.value.qual.IntRange;
 
@@ -60,6 +66,8 @@ public final class MoveObject extends AbstractPlayingPacketHandler<ObjectMoveReq
                 .filter(entry -> entry.id() != packet.id())
                 .ifPresent(InventoryEntry::unequip)
             ;
+
+            unequipIncompatibleItem(session, inventory, inventory.get(packet.id()), position);
         }
 
         try {
@@ -71,6 +79,29 @@ public final class MoveObject extends AbstractPlayingPacketHandler<ObjectMoveReq
             session.send(new AddItemError(AddItemError.Error.TOO_LOW_LEVEL));
         } catch (AlreadyEquippedException e) {
             session.send(new AddItemError(AddItemError.Error.ALREADY_EQUIPED));
+        } catch (TwoHandedWeaponException e) {
+            // Should not occur : the incompatible item is unequipped before
+        }
+    }
+
+    /**
+     * A two-handed weapon and a shield cannot be equipped together
+     * So the other item is unequipped, and the player is informed
+     */
+    private void unequipIncompatibleItem(GameSession session, PlayerInventory inventory, InventoryEntry entry, int position) {
+        if (position == WeaponSlot.SLOT_ID && TwoHandedWeaponConstraint.isTwoHandedWeapon(entry.item())) {
+            inventory.bySlot(ShieldSlot.SLOT_ID).ifPresent(shield -> {
+                shield.unequip();
+                session.send(Information.shieldUnequippedForTwoHandedWeapon());
+            });
+        } else if (position == ShieldSlot.SLOT_ID && entry.item().type().superType() == SuperType.SHIELD) {
+            inventory.bySlot(WeaponSlot.SLOT_ID)
+                .filter(weapon -> TwoHandedWeaponConstraint.isTwoHandedWeapon(weapon.item()))
+                .ifPresent(weapon -> {
+                    weapon.unequip();
+                    session.send(Information.twoHandedWeaponUnequippedForShield());
+                })
+            ;
         }
     }
 

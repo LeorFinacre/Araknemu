@@ -138,6 +138,8 @@ class InformationTest {
         assertEquals("Im096;", Information.joinTeamReleased().toString());
         assertEquals("Im040;", Information.spectatorsBlocked().toString());
         assertEquals("Im039;", Information.spectatorsAllowed().toString());
+        assertEquals("Im078;", Information.twoHandedWeaponUnequippedForShield().toString());
+        assertEquals("Im079;", Information.shieldUnequippedForTwoHandedWeapon().toString());
     }
 
     @Test

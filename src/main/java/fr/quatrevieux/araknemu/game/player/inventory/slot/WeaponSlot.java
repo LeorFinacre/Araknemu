@@ -27,6 +27,7 @@ import fr.quatrevieux.araknemu.game.player.inventory.slot.constraint.EquipmentLe
 import fr.quatrevieux.araknemu.game.player.inventory.slot.constraint.WeaponSlotItemConstraint;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.constraint.SingleItemConstraint;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.constraint.SlotConstraint;
+import fr.quatrevieux.araknemu.game.player.inventory.slot.constraint.TwoHandedWeaponConstraint;
 
 /**
  * Slot for weapons
@@ -34,7 +35,7 @@ import fr.quatrevieux.araknemu.game.player.inventory.slot.constraint.SlotConstra
 public final class WeaponSlot extends AbstractEquipmentSlot {
     public static final int SLOT_ID = 1;
 
-    public WeaponSlot(Dispatcher dispatcher, ItemStorage<InventoryEntry> storage, GamePlayer owner) {
+    public WeaponSlot(Dispatcher dispatcher, ItemStorage<InventoryEntry> storage, GamePlayer owner, InventorySlots inventorySlots) {
         super(
             dispatcher,
             new SimpleSlot(
@@ -43,6 +44,7 @@ public final class WeaponSlot extends AbstractEquipmentSlot {
                     new SingleItemConstraint(),
                     new WeaponSlotItemConstraint(),
                     new EquipmentLevelConstraint(owner),
+                    new TwoHandedWeaponConstraint(inventorySlots),
                 },
                 storage
             )

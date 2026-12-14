@@ -42,6 +42,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
     - Configurable: interval, maximum item level, equipments, offer size, prices, excluded item types and items
 - **Ground items**: drop items from the inventory, pick them up by walking on the cell, removed after a delay
 - **Ethereal weapons**: the resistance (effect 812) of the equipped weapon decreases by one at the end of each fight (or when leaving it with a penalty), the weapon is destroyed at 0
+- **Shields**: shield slot, a two-handed weapon and a shield cannot be equipped together (the other item is unequipped, like on the official servers)
 - **Houses**: buy and sell (the seller receives the kamas in its bank, even offline), lock code, visits, kick a visitor, hearth potion, all the indoor maps of the houses, guild houses (sharing, rights, emblem on the door, guild houses list with their skills, teleport with the guild hearth potion opening the guild houses panel, rest), configurable number of houses per account
 - **House chests**: storage with its own lock code, content sent to the seller bank when the house is sold
 - **Trash cans**: public storages of Astrub shared by all the players (one at a time), like a bank ("Fouiller" skill)

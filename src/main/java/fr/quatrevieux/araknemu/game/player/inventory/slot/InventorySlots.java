@@ -96,7 +96,7 @@ public final class InventorySlots {
 
     private void initSlots(GamePlayer owner) {
         add(new AmuletSlot(dispatcher, storage, owner));
-        add(new WeaponSlot(dispatcher, storage, owner));
+        add(new WeaponSlot(dispatcher, storage, owner, this));
         add(new RingSlot(dispatcher, storage, owner, this, RingSlot.RING1));
         add(new RingSlot(dispatcher, storage, owner, this, RingSlot.RING2));
         add(new BeltSlot(dispatcher, storage, owner));
@@ -104,6 +104,7 @@ public final class InventorySlots {
         add(new HelmetSlot(dispatcher, storage, owner));
         add(new MantleSlot(dispatcher, storage, owner));
         add(new PetSlot(dispatcher, storage, owner)); // pet
+        add(new ShieldSlot(dispatcher, storage, owner, this));
 
         initDofusSlots(owner);
         initNullSlots();
@@ -117,7 +118,7 @@ public final class InventorySlots {
     }
 
     private void initNullSlots() {
-        for (@IntRange(from = 15, to = UsableSlot.SLOT_ID_START) int i = 15; i < UsableSlot.SLOT_ID_START; ++i) {
+        for (@IntRange(from = 16, to = UsableSlot.SLOT_ID_START) int i = 16; i < UsableSlot.SLOT_ID_START; ++i) {
             add(new NullSlot(i)); // Add null slot for all unhandled slots
         }
     }
