@@ -19,10 +19,12 @@
 
 package fr.quatrevieux.araknemu.game.admin.player;
 
+import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
 import fr.quatrevieux.araknemu.common.account.Permission;
 import fr.quatrevieux.araknemu.data.transformer.Transformer;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupData;
+import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterGroupDataRepository;
 import fr.quatrevieux.araknemu.data.world.transformer.MonsterListTransformer;
 import fr.quatrevieux.araknemu.game.admin.AbstractCommand;
 import fr.quatrevieux.araknemu.game.admin.AdminPerformer;
@@ -55,13 +57,15 @@ public final class Spawn extends AbstractCommand<Spawn.Arguments> {
     private final FightService fightService;
     private final MonsterEnvironmentService monsterEnvironmentService;
     private final MonsterGroupFactory groupFactory;
+    private final MonsterGroupDataRepository groupDataRepository;
     private final Transformer<List<MonsterGroupData.Monster>> groupParser;
 
-    public Spawn(GamePlayer player, FightService fightService, MonsterEnvironmentService monsterEnvironmentService, MonsterGroupFactory groupFactory) {
+    public Spawn(GamePlayer player, FightService fightService, MonsterEnvironmentService monsterEnvironmentService, MonsterGroupFactory groupFactory, MonsterGroupDataRepository groupDataRepository) {
         this.player = player;
         this.fightService = fightService;
         this.monsterEnvironmentService = monsterEnvironmentService;
         this.groupFactory = groupFactory;
+        this.groupDataRepository = groupDataRepository;
         this.groupParser = new MonsterListTransformer();
     }
 
@@ -76,6 +80,7 @@ public final class Spawn extends AbstractCommand<Spawn.Arguments> {
                     .example("spawn 52|54 --size 8", "Spawn a group of arakne and chafer with at most 8 monsters")
                     .example("spawn 52|54 --count 4", "Spawn 4 groups of 1 arakne and 1 chafer")
                     .example("spawn 52|54 --count 4 --move", "Same as above, but monsters will move on the map")
+                    .example("spawn --id 1253", "Spawn the existing monster group 1253 on the current cell")
                     .example("spawn --auto", "Respawn a new group on the map")
                     .example("spawn --auto --count 4", "Respawn 4 new group on the map")
                     .example("@John spawn --auto", "Respawn a single group on the map for John")
@@ -104,12 +109,19 @@ public final class Spawn extends AbstractCommand<Spawn.Arguments> {
             return;
         }
 
+        if (arguments.group != null && arguments.id != null) {
+            error("You should not specify a group and use --id option at the same time");
+            return;
+        }
+
         if (arguments.group != null) {
             manual(performer, map, arguments.group, arguments);
+        } else if (arguments.id != null) {
+            existing(performer, map, arguments.id, arguments);
         } else if (arguments.auto) {
             auto(performer, map, arguments);
         } else {
-            error("You should specify a group to spawn or use --auto option");
+            error("You should specify a group to spawn, or use --id or --auto option");
         }
     }
 
@@ -123,7 +135,7 @@ public final class Spawn extends AbstractCommand<Spawn.Arguments> {
             return;
         }
 
-        final MonsterGroupData data = new MonsterGroupData(
+        spawn(performer, map, new MonsterGroupData(
             -1,
             arguments.respawn,
             arguments.size,
@@ -132,8 +144,36 @@ public final class Spawn extends AbstractCommand<Spawn.Arguments> {
             "",
             new Position(0, 0),
             false
-        );
+        ), arguments);
+    }
 
+    /**
+     * Spawn an existing monster group, keeping its monsters, its maximum size and its end of fight teleportation
+     * The --size option replaces the maximum size of the group
+     */
+    private void existing(AdminPerformer performer, ExplorationMap map, int id, Arguments arguments) throws CommandException {
+        final MonsterGroupData existing;
+
+        try {
+            existing = groupDataRepository.get(id);
+        } catch (EntityNotFoundException e) {
+            error("The monster group " + id + " does not exist");
+            return;
+        }
+
+        spawn(performer, map, new MonsterGroupData(
+            existing.id(),
+            arguments.respawn,
+            arguments.size > 0 ? arguments.size : existing.maxSize(),
+            arguments.count,
+            existing.monsters(),
+            existing.comment(),
+            existing.winFightTeleport(),
+            existing.fixedTeamNumber()
+        ), arguments);
+    }
+
+    private void spawn(AdminPerformer performer, ExplorationMap map, MonsterGroupData data, Arguments arguments) throws CommandException {
         final LivingMonsterGroupPosition position = new LivingMonsterGroupPosition(
             groupFactory,
             monsterEnvironmentService,
@@ -181,7 +221,6 @@ public final class Spawn extends AbstractCommand<Spawn.Arguments> {
         );
     }
 
-    // @todo "id" option to spawn an already existing monster group
     public static final class Arguments {
         @Argument(
             metaVar = "GROUP",
@@ -198,6 +237,15 @@ public final class Spawn extends AbstractCommand<Spawn.Arguments> {
                 "The spawn rate is not required, and by default, its value is 1"
         )
         private @Nullable String group;
+
+        @Option(
+            name = "--id",
+            aliases = "-i",
+            metaVar = "ID",
+            usage = "The id of an existing monster group to spawn, instead of the GROUP argument. Its monsters, maximum size and end of fight teleportation are kept.",
+            forbids = {"--auto"}
+        )
+        private @Nullable Integer id;
 
         @Option(
             name = "--auto",

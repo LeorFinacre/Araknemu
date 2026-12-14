@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.fight.ai.simulation.effect;
 
+import fr.quatrevieux.araknemu.data.constant.Characteristic;
 import fr.quatrevieux.araknemu.data.value.EffectArea;
 import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.FightBaseCase;
@@ -28,8 +29,10 @@ import fr.quatrevieux.araknemu.game.fight.ai.simulation.CastSimulation;
 import fr.quatrevieux.araknemu.game.fight.castable.CastScope;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.invocation.DoubleFighter;
+import fr.quatrevieux.araknemu.game.fight.fighter.invocation.StaticInvocationFighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
 import fr.quatrevieux.araknemu.game.fight.map.FightCell;
+import fr.quatrevieux.araknemu.game.monster.MonsterService;
 import fr.quatrevieux.araknemu.game.spell.Spell;
 import fr.quatrevieux.araknemu.game.spell.SpellConstraints;
 import fr.quatrevieux.araknemu.game.spell.effect.SpellEffect;
@@ -100,6 +103,34 @@ class AddMaxSummonedCreatureSimulatorTest extends FightBaseCase {
         simulator.simulate(simulation, ai, scope.effects().get(0));
 
         assertEquals(51, simulation.selfBoost());
+    }
+
+    @Test
+    void simulateStaticInvocationsShouldBeIgnored() throws Exception {
+        dataSet.pushMonsterTemplateInvocations().pushMonsterSpellsInvocations();
+
+        assertEquals(1, fighter.characteristics().get(Characteristic.MAX_SUMMONED_CREATURES));
+
+        StaticInvocationFighter invocation = new StaticInvocationFighter(-43, container.get(MonsterService.class).load(282).get(5), fighter.team(), fighter);
+        fight.fighters().join(invocation, fight.map().get(123));
+        invocation.init();
+
+        SpellEffect effect = Mockito.mock(SpellEffect.class);
+        Spell spell = Mockito.mock(Spell.class);
+        SpellConstraints constraints = Mockito.mock(SpellConstraints.class);
+
+        Mockito.when(effect.min()).thenReturn(10);
+        Mockito.when(effect.area()).thenReturn(new CellArea());
+        Mockito.when(effect.target()).thenReturn(SpellEffectTarget.DEFAULT);
+        Mockito.when(spell.constraints()).thenReturn(constraints);
+        Mockito.when(constraints.freeCell()).thenReturn(false);
+
+        CastSimulation simulation = new CastSimulation(spell, fighter, fighter.cell());
+
+        CastScope<Fighter, FightCell> scope = makeCastScope(fighter, spell, effect, fighter.cell());
+        simulator.simulate(simulation, ai, scope.effects().get(0));
+
+        assertEquals(0, simulation.selfBoost());
     }
 
     @Test

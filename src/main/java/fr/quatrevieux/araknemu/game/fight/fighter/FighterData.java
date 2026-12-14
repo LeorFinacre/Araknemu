@@ -110,4 +110,12 @@ public interface FighterData extends Creature<BattlefieldCell> {
      *       in this case, the fighter has not been invoked initially but has been summoned by another fighter (e.g. spiritual leash)
      */
     public boolean invoked();
+
+    /**
+     * Does the fighter have its own turn (i.e. is it in the turn list) ?
+     * Static invocations have no turn, so they are not counted in the summoned creatures limit
+     */
+    public default boolean hasTurn() {
+        return true;
+    }
 }

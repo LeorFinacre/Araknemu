@@ -109,7 +109,9 @@ public final class NpcTemplate {
      * Get the sprite extra clip (ex: exclamation mark for quest)
      * Set -1 for no extra clip
      *
-     * @todo temporary : The clip should be dynamic (ex: display quest mark only if the quest is not done)
+     * The quest marker is displayed per player, only when a quest is available
+     *
+     * @see fr.quatrevieux.araknemu.game.quest.NpcQuestMarkers
      */
     public int extraClip() {
         return extraClip;

@@ -24,6 +24,7 @@ import fr.arakne.utils.maps.constant.Direction;
 import fr.quatrevieux.araknemu.data.constant.Characteristic;
 import fr.quatrevieux.araknemu.game.fight.FighterSprite;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
+import fr.quatrevieux.araknemu.game.mount.GameMount;
 import fr.quatrevieux.araknemu.game.player.sprite.SpriteInfo;
 
 /**
@@ -93,7 +94,7 @@ public final class PlayerFighterSprite implements FighterSprite {
             fighter.characteristics().get(Characteristic.RESISTANCE_ACTION_POINT) + ";" +
             fighter.characteristics().get(Characteristic.RESISTANCE_MOVEMENT_POINT) + ";" +
             fighter.team().number() + ";" +
-            ";" // @todo mount
+            mountPart() + ";"
         ;
     }
 
@@ -102,7 +103,7 @@ public final class PlayerFighterSprite implements FighterSprite {
      * A disguised mercenary has the appearance of the "Disciple Mercenaire" npc
      */
     private String appearancePart() {
-        final boolean disguised = fighter instanceof PlayerFighter playerFighter && playerFighter.player().properties().alignment().disguised();
+        final boolean disguised = mountPart().isEmpty() && fighter instanceof PlayerFighter playerFighter && playerFighter.player().properties().alignment().disguised();
 
         if (disguised) {
             return PlayerSprite.MERCENARY_GFX_ID + "^100;" + spriteInfo.gender().ordinal() + ";" + fighter.level() + ";" + alignmentPart() + ";-1;-1;-1;,,,,";
@@ -115,6 +116,22 @@ public final class PlayerFighterSprite implements FighterSprite {
             spriteInfo.colors().toHexString(";") + ";" +
             spriteInfo.accessories()
         ;
+    }
+
+    /**
+     * The model of the mount ridden by the player, or an empty string
+     * As in exploration, the mount is displayed instead of the mercenary disguise
+     */
+    private String mountPart() {
+        if (fighter instanceof PlayerFighter playerFighter) {
+            final GameMount mount = playerFighter.player().mount();
+
+            if (mount != null && mount.riding()) {
+                return Integer.toString(mount.entity().modelId());
+            }
+        }
+
+        return "";
     }
 
     /**

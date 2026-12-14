@@ -52,6 +52,12 @@ class ErrorTest {
     }
 
     @Test
+    void conditionsNotSatisfied() {
+        assertEquals("Im11;", Error.conditionsNotSatisfied().toString());
+        assertSame(Error.conditionsNotSatisfied(), Error.conditionsNotSatisfied());
+    }
+
+    @Test
     void cantLearnSpell() {
         assertEquals("Im17;123", Error.cantLearnSpell(123).toString());
     }

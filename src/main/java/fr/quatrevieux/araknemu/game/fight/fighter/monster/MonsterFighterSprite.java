@@ -76,7 +76,7 @@ public final class MonsterFighterSprite implements FighterSprite {
         return
             cell() + ";" +
             fighter.orientation().ordinal() + ";" +
-            "0;" + // @todo Bonus value (get from group ?)
+            "0;" + // Bonus value : only displayed by the client on monster groups in exploration (sprite type -3), so not sent in fight
             id() + ";" +
             name() + ";" +
             type().id() + ";" +

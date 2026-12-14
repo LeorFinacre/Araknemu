@@ -282,6 +282,13 @@ public final class Error extends AbstractInformationMessage {
         return forCode(60);
     }
 
+    /**
+     * Some conditions are not satisfied
+     */
+    public static Error conditionsNotSatisfied() {
+        return forCode(1);
+    }
+
     private static Error forCode(int code) {
         return simpleErrorsByCode.computeIfAbsent(code, Error::new);
     }

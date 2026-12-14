@@ -136,4 +136,9 @@ public final class StaticInvocationFighter extends AbstractFighter {
     public boolean isPlaying() {
         return false;
     }
+
+    @Override
+    public boolean hasTurn() {
+        return false;
+    }
 }

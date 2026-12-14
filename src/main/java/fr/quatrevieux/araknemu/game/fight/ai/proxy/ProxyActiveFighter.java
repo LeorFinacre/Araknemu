@@ -185,4 +185,9 @@ public final class ProxyActiveFighter implements ActiveFighter {
     public boolean invoked() {
         return fighter.invoked();
     }
+
+    @Override
+    public boolean hasTurn() {
+        return fighter.hasTurn();
+    }
 }

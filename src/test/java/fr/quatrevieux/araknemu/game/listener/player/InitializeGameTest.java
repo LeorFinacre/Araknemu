@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.listener.player;
 
 import fr.quatrevieux.araknemu.core.di.ContainerException;
+import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.event.StartExploration;
@@ -60,5 +61,28 @@ class InitializeGameTest extends GameBaseCase {
 
         assertNotNull(player.map());
         assertEquals(10540, player.map().id());
+    }
+
+    @Test
+    void onStartExplorationMapNotFoundShouldUseTheSavedPosition() throws SQLException, ContainerException {
+        player.player().setPosition(new Position(99999, 123));
+        player.player().setSavedPosition(new Position(10340, 123));
+
+        listener.on(new StartExploration(player));
+
+        assertEquals(10340, player.map().id());
+        assertEquals(123, player.cell().id());
+        assertEquals(new Position(10340, 123), player.position());
+    }
+
+    @Test
+    void onStartExplorationInvalidCellShouldUseTheNearestWalkableCell() throws SQLException, ContainerException {
+        player.player().setPosition(new Position(10340, 301));
+
+        listener.on(new StartExploration(player));
+
+        assertEquals(10340, player.map().id());
+        assertEquals(287, player.cell().id());
+        assertEquals(new Position(10340, 287), player.position());
     }
 }

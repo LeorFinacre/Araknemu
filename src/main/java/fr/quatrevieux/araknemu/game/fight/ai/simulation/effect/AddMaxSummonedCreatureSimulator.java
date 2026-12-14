@@ -73,9 +73,10 @@ public final class AddMaxSummonedCreatureSimulator implements EffectSimulator {
      * @return true if the target has reached the max number of summoned creatures
      */
     private boolean hasReachMax(FighterData target, AI ai) {
-        // @todo ignore static invocations
+        // Static invocations are not counted, like in InvocationCountValidator
         final long currentCount = ai.fighters()
             .filter(fighter -> !fighter.dead())
+            .filter(FighterData::hasTurn)
             .filter(fighter -> target.equals(fighter.invoker()))
             .count()
         ;

@@ -20,8 +20,10 @@
 package fr.quatrevieux.araknemu.game.admin.player;
 
 import fr.quatrevieux.araknemu.core.di.ContainerException;
+import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupData;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupPosition;
+import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterGroupDataRepository;
 import fr.quatrevieux.araknemu.game.admin.CommandTestCase;
 import fr.quatrevieux.araknemu.game.admin.exception.AdminException;
 import fr.quatrevieux.araknemu.game.admin.exception.CommandException;
@@ -57,7 +59,8 @@ class SpawnTest extends CommandTestCase {
             gamePlayer(),
             container.get(FightService.class),
             container.get(MonsterEnvironmentService.class),
-            container.get(MonsterGroupFactory.class)
+            container.get(MonsterGroupFactory.class),
+            container.get(MonsterGroupDataRepository.class)
         );
 
         dataSet
@@ -219,7 +222,7 @@ class SpawnTest extends CommandTestCase {
 
     @Test
     void executeMissingParameter() throws ContainerException, SQLException, AdminException {
-        assertThrowsWithMessage(CommandException.class, "You should specify a group to spawn or use --auto option", () -> execute("spawn"));
+        assertThrowsWithMessage(CommandException.class, "You should specify a group to spawn, or use --id or --auto option", () -> execute("spawn"));
     }
 
     @Test
@@ -249,12 +252,55 @@ class SpawnTest extends CommandTestCase {
     }
 
     @Test
+    void executeExistingGroup() throws ContainerException, SQLException, AdminException {
+        execute("spawn", "--id", "3");
+
+        List<MonsterGroup> groups = groupsOnMap();
+
+        assertCount(1, groups);
+        assertCount(1, groups.get(0).monsters());
+        assertEquals(36, groups.get(0).monsters().get(0).id());
+        assertTrue(groups.get(0).handler().fixed());
+        assertEquals(gamePlayer().position().cell(), groups.get(0).cell().id());
+        assertEquals(new Position(10340, 125), groups.get(0).winFightTeleportPosition());
+    }
+
+    @Test
+    void executeExistingGroupWithSizeOption() throws ContainerException, SQLException, AdminException {
+        // Group 4 has a maximum size of 1
+        int maxSize = 0;
+
+        for (int i = 0; i < 20; ++i) {
+            execute("spawn", "--id", "4", "--size", "3");
+
+            List<MonsterGroup> groups = groupsOnMap();
+
+            assertCount(1, groups);
+            maxSize = Math.max(maxSize, groups.get(0).monsters().size());
+
+            map.remove(groups.get(0));
+        }
+
+        assertEquals(3, maxSize);
+    }
+
+    @Test
+    void executeExistingGroupNotFound() {
+        assertThrowsWithMessage(CommandException.class, "The monster group 404 does not exist", () -> execute("spawn", "--id", "404"));
+    }
+
+    @Test
+    void cannotUseGroupAndId() {
+        assertThrowsWithMessage(CommandException.class, "You should not specify a group and use --id option at the same time", () -> execute("spawn", "36", "--id", "3"));
+    }
+
+    @Test
     void help() {
         assertHelp(
             "spawn - Spawn a monster group on the map",
             "========================================",
             "SYNOPSIS",
-                "\tspawn [GROUP] [--auto (-a)] [--count (-c) COUNT] [--move (-m)] [--respawn (-r) DELAY] [--size (-s) SIZE]",
+                "\tspawn [GROUP] [--auto (-a)] [--count (-c) COUNT] [--id (-i) ID] [--move (-m)] [--respawn (-r) DELAY] [--size (-s) SIZE]",
             "OPTIONS",
                 "\tGROUP : The monster group to spawn.",
                     "\t\tFormat:",
@@ -272,6 +318,7 @@ class SpawnTest extends CommandTestCase {
                     "\t\tThe spawn rate is not required, and by default, its value is 1",
                 "\t--auto (-a) : If set, the monster group of the map will be spawned. When set, the GROUP argument should not be set.",
                 "\t--count (-c) : Number of groups to spawn. If this value is set, monsters group will respawn automatically. By default only one group will spawn, without respawn.",
+                "\t--id (-i) : The id of an existing monster group to spawn, instead of the GROUP argument. Its monsters, maximum size and end of fight teleportation are kept.",
                 "\t--move (-m) : If set, groups will spawn on a random cell, and will move randomly on the map. By default, groups are fixed.",
                 "\t--respawn (-r) : The respawn delay after a fight. By default, groups will respawn immediately. The option is effective only if the --count option is set.",
                 "\t--size (-s) : Maximum number of monsters in the group. By default, all monsters defined in the group will be spawned.",
@@ -281,6 +328,7 @@ class SpawnTest extends CommandTestCase {
                 "\tspawn 52|54 --size 8         - Spawn a group of arakne and chafer with at most 8 monsters",
                 "\tspawn 52|54 --count 4        - Spawn 4 groups of 1 arakne and 1 chafer",
                 "\tspawn 52|54 --count 4 --move - Same as above, but monsters will move on the map",
+                "\tspawn --id 1253              - Spawn the existing monster group 1253 on the current cell",
                 "\tspawn --auto                 - Respawn a new group on the map",
                 "\tspawn --auto --count 4       - Respawn 4 new group on the map",
                 "\t@John spawn --auto           - Respawn a single group on the map for John",
