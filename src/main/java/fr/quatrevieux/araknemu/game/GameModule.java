@@ -158,6 +158,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validato
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validator.ValidateWalkableWithPassages;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectService;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.Craft;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.Smithmagic;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.DrawWater;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.EnterHouse;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.Harvest;
@@ -393,6 +394,7 @@ import fr.quatrevieux.araknemu.game.item.factory.WeaponFactory;
 import fr.quatrevieux.araknemu.game.item.factory.PetFactory;
 import fr.quatrevieux.araknemu.game.item.factory.WearableFactory;
 import fr.quatrevieux.araknemu.game.job.craft.CraftService;
+import fr.quatrevieux.araknemu.game.job.smithmagic.SmithmagicService;
 import fr.quatrevieux.araknemu.game.job.craft.CraftPublicModeService;
 import fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService;
 import fr.quatrevieux.araknemu.data.world.repository.job.ResourceProtectorRepository;
@@ -963,6 +965,8 @@ public final class GameModule implements ContainerModule {
                         .map(skill -> (Skill) new Harvest(skill, container.get(JobService.class), container.get(ItemService.class), new RandomUtil(), container.get(ResourceProtectorService.class), container.get(GameConfiguration.class).job().rareHarvestChance())),
                     container.get(CraftService.class).skills().stream()
                         .map(skill -> (Skill) new Craft(skill, container.get(JobService.class), container.get(CraftService.class))),
+                    container.get(SmithmagicService.class).skills().stream()
+                        .map(skill -> (Skill) new Smithmagic(skill, container.get(JobService.class), container.get(SmithmagicService.class))),
                     Stream.of((Skill) new OpenCrafterBook(container.get(CraftPublicModeService.class)))
                 ).flatMap(skills -> skills).collect(Collectors.toList())
             )
@@ -1181,6 +1185,15 @@ public final class GameModule implements ContainerModule {
                 container.get(ItemService.class),
                 new RandomUtil(),
                 ExecutorFactory.createSingleThread()
+            )
+        );
+
+        configurator.persist(
+            SmithmagicService.class,
+            container -> new SmithmagicService(
+                container.get(ItemService.class),
+                container.get(JobService.class),
+                new RandomUtil()
             )
         );
 

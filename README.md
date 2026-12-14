@@ -108,6 +108,10 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
     - The item goes to the customer, the experience and the payments to the crafter. An invalid recipe consumes nothing
 - **Craftsmen book**: list of the online crafters in public mode by job (level, position, in workshop, appearance), updated live
 - **Job options**: crafter options (not free, free if failed, resources needed) and minimum slots, saved and shown in the craftsmen book
+- **Smithmagic**: the forgemagus, carvmagus, shoemagus, jewelmagus and costumagus modify the items on the magic workshops
+    - Runes: critical success, neutral success (other characteristics lost) or failure, chances depending on the line and item state, overmax and exotic lines limited to a weight of 100
+    - Well: the excess of the lost weight is stored on the item (hidden effect), and absorbs the next losses
+    - Element potions on the weapons (neutral damage changed to fire, water, air or earth), signature rune at level 100, job experience by item level and rune weight
 
 ### Quests
 
@@ -153,7 +157,7 @@ What remains to do, by theme.
 - [x] Public mode (secure craft for other players)
 - [x] Craftsmen book
 - [ ] Harvest bonuses
-- [ ] Specializations and smithmagic
+- [x] Specializations and smithmagic (runes, well, element potions, signature)
 - [x] Resource protectors (fight and bag of 50 resources)
 - [x] Rare harvest resources (farmers and fishermen)
 - [ ] Job scrolls (job experience items)

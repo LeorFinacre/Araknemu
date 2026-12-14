@@ -157,4 +157,10 @@ class InformationTest {
             Information.friendConnected("<b>", "Bo&b").toString()
         );
     }
+
+    @Test
+    void smithmagic() {
+        assertEquals("Im0194;", Information.smithmagicNeutralSuccess().toString());
+        assertEquals("Im0117;", Information.smithmagicFailure().toString());
+    }
 }

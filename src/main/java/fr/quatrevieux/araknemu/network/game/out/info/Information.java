@@ -61,6 +61,20 @@ public final class Information extends AbstractInformationMessage {
     }
 
     /**
+     * Neutral success of a smithmagic rune : the rune is applied, but the item loses other characteristics
+     */
+    public static Information smithmagicNeutralSuccess() {
+        return new Information(194);
+    }
+
+    /**
+     * Failure of a smithmagic rune : the rune is not applied, and the item loses characteristics
+     */
+    public static Information smithmagicFailure() {
+        return new Information(117);
+    }
+
+    /**
      * The inventory is full : the harvested resources are lost
      */
     public static Information harvestLost() {
