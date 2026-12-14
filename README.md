@@ -69,6 +69,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Interactive objects**: wells, cave passages, skill registry used by the other features
 - **Cave passages on plates**: a cave can open only when several plates are stepped on by players at the same time (first use: the Incarnam dungeon entrance)
 - **Class statues of Astrub**: go back to the start position of the class in Incarnam, up to the level 15 (configurable with `player.incarnam.maxLevel`)
+- **Fée Risette** in the Incarnam tavern: free and unlimited reset of the characteristics up to the level 30 (dialog action `RESET_STATS` with the maximal level as argument ; the scrolls are lost)
 - **Zaaps and zaapis**: discovered on use, travel cost by distance, save position
 - **Aggressive monsters**: a monster group attacks the players entering its aggression area (admin command `aggression` to toggle it)
 - The player stops on the cell before a targeted monster group
@@ -239,6 +240,8 @@ What remains to do, by theme.
 - [ ] Conquest information on the world map
 - [ ] Remaining passages (e.g. Sufokia) and Forgerons dungeon maps (hi emote pedestal)
 - [x] Return to Incarnam with the class statues of Astrub
+- [x] Free reset of the characteristics with the Fée Risette (dialog action `RESET_STATS`)
+- [ ] Forget a spell with the Fée Risette (client spell forget window `SF`)
 - [ ] NPC dialogs data repair (only the job and Incarnam dialogs are repaired)
 
 ### Server

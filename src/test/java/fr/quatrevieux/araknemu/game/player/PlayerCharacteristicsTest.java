@@ -184,6 +184,24 @@ class PlayerCharacteristicsTest extends GameBaseCase {
     }
 
     @Test
+    void reset() throws SQLException, ContainerException {
+        gamePlayer().entity().setBoostPoints(3);
+        characteristics.base().add(Characteristic.ACTION_POINT, 1);
+
+        AtomicReference<CharacteristicsChanged> ref = new AtomicReference<>();
+        dispatcher.add(CharacteristicsChanged.class, ref::set);
+
+        characteristics.reset(245);
+
+        assertNotNull(ref.get());
+        assertEquals(0, gamePlayer().entity().stats().get(Characteristic.STRENGTH));
+        assertEquals(0, gamePlayer().entity().stats().get(Characteristic.INTELLIGENCE));
+        assertEquals(0, gamePlayer().entity().stats().get(Characteristic.ACTION_POINT));
+        assertEquals(gamePlayer().race().baseStats(50).get(Characteristic.ACTION_POINT), characteristics.base().get(Characteristic.ACTION_POINT));
+        assertEquals(245, gamePlayer().entity().boostPoints());
+    }
+
+    @Test
     void boostCharacteristicNotEnoughPoints() throws SQLException, ContainerException {
         gamePlayer().entity().setBoostPoints(1);
 

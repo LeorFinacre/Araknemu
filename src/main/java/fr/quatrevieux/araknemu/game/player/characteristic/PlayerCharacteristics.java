@@ -33,6 +33,7 @@ import fr.quatrevieux.araknemu.game.player.race.GamePlayerRace;
 import fr.quatrevieux.araknemu.game.world.creature.characteristics.Characteristics;
 import fr.quatrevieux.araknemu.game.world.creature.characteristics.DefaultCharacteristics;
 import fr.quatrevieux.araknemu.game.world.creature.characteristics.MutableCharacteristics;
+import org.checkerframework.checker.index.qual.NonNegative;
 
 /**
  * Characteristic map for player
@@ -112,6 +113,23 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
 
         entity.setBoostPoints(points);
         base.add(characteristic, interval.boost());
+    }
+
+    /**
+     * Reset all the base characteristics of the player, to the ones of a new character
+     * The points gained with the scrolls are lost too, because they are not separated from the boosted points
+     *
+     * @param boostPoints The new characteristic boost points of the player
+     */
+    public void reset(@NonNegative int boostPoints) {
+        final MutableCharacteristics stats = entity.stats();
+
+        for (Characteristic characteristic : Characteristic.values()) {
+            stats.set(characteristic, 0);
+        }
+
+        entity.setBoostPoints(boostPoints);
+        dispatcher.dispatch(new CharacteristicsChanged());
     }
 
     @Override
