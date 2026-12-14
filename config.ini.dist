@@ -343,6 +343,23 @@ activity.monsters.respawnSpeedFactor = ${RESPAWN_SPEED_FACTOR:-1}
 ; > Item templates never put on sale, separated by a comma. Default: empty
 ;marketplace.bot.excludedItems =
 
+; Traces
+; ------
+; > Logs of the actions of the players and of the behavior of the server, for debugging purpose
+; > They are written into logs/trace.log, prefixed by their category
+; > Sessions opened and closed (IP address, account, player and position), and players entering the game. Default: true
+trace.connection = ${TRACE_CONNECTION:-true}
+; > Characters created, deleted, and level up. Default: true
+trace.character = ${TRACE_CHARACTER:-true}
+; > Fights created (type, map, teams), started, finished (duration and winners) and cancelled. Default: true
+trace.fight = ${TRACE_FIGHT:-true}
+; > Server started, stopped, saved, and shutdown scheduled. Default: true
+trace.server = ${TRACE_SERVER:-true}
+; > Map changes of the players (verbose). Default: false
+trace.map = ${TRACE_MAP:-false}
+; > All the packets received and sent by the sessions (very verbose). Default: false
+trace.packets = ${TRACE_PACKETS:-false}
+
 ; Fight
 ; -----
 ; > The threads count for run fight actions and AI

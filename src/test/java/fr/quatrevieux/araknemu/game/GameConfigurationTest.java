@@ -73,6 +73,18 @@ class GameConfigurationTest extends GameBaseCase {
     }
 
     @Test
+    void traceDefaults() {
+        GameConfiguration.TraceConfiguration trace = configuration.trace();
+
+        assertTrue(trace.connection());
+        assertTrue(trace.character());
+        assertTrue(trace.fight());
+        assertTrue(trace.server());
+        assertFalse(trace.map());
+        assertFalse(trace.packets());
+    }
+
+    @Test
     void preload() {
         assertTrue(configuration.preload("bar"));
         assertTrue(configuration.preload("bar.baz"));

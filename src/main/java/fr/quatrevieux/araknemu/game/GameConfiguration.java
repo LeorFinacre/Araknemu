@@ -250,6 +250,63 @@ public final class GameConfiguration {
         return new QuestConfiguration();
     }
 
+    /**
+     * Get the configuration of the traces : logs of the actions of the players and of the server
+     */
+    public TraceConfiguration trace() {
+        return new TraceConfiguration();
+    }
+
+    public final class TraceConfiguration {
+        /**
+         * Trace the sessions (opened and closed, with the IP address, account and player), and the players entering the game
+         * By default true
+         */
+        public boolean connection() {
+            return pool.bool("trace.connection", true);
+        }
+
+        /**
+         * Trace the characters : creation, deletion and level up
+         * By default true
+         */
+        public boolean character() {
+            return pool.bool("trace.character", true);
+        }
+
+        /**
+         * Trace the fights : creation, start, end and cancellation
+         * By default true
+         */
+        public boolean fight() {
+            return pool.bool("trace.fight", true);
+        }
+
+        /**
+         * Trace the server : start, stop, save and scheduled shutdown
+         * By default true
+         */
+        public boolean server() {
+            return pool.bool("trace.server", true);
+        }
+
+        /**
+         * Trace the map changes of the players
+         * By default false (verbose)
+         */
+        public boolean map() {
+            return pool.bool("trace.map", false);
+        }
+
+        /**
+         * Trace all the packets received and sent by the sessions
+         * By default false (very verbose)
+         */
+        public boolean packets() {
+            return pool.bool("trace.packets", false);
+        }
+    }
+
     public final class JobConfiguration {
         /**
          * Get the job experience multiplier, applied on the harvest and craft experience
