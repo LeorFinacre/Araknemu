@@ -20,6 +20,7 @@ package fr.quatrevieux.araknemu.game.fight.challenge.rule;
 
 import fr.quatrevieux.araknemu.game.fight.challenge.ChallengeRule;
 import fr.quatrevieux.araknemu.game.fight.challenge.FightChallenge;
+import fr.quatrevieux.araknemu.game.fight.challenge.FightChallenges;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 
 /**
@@ -27,6 +28,11 @@ import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
  * or the characters must not be healed during their own turn (challenge "Abnégation")
  */
 public final class NoHeal implements ChallengeRule {
+    /**
+     * Effects which heal : heal on damage, heal, fixed heal and heal on attack
+     */
+    private static final int[] HEAL_EFFECTS = {81, 108, 143, 786};
+
     private final boolean onlyOwnTurn;
 
     /**
@@ -34,6 +40,14 @@ public final class NoHeal implements ChallengeRule {
      */
     public NoHeal(boolean onlyOwnTurn) {
         this.onlyOwnTurn = onlyOwnTurn;
+    }
+
+    /**
+     * The challenge can be drawn only if a character can heal
+     */
+    @Override
+    public boolean eligible(FightChallenges challenges) {
+        return KnownSpells.hasEffect(challenges, HEAL_EFFECTS);
     }
 
     @Override

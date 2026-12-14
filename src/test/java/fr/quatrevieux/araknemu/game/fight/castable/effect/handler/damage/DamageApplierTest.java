@@ -28,6 +28,7 @@ import fr.quatrevieux.araknemu.game.fight.castable.effect.buff.FightBuff;
 import fr.quatrevieux.araknemu.game.fight.castable.effect.buff.BuffHook;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.FighterData;
+import fr.quatrevieux.araknemu.game.fight.fighter.event.ElementDamageApplied;
 import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
 import fr.quatrevieux.araknemu.game.spell.Spell;
 import fr.quatrevieux.araknemu.game.spell.effect.SpellEffect;
@@ -45,6 +46,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -167,6 +169,39 @@ class DamageApplierTest extends FightBaseCase {
         effectValue = EffectValue.create(effect, caster, target);
         value = applier.apply(caster, effect, target, effectValue, 0);
         assertEquals(-25, value);
+    }
+
+    @Test
+    void applyShouldDispatchElementDamageApplied() {
+        SpellEffect effect = Mockito.mock(SpellEffect.class);
+        Mockito.when(effect.min()).thenReturn(10);
+
+        AtomicReference<ElementDamageApplied> ref = new AtomicReference<>();
+        fight.dispatcher().add(ElementDamageApplied.class, ref::set);
+
+        DamageApplier applier = new DamageApplier(Element.FIRE, fight);
+        int value = applier.apply(caster, effect, target, EffectValue.create(effect, caster, target), 0);
+
+        assertSame(target, ref.get().target());
+        assertSame(caster, ref.get().caster());
+        assertEquals(Element.FIRE, ref.get().element());
+        assertEquals(value, ref.get().value());
+        assertTrue(value < 0);
+        assertFalse(ref.get().trap());
+
+        Mockito.when(effect.trap()).thenReturn(true);
+        applier.apply(caster, effect, target, EffectValue.create(effect, caster, target), 0);
+        assertTrue(ref.get().trap());
+
+        ref.set(null);
+        int fixedValue = applier.applyFixed(caster, 5, target);
+        assertEquals(fixedValue, ref.get().value());
+        assertFalse(ref.get().trap());
+
+        // Indirect damage : no event
+        ref.set(null);
+        applier.applyIndirectFixed(caster, 5, target);
+        assertNull(ref.get());
     }
 
     @Test

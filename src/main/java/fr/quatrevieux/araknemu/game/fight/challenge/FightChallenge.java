@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.game.fight.challenge;
 import fr.quatrevieux.araknemu.data.world.entity.fight.ChallengeTemplate;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
+import fr.quatrevieux.araknemu.network.game.out.fight.CellShown;
+import fr.quatrevieux.araknemu.network.game.out.fight.challenge.FightChallengeInfo;
 import fr.quatrevieux.araknemu.network.game.out.fight.challenge.FightChallengeResult;
 import fr.quatrevieux.araknemu.network.game.out.info.ChallengeFailedBy;
 import org.checkerframework.checker.index.qual.NonNegative;
@@ -33,7 +35,7 @@ public final class FightChallenge {
     private final FightChallenges challenges;
     private final ChallengeTemplate template;
     private final ChallengeRule rule;
-    private final @Nullable Fighter target;
+    private @Nullable Fighter target;
     private final @NonNegative int experienceBonus;
     private final @NonNegative int dropBonus;
 
@@ -72,6 +74,22 @@ public final class FightChallenge {
      */
     public @Nullable Fighter target() {
         return target;
+    }
+
+    /**
+     * Designate a new target (ex: on each turn for the challenge "Imprévisible")
+     * The team is informed of the new target, and its cell is shown
+     *
+     * @param target The new target, or null if there is no more target
+     */
+    public void designate(@Nullable Fighter target) {
+        this.target = target;
+
+        challenges.team().send(new FightChallengeInfo(this));
+
+        if (target != null) {
+            challenges.team().send(new CellShown(target, target.cell().id()));
+        }
     }
 
     /**

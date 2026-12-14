@@ -22,14 +22,22 @@ import fr.quatrevieux.araknemu.data.world.entity.fight.ChallengeTemplate;
 import fr.quatrevieux.araknemu.data.world.repository.fight.ChallengeTemplateRepository;
 import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.FightBaseCase;
+import fr.quatrevieux.araknemu.game.fight.castable.effect.Element;
 import fr.quatrevieux.araknemu.game.fight.ending.EndFightResults;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
+import fr.quatrevieux.araknemu.game.fight.fighter.event.ElementDamageApplied;
+import fr.quatrevieux.araknemu.game.fight.turn.action.Action;
+import fr.quatrevieux.araknemu.game.fight.turn.action.ActionResult;
+import fr.quatrevieux.araknemu.game.fight.turn.action.event.FightActionStarted;
+import fr.quatrevieux.araknemu.game.fight.turn.action.event.FightActionTerminated;
 import fr.quatrevieux.araknemu.network.game.out.fight.challenge.FightChallengeResult;
 import fr.quatrevieux.araknemu.network.game.out.info.ChallengeFailedBy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -91,6 +99,38 @@ class ChallengeModuleTest extends FightBaseCase {
         player.fighter().life().damage(monster, 5);
         requestStack.assertNotContainsPrefix("Gd");
         requestStack.assertNotContainsPrefix("Im0188");
+    }
+
+    @Test
+    void elementDamageShouldBeDirectOnlyDuringAnActionOfTheCaster() throws Exception {
+        Fight fight = startPvmFight();
+        FightChallenges challenges = fight.attachment(FightChallenges.class);
+        Fighter monster = fight.team(1).fighters().stream().findFirst().get();
+        List<Boolean> calls = new ArrayList<>();
+
+        challenges.add(new FightChallenge(challenges, new ChallengeTemplate(1, "test", 10, 10, 0, 0), new ChallengeRule() {
+            @Override
+            public void onElementDamage(FightChallenge challenge, Fighter target, Fighter caster, Element element, boolean direct) {
+                calls.add(direct);
+            }
+        }, null, 10, 10));
+
+        // Out of an action (ex: glyph)
+        fight.dispatch(new ElementDamageApplied(monster, player.fighter(), Element.FIRE, -10, false));
+
+        Action action = Mockito.mock(Action.class);
+        Mockito.when(action.performer()).thenReturn(player.fighter());
+        ActionResult result = Mockito.mock(ActionResult.class);
+        Mockito.when(result.success()).thenReturn(true);
+
+        fight.dispatch(new FightActionStarted(action, result));
+        fight.dispatch(new ElementDamageApplied(monster, player.fighter(), Element.FIRE, -10, false)); // Direct
+        fight.dispatch(new ElementDamageApplied(monster, player.fighter(), Element.FIRE, -10, true)); // Trap
+        fight.dispatch(new ElementDamageApplied(player.fighter(), monster, Element.FIRE, -10, false)); // Other caster
+        fight.dispatch(new FightActionTerminated(action));
+        fight.dispatch(new ElementDamageApplied(monster, player.fighter(), Element.FIRE, -10, false));
+
+        assertEquals(Arrays.asList(false, true, false, false, false), calls);
     }
 
     @Test

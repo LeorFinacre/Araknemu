@@ -26,6 +26,7 @@ import fr.quatrevieux.araknemu.game.fight.castable.effect.Element;
 import fr.quatrevieux.araknemu.game.fight.castable.effect.buff.FightBuff;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.FighterData;
+import fr.quatrevieux.araknemu.game.fight.fighter.event.ElementDamageApplied;
 import fr.quatrevieux.araknemu.game.spell.effect.SpellEffect;
 import fr.quatrevieux.araknemu.network.game.out.fight.action.ActionEffect;
 import fr.quatrevieux.araknemu.util.Asserter;
@@ -75,7 +76,11 @@ public final class DamageApplier {
 
         damage.distance(distance);
 
-        return applyDirectDamage(caster, damage, target);
+        final int actualDamage = applyDirectDamage(caster, damage, target);
+
+        fight.dispatch(new ElementDamageApplied(target, caster, element, actualDamage, effect.trap()));
+
+        return actualDamage;
     }
 
     /**
@@ -100,7 +105,11 @@ public final class DamageApplier {
     public int applyFixed(Fighter caster, @NonNegative int value, Fighter target) {
         final Damage damage = createDamage(caster, target, value);
 
-        return applyDirectDamage(caster, damage, target);
+        final int actualDamage = applyDirectDamage(caster, damage, target);
+
+        fight.dispatch(new ElementDamageApplied(target, caster, element, actualDamage, false));
+
+        return actualDamage;
     }
 
     /**

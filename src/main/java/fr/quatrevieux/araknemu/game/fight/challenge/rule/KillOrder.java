@@ -20,6 +20,7 @@ package fr.quatrevieux.araknemu.game.fight.challenge.rule;
 
 import fr.quatrevieux.araknemu.game.fight.challenge.ChallengeRule;
 import fr.quatrevieux.araknemu.game.fight.challenge.FightChallenge;
+import fr.quatrevieux.araknemu.game.fight.challenge.FightChallenges;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 
 /**
@@ -33,6 +34,14 @@ public final class KillOrder implements ChallengeRule {
      */
     public KillOrder(boolean ascending) {
         this.ascending = ascending;
+    }
+
+    /**
+     * The challenge can be drawn only if the enemies have different levels
+     */
+    @Override
+    public boolean eligible(FightChallenges challenges) {
+        return challenges.enemies().stream().mapToInt(Fighter::level).distinct().count() >= 2;
     }
 
     @Override

@@ -18,6 +18,7 @@
  */
 package fr.quatrevieux.araknemu.game.fight.challenge;
 
+import fr.quatrevieux.araknemu.game.fight.castable.effect.Element;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.fight.turn.FightTurn;
 import fr.quatrevieux.araknemu.game.spell.Spell;
@@ -91,6 +92,18 @@ public interface ChallengeRule {
      * @param value The life change : negative for damage, positive for heal
      */
     public default void onLifeChanged(FightChallenge challenge, Fighter fighter, Fighter caster, int value) {}
+
+    /**
+     * Damage of an element has been applied by a spell or a weapon (including traps and glyphs)
+     * This method is called after the damage is applied, so the target may be dead
+     *
+     * @param challenge The challenge
+     * @param target The fighter which has received the damage
+     * @param caster The fighter which has caused the damage
+     * @param element The element of the damage
+     * @param direct true if the damage is directly caused by an action (spell or weapon) of the caster, false for traps and glyphs
+     */
+    public default void onElementDamage(FightChallenge challenge, Fighter target, Fighter caster, Element element, boolean direct) {}
 
     /**
      * A fighter is dead
