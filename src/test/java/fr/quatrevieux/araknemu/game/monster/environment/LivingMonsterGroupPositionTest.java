@@ -197,9 +197,11 @@ class LivingMonsterGroupPositionTest extends GameBaseCase {
         MonsterGroup group = monsterGroupPosition.available().get(0);
         Fight fight = monsterGroupPosition.startFight(group, player);
 
+        assertEquals(1, group.bonusRate());
         fight.dispatch(new FightStopped(fight));
 
         assertTrue(map.creatures().contains(group));
+        assertEquals(2, group.bonusRate(), "The bonus increases twice faster after a won fight");
     }
 
     @Test

@@ -126,6 +126,46 @@ class MonsterGroupTest extends GameBaseCase {
         assertEquals(0, withSpawn(Instant.now().plus(Duration.ofHours(3))).bonus());
     }
 
+    @Test
+    void accelerateBonus() {
+        // 10 hours at 2% per hour : 20%
+        MonsterGroup group = withSpawn(Instant.now().minus(Duration.ofHours(10)).minus(Duration.ofMinutes(30)));
+        assertEquals(20, group.bonus());
+        assertEquals(1, group.bonusRate());
+
+        group.accelerateBonus(2);
+
+        // The current bonus is kept
+        assertEquals(2, group.bonusRate());
+        assertEquals(20, group.bonus());
+
+        // Winning another fight does not cumulate the rate
+        group.accelerateBonus(2);
+        assertEquals(2, group.bonusRate());
+        assertEquals(20, group.bonus());
+    }
+
+    @Test
+    void accelerateBonusShouldIncreaseTwiceFaster() {
+        MonsterGroup normal = withSpawn(Instant.now().minus(Duration.ofHours(5)));
+        MonsterGroup accelerated = withSpawn(Instant.now().minus(Duration.ofHours(5)));
+
+        accelerated.accelerateBonus(2);
+
+        // setBonus rounds up to a whole number of hours : 2% per hour normally, 4% per hour after a won fight
+        assertEquals(22, normal.setBonus(21));
+        assertEquals(24, accelerated.setBonus(21));
+    }
+
+    @Test
+    void accelerateBonusShouldNotExceedTheMaximum() {
+        MonsterGroup group = withSpawn(Instant.now().minus(Duration.ofHours(300)));
+
+        group.accelerateBonus(2);
+
+        assertEquals(200, group.bonus());
+    }
+
     private MonsterGroup withSpawn(Instant spawnedAt) {
         return new MonsterGroup(group.handler(), 6, group.monsters(), Direction.WEST, map.get(123), new Position(10340, 125), spawnedAt);
     }

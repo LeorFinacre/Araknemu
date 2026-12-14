@@ -149,6 +149,9 @@ class GameConfigurationTest extends GameBaseCase {
         setConfigValue("activity.monsters.maxBonus", "100");
         assertEquals(5, configuration.activity().monsterBonusPerHour());
         assertEquals(100, configuration.activity().monsterMaxBonus());
+        assertEquals(2, configuration.activity().monsterWonFightBonusRate());
+        setConfigValue("activity.monsters.wonFightBonusRate", "3");
+        assertEquals(3, configuration.activity().monsterWonFightBonusRate());
     }
 
     @Test

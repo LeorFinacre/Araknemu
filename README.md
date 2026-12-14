@@ -73,7 +73,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Zaaps and zaapis**: discovered on use, travel cost by distance, save position
 - **Aggressive monsters**: a monster group attacks the players entering its aggression area (admin command `aggression` to toggle it)
 - The player stops on the cell before a targeted monster group
-- **Monster group stars**: bonus over time on experience and drops, kept when the monsters win, admin command `stars`
+- **Monster group stars**: bonus over time on experience and drops, kept when the monsters win and then increasing twice faster (configurable with `activity.monsters.wonFightBonusRate`), admin command `stars`
 - **Archmonsters**: random replacement of a monster when a group is generated, only one alive per species on the server, also in the fixed groups (same rules for the wanted monsters, like Fouduglen)
 - **Training dummies**: the Poutch Ingball of the Kanojedo pass their turn
 - **Wanted monsters** (like Fouduglen): only one alive on the server
