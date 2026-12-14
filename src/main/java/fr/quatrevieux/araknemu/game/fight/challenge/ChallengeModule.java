@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.game.fight.challenge;
 import fr.quatrevieux.araknemu.core.event.Listener;
 import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.event.FightStarted;
+import fr.quatrevieux.araknemu.game.fight.fighter.ActiveFighter;
+import fr.quatrevieux.araknemu.game.fight.fighter.event.ElementDamageApplied;
 import fr.quatrevieux.araknemu.game.fight.fighter.event.FighterDie;
 import fr.quatrevieux.araknemu.game.fight.fighter.event.FighterLifeChanged;
 import fr.quatrevieux.araknemu.game.fight.module.FightModule;
@@ -28,6 +30,7 @@ import fr.quatrevieux.araknemu.game.fight.turn.action.Action;
 import fr.quatrevieux.araknemu.game.fight.turn.action.cast.Cast;
 import fr.quatrevieux.araknemu.game.fight.turn.action.closeCombat.CloseCombat;
 import fr.quatrevieux.araknemu.game.fight.turn.action.event.FightActionStarted;
+import fr.quatrevieux.araknemu.game.fight.turn.action.event.FightActionTerminated;
 import fr.quatrevieux.araknemu.game.fight.turn.event.MovementPointsUsed;
 import fr.quatrevieux.araknemu.game.fight.turn.event.TurnStarted;
 import fr.quatrevieux.araknemu.game.fight.turn.event.TurnTerminated;
@@ -43,6 +46,12 @@ public final class ChallengeModule implements FightModule {
 
     private @Nullable FightChallenges challenges;
     private boolean displayed = false;
+
+    /**
+     * The performer of the current successful action (spell or weapon)
+     * Used to know if a damage is directly caused by an action
+     */
+    private @Nullable ActiveFighter performer;
 
     public ChallengeModule(Fight fight, ChallengeService service) {
         this.fight = fight;
@@ -102,12 +111,40 @@ public final class ChallengeModule implements FightModule {
             new Listener<FightActionStarted>() {
                 @Override
                 public void on(FightActionStarted event) {
+                    if (event.result().success()) {
+                        performer = event.action().performer();
+                    }
+
                     onAction(event.action());
                 }
 
                 @Override
                 public Class<FightActionStarted> event() {
                     return FightActionStarted.class;
+                }
+            },
+            new Listener<FightActionTerminated>() {
+                @Override
+                public void on(FightActionTerminated event) {
+                    performer = null;
+                }
+
+                @Override
+                public Class<FightActionTerminated> event() {
+                    return FightActionTerminated.class;
+                }
+            },
+            new Listener<ElementDamageApplied>() {
+                @Override
+                public void on(ElementDamageApplied event) {
+                    final boolean direct = !event.trap() && event.caster() == performer;
+
+                    forEachRunning(challenge -> challenge.rule().onElementDamage(challenge, event.target(), event.caster(), event.element(), direct));
+                }
+
+                @Override
+                public Class<ElementDamageApplied> event() {
+                    return ElementDamageApplied.class;
                 }
             },
             new Listener<FighterLifeChanged>() {

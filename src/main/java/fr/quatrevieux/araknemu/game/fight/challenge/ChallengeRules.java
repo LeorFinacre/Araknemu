@@ -20,10 +20,14 @@ package fr.quatrevieux.araknemu.game.fight.challenge;
 
 import fr.arakne.utils.value.constant.Gender;
 import fr.quatrevieux.araknemu.game.fight.challenge.rule.Blitzkrieg;
+import fr.quatrevieux.araknemu.game.fight.challenge.rule.CastWhenAvailable;
+import fr.quatrevieux.araknemu.game.fight.challenge.rule.Contamination;
+import fr.quatrevieux.araknemu.game.fight.challenge.rule.DesignatedKillOrder;
 import fr.quatrevieux.araknemu.game.fight.challenge.rule.Elitist;
 import fr.quatrevieux.araknemu.game.fight.challenge.rule.ExactMovementPoints;
 import fr.quatrevieux.araknemu.game.fight.challenge.rule.Focus;
 import fr.quatrevieux.araknemu.game.fight.challenge.rule.ForbiddenEffects;
+import fr.quatrevieux.araknemu.game.fight.challenge.rule.IndirectKills;
 import fr.quatrevieux.araknemu.game.fight.challenge.rule.KillOrder;
 import fr.quatrevieux.araknemu.game.fight.challenge.rule.KillTarget;
 import fr.quatrevieux.araknemu.game.fight.challenge.rule.KillerGender;
@@ -33,11 +37,13 @@ import fr.quatrevieux.araknemu.game.fight.challenge.rule.NoDamageTaken;
 import fr.quatrevieux.araknemu.game.fight.challenge.rule.NoHeal;
 import fr.quatrevieux.araknemu.game.fight.challenge.rule.SameAction;
 import fr.quatrevieux.araknemu.game.fight.challenge.rule.SameActionOnce;
+import fr.quatrevieux.araknemu.game.fight.challenge.rule.SameElement;
 import fr.quatrevieux.araknemu.game.fight.challenge.rule.SharedKills;
 import fr.quatrevieux.araknemu.game.fight.challenge.rule.SpellUsage;
 import fr.quatrevieux.araknemu.game.fight.challenge.rule.Statue;
 import fr.quatrevieux.araknemu.game.fight.challenge.rule.TurnEndAdjacency;
 import fr.quatrevieux.araknemu.game.fight.challenge.rule.TwoKillsPerTurn;
+import fr.quatrevieux.araknemu.game.fight.challenge.rule.Unpredictable;
 import fr.quatrevieux.araknemu.game.fight.challenge.rule.UseAllPoints;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
@@ -50,6 +56,12 @@ import java.util.function.Supplier;
  * A challenge without rule is never drawn
  */
 public final class ChallengeRules {
+    // Spells which must be cast when available
+    private static final int ROULETTE = 101;
+    private static final int CAWOTTE = 367;
+    private static final int ARAKNE = 370;
+    private static final int CHAFERFU = 373;
+
     /**
      * Challenges on the moves : only one of them can be drawn on a fight
      */
@@ -75,7 +87,13 @@ public final class ChallengeRules {
      */
     private static final int[] HEAL_GROUP = {18, 43};
 
-    private static final int[][] GROUPS = {MOVE_GROUP, TARGET_GROUP, ACTION_GROUP, KILLER_GROUP, HEAL_GROUP};
+    // Only one "cast a spell when available" challenge, not with the challenges which forbid or limit the spells
+    private static final int[] CAST_GROUP = {6, 7, 9, 12, 14, 15};
+
+    // Contamination needs to kill an ally : incompatible with the challenges which forbid the death of an ally
+    private static final int[] ALLY_DEATH_GROUP = {33, 47, 49};
+
+    private static final int[][] GROUPS = {MOVE_GROUP, TARGET_GROUP, ACTION_GROUP, KILLER_GROUP, HEAL_GROUP, CAST_GROUP, ALLY_DEATH_GROUP};
 
     private final Map<Integer, Supplier<ChallengeRule>> rules = new HashMap<>();
 
@@ -86,12 +104,18 @@ public final class ChallengeRules {
         rules.put(4, () -> new KillTarget(false));
         rules.put(5, () -> new SameActionOnce(false));
         rules.put(6, () -> new SameActionOnce(true));
+        rules.put(7, () -> new CastWhenAvailable(CAWOTTE, 5));
         rules.put(8, () -> new UseAllPoints(true));
         rules.put(9, () -> new SpellUsage(false));
         rules.put(10, () -> new KillOrder(true));
         rules.put(11, () -> new SpellUsage(true));
+        rules.put(12, () -> new CastWhenAvailable(CHAFERFU, 5));
+        rules.put(14, () -> new CastWhenAvailable(ROULETTE, 1));
+        rules.put(15, () -> new CastWhenAvailable(ARAKNE, 5));
         rules.put(17, NoDamageTaken::new);
         rules.put(18, () -> new NoHeal(false));
+        rules.put(19, IndirectKills::new);
+        rules.put(20, SameElement::new);
         rules.put(21, () -> new ForbiddenEffects(77, 127, 169));
         rules.put(22, () -> new ForbiddenEffects(84, 101, 168));
         rules.put(23, () -> new ForbiddenEffects(116, 320));
@@ -103,6 +127,8 @@ public final class ChallengeRules {
         rules.put(31, Focus::new);
         rules.put(32, Elitist::new);
         rules.put(33, () -> new NoAllyDeath(false));
+        rules.put(34, Unpredictable::new);
+        rules.put(35, DesignatedKillOrder::new);
         rules.put(36, () -> new TurnEndAdjacency(true, true));
         rules.put(37, () -> new TurnEndAdjacency(false, true));
         rules.put(38, Blitzkrieg::new);
@@ -114,6 +140,7 @@ public final class ChallengeRules {
         rules.put(44, () -> new SharedKills(true, false));
         rules.put(45, () -> new SharedKills(false, true));
         rules.put(46, () -> new SharedKills(true, true));
+        rules.put(47, Contamination::new);
         rules.put(48, () -> new LowestLevelKiller(true));
         rules.put(49, () -> new NoAllyDeath(true));
     }

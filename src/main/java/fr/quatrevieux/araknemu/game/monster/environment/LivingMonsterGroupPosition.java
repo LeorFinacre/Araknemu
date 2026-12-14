@@ -178,6 +178,16 @@ public final class LivingMonsterGroupPosition {
     }
 
     /**
+     * Does the group is a dungeon group ?
+     * A dungeon group always joins the fight on the second team (i.e. fixed team number)
+     *
+     * @see MonsterGroupData#fixedTeamNumber()
+     */
+    public boolean dungeon() {
+        return data.fixedTeamNumber();
+    }
+
+    /**
      * Start a fight with the group
      * If the group is not on the map, no fight will be returned (null)
      *

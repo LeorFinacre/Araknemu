@@ -20,6 +20,7 @@ package fr.quatrevieux.araknemu.game.fight.challenge.rule;
 
 import fr.quatrevieux.araknemu.game.fight.challenge.ChallengeRule;
 import fr.quatrevieux.araknemu.game.fight.challenge.FightChallenge;
+import fr.quatrevieux.araknemu.game.fight.challenge.FightChallenges;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.spell.Spell;
 import fr.quatrevieux.araknemu.game.spell.effect.SpellEffect;
@@ -35,6 +36,14 @@ public final class ForbiddenEffects implements ChallengeRule {
 
     public ForbiddenEffects(int... effects) {
         this.effects = effects;
+    }
+
+    /**
+     * The challenge can be drawn only if a character can use one of the forbidden effects
+     */
+    @Override
+    public boolean eligible(FightChallenges challenges) {
+        return KnownSpells.hasEffect(challenges, effects);
     }
 
     @Override

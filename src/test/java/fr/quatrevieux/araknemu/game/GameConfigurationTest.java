@@ -23,6 +23,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -211,6 +213,16 @@ class GameConfigurationTest extends GameBaseCase {
         assertTrue(configuration.fight().scriptsEnabled());
         assertFalse(configuration.fight().scriptsHotReload());
         assertEquals(Paths.get("scripts/ai"), configuration.fight().scriptsPath());
+
+        assertEquals(1, configuration.fight().challengesCount());
+        assertEquals(2, configuration.fight().dungeonChallengesCount());
+        assertTrue(configuration.fight().challengesBosses().containsAll(Arrays.asList(147, 180, 160, 2691)));
+        setConfigValue("fight.challenges.count", "2");
+        setConfigValue("fight.challenges.dungeonCount", "3");
+        setConfigValue("fight.challenges.bosses", "12, 34");
+        assertEquals(2, configuration.fight().challengesCount());
+        assertEquals(3, configuration.fight().dungeonChallengesCount());
+        assertEquals(new HashSet<>(Arrays.asList(12, 34)), configuration.fight().challengesBosses());
     }
 
     @Test
