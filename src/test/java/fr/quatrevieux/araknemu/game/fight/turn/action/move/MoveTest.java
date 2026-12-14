@@ -25,17 +25,23 @@ import fr.arakne.utils.maps.path.PathStep;
 import fr.quatrevieux.araknemu.data.constant.Characteristic;
 import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.FightBaseCase;
+import fr.quatrevieux.araknemu.game.fight.FighterSprite;
 import fr.quatrevieux.araknemu.game.fight.fighter.PlayableFighter;
+import fr.quatrevieux.araknemu.game.fight.map.FightCell;
 import fr.quatrevieux.araknemu.game.fight.turn.FightTurn;
 import fr.quatrevieux.araknemu.game.fight.turn.action.ActionResult;
 import fr.quatrevieux.araknemu.game.fight.turn.action.move.validators.FightPathValidator;
 import fr.quatrevieux.araknemu.game.fight.turn.action.move.validators.StopOnEnemyValidator;
 import fr.quatrevieux.araknemu.game.fight.turn.action.move.validators.TackleValidator;
+import fr.quatrevieux.araknemu.game.world.creature.Sprite;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -378,6 +384,34 @@ class MoveTest extends FightBaseCase {
             new FightPathValidator[0]
         );
 
-        assertEquals(Duration.ofMillis(900), move.duration());
+        assertEquals(Duration.ofMillis(1000), move.duration());
+    }
+
+    @Test
+    void durationRun() {
+        Move move = new Move(turn.fighter(), path(185, 199, 213, 227), new FightPathValidator[0]);
+
+        assertEquals(Duration.ofMillis(600), move.duration());
+    }
+
+    @Test
+    void durationOtherFighterRunAfterFourCells() {
+        PlayableFighter monster = Mockito.mock(PlayableFighter.class);
+        FighterSprite sprite = Mockito.mock(FighterSprite.class);
+        Mockito.when(monster.sprite()).thenReturn(sprite);
+        Mockito.when(sprite.type()).thenReturn(Sprite.Type.MONSTER);
+
+        assertEquals(Duration.ofMillis(1500), new Move(monster, path(185, 199, 213, 227), new FightPathValidator[0]).duration());
+        assertEquals(Duration.ofMillis(800), new Move(monster, path(185, 199, 213, 227, 241), new FightPathValidator[0]).duration());
+    }
+
+    private Path<FightCell> path(int... cells) {
+        List<PathStep<FightCell>> steps = new ArrayList<>();
+
+        for (int i = 0; i < cells.length; ++i) {
+            steps.add(new PathStep<>(fight.map().get(cells[i]), i == 0 ? Direction.EAST : Direction.SOUTH_WEST));
+        }
+
+        return new Path<>(fight.map().decoder(), steps);
     }
 }
