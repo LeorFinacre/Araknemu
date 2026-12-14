@@ -314,6 +314,16 @@ public final class Information extends AbstractInformationMessage {
     }
 
     /**
+     * Levels of a spell have been forgotten
+     *
+     * @param level The spell level before forgetting
+     * @param points The given back spell points
+     */
+    public static Information spellForgotten(int level, int points) {
+        return new Information(154, level, points);
+    }
+
+    /**
      * A friend has joined the game
      * The character name is displayed as a link which opens the player menu
      *

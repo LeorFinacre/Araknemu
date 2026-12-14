@@ -22,7 +22,7 @@ package fr.quatrevieux.araknemu.game.player.spell.event;
 import fr.quatrevieux.araknemu.game.player.spell.SpellBookEntry;
 
 /**
- * The spell is successfully upgraded
+ * The level of the spell has changed : successfully upgraded, or downgraded / forgotten
  */
 public final class SpellUpgraded {
     private SpellBookEntry entry;

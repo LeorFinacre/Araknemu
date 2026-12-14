@@ -31,7 +31,9 @@ import fr.quatrevieux.araknemu.game.item.effect.mapping.EffectMapper;
 import fr.quatrevieux.araknemu.game.item.type.UsableItem;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Factory for usable items.
@@ -39,10 +41,21 @@ import java.util.List;
 public final class UsableFactory implements ItemFactory {
     private final EffectMapper<UseEffect> useEffectEffectMapper;
     private final EffectMapper<SpecialEffect> specialEffectEffectMapper;
+    private final Map<Integer, EffectMapper<UseEffect>> useEffectMappersByType;
 
     public UsableFactory(EffectMapper<UseEffect> useEffectEffectMapper, EffectMapper<SpecialEffect> specialEffectEffectMapper) {
+        this(useEffectEffectMapper, specialEffectEffectMapper, Collections.emptyMap());
+    }
+
+    /**
+     * @param useEffectEffectMapper Mapper of the use effects
+     * @param specialEffectEffectMapper Mapper of the special effects
+     * @param useEffectMappersByType Mappers of the use effects for some item types, indexed by the item type id
+     */
+    public UsableFactory(EffectMapper<UseEffect> useEffectEffectMapper, EffectMapper<SpecialEffect> specialEffectEffectMapper, Map<Integer, EffectMapper<UseEffect>> useEffectMappersByType) {
         this.useEffectEffectMapper = useEffectEffectMapper;
         this.specialEffectEffectMapper = specialEffectEffectMapper;
+        this.useEffectMappersByType = useEffectMappersByType;
     }
 
     @Override
@@ -64,7 +77,7 @@ public final class UsableFactory implements ItemFactory {
         return new UsableItem(
             template,
             type,
-            useEffectEffectMapper.create(effects),
+            useEffectMappersByType.getOrDefault(type.id(), useEffectEffectMapper).create(effects),
             specialEffectEffectMapper.create(effects, true)
         );
     }

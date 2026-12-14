@@ -205,6 +205,19 @@ public final class SpellBook implements SpellList, Dispatcher {
         player.setSpellPoints(player.spellPoints() - spell.level() + 1);
     }
 
+    /**
+     * Give back the upgrade points spent to reach the given spell level from the previous one
+     *
+     * @return The given back points
+     */
+    int refundPointsForUpgrade(Spell spell) {
+        final int points = Math.max(spell.level() - 1, 0);
+
+        player.setSpellPoints(player.spellPoints() + points);
+
+        return points;
+    }
+
     boolean canUpgrade(Spell spell) {
         return player.spellPoints() >= spell.level() - 1
             && player.level() >= spell.minPlayerLevel()

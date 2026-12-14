@@ -168,6 +168,7 @@ import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ManageMountPar
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenMountShed;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.condition.CheckCondition;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.emote.TeachEmote;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.spell.ForgetSpell;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.spell.LearnSpell;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.characteristic.ResetCharacteristics;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.marriage.Divorce;
@@ -381,6 +382,7 @@ import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.item.SuperType;
 import fr.quatrevieux.araknemu.game.item.effect.mapping.EffectToCharacteristicMapping;
 import fr.quatrevieux.araknemu.game.item.effect.mapping.EffectToSpecialMapping;
+import fr.quatrevieux.araknemu.game.item.effect.mapping.EffectToTaxCollectorPotionMapping;
 import fr.quatrevieux.araknemu.game.item.effect.mapping.EffectToUseMapping;
 import fr.quatrevieux.araknemu.game.item.effect.mapping.EffectToWeaponMapping;
 import fr.quatrevieux.araknemu.game.item.factory.DefaultItemFactory;
@@ -1373,6 +1375,7 @@ public final class GameModule implements ContainerModule {
                         new BecomeNeutral.Factory(),
                         new TeachEmote.Factory(),
                         new LearnSpell.Factory(container.get(SpellService.class)),
+                        new ForgetSpell.Factory(),
                         new ResetCharacteristics.Factory(container.get(GameConfiguration.class).player()),
                         new Marry.Factory(container.get(MarriageService.class)),
                         new Divorce.Factory(container.get(MarriageService.class)),
@@ -1514,7 +1517,8 @@ public final class GameModule implements ContainerModule {
         configurator.persist(EffectToCharacteristicMapping.class, container -> new EffectToCharacteristicMapping());
         configurator.persist(EffectToUseMapping.class, container -> new EffectToUseMapping(
             container.get(SpellService.class),
-            () -> container.get(EnergyService.class)
+            () -> container.get(EnergyService.class),
+            () -> container.get(JobService.class)
         ));
 
         configurator.persist(
@@ -1524,7 +1528,11 @@ public final class GameModule implements ContainerModule {
                 new ResourceFactory(SuperType.QUEST, container.get(EffectToSpecialMapping.class)),
                 new UsableFactory(
                     container.get(EffectToUseMapping.class),
-                    container.get(EffectToSpecialMapping.class)
+                    container.get(EffectToSpecialMapping.class),
+                    Collections.singletonMap(
+                        EffectToTaxCollectorPotionMapping.ITEM_TYPE,
+                        new EffectToTaxCollectorPotionMapping(container.get(EffectToUseMapping.class))
+                    )
                 ),
                 new WeaponFactory(
                     container.get(SpellEffectService.class),
