@@ -7,6 +7,18 @@ A simple and modular open source Dofus 1.29 server emulator, implementing only b
 Features added on top of the base server.
 Each feature is configurable when it makes sense (see `config.ini.dist`), and covered by automated tests.
 
+Current version : **0.4.0** (git tags `vX.Y.Z`).
+
+### Changes in 0.4.0
+
+- Job and quest experience rates, configurable traces (connections, characters, fights, exchanges, marketplaces, server, maps, packets), marketplace bot prices depending on the item rarity
+- Client admin menu (SHIFT + right click), stars of the monster groups, resistance of the ethereal weapons, shield slot
+- Remaining fight challenges, one challenge outside the dungeons, exclusions against the bosses and outnumbered bonus
+- Spell forget window, forget potions (spells, jobs, tax collectors), free reset of the characteristics with the Fée Risette
+- Rare harvest resources of the farmers and fishermen, smithmagic (runes, well, element potions, signature)
+- Quest "L'éternelle moisson" (Dofus Ocre)
+- Monster AI : unknown AI types, last known position of the invisible fighters
+
 ### Social
 
 - **Friends and enemies**: contact lists stored per account, with a notification when a friend joins the game (can be disabled, saved into the account settings shared by all the servers)
@@ -80,6 +92,7 @@ Each feature is configurable when it makes sense (see `config.ini.dist`), and co
 - **Monster group stars**: bonus over time on experience and drops, kept when the monsters win and then increasing twice faster (configurable with `activity.monsters.wonFightBonusRate`), admin command `stars`
 - **Archmonsters**: random replacement of a monster when a group is generated, only one alive per species on the server, also in the fixed groups (same rules for the wanted monsters, like Fouduglen)
 - **Training dummies**: the Poutch Ingball of the Kanojedo pass their turn
+- **Monster AI**: a monster with an unknown AI type plays with the aggressive AI instead of never ending its turn (e.g. the Sadida doll "La Bloqueuse"), and the monsters target the last known position of an invisible fighter (the cell where it became invisible, updated when it reveals its cell by casting a spell) : they move to this cell, and attack the fighter if it is still on it
 - **Wanted monsters** (like Fouduglen): only one alive on the server
 - **Soul stones**: capture of the defeated group with the spell "Capture d'âmes" (taught at the end of the Bulbes dungeon) and an equipped soul stone (power, capture chance increased by the spell level), the full stone is released into the arenas of Bonta and Brâkmar (only its owner can attack the group during 10 minutes, the group cannot be captured again)
 - **Fight challenges**: one challenge drawn at the start of each PvM fight, two against a dungeon group, configurable (45 challenges, conditions on the teams like several allies or both genders, on the known spells like Cawotte level 5 for "Jardinier" or a heal spell for "Incurable", or on the monsters levels for "Cruel" and "Ordonné", incompatible challenges never drawn together, Barbare, Intouchable, Borné and Contamination never drawn against a dungeon boss or a dopeul, bonus +30% when the characters are outnumbered by a strong enough group), target shown on request, success or failure displayed during the fight and at its end, each succeeded challenge increases the experience and the drops of the fight ("Hardi" and "Collant" no longer fail when no fighter to stand next to is left alive, "Partage" and "Chacun son monstre" only drawn with several players)
@@ -231,6 +244,8 @@ What remains to do, by theme.
 - [x] Fight challenges
 - [x] Remaining fight challenges: spells to cast when available (Jardinier, Fossoyeur, Casino Royal, Araknophile), Mains propres, Elémentaire, Imprévisible, Tueur à gages, Contamination, one challenge outside the dungeons, bosses exclusions, outnumbered bonus
 - [x] Wanted monsters unique on the server
+- [x] Monster AI : unknown AI types, last known position of the invisible fighters
+- [ ] General review of the monster AI (specific AI of the bosses and of the invocations)
 
 ### Player
 
@@ -413,7 +428,7 @@ Launch the built jar.
 To run the server, your working directory should contain the `config.ini` file.
 
 ```
-java -jar target/araknemu-0.12-alpha-jar-with-dependencies.jar
+java -jar target/araknemu-0.4.0-jar-with-dependencies.jar
 ```
 
 ## About the project
