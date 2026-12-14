@@ -29,6 +29,7 @@ import fr.quatrevieux.araknemu.game.fight.ai.factory.ChainAiFactory;
 import fr.quatrevieux.araknemu.game.fight.ai.simulation.effect.BuffEffectSimulator;
 import fr.quatrevieux.araknemu.game.fight.castable.effect.Element;
 import fr.quatrevieux.araknemu.game.fight.castable.effect.buff.Buff;
+import fr.quatrevieux.araknemu.game.fight.map.FightCell;
 import fr.quatrevieux.araknemu.game.fight.castable.effect.buff.BuffHook;
 import fr.quatrevieux.araknemu.game.fight.castable.effect.buff.FightBuff;
 import fr.quatrevieux.araknemu.game.fight.castable.effect.handler.damage.Damage;
@@ -122,9 +123,20 @@ class SimulatorTest extends FightBaseCase {
     }
 
     @Test
-    void simulateAttackShouldIgnoreHiddenFighter() {
+    void simulateAttackOnHiddenFighterOnItsKnownCell() {
         other.fighter().setHidden(other.fighter(), true);
         CastSimulation simulation = simulator.simulate(fighter.spells().get(3), ai, fighter, other.fighter().cell());
+
+        assertTrue(simulation.enemiesLife() < 0);
+    }
+
+    @Test
+    void simulateAttackShouldIgnoreHiddenFighterWhichHasMoved() {
+        final FightCell knownCell = other.fighter().cell();
+        other.fighter().setHidden(other.fighter(), true);
+        other.fighter().move(fight.map().get(270));
+
+        CastSimulation simulation = simulator.simulate(fighter.spells().get(3), ai, fighter, knownCell);
 
         assertEquals(0, simulation.alliesLife());
         assertEquals(0, simulation.enemiesLife());

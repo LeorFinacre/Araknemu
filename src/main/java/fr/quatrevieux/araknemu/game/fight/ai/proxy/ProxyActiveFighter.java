@@ -83,6 +83,15 @@ public final class ProxyActiveFighter implements ActiveFighter {
     }
 
     @Override
+    public BattlefieldCell knownCell() {
+        if (position != null) {
+            return position;
+        }
+
+        return fighter.knownCell();
+    }
+
+    @Override
     public Sprite sprite() {
         return fighter.sprite();
     }

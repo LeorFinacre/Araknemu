@@ -52,6 +52,7 @@ public abstract class AbstractFighter implements Fighter {
     private @MonotonicNonNull Fight fight;
     private Direction orientation = Direction.SOUTH_EAST;
     private boolean hidden = false;
+    private @Nullable FightCell knownCell = null;
     private @Nullable Fighter invoker = null;
 
     @Override
@@ -175,12 +176,27 @@ public abstract class AbstractFighter implements Fighter {
     }
 
     @Override
+    public FightCell knownCell() {
+        final FightCell knownCell = this.knownCell;
+
+        return hidden && knownCell != null ? knownCell : cell();
+    }
+
+    @Override
+    public void revealCell() {
+        if (hidden) {
+            knownCell = cell();
+        }
+    }
+
+    @Override
     public void setHidden(Fighter caster, boolean hidden) {
         if (this.hidden == hidden) {
             return;
         }
 
         this.hidden = hidden;
+        this.knownCell = hidden ? cell() : null;
 
         if (fight != null) {
             fight.dispatch(hidden ? new FighterHidden(this, caster) : new FighterVisible(this, caster));

@@ -58,6 +58,18 @@ class DebuffTest extends AiBaseCase {
     }
 
     @Test
+    void shouldDebuffHiddenEnemyOnItsKnownCell() {
+        configureFight(fb -> fb
+            .addSelf(builder -> builder.cell(312).spell(81))
+            .addEnemy(builder -> builder.player(other).cell(270))
+        );
+
+        other.fighter().setHidden(other.fighter(), true);
+
+        assertCast(81, 270);
+    }
+
+    @Test
     void shouldSkipIfAllEnemiesAreInvisible() {
         configureFight(fb -> fb
             .addSelf(builder -> builder.cell(312).spell(81))
@@ -65,6 +77,8 @@ class DebuffTest extends AiBaseCase {
         );
 
         other.fighter().setHidden(other.fighter(), true);
+        // The enemy moves : its last known cell is empty
+        other.fighter().move(other.fighter().fight().map().get(210));
 
         assertDotNotGenerateAction();
         assertNull(ai.get(CastSpell.LAST_CAST));

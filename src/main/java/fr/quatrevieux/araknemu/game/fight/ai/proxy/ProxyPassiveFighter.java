@@ -63,6 +63,12 @@ public final class ProxyPassiveFighter implements FighterData {
     }
 
     @Override
+    @SuppressWarnings("argument") // cell id always valid
+    public BattlefieldCell knownCell() {
+        return ai.map().get(fighter.knownCell().id());
+    }
+
+    @Override
     public Sprite sprite() {
         return fighter.sprite();
     }

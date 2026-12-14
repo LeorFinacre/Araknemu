@@ -62,6 +62,18 @@ class AttackTest extends AiBaseCase {
     }
 
     @Test
+    void shouldAttackHiddenEnemyOnItsKnownCell() {
+        configureFight(fb -> fb
+            .addSelf(builder -> builder.cell(122))
+            .addEnemy(builder -> builder.player(other).cell(125))
+        );
+
+        other.fighter().setHidden(other.fighter(), true);
+
+        assertCast(3, 125);
+    }
+
+    @Test
     void shouldSkipIfAllEnemiesAreInvisible() {
         configureFight(fb -> fb
             .addSelf(builder -> builder.cell(122))
@@ -69,6 +81,8 @@ class AttackTest extends AiBaseCase {
         );
 
         other.fighter().setHidden(other.fighter(), true);
+        // The enemy moves : its last known cell is empty
+        other.fighter().move(other.fighter().fight().map().get(270));
 
         assertDotNotGenerateAction();
         assertNull(ai.get(CastSpell.LAST_CAST));

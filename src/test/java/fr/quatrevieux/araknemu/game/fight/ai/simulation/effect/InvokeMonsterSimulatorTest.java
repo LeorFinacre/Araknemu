@@ -105,15 +105,14 @@ class InvokeMonsterSimulatorTest extends FightBaseCase {
     }
 
     @Test
-    void simulateWithHiddenEnemyShouldIgnoreDistanceAndAttack() {
+    void simulateWithHiddenEnemyShouldUseItsKnownCell() {
         target.setHidden(target, true);
+        target.move(fight.map().get(270));
 
-        assertEquals(98.0, simulate(36, 5, 195).invocation());
-        assertEquals(98.0, simulate(36, 5, 181).invocation());
-        assertEquals(98.0, simulate(36, 5, 167).invocation());
-        assertEquals(98.0, simulate(36, 5, 153).invocation());
-
-        assertEquals(0.0, simulate(36, 5, 195).enemiesLife());
+        assertEquals(93.0, simulate(36, 5, 195).invocation());
+        assertEquals(94.0, simulate(36, 5, 181).invocation());
+        assertEquals(95.0, simulate(36, 5, 167).invocation());
+        assertEquals(96.0, simulate(36, 5, 153).invocation());
     }
 
     @Test

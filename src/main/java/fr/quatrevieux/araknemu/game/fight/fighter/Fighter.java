@@ -93,6 +93,16 @@ public interface Fighter extends Dispatcher, ActiveFighter {
     public void setHidden(Fighter caster, boolean hidden);
 
     /**
+     * Reveal the current cell of a hidden fighter (e.g. when it casts a spell)
+     * The known cell will be updated to the current cell
+     *
+     * @see FighterData#knownCell()
+     */
+    public default void revealCell() {
+        // No position tracking by default
+    }
+
+    /**
      * Get the close combat action
      * Usually, this method will return the {@link CastableWeapon} of the fighter
      *
