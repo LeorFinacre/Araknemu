@@ -147,4 +147,9 @@ public final class ProxyPassiveFighter implements FighterData {
     public boolean invoked() {
         return fighter.invoked();
     }
+
+    @Override
+    public boolean hasTurn() {
+        return fighter.hasTurn();
+    }
 }

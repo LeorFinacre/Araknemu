@@ -78,6 +78,7 @@ class ProxyActiveFighterTest extends AiBaseCase {
         assertSame(inner.orientation(), fighter.orientation());
         assertSame(player.fighter(), fighter.invoker());
         assertTrue(fighter.invoked());
+        assertTrue(fighter.hasTurn());
 
         assertEquals(inner.id(), fighter.id());
         assertEquals(inner.dead(), fighter.dead());
