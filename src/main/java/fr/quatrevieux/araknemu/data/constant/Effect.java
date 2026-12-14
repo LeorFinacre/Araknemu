@@ -222,6 +222,9 @@ public enum Effect {
     INCREASED_CAPACITY(940, Type.SPECIAL),
     MOUNT_PARK_OBJECT(948,  Type.SPECIAL),
 
+    SMITHMAGIC_WELL(984, Type.SPECIAL), // Weight stored by the smithmagic, as first parameter. Not displayed by the client
+    MODIFIED_BY(985,     Type.SPECIAL), // Name of the smithmagus who signed the item, as text
+
     MOUNT_CERTIFICATE(995, Type.SPECIAL),
     MOUNT_OWNER(996,       Type.SPECIAL),
     MOUNT_NAME(997,        Type.SPECIAL),
