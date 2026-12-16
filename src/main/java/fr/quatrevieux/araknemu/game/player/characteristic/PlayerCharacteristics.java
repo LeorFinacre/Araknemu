@@ -28,6 +28,8 @@ import fr.quatrevieux.araknemu.game.item.type.AbstractEquipment;
 import fr.quatrevieux.araknemu.game.item.type.BuffItem;
 import fr.quatrevieux.araknemu.game.mount.GameMount;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
+import fr.quatrevieux.araknemu.game.player.alignment.PlayerAlignment;
+import fr.quatrevieux.araknemu.game.player.alignment.order.AlignmentFeat;
 import fr.quatrevieux.araknemu.game.player.characteristic.event.CharacteristicsChanged;
 import fr.quatrevieux.araknemu.game.player.inventory.PlayerInventory;
 import fr.quatrevieux.araknemu.game.player.race.GamePlayerRace;
@@ -51,6 +53,8 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
 
     private Characteristics stuff;
     private Characteristics boost;
+    private Characteristics feats = new DefaultCharacteristics();
+    private int featsSpecialization = 0;
 
     public PlayerCharacteristics(Dispatcher dispatcher, GamePlayer player, Player entity) {
         this.dispatcher = dispatcher;
@@ -65,7 +69,7 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
 
     @Override
     public int get(Characteristic characteristic) {
-        return base.get(characteristic) + stuff.get(characteristic) + boost.get(characteristic);
+        return base.get(characteristic) + stuff.get(characteristic) + feats().get(characteristic) + boost.get(characteristic);
     }
 
     @Override
@@ -80,8 +84,15 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
 
     @Override
     public Characteristics feats() {
-        // @todo #218
-        return new DefaultCharacteristics();
+        final PlayerAlignment alignment = player.properties().alignment();
+        final int specialization = alignment.specialization();
+
+        if (specialization != featsSpecialization) {
+            feats = computeFeatsStats(alignment);
+            featsSpecialization = specialization;
+        }
+
+        return feats;
     }
 
     @Override
@@ -168,6 +179,7 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
             + get(Characteristic.AGILITY)
             + get(Characteristic.INTELLIGENCE)
             + specials.get(SpecialEffects.Type.INITIATIVE)
+            + player.properties().alignment().feat(AlignmentFeat.INITIATIVE).map(AlignmentFeat::value).orElse(0)
         ;
 
         return Math.max(
@@ -243,6 +255,23 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
         }
 
         inventory.itemSets().apply(characteristics);
+
+        return new ComputedCharacteristics<>(characteristics);
+    }
+
+    /**
+     * Compute the characteristics given by the alignment feats ("dons")
+     */
+    private static Characteristics computeFeatsStats(PlayerAlignment alignment) {
+        final MutableCharacteristics characteristics = new DefaultCharacteristics();
+
+        for (AlignmentFeat feat : alignment.feats()) {
+            final Characteristic characteristic = feat.characteristic();
+
+            if (characteristic != null) {
+                characteristics.add(characteristic, feat.value());
+            }
+        }
 
         return new ComputedCharacteristics<>(characteristics);
     }

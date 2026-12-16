@@ -43,7 +43,7 @@ public final class Stats {
         final int side = alignment.side().id();
 
         // The client displays the wings of the local player when the grade is not 0 : send it only when the PvP mode is enabled
-        return side + "~" + side + ",0," +
+        return side + "~" + side + "," + alignment.level() + "," +
             (alignment.pvpEnabled() ? alignment.grade() : 0) + "," +
             alignment.honor() + "," +
             alignment.dishonor() + "," +

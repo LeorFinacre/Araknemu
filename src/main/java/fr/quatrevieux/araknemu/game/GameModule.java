@@ -228,7 +228,9 @@ import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.quest.Fi
 import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.DialogService;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.alignment.BecomeNeutral;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.alignment.AddAlignmentLevel;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.alignment.JoinAlignment;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.alignment.JoinOrder;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.exchange.DoplonTrade;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.exchange.OpenBank;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.job.LearnJob;
@@ -309,6 +311,7 @@ import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.AddGuildExpe
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.AddItems;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.AddKamas;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.LoseEnergy;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.LoseFeatEnergy;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.PetEatSouls;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.PetLoseLife;
 import fr.quatrevieux.araknemu.game.player.pet.PetService;
@@ -1388,6 +1391,8 @@ public final class GameModule implements ContainerModule {
                         new TakeKamas.Factory(),
                         new ChangeEnergy.Factory(container.get(EnergyService.class)),
                         new JoinAlignment.Factory(),
+                        new JoinOrder.Factory(),
+                        new AddAlignmentLevel.Factory(),
                         new BecomeNeutral.Factory(),
                         new TeachEmote.Factory(),
                         new LearnSpell.Factory(container.get(SpellService.class)),
@@ -1683,7 +1688,7 @@ public final class GameModule implements ContainerModule {
                 new PvpRewardsGenerator(
                     Arrays.asList(new SynchronizeLife(), new ApplyHonour()),
                     // The losers return to their save position to avoid being aggressed again and again
-                    Arrays.asList(new SetDead(), new ApplyHonour(), new PetLoseLife(() -> container.get(PetService.class)), new ReturnToSavePosition())
+                    Arrays.asList(new SetDead(), new ApplyHonour(), new LoseFeatEnergy(() -> container.get(EnergyService.class)), new PetLoseLife(() -> container.get(PetService.class)), new ReturnToSavePosition())
                 ),
                 container.get(GameConfiguration.class).fight()
             )

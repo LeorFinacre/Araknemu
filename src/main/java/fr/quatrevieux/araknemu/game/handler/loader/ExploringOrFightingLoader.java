@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.game.handler.loader;
 import fr.quatrevieux.araknemu.core.di.Container;
 import fr.quatrevieux.araknemu.core.di.ContainerException;
 import fr.quatrevieux.araknemu.core.network.parser.PacketHandler;
+import fr.quatrevieux.araknemu.game.condition.ConditionParser;
 import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
 import fr.quatrevieux.araknemu.game.mountpark.ParkItemService;
 import fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService;
@@ -58,7 +59,7 @@ public final class ExploringOrFightingLoader implements Loader {
                 new TerminateTurnAction()
             ),
             new ExploringOrFightingSwitcher<>(
-                new UseObject(container.get(ResourceProtectorService.class), container.get(HouseService.class), container.get(ParkItemService.class), container.get(SoulStoneService.class)),
+                new UseObject(container.get(ResourceProtectorService.class), container.get(HouseService.class), container.get(ParkItemService.class), container.get(SoulStoneService.class), container.get(ConditionParser.class)),
                 new EnsureInactiveFight<>(new UseObjectBeforeStart())
             ),
             new ExploringOrFightingSwitcher<>(

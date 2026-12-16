@@ -55,7 +55,7 @@ class UseObjectTest extends GameBaseCase {
     public void setUp() throws Exception {
         super.setUp();
 
-        handler = new UseObject(container.get(fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService.class), container.get(fr.quatrevieux.araknemu.game.exploration.house.HouseService.class), container.get(fr.quatrevieux.araknemu.game.mountpark.ParkItemService.class), container.get(fr.quatrevieux.araknemu.game.monster.soul.SoulStoneService.class));
+        handler = new UseObject(container.get(fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService.class), container.get(fr.quatrevieux.araknemu.game.exploration.house.HouseService.class), container.get(fr.quatrevieux.araknemu.game.mountpark.ParkItemService.class), container.get(fr.quatrevieux.araknemu.game.monster.soul.SoulStoneService.class), container.get(fr.quatrevieux.araknemu.game.condition.ConditionParser.class));
 
         dataSet.pushUsableItems();
         gamePlayer(true);
@@ -82,6 +82,26 @@ class UseObjectTest extends GameBaseCase {
         assertThrows(ItemNotFoundException.class, () -> explorationPlayer().inventory().get(entry.id()));
         assertEquals(0, entry.quantity());
         assertEquals(1, explorationPlayer().properties().characteristics().base().get(Characteristic.AGILITY));
+    }
+
+    @Test
+    void itemConditionNotSatisfied() throws Exception {
+        dataSet.pushItemTemplate(new fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate(
+            9999, 76, "Feat scroll", 1,
+            java.util.Collections.singletonList(new fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry(fr.quatrevieux.araknemu.data.constant.Effect.ADD_CHARACT_AGILITY, 1, 0, 0, "")),
+            1, "Pg=23", 0, "", 100
+        ));
+        InventoryEntry entry = explorationPlayer().inventory().add(container.get(ItemService.class).create(9999));
+
+        assertErrorPacket(Error.conditionsNotSatisfied(), () -> handler.handle(session, new ObjectUseRequest(entry.id(), 0, 0, false)));
+        assertEquals(1, entry.quantity());
+
+        gamePlayer().properties().alignment().change(fr.quatrevieux.araknemu.data.constant.Alignment.BONTARIAN);
+        gamePlayer().properties().alignment().joinOrder(3);
+        gamePlayer().properties().alignment().setLevel(20);
+
+        handler.handle(session, new ObjectUseRequest(entry.id(), 0, 0, false));
+        assertEquals(0, entry.quantity());
     }
 
     @Test

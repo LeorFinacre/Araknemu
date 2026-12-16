@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.game.condition;
 
 import fr.quatrevieux.araknemu.data.constant.Job;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
+import fr.quatrevieux.araknemu.game.player.alignment.order.AlignmentFeat;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 
 /**
@@ -73,6 +74,12 @@ public final class PlayerConditions {
 
                 return player -> ConditionParser.compare(operator, player.properties().alignment().grade(), grade);
             })
+            .register("Pa", (operator, value) -> {
+                final long level = Long.parseLong(value);
+
+                return player -> ConditionParser.compare(operator, player.properties().alignment().level(), level);
+            })
+            .register("Pg", PlayerConditions::feat)
             .register("PD", (operator, value) -> {
                 final long dishonor = Long.parseLong(value);
 
@@ -123,6 +130,37 @@ public final class PlayerConditions {
         }
 
         return quantity;
+    }
+
+    /**
+     * Condition on an alignment feat ("don") of the player : "Pg=feat" or "Pg=feat,level"
+     *
+     * Without level, check if the player has the feat (operators "=" and "!", or ">" which is the same as "=")
+     * With a level, compare the level of the feat of the player (0 if the player does not have the feat)
+     */
+    private static PlayerCondition feat(char operator, String value) {
+        final String[] parts = value.split(",", 2);
+        final int featId = Integer.parseInt(parts[0].trim());
+
+        if (parts.length > 1) {
+            final long level = Long.parseLong(parts[1].trim());
+
+            // Check the operator
+            ConditionParser.compare(operator, 0, level);
+
+            return player -> ConditionParser.compare(
+                operator,
+                player.properties().alignment().feat(featId).map(AlignmentFeat::level).orElse(0),
+                level
+            );
+        }
+
+        final char hasOperator = operator == '>' ? '=' : operator;
+
+        // Check the operator
+        ConditionParser.is(hasOperator, true);
+
+        return player -> ConditionParser.is(hasOperator, player.properties().alignment().feat(featId).isPresent());
     }
 
     private static PlayerCondition item(char operator, String value) {

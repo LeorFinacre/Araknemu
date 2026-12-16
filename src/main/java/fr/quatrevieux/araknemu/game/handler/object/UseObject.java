@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.handler.object;
 
 import fr.quatrevieux.araknemu.core.network.exception.ErrorPacket;
+import fr.quatrevieux.araknemu.game.condition.ConditionParser;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.creature.ExplorationCreature;
 import fr.quatrevieux.araknemu.game.exploration.creature.Operation;
@@ -52,12 +53,14 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
     private final HouseService houseService;
     private final ParkItemService parkItemService;
     private final SoulStoneService soulStoneService;
+    private final ConditionParser conditionParser;
 
-    public UseObject(ResourceProtectorService protectorService, HouseService houseService, ParkItemService parkItemService, SoulStoneService soulStoneService) {
+    public UseObject(ResourceProtectorService protectorService, HouseService houseService, ParkItemService parkItemService, SoulStoneService soulStoneService, ConditionParser conditionParser) {
         this.protectorService = protectorService;
         this.houseService = houseService;
         this.parkItemService = parkItemService;
         this.soulStoneService = soulStoneService;
+        this.conditionParser = conditionParser;
     }
 
     @Override
@@ -69,6 +72,11 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
         }
 
         final InventoryEntry entry = player.inventory().get(packet.objectId());
+
+        // Conditions of the item template (ex: "Pg=23" for the items which require an alignment feat)
+        if (!conditionParser.parse(entry.item().template().condition()).check(player)) {
+            throw new ErrorPacket(Error.conditionsNotSatisfied());
+        }
 
         if (handleSpecialItem(session, exploration, entry, packet)) {
             return;
