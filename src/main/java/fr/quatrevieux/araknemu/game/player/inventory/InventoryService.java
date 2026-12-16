@@ -31,10 +31,12 @@ import fr.quatrevieux.araknemu.game.item.Item;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.listener.fight.fighter.SendFighterAccessories;
 import fr.quatrevieux.araknemu.game.listener.fight.fighter.UseBreakableWeapon;
+import fr.quatrevieux.araknemu.game.listener.fight.fighter.UseBuffItems;
 import fr.quatrevieux.araknemu.game.listener.map.SendAccessories;
 import fr.quatrevieux.araknemu.game.listener.player.inventory.SaveInventoryChange;
 import fr.quatrevieux.araknemu.game.listener.player.inventory.SendInventoryUpdate;
 import fr.quatrevieux.araknemu.game.listener.player.inventory.SendWeight;
+import fr.quatrevieux.araknemu.game.listener.player.inventory.UpdateBoostStats;
 import fr.quatrevieux.araknemu.game.listener.player.inventory.UpdateStuffStats;
 import fr.quatrevieux.araknemu.game.listener.player.inventory.itemset.ApplyItemSetSpecialEffects;
 import fr.quatrevieux.araknemu.game.listener.player.inventory.itemset.InitializeItemSets;
@@ -88,6 +90,7 @@ public final class InventoryService implements EventsSubscriber {
                 public void on(PlayerFighterCreated event) {
                     event.fighter().dispatcher().add(new SendFighterAccessories(event.fighter()));
                     event.fighter().dispatcher().register(new UseBreakableWeapon(event.fighter(), service));
+                    event.fighter().dispatcher().register(new UseBuffItems(event.fighter(), service));
                 }
 
                 @Override
@@ -154,6 +157,7 @@ public final class InventoryService implements EventsSubscriber {
 
         // Must be the last registered listener : the stats will be sent
         dispatcher.add(new UpdateStuffStats(player));
+        dispatcher.add(new UpdateBoostStats(player));
 
         // Compute and send weight after stats updated
         dispatcher.register(new SendWeight(player));

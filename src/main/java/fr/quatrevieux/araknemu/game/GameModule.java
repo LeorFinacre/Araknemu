@@ -386,6 +386,7 @@ import fr.quatrevieux.araknemu.game.item.effect.mapping.EffectToSpecialMapping;
 import fr.quatrevieux.araknemu.game.item.effect.mapping.EffectToTaxCollectorPotionMapping;
 import fr.quatrevieux.araknemu.game.item.effect.mapping.EffectToUseMapping;
 import fr.quatrevieux.araknemu.game.item.effect.mapping.EffectToWeaponMapping;
+import fr.quatrevieux.araknemu.game.item.factory.BuffItemFactory;
 import fr.quatrevieux.araknemu.game.item.factory.DefaultItemFactory;
 import fr.quatrevieux.araknemu.game.item.factory.ItemFactory;
 import fr.quatrevieux.araknemu.game.item.factory.ResourceFactory;
@@ -1565,7 +1566,10 @@ public final class GameModule implements ContainerModule {
                 new WearableFactory(SuperType.MANTLE, container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class)),
                 new WearableFactory(SuperType.DOFUS, container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class)),
                 new WearableFactory(SuperType.CAPTURE_WEAPON, container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class)),
-                new PetFactory(container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class))
+                new PetFactory(container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class)),
+                new BuffItemFactory(SuperType.BOOST, container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class)),
+                new BuffItemFactory(SuperType.BLESSING, container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class)),
+                new BuffItemFactory(SuperType.CURSE, container.get(EffectToCharacteristicMapping.class), container.get(EffectToSpecialMapping.class))
             )
         );
 

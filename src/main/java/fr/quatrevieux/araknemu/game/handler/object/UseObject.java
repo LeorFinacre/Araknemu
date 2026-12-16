@@ -29,6 +29,7 @@ import fr.quatrevieux.araknemu.game.exploration.house.GuildHouseService;
 import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
 import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
+import fr.quatrevieux.araknemu.game.item.type.BuffItem;
 import fr.quatrevieux.araknemu.game.item.type.UsableItem;
 import fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService;
 import fr.quatrevieux.araknemu.game.monster.soul.SoulStoneService;
@@ -119,6 +120,15 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
 
         if (entry.templateId() == MountParkService.GUILD_PARK_POTION) {
             session.send(OpenGuildPanel.MOUNT_PARKS);
+            return true;
+        }
+
+        // Buff item (boost food, blessing, curse) : placed on its buff slot instead of being consumed
+        if (entry.item() instanceof BuffItem) {
+            if (!exploration.player().inventory().placeBuff(entry)) {
+                session.send(new Noop());
+            }
+
             return true;
         }
 

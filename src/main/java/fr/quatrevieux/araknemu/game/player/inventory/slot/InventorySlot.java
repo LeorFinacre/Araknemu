@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.game.player.inventory.slot;
 import fr.quatrevieux.araknemu.game.item.Item;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.InventoryException;
 import fr.quatrevieux.araknemu.game.item.type.AbstractEquipment;
+import fr.quatrevieux.araknemu.game.item.type.BuffItem;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import org.checkerframework.checker.index.qual.Positive;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -83,6 +84,13 @@ public interface InventorySlot {
      * Get the current equipment
      */
     public default Optional<AbstractEquipment> equipment() {
+        return Optional.empty();
+    }
+
+    /**
+     * Get the current buff item (boost food, blessing or curse)
+     */
+    public default Optional<BuffItem> buff() {
         return Optional.empty();
     }
 }

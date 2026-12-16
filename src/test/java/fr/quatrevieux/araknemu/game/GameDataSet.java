@@ -592,6 +592,43 @@ public class GameDataSet extends TestingDataSet {
     }
 
     /**
+     * Push buff items : boost food "Shigekax Coco" (9630, 50 agility) and "Shigekax Acidulé" (9634, 100 wisdom), for 30 fights
+     * Blessings "Courage" (1724, 25 strength), "Aubaine" (2206, 25 chance) and "Souplesse" (1982, 25 agility), for 5 fights
+     * Curse "Découragé" (1725, -25 strength, 1 fight) and blessing "Coriacité" (7399, without effect, never expires)
+     */
+    public GameDataSet pushBuffItems() throws ContainerException, SQLException {
+        pushItemTypes();
+
+        pushItemTemplate(new ItemTemplate(9630, 28, "Shigekax Coco", 1, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.ADD_AGILITY, 50, 0, 0, "0d0+50"),
+            new ItemTemplateEffectEntry(Effect.REMAINING_TURNS, 30, 0, 0, "0d0+30")
+        ), 1, "", 0, "", 0));
+        pushItemTemplate(new ItemTemplate(9634, 28, "Shigekax Acidulé", 1, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.ADD_WISDOM, 100, 0, 0, "0d0+100"),
+            new ItemTemplateEffectEntry(Effect.REMAINING_TURNS, 30, 0, 0, "0d0+30")
+        ), 1, "", 0, "", 0));
+        pushItemTemplate(new ItemTemplate(1724, 29, "Courage", 1, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.ADD_STRENGTH, 25, 0, 0, "0d0+25"),
+            new ItemTemplateEffectEntry(Effect.REMAINING_TURNS, 5, 0, 0, "0d0+5")
+        ), 1, "", 0, "", 0));
+        pushItemTemplate(new ItemTemplate(2206, 29, "Aubaine", 1, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.ADD_CHANCE, 25, 0, 0, "0d0+25"),
+            new ItemTemplateEffectEntry(Effect.REMAINING_TURNS, 5, 0, 0, "0d0+5")
+        ), 1, "", 0, "", 0));
+        pushItemTemplate(new ItemTemplate(1982, 29, "Souplesse", 1, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.ADD_AGILITY, 25, 0, 0, "0d0+25"),
+            new ItemTemplateEffectEntry(Effect.REMAINING_TURNS, 5, 0, 0, "0d0+5")
+        ), 1, "", 0, "", 0));
+        pushItemTemplate(new ItemTemplate(1725, 30, "Découragé", 1, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.SUB_STRENGTH, 25, 0, 0, "0d0+25"),
+            new ItemTemplateEffectEntry(Effect.REMAINING_TURNS, 1, 0, 0, "0d0+1")
+        ), 1, "", 0, "", 0));
+        pushItemTemplate(new ItemTemplate(7399, 29, "Coriacité", 1, new ArrayList<>(), 1, "", 0, "", 0));
+
+        return this;
+    }
+
+    /**
      * Push pets : "Petit Chacha Blanc" (7414, 10 life points given by the template, ghost 7546)
      * , "Chacha" (1728, without life points on the template and without ghost)
      * , "Chienchien" (1711, fixed wisdom and 6 life points, not fed) and "Shushu de Rushu" (9785, soul eater)

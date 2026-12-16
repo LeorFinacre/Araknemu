@@ -112,6 +112,32 @@ class UseObjectTest extends GameBaseCase {
     }
 
     @Test
+    void handleBuffItemShouldPlaceItOnItsSlot() throws Exception {
+        dataSet.pushBuffItems();
+        InventoryEntry entry = explorationPlayer().inventory().add(container.get(ItemService.class).create(9630), 2);
+        requestStack.clear();
+
+        handler.handle(session, new ObjectUseRequest(entry.id(), 0, 0, false));
+
+        assertEquals(1, entry.quantity());
+        assertEquals(9630, explorationPlayer().inventory().bySlot(21).get().templateId());
+        assertEquals(50, explorationPlayer().properties().characteristics().boost().get(Characteristic.AGILITY));
+    }
+
+    @Test
+    void handleBuffItemAlreadyPlacedShouldDoNothing() throws Exception {
+        dataSet.pushBuffItems();
+        InventoryEntry entry = explorationPlayer().inventory().add(container.get(ItemService.class).create(9630));
+        explorationPlayer().inventory().placeBuff(entry);
+        requestStack.clear();
+
+        handler.handle(session, new ObjectUseRequest(entry.id(), 0, 0, false));
+
+        requestStack.assertAll(new Noop());
+        assertEquals(21, entry.position());
+    }
+
+    @Test
     void handleDoNothing() throws Exception {
         InventoryEntry entry = explorationPlayer().inventory().add(container.get(ItemService.class).create(468));
         requestStack.clear();

@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.value.BoostStatsData;
 import fr.quatrevieux.araknemu.game.item.effect.SpecialEffect;
 import fr.quatrevieux.araknemu.game.item.type.AbstractEquipment;
+import fr.quatrevieux.araknemu.game.item.type.BuffItem;
 import fr.quatrevieux.araknemu.game.mount.GameMount;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.characteristic.event.CharacteristicsChanged;
@@ -49,6 +50,7 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
     private final SpecialEffects specials = new SpecialEffects();
 
     private Characteristics stuff;
+    private Characteristics boost;
 
     public PlayerCharacteristics(Dispatcher dispatcher, GamePlayer player, Player entity) {
         this.dispatcher = dispatcher;
@@ -58,11 +60,12 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
         this.base = new MutableComputedCharacteristics(new BaseCharacteristics(dispatcher, race, entity));
 
         this.stuff = computeStuffStats(player);
+        this.boost = computeBoostStats(player);
     }
 
     @Override
     public int get(Characteristic characteristic) {
-        return base.get(characteristic) + stuff.get(characteristic);
+        return base.get(characteristic) + stuff.get(characteristic) + boost.get(characteristic);
     }
 
     @Override
@@ -83,8 +86,7 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
 
     @Override
     public Characteristics boost() {
-        // @todo #218
-        return new DefaultCharacteristics();
+        return boost;
     }
 
     /**
@@ -201,6 +203,15 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
     }
 
     /**
+     * Rebuild the boost stats, given by the buff items (boost food, blessings and curses)
+     */
+    public void rebuildBoostStats() {
+        boost = computeBoostStats(player);
+
+        dispatcher.dispatch(new CharacteristicsChanged());
+    }
+
+    /**
      * Rebuild the special effects
      */
     public void rebuildSpecialEffects() {
@@ -232,6 +243,19 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
         }
 
         inventory.itemSets().apply(characteristics);
+
+        return new ComputedCharacteristics<>(characteristics);
+    }
+
+    /**
+     * Compute the boost stats, given by the buff items (boost food, blessings and curses)
+     */
+    private static Characteristics computeBoostStats(GamePlayer player) {
+        final MutableCharacteristics characteristics = new DefaultCharacteristics();
+
+        for (BuffItem buff : player.inventory().buffs()) {
+            buff.apply(characteristics);
+        }
 
         return new ComputedCharacteristics<>(characteristics);
     }

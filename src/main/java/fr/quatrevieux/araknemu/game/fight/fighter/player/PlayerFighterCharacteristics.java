@@ -60,7 +60,11 @@ public final class PlayerFighterCharacteristics extends AbstractFighterCharacter
 
     @Override
     public Characteristics boost() {
-        return buffs();
+        // Boost of the buff items (boost food, blessings, curses) and the fight buffs
+        final Characteristics items = baseCharacteristics.boost();
+        final Characteristics buffs = buffs();
+
+        return characteristic -> items.get(characteristic) + buffs.get(characteristic);
     }
 
     @Override
