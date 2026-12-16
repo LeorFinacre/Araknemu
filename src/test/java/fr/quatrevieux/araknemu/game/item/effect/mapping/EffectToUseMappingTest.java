@@ -22,9 +22,11 @@ package fr.quatrevieux.araknemu.game.item.effect.mapping;
 import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
+import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.item.effect.UseEffect;
 import fr.quatrevieux.araknemu.game.item.effect.use.ForgetJobEffect;
 import fr.quatrevieux.araknemu.game.item.effect.use.ForgetSpellLevelEffect;
+import fr.quatrevieux.araknemu.game.item.effect.use.ReturnToSavePointEffect;
 import fr.quatrevieux.araknemu.game.job.JobService;
 import fr.quatrevieux.araknemu.game.player.energy.EnergyService;
 import fr.quatrevieux.araknemu.game.spell.SpellService;
@@ -48,7 +50,8 @@ class EffectToUseMappingTest extends GameBaseCase {
         mapping = new EffectToUseMapping(
             container.get(SpellService.class),
             () -> container.get(EnergyService.class),
-            () -> container.get(JobService.class)
+            () -> container.get(JobService.class),
+            () -> container.get(ExplorationMapService.class)
         );
     }
 
@@ -72,6 +75,11 @@ class EffectToUseMappingTest extends GameBaseCase {
     void createForgetEffects() throws Exception {
         assertInstanceOf(ForgetSpellLevelEffect.class, this.<Object>readField(mapping.create(new ItemTemplateEffectEntry(Effect.FORGOT_SPELL_LEVEL, 0, 0, 3, "")), "handler"));
         assertInstanceOf(ForgetJobEffect.class, this.<Object>readField(mapping.create(new ItemTemplateEffectEntry(Effect.FORGOT_JOB, 0, 0, 2, "")), "handler"));
+    }
+
+    @Test
+    void createReturnToSavePoint() throws Exception {
+        assertInstanceOf(ReturnToSavePointEffect.class, this.<Object>readField(mapping.create(new ItemTemplateEffectEntry(Effect.RETURN_TO_SAVE_POINT, 0, 0, 1, "")), "handler"));
     }
 
     @Test

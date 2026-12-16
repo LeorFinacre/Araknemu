@@ -1533,7 +1533,8 @@ public final class GameModule implements ContainerModule {
         configurator.persist(EffectToUseMapping.class, container -> new EffectToUseMapping(
             container.get(SpellService.class),
             () -> container.get(EnergyService.class),
-            () -> container.get(JobService.class)
+            () -> container.get(JobService.class),
+            () -> container.get(ExplorationMapService.class)
         ));
 
         configurator.persist(
