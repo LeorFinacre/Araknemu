@@ -35,9 +35,11 @@ import org.mockito.Mockito;
 import java.sql.SQLException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TeleportationTargetTest extends GameBaseCase {
     private ExplorationMapService service;
@@ -112,6 +114,23 @@ class TeleportationTargetTest extends GameBaseCase {
 
         assertEquals(287, target2.cell());
         assertEquals(1, service.load(10340).get(301).coordinate().distance(service.load(10340).get(287)));
+    }
+
+    @Test
+    void ensureCellWalkableWithFilter() {
+        TeleportationTarget target = new TeleportationTarget(service.load(10340), 301);
+
+        TeleportationTarget filtered = target.ensureCellWalkable(cell -> cell != 287);
+        assertNotEquals(287, filtered.cell());
+        assertNotEquals(301, filtered.cell());
+        assertTrue(filtered.map().get(filtered.cell()).walkable());
+
+        TeleportationTarget walkable = new TeleportationTarget(service.load(10340), 287);
+        assertNotEquals(287, walkable.ensureCellWalkable(cell -> cell != 287).cell());
+        assertSame(walkable, walkable.ensureCellWalkable(cell -> true));
+
+        // No allowed cell : the filter is ignored
+        assertEquals(287, target.ensureCellWalkable(cell -> false).cell());
     }
 
     @Test

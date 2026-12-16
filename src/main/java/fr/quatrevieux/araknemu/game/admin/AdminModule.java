@@ -91,6 +91,7 @@ import fr.quatrevieux.araknemu.game.admin.server.ServerContext;
 import fr.quatrevieux.araknemu.game.admin.server.ServerContextResolver;
 import fr.quatrevieux.araknemu.game.admin.server.Shutdown;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
+import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.exploration.map.GeolocationService;
 import fr.quatrevieux.araknemu.game.fight.FightService;
 import fr.quatrevieux.araknemu.game.guild.GuildService;
@@ -207,7 +208,7 @@ public final class AdminModule implements ContainerModule {
                     @Override
                     public void configure(PlayerContext context) {
                         add(new GetItem(context.player(), container.get(ItemService.class)));
-                        add(new Goto(context.player(), container.get(ExplorationMapService.class), new LocationResolver[] {
+                        add(new Goto(context.player(), container.get(ExplorationMapService.class), container.get(MountParkService.class), new LocationResolver[] {
                             new MapResolver(container.get(ExplorationMapService.class)),
                             new PositionResolver(context.player(), container.get(GeolocationService.class)),
                             new PlayerResolver(container.get(PlayerService.class), container.get(ExplorationMapService.class)),

@@ -20,14 +20,19 @@
 package fr.quatrevieux.araknemu.game.admin.player.teleport;
 
 import fr.quatrevieux.araknemu.core.di.ContainerException;
+import fr.quatrevieux.araknemu.data.living.entity.guild.Guild;
+import fr.quatrevieux.araknemu.data.living.entity.guild.MountParkOwner;
+import fr.quatrevieux.araknemu.data.world.entity.environment.MountPark;
 import fr.quatrevieux.araknemu.game.admin.CommandTestCase;
 import fr.quatrevieux.araknemu.game.admin.exception.AdminException;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.interaction.Interaction;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.map.GeolocationService;
+import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.player.PlayerService;
 import fr.quatrevieux.araknemu.network.game.out.game.action.GameActionResponse;
+import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -35,7 +40,9 @@ import java.sql.SQLException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GotoTest extends CommandTestCase {
     @Override
@@ -49,7 +56,7 @@ class GotoTest extends CommandTestCase {
             .pushMaps()
         ;
 
-        command = new Goto(gamePlayer(true), container.get(ExplorationMapService.class), new LocationResolver[]{
+        command = new Goto(gamePlayer(true), container.get(ExplorationMapService.class), container.get(MountParkService.class), new LocationResolver[]{
             new PositionResolver(gamePlayer(), container.get(GeolocationService.class)),
             new MapResolver(container.get(ExplorationMapService.class)),
             new PlayerResolver(container.get(PlayerService.class), container.get(ExplorationMapService.class)),
@@ -65,6 +72,37 @@ class GotoTest extends CommandTestCase {
 
         assertEquals(10340, player.map().id());
         assertOutput("Teleport Bob to [3,6] (10340) at cell 293");
+    }
+
+    @Test
+    void executeMapShouldNotLandInsideAMountPark() throws Exception {
+        dataSet.use(MountParkOwner.class).use(Guild.class);
+        dataSet.pushMountPark(new MountPark(10340, 5, 10, 0, 293, new int[] {293, 279, 307}));
+        container.get(MountParkService.class).init(container.get(Logger.class));
+
+        ExplorationPlayer player = explorationPlayer();
+
+        execute("goto", "map", "10340");
+
+        assertEquals(10340, player.map().id());
+        assertNotEquals(293, player.position().cell());
+        assertNotEquals(279, player.position().cell());
+        assertNotEquals(307, player.position().cell());
+        assertTrue(player.map().get(player.position().cell()).walkable());
+    }
+
+    @Test
+    void executeMapWithExplicitCellInsideAMountPark() throws Exception {
+        dataSet.use(MountParkOwner.class).use(Guild.class);
+        dataSet.pushMountPark(new MountPark(10340, 5, 10, 0, 293, new int[] {293, 279, 307}));
+        container.get(MountParkService.class).init(container.get(Logger.class));
+
+        ExplorationPlayer player = explorationPlayer();
+
+        execute("goto", "map", "10340", "cell", "293");
+
+        assertEquals(10340, player.map().id());
+        assertEquals(293, player.position().cell());
     }
 
     @Test

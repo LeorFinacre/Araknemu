@@ -23,10 +23,15 @@ import fr.quatrevieux.araknemu.common.account.Permission;
 import fr.quatrevieux.araknemu.core.network.exception.CloseImmediately;
 import fr.quatrevieux.araknemu.core.network.exception.ErrorPacket;
 import fr.quatrevieux.araknemu.data.value.Geolocation;
+import fr.quatrevieux.araknemu.data.living.entity.guild.Guild;
+import fr.quatrevieux.araknemu.data.living.entity.guild.MountParkOwner;
+import fr.quatrevieux.araknemu.data.world.entity.environment.MountPark;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
+import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.network.game.in.basic.admin.AdminMove;
 import fr.quatrevieux.araknemu.network.game.out.basic.Noop;
+import org.apache.logging.log4j.Logger;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -49,6 +54,25 @@ class GoToGeolocationTest extends GameBaseCase {
 
         assertEquals(10340, player.map().id());
         assertEquals(250, player.cell().id());
+    }
+
+    @Test
+    void teleportShouldNotLandInsideAMountPark() throws Exception {
+        dataSet.use(MountParkOwner.class).use(Guild.class);
+        dataSet.pushMountPark(new MountPark(10340, 5, 10, 0, 250, new int[] {250, 236, 264}));
+        container.get(MountParkService.class).init(container.get(Logger.class));
+
+        ExplorationPlayer player = explorationPlayer();
+        player.changeCell(250);
+        player.account().grant(Permission.ACCESS);
+
+        handlePacket(new AdminMove(new Geolocation(3, 6)));
+
+        assertEquals(10340, player.map().id());
+        assertNotEquals(250, player.cell().id());
+        assertNotEquals(236, player.cell().id());
+        assertNotEquals(264, player.cell().id());
+        assertTrue(player.cell().walkable());
     }
 
     @Test

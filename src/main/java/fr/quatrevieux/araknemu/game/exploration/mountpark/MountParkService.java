@@ -49,9 +49,11 @@ import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.time.Duration;
+import java.util.Arrays;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
@@ -149,6 +151,23 @@ public final class MountParkService implements PreloadableService, EventsSubscri
      */
     public @Nullable GameMountPark get(int mapId) {
         return parks.get(mapId);
+    }
+
+    /**
+     * Ensure the target cell is walkable, and not inside the mount park of the target map
+     * Used when the cell is not explicitly chosen, to avoid landing inside a park (ex: admin teleportation keeping the current cell)
+     * If the map has no park, or no cell outside the park is walkable, this method works like {@link TeleportationTarget#ensureCellWalkable()}
+     */
+    public TeleportationTarget outsidePark(TeleportationTarget target) {
+        final GameMountPark park = get(target.map().id());
+
+        if (park == null || park.cells().length == 0) {
+            return target.ensureCellWalkable();
+        }
+
+        final Set<Integer> parkCells = Arrays.stream(park.cells()).boxed().collect(Collectors.toSet());
+
+        return target.ensureCellWalkable(cell -> !parkCells.contains(cell));
     }
 
     /**
