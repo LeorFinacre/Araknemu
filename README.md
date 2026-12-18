@@ -490,6 +490,7 @@ Each game server runs in its own process, with its own configuration file, and c
     - authentication server : `REALM_BUS_ENABLED=true`, `REALM_BUS_IP=0.0.0.0` (the other containers have their own address), `REALM_BUS_KEY`
     - other game servers : `REALM_ENABLED=false`, `REALM_REMOTE=true`, `REALM_BUS_HOST=<service of the authentication server>`, `REALM_BUS_KEY`, `GAME_SERVER_ID`, `GAME_PORT`, and a `./logs/<server>:/srv/logs` volume
     - `GAME_HOST` is the address of the host sent to the clients, and the bus port is not published
+    - keep `docker-compose.yaml` unchanged : put the custom setup into `docker-compose.local.yaml` (ignored by git) with `COMPOSE_FILE=docker-compose.local.yaml` in `.env`. Full procedure (in French) : [doc/multi-serveur-docker.md](doc/multi-serveur-docker.md)
 
 Notes :
 - The server id must be one of the servers of the client langs, and is used by only one game server : a second game server with the same id is refused while the first one is connected

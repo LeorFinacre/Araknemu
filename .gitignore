@@ -14,3 +14,12 @@ hs_err_*
 replay_*
 hotspot_*
 .env
+
+# Local files of a deployment (see doc/multi-serveur-docker.md)
+docker-compose.local.yaml
+docker-compose.override.yaml
+/db
+/araknemu.db
+
+# Created by ScriptLoaderContextConfiguratorTest
+/src/test/scripts/commands/not_exists

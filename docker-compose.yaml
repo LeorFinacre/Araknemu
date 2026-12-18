@@ -1,10 +1,16 @@
+# Default setup : one process (authentication server + game server 1) and a MariaDB database.
+# Configured by the .env file (copy .env.example).
+#
+# For a custom setup (several game servers, external database, config files...), do not change this file :
+# copy it to docker-compose.local.yaml (ignored by git) and add COMPOSE_FILE=docker-compose.local.yaml to .env.
+# See doc/multi-serveur-docker.md
 services:
   araknemu:
     build:
       context: .
       dockerfile: Dockerfile
       target: production
-    image: araknemu:local        # reused by the other game servers
+    image: araknemu:local        # can be reused by other game servers
     env_file:
       - .env
     restart: on-failure # Database may not be ready when the app starts
@@ -15,36 +21,17 @@ services:
       - ./logs:/srv/logs
       - ./scripts:/srv/scripts
       #- ./araknemu.db:/srv/araknemu.db
-      - ./config.ini:/srv/config.ini
-    #depends_on:
-      #- db
-
-  araknemu-test:                 # serveur de jeu 2
-    image: araknemu:local
-    env_file:
-      - .env
-    environment:
-      REALM_ENABLED: "false"
-      REALM_REMOTE: "true"
-      REALM_BUS_HOST: araknemu   # nom du service, résolu par Docker
-      GAME_SERVER_ID: "2"
-      GAME_PORT: "5556"
-    restart: on-failure
-    ports:
-      - "5556:5556"
-    volumes:
-      - ./logs/test:/srv/logs    # un dossier de logs par conteneur
-      - ./scripts:/srv/scripts
+      #- ./config.ini:/srv/config.ini
     depends_on:
-      #- db
-      - araknemu
-  #db:
-    #image: mariadb:11.3
-    #environment:
-      #MARIADB_RANDOM_ROOT_PASSWORD: 1
-      #MARIADB_DATABASE: araknemu
-      #MARIADB_USER: araknemu
-      #MARIADB_PASSWORD: araknemu
-    #volumes:
-      #- ./db:/var/lib/mysql
-      #- ./resources/db:/docker-entrypoint-initdb.d
+      - db
+
+  db:
+    image: mariadb:11.3
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: 1
+      MARIADB_DATABASE: araknemu
+      MARIADB_USER: araknemu
+      MARIADB_PASSWORD: araknemu
+    volumes:
+      - ./db:/var/lib/mysql
+      - ./resources/db:/docker-entrypoint-initdb.d
