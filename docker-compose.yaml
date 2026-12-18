@@ -3,7 +3,7 @@
 #
 # For a custom setup (several game servers, external database, config files...), do not change this file :
 # copy it to docker-compose.local.yaml (ignored by git) and add COMPOSE_FILE=docker-compose.local.yaml to .env.
-# See doc/multi-serveur-docker.md
+# See doc/multi-server.md
 services:
   araknemu:
     build:

@@ -15,7 +15,7 @@ replay_*
 hotspot_*
 .env
 
-# Local files of a deployment (see doc/multi-serveur-docker.md)
+# Local files of a deployment (see doc/multi-server.md)
 docker-compose.local.yaml
 docker-compose.override.yaml
 /db
