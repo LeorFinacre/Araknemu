@@ -28,9 +28,21 @@ import fr.quatrevieux.araknemu.network.game.in.account.ClientUid;
  * Save the client Uid into connection log
  */
 public final class SaveClientUid extends AbstractLoggedPacketHandler<ClientUid> {
+    /**
+     * Size of the CONNECTION_LOG.CLIENT_UID column
+     * The client only checks the checksums of the identity, not its length: a longer value is ignored
+     */
+    public static final int MAX_LENGTH = 255;
+
     @Override
     public void handle(GameSession session, GameAccount account, ClientUid packet) {
-        session.log().ifPresent(log -> log.setClientUid(packet.uid()));
+        final String uid = packet.uid();
+
+        if (uid.isEmpty() || uid.length() > MAX_LENGTH) {
+            return;
+        }
+
+        session.log().ifPresent(log -> log.setClientUid(uid));
     }
 
     @Override

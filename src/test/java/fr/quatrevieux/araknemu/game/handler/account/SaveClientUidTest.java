@@ -40,6 +40,26 @@ class SaveClientUidTest extends GameBaseCase {
     }
 
     @Test
+    void longUidFromTheClient() throws Exception {
+        String uid = String.join("", java.util.Collections.nCopies(SaveClientUid.MAX_LENGTH, "a"));
+
+        login();
+        handlePacket(new ClientUid(uid));
+
+        assertEquals(uid, container.get(ConnectionLogRepository.class).currentSession(session.account().id()).clientUid());
+    }
+
+    @Test
+    void tooLongOrEmptyUidShouldBeIgnored() throws Exception {
+        login();
+        handlePacket(new ClientUid("my_uid"));
+        handlePacket(new ClientUid(String.join("", java.util.Collections.nCopies(SaveClientUid.MAX_LENGTH + 1, "a"))));
+        handlePacket(new ClientUid(""));
+
+        assertEquals("my_uid", container.get(ConnectionLogRepository.class).currentSession(session.account().id()).clientUid());
+    }
+
+    @Test
     void notLogged() {
         assertThrows(CloseImmediately.class, () -> handlePacket(new ClientUid("my_uid")));
     }
