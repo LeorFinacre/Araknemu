@@ -7,7 +7,17 @@ A simple and modular open source Dofus 1.29 server emulator, implementing only b
 Features added on top of the base server.
 Each feature is configurable when it makes sense (see `config.ini.dist`), and covered by automated tests.
 
-Current version : **0.4.0** (git tags `vX.Y.Z`).
+Current version : **0.5.0** (git tags `vX.Y.Z`).
+
+### Changes in 0.5.0
+
+- Several game servers : the authentication server and the game servers run in separate processes, connected by an authenticated bus (see "Several game servers" below), with one log folder per process
+- Alignment orders, specializations and feats
+- Boost food, blessings and curses give their characteristics for a number of fights, items effects data stored into the database
+- Fights : move duration following the client walk and run speeds, ridden mount displayed, error message on a refused kick
+- Reset of the characteristics and spell forget against doploons at the temples, `spawn --id` admin command, QUEST_OBJ dialog action validating several objectives
+- Fixes : recall potion, glyphs on the same cell, static invocations in the summons limit, characters on a missing map, client UID longer than 32 characters, last rune after a failed smithmagic
+- The boot fails when a server port is already used
 
 ### Changes in 0.4.0
 
@@ -409,7 +419,7 @@ You can use the provided `docker-compose.yml` file to run the server in a contai
 
 #### Prerequisites
 
-- Java JDK >= 8
+- Java JDK >= 8 (with Java 24 or later, add `--sun-misc-unsafe-memory-access=allow` to the `java` command to hide the Netty warning about `sun.misc.Unsafe`)
 - Maven
 - Git
 - MySQL (or MariaDB)
@@ -439,7 +449,7 @@ Launch the built jar.
 To run the server, your working directory should contain the `config.ini` file.
 
 ```
-java -jar target/araknemu-0.4.0-jar-with-dependencies.jar
+java -jar target/araknemu-0.5.0-jar-with-dependencies.jar
 ```
 
 Another configuration file can be given as argument : `java -jar araknemu.jar config-test.ini`
@@ -470,7 +480,7 @@ Each game server runs in its own process, with its own configuration file, and c
     realm.port = 4445
     realm.key = a long random secret
     ```
-- Run each process : `java -jar araknemu.jar config-test1.ini`. The processes can be started and restarted in any order : the game servers connect again automatically
+- Run each process, with its own log folder : `java -Daraknemu.logs=logs/test1 -jar araknemu.jar config-test1.ini` (default folder: `logs`). The processes can be started and restarted in any order : the game servers connect again automatically
 
 Notes :
 - The server id must be one of the servers of the client langs, and is used by only one game server : a second game server with the same id is refused while the first one is connected
