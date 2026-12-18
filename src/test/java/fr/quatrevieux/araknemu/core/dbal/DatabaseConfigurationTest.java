@@ -92,4 +92,12 @@ class DatabaseConfigurationTest {
         assertTrue(config.autoReconnect());
         assertEquals(3600, config.refreshPoolInterval());
     }
+
+    @Test
+    void has() {
+        assertTrue(configuration.has("realm"));
+        assertTrue(configuration.has("game"));
+        assertFalse(configuration.has("world"));
+        assertFalse(configuration.has("rea"));
+    }
 }

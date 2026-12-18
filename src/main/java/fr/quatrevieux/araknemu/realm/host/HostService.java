@@ -24,15 +24,15 @@ import fr.quatrevieux.araknemu.data.living.repository.player.PlayerRepository;
 import fr.quatrevieux.araknemu.data.value.ServerCharacters;
 import fr.quatrevieux.araknemu.realm.authentication.AuthenticationAccount;
 import fr.quatrevieux.araknemu.realm.host.event.HostsUpdated;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.NoSuchElementException;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Handle game server hosts
@@ -107,36 +107,46 @@ public final class HostService {
     }
 
     /**
+     * Find a game host
+     *
+     * @param id The host id
+     *
+     * @return The host, or null if not declared
+     */
+    public @Nullable GameHost find(int id) {
+        return hosts.get(id);
+    }
+
+    /**
      * Check if the account is logged into one of the game servers
+     *
+     * All the game servers are requested at the same time, and the response is sent once all of them have responded
      *
      * @param account Account to check
      * @param response The response callback
      */
     public void checkLogin(AuthenticationAccount account, GameConnector.HostResponse<Boolean> response) {
-        if (hosts.isEmpty()) {
+        final Collection<GameHost> requested = new ArrayList<>(all());
+
+        if (requested.isEmpty()) {
             response.response(false);
             return;
         }
 
-        new Runnable() {
-            private final Set<GameHost> pending = Collections.synchronizedSet(new HashSet<>(all()));
-            private boolean result = false;
+        final AtomicInteger remaining = new AtomicInteger(requested.size());
+        final AtomicBoolean logged = new AtomicBoolean(false);
 
-            @Override
-            public void run() {
-                for (GameHost host : new ArrayList<>(pending)) {
-                    host.connector().checkLogin(account, r -> {
-                        result |= r;
-
-                        pending.remove(host);
-
-                        if (pending.isEmpty()) {
-                            response.response(result);
-                        }
-                    });
+        for (GameHost host : requested) {
+            host.connector().checkLogin(account, r -> {
+                if (r) {
+                    logged.set(true);
                 }
-            }
-        }.run();
+
+                if (remaining.decrementAndGet() == 0) {
+                    response.response(logged.get());
+                }
+            });
+        }
     }
 
     /**

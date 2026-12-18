@@ -51,6 +51,22 @@ public final class RealmConfiguration {
     }
 
     /**
+     * Is the authentication server started by this process ?
+     * Disable it to run only a game server, connected to the authentication server of another process with the bus
+     * Default: true
+     */
+    public boolean enabled() {
+        return pool.bool("enabled", true);
+    }
+
+    /**
+     * Get the configuration of the bus, used by the game servers running in other processes
+     */
+    public Bus bus() {
+        return new Bus();
+    }
+
+    /**
      * The listened port for authentication server
      */
     public int port() {
@@ -109,6 +125,46 @@ public final class RealmConfiguration {
      */
     public Argon2 argon2() {
         return new Argon2();
+    }
+
+    /**
+     * Configuration of the bus between the authentication server and the game servers running in other processes
+     */
+    public final class Bus {
+        /**
+         * Is the bus enabled ? Default: false
+         */
+        public boolean enabled() {
+            return pool.bool("bus.enabled", false);
+        }
+
+        /**
+         * The listened IP address. Default: 127.0.0.1 (only the game servers of the same machine)
+         */
+        public String ip() {
+            return pool.string("bus.ip", "127.0.0.1");
+        }
+
+        /**
+         * The listened port. Default: 4445
+         */
+        public int port() {
+            return pool.integer("bus.port", 4445);
+        }
+
+        /**
+         * The key shared with the game servers, used to authenticate them. Required to enable the bus
+         */
+        public String key() {
+            return pool.string("bus.key", "");
+        }
+
+        /**
+         * Maximum time to wait for a response of a game server. Default: 5 seconds
+         */
+        public Duration timeout() {
+            return pool.duration("bus.timeout", Duration.ofSeconds(5));
+        }
     }
 
     public final class Argon2 {

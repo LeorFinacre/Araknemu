@@ -55,6 +55,11 @@ public final class ConnectGame implements PacketHandler<RealmSession, ChooseServ
         host.connector().token(
             NullnessUtil.castNonNull(session.account()),
             token -> {
+                if (token.isEmpty()) {
+                    session.send(new SelectServerError(SelectServerError.Error.CANT_SELECT));
+                    return;
+                }
+
                 session.send(new SelectServerPlain(host.ip(), host.port(), token));
                 session.close();
             }

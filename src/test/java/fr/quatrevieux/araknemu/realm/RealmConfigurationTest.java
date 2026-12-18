@@ -31,6 +31,8 @@ import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RealmConfigurationTest {
     private RealmConfiguration configuration;
@@ -78,5 +80,19 @@ class RealmConfigurationTest {
         assertEquals(8, configuration.argon2().parallelism());
         assertEquals(64*1024, configuration.argon2().memory());
         assertEquals(Argon2Factory.Argon2Types.ARGON2id, configuration.argon2().type());
+    }
+
+    @Test
+    void enabled() {
+        assertTrue(configuration.enabled());
+    }
+
+    @Test
+    void busDefaults() {
+        assertFalse(configuration.bus().enabled());
+        assertEquals("127.0.0.1", configuration.bus().ip());
+        assertEquals(4445, configuration.bus().port());
+        assertEquals("", configuration.bus().key());
+        assertEquals(Duration.ofSeconds(5), configuration.bus().timeout());
     }
 }
