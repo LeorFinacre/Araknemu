@@ -34,7 +34,7 @@
 
     <groupId>fr.quatrevieux.araknemu</groupId>
     <artifactId>araknemu</artifactId>
-    <version>0.5.1</version>
+    <version>0.5.2</version>
     <dependencies>
         <dependency>
             <groupId>io.netty</groupId>

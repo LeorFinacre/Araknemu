@@ -7,7 +7,12 @@ A simple and modular open source Dofus 1.29 server emulator, implementing only b
 Features added on top of the base server.
 Each feature is configurable when it makes sense (see `config.ini.dist`), and covered by automated tests.
 
-Current version : **0.5.1** (git tags `vX.Y.Z`).
+Current version : **0.5.2** (git tags `vX.Y.Z`).
+
+### Changes in 0.5.2
+
+- Docker : default `docker-compose.yaml` back to one process and MariaDB, custom setups in `docker-compose.local.yaml` (ignored by git, selected by `COMPOSE_FILE` in `.env`)
+- Memo of the multi-server setup with Docker : [doc/multi-serveur-docker.md](doc/multi-serveur-docker.md)
 
 ### Changes in 0.5.1
 
@@ -454,7 +459,7 @@ Launch the built jar.
 To run the server, your working directory should contain the `config.ini` file.
 
 ```
-java -jar target/araknemu-0.5.1-jar-with-dependencies.jar
+java -jar target/araknemu-0.5.2-jar-with-dependencies.jar
 ```
 
 Another configuration file can be given as argument : `java -jar araknemu.jar config-test.ini`
