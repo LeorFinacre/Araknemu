@@ -36,6 +36,7 @@ import fr.quatrevieux.araknemu.game.player.race.GamePlayerRace;
 import fr.quatrevieux.araknemu.game.world.creature.characteristics.Characteristics;
 import fr.quatrevieux.araknemu.game.world.creature.characteristics.DefaultCharacteristics;
 import fr.quatrevieux.araknemu.game.world.creature.characteristics.MutableCharacteristics;
+import fr.quatrevieux.araknemu.game.world.creature.characteristics.NullCharacteristics;
 import org.checkerframework.checker.index.qual.NonNegative;
 
 /**
@@ -53,7 +54,7 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
 
     private Characteristics stuff;
     private Characteristics boost;
-    private Characteristics feats = new DefaultCharacteristics();
+    private Characteristics feats = NullCharacteristics.INSTANCE;
     private int featsSpecialization = 0;
 
     public PlayerCharacteristics(Dispatcher dispatcher, GamePlayer player, Player entity) {

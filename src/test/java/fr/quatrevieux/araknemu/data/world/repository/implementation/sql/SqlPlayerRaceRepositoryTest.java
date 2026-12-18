@@ -33,7 +33,7 @@ import fr.quatrevieux.araknemu.data.world.transformer.RaceBaseStatsTransformer;
 import fr.quatrevieux.araknemu.data.world.transformer.SpellTemplateLevelTransformer;
 import fr.quatrevieux.araknemu.data.world.transformer.WeaponsAbilitiesTransformer;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
-import fr.quatrevieux.araknemu.game.world.creature.characteristics.DefaultCharacteristics;
+import fr.quatrevieux.araknemu.game.world.creature.characteristics.ImmutableCharacteristics;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -77,7 +77,7 @@ class SqlPlayerRaceRepositoryTest extends GameBaseCase {
 
         assertSame(Race.FECA, race.race());
         assertEquals("Feca", race.name());
-        assertContainsOnly(DefaultCharacteristics.class, race.baseStats().values());
+        assertContainsOnly(ImmutableCharacteristics.class, race.baseStats().values());
         assertEquals(6, race.baseStats().get(1).get(Characteristic.ACTION_POINT));
         assertEquals(new Position(10300, 320), race.startPosition());
         assertEquals(new Position(10340, 250), race.astrubPosition());
