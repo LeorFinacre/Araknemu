@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.game.out.fight.action;
 
 /**
  * No-op Game action
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/GameActions.as#L127
  */
 public final class NoneAction {
     @Override

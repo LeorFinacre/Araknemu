@@ -16,6 +16,7 @@
  *
  * Copyright (c) 2017-2026 Leor Finacre
  */
+
 package fr.quatrevieux.araknemu.game.item.effect.special;
 
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;

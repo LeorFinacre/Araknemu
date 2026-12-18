@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.game.out.account;
 
 /**
  * Send the regional version
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Account.as#L193
  */
 public final class RegionalVersion {
     private int region;

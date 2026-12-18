@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.game.out.account;
 
 /**
  * Packet for game login error
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Account.as#L732
  */
 public final class LoginTokenError {
     @Override

@@ -26,6 +26,9 @@ import fr.quatrevieux.araknemu.data.constant.ContactType;
  * The client will request the new list after receiving this packet
  *
  * Format: [F|i]DK
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Friends.as#L93
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Enemies.as#L77
  */
 public final class RemoveContactSuccess {
     private final ContactType type;

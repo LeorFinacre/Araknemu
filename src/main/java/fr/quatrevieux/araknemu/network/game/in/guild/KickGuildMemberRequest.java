@@ -29,6 +29,8 @@ import org.checkerframework.common.value.qual.MinLen;
  * If the name is the current player name, the player will leave the guild
  *
  * Format: gK[member name]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L69
  */
 public final class KickGuildMemberRequest implements Packet {
     private final String name;

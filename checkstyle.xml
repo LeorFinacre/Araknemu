@@ -224,6 +224,22 @@
         </module>
 <!--        <module name="MissingJavadocType" />--> <!-- Cannot ignore inner class -->
         <module name="NonEmptyAtclauseDescription" />
+
+        <!-- Custom rules (issue #153) -->
+        <!-- The packets link the client source which sends or handles them (see the suppressions below for the scope) -->
+        <module name="Regexp">
+            <property name="id" value="packetSourceLink" />
+            <property name="format" value="https://github\.com/Emudofus/Dofus/blob/[0-9a-z.]+/dofus/" />
+            <property name="illegalPattern" value="false" />
+            <message key="required.regexp" value="Packet without a link to the client source, like https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Game.as#L123" />
+        </module>
+        <!-- The repositories are only used by the services, the modules and the data layer -->
+        <module name="IllegalImport">
+            <property name="id" value="repositoryOutsideService" />
+            <property name="regexp" value="true" />
+            <property name="illegalClasses" value="^fr\.quatrevieux\.araknemu\.data\.([a-z]+\.)*repository\..*" />
+            <message key="import.illegal" value="Repository {0} used outside a service: call a service instead" />
+        </module>
     </module>
 
     <module name="NewlineAtEndOfFile" />
@@ -316,5 +332,31 @@
     <module name="SuppressionSingleFilter">
         <property name="checks" value="MethodCountCheck" />
         <property name="files" value="(fr.quatrevieux.araknemu.game.fight.ai.simulation.CastSimulation)" />
+    </module>
+    <!-- PlayerAlignment is the entry point of the alignment features (side, honor, grades, PvP, orders and feats) -->
+    <module name="SuppressionSingleFilter">
+        <property name="checks" value="MethodCount"/>
+        <property name="files" value="PlayerAlignment.java$"/>
+    </module>
+
+    <!-- Custom rule packetSourceLink: only for the packets, except the classes which are not packets -->
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="packetSourceLink" />
+        <property name="files" value="^(?!.*[\\/]network[\\/]((game|realm)[\\/])?(in|out)[\\/]).*$" />
+    </module>
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="packetSourceLink" />
+        <property name="files" value="(ParserLoader|ItemSerializer|ContactFormat|ContactTarget)\.java$" />
+    </module>
+
+    <!-- Custom rule repositoryOutsideService: allowed in the services, the modules and the data layer -->
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="repositoryOutsideService" />
+        <property name="files" value="((Service|Module|Araknemu)\.java$|[\\/]data[\\/])" />
+    </module>
+    <!-- TODO: classes using a repository before the rule, they should call a service -->
+    <module name="SuppressionSingleFilter">
+        <property name="id" value="repositoryOutsideService" />
+        <property name="files" value="[\\/](NameCheckerGenerator|admin[\\/]account[\\/]Info|LineOfSight|admin[\\/]player[\\/]Spawn|GameMerchant|DeleteContact|SaveContact|SaveBank|SaveChestItems|SaveMountItems|SaveLearnedSpell|SaveSpellPosition|SaveUpgradedSpell|SetDefaultPositionSpellBook|GameMarketplace|ItemRarity|MarketplaceBot|PlayerStore)\.java$" />
     </module>
 </module>

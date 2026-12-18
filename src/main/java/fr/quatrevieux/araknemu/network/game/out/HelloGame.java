@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.game.out;
 
 /**
  * Packet send when client is connected to the game server
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Aks.as#L598
  */
 public final class HelloGame {
     @Override

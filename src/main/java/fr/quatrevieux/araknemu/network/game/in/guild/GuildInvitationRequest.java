@@ -28,6 +28,8 @@ import org.checkerframework.common.value.qual.MinLen;
  * Invite a player into the guild
  *
  * Format: gJR[player name]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L33
  */
 public final class GuildInvitationRequest implements Packet {
     private final String name;

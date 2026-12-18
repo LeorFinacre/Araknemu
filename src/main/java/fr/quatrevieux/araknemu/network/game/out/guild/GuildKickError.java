@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.game.out.guild;
 
 /**
  * The member cannot be kicked
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L613
  */
 public final class GuildKickError {
     private final char error;

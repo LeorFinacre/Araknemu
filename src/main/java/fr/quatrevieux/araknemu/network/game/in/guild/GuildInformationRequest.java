@@ -28,6 +28,8 @@ import org.checkerframework.common.value.qual.MinLen;
  * Ask for information on a guild panel tab
  *
  * Format: gI[type]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L29
  */
 public final class GuildInformationRequest implements Packet {
     private final Type type;

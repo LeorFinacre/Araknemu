@@ -25,6 +25,8 @@ import fr.quatrevieux.araknemu.game.marketplace.GameMarketplace;
  * A line of the marketplace has changed
  *
  * Format : EHm+[line id]|[template id]|[effects]|[price 1]|[price 10]|[price 100] or EHm-[line id]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Exchange.as#L1239
  */
 public final class MarketplaceLineMovement {
     private final String data;

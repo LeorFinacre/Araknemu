@@ -23,6 +23,8 @@ import fr.quatrevieux.araknemu.network.in.AskQueuePosition;
 
 /**
  * Response for {@link AskQueuePosition}
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Account.as#L1157
  */
 public final class QueuePosition {
     private final int position;

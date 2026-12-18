@@ -30,6 +30,8 @@ import java.util.Collections;
 
 /**
  * Effect of a fight action
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/GameActions.as#L127
  */
 public final class ActionEffect {
     private final int id;

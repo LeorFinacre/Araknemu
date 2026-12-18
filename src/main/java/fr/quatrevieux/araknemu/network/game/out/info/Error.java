@@ -26,6 +26,8 @@ import java.util.Map;
 
 /**
  * Error message
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Infos.as#L96
  */
 public final class Error extends AbstractInformationMessage {
     private static final Map<Integer, Error> simpleErrorsByCode = new HashMap<>();

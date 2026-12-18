@@ -22,6 +22,8 @@ package fr.quatrevieux.araknemu.game.player.alignment.order;
 import fr.quatrevieux.araknemu.data.constant.Characteristic;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+import java.util.Map;
+
 /**
  * A feat ("don") given by an alignment specialization
  *
@@ -66,25 +68,29 @@ public record AlignmentFeat(int id, int level, int value) {
     public static final int POTIONS = 23;
 
     /**
+     * Characteristic given by the feat, by feat id (lang data A.f)
+     */
+    private static final Map<Integer, Characteristic> CHARACTERISTICS = Map.ofEntries(
+        Map.entry(3, Characteristic.RESISTANCE_PERCENT_EARTH),
+        Map.entry(4, Characteristic.RESISTANCE_PERCENT_FIRE),
+        Map.entry(5, Characteristic.RESISTANCE_PERCENT_WATER),
+        Map.entry(6, Characteristic.RESISTANCE_PERCENT_AIR),
+        Map.entry(7, Characteristic.RESISTANCE_PERCENT_NEUTRAL),
+        Map.entry(8, Characteristic.VITALITY),
+        Map.entry(15, Characteristic.RESISTANCE_PERCENT_PVP_EARTH),
+        Map.entry(16, Characteristic.RESISTANCE_PERCENT_PVP_WATER),
+        Map.entry(17, Characteristic.RESISTANCE_PERCENT_PVP_AIR),
+        Map.entry(18, Characteristic.RESISTANCE_PERCENT_PVP_NEUTRAL),
+        Map.entry(19, Characteristic.RESISTANCE_PERCENT_PVP_FIRE)
+    );
+
+    /**
      * Get the characteristic given by the feat
      *
      * @return The characteristic, or null if the feat does not give a characteristic
      */
     public @Nullable Characteristic characteristic() {
-        return switch (id) {
-            case 3 -> Characteristic.RESISTANCE_PERCENT_EARTH;
-            case 4 -> Characteristic.RESISTANCE_PERCENT_FIRE;
-            case 5 -> Characteristic.RESISTANCE_PERCENT_WATER;
-            case 6 -> Characteristic.RESISTANCE_PERCENT_AIR;
-            case 7 -> Characteristic.RESISTANCE_PERCENT_NEUTRAL;
-            case 8 -> Characteristic.VITALITY;
-            case 15 -> Characteristic.RESISTANCE_PERCENT_PVP_EARTH;
-            case 16 -> Characteristic.RESISTANCE_PERCENT_PVP_WATER;
-            case 17 -> Characteristic.RESISTANCE_PERCENT_PVP_AIR;
-            case 18 -> Characteristic.RESISTANCE_PERCENT_PVP_NEUTRAL;
-            case 19 -> Characteristic.RESISTANCE_PERCENT_PVP_FIRE;
-            default -> null;
-        };
+        return CHARACTERISTICS.get(id);
     }
 
     /**

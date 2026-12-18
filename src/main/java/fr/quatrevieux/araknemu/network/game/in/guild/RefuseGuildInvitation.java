@@ -28,6 +28,8 @@ import org.checkerframework.common.value.qual.MinLen;
  * Refuse or cancel the guild invitation
  *
  * Format: gJE[inviter id]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L41
  */
 public final class RefuseGuildInvitation implements Packet {
     private final int inviterId;

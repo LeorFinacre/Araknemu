@@ -28,6 +28,8 @@ import org.checkerframework.common.value.qual.MinLen;
  * Upgrade a tax collector spell of the guild
  *
  * Format: gb[spell id]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L95
  */
 public final class BoostGuildSpellRequest implements Packet {
     private final int spellId;

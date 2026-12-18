@@ -29,6 +29,8 @@ import org.checkerframework.common.value.qual.MinLen;
  * Buy the cheapest lot of a line
  *
  * Format : EHB[line id]|[lot index]|[price]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Exchange.as#L96
  */
 public final class MarketplaceBuyRequest implements Packet {
     private final int lineId;

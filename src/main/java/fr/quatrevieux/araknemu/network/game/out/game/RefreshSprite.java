@@ -27,6 +27,8 @@ import fr.quatrevieux.araknemu.game.world.creature.Sprite;
  * Unlike {@link ReplaceSprite}, the client does not play the transition effect (used when riding a mount)
  *
  * @param sprite The sprite to refresh
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Game.as#L434
  */
 public record RefreshSprite(Sprite sprite) {
     @Override

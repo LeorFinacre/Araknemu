@@ -31,6 +31,9 @@ import fr.quatrevieux.araknemu.game.account.contact.ContactException;
  * - y : cannot add yourself
  * - a : the player is already on the list
  * - m : the list is full
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Friends.as#L55
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Enemies.as#L39
  */
 public final class AddContactError {
     private final ContactType type;

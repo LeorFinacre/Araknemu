@@ -29,6 +29,8 @@ import org.checkerframework.common.value.qual.MinLen;
  * Request the item templates on sale for an item type
  *
  * Format : EHT[type]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Exchange.as#L88
  */
 public final class MarketplaceTemplatesRequest implements Packet {
     private final int type;

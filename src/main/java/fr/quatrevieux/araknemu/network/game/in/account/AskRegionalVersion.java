@@ -26,6 +26,8 @@ import org.checkerframework.common.value.qual.MinLen;
 
 /**
  * Ask for regional version
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Account.as#L151
  */
 public final class AskRegionalVersion implements Packet {
     public static final class Parser implements SinglePacketParser<AskRegionalVersion> {

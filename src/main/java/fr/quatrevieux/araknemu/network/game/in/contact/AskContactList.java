@@ -27,6 +27,9 @@ import org.checkerframework.common.value.qual.MinLen;
 
 /**
  * Ask the friend list (FL) or the enemy list (iL)
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Friends.as#L21
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Enemies.as#L21
  */
 public final class AskContactList implements Packet {
     private final ContactType type;

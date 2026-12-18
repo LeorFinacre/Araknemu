@@ -27,6 +27,9 @@ import fr.quatrevieux.araknemu.game.account.contact.ContactStatus;
  * Format: [F|i]AK[entry]
  *
  * @see ContactFormat#entry(ContactStatus) for the entry format
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Friends.as#L55
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Enemies.as#L39
  */
 public final class AddContactSuccess {
     private final ContactStatus contact;

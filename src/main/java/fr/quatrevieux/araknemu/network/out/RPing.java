@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.out;
 
 /**
  * Ping from server
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/DataProcessor.as#L67
  */
 public final class RPing {
     private final String payload;

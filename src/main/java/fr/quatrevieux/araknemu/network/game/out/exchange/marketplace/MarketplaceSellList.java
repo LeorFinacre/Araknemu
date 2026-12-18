@@ -34,6 +34,8 @@ import java.util.stream.Collectors;
  * List the items put on sale by the account on the marketplace
  *
  * Format : EL[id];[quantity];[template id];[effects];[price];[remaining hours]|...
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Exchange.as#L1039
  */
 public final class MarketplaceSellList {
     static final Transformer<List<ItemTemplateEffectEntry>> EFFECTS_TRANSFORMER = new ItemEffectsTransformer();

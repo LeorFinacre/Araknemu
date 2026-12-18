@@ -26,6 +26,8 @@ import org.checkerframework.common.value.qual.MinLen;
 
 /**
  * Start or stop following the spouse with the compass
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Friends.as#L49
  */
 public final class SpouseCompassRequest implements Packet {
     private final boolean follow;

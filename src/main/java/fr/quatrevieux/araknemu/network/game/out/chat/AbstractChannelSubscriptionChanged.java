@@ -25,6 +25,8 @@ import java.util.Collection;
 
 /**
  * Abstract class packet for subscription changed
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Chat.as#L149
  */
 public abstract class AbstractChannelSubscriptionChanged {
     private final char sign;

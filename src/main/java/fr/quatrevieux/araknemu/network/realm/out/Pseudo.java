@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.realm.out;
 
 /**
  * Send to the client its pseudo
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Account.as#L234
  */
 public final class Pseudo {
     private final String pseudo;

@@ -24,6 +24,8 @@ import fr.quatrevieux.araknemu.game.spell.Spell;
 
 /**
  * Add buff to fighter
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Game.as#L1084
  */
 public final class AddBuff {
     private final FightBuff buff;

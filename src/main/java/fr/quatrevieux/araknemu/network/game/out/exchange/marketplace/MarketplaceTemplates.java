@@ -26,6 +26,8 @@ import java.util.stream.Collectors;
  * List the item templates on sale for an item type
  *
  * Format : EHL[type]|[template id];[template id];...
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Exchange.as#L1164
  */
 public final class MarketplaceTemplates {
     private final int type;

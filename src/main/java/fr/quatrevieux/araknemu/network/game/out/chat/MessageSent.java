@@ -24,6 +24,8 @@ import fr.quatrevieux.araknemu.game.player.GamePlayer;
 
 /**
  * Send message to client
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Chat.as#L225
  */
 public final class MessageSent extends AbstractChatMessage {
     private final ChannelType channel;

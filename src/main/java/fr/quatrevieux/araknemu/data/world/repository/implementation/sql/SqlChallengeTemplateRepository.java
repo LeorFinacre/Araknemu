@@ -16,6 +16,7 @@
  *
  * Copyright (c) 2017-2026 Leor Finacre
  */
+
 package fr.quatrevieux.araknemu.data.world.repository.implementation.sql;
 
 import fr.quatrevieux.araknemu.core.dbal.executor.QueryExecutor;

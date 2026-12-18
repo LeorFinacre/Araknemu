@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.realm.out;
 
 /**
  * Send to client if it's a game master (allow open console)
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Account.as#L246
  */
 public final class GMLevel {
     private final boolean gm;

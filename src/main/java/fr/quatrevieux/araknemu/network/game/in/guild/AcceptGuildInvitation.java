@@ -28,6 +28,8 @@ import org.checkerframework.common.value.qual.MinLen;
  * Accept the guild invitation
  *
  * Format: gJK[inviter id]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L37
  */
 public final class AcceptGuildInvitation implements Packet {
     private final int inviterId;

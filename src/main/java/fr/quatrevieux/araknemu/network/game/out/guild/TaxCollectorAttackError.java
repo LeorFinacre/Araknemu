@@ -25,6 +25,8 @@ import fr.quatrevieux.araknemu.network.game.out.chat.ServerMessage;
 /**
  * Error messages sent when a tax collector cannot be attacked or defended
  * The 1.29 client has no lang message for these cases, so a server message is used
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Infos.as#L96
  */
 public final class TaxCollectorAttackError {
     private TaxCollectorAttackError() {

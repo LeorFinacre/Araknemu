@@ -26,6 +26,8 @@ import org.checkerframework.common.value.qual.MinLen;
 
 /**
  * Ping request received
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Aks.as#L340
  */
 public final class Ping implements Packet {
     public static final class Parser implements SinglePacketParser<Ping> {

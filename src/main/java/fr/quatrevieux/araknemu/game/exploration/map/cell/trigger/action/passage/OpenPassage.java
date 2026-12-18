@@ -16,6 +16,7 @@
  *
  * Copyright (c) 2017-2026 Leor Finacre
  */
+
 package fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage;
 
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;

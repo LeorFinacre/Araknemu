@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.game.out.guild;
 
 /**
  * The invitation is sent (packet sent to the inviter)
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L529
  */
 public final class GuildInvitationSent {
     private final String targetName;

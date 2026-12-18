@@ -23,6 +23,8 @@ package fr.quatrevieux.araknemu.network.game.out.guild;
  * A member has been kicked from the guild, or has left the guild
  *
  * Format: gKK[kicker name]|[kicked name]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L613
  */
 public final class GuildMemberKicked {
     private final String kickerName;

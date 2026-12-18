@@ -16,6 +16,7 @@
  *
  * Copyright (c) 2017-2026 Leor Finacre
  */
+
 package fr.quatrevieux.araknemu.network.game.in.fight;
 
 import fr.quatrevieux.araknemu.core.network.parser.Packet;

@@ -28,6 +28,8 @@ import org.checkerframework.common.value.qual.MinLen;
  * Boost a tax collector characteristic of the guild
  *
  * Format: gB[characteristic code]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L91
  */
 public final class BoostGuildCharacteristicRequest implements Packet {
     private final char characteristic;

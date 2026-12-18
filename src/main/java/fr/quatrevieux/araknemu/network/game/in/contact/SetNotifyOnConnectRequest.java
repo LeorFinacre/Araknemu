@@ -28,6 +28,8 @@ import org.checkerframework.common.value.qual.MinLen;
  * Enable or disable the friend connection notification
  *
  * Format: FO[+|-]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Friends.as#L53
  */
 public final class SetNotifyOnConnectRequest implements Packet {
     private final boolean enabled;

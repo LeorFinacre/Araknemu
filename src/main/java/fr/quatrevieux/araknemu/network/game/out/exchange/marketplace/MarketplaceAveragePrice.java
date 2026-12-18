@@ -25,6 +25,8 @@ import org.checkerframework.checker.index.qual.NonNegative;
  * The average unit price of an item template
  *
  * Format : EHP[template id]|[price]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Exchange.as#L1184
  */
 public final class MarketplaceAveragePrice {
     private final int templateId;

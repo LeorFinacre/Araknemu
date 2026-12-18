@@ -30,6 +30,8 @@ import org.checkerframework.common.value.qual.MinLen;
  * Request for create a guild
  *
  * Format: gC[backgroundId]|[backgroundColor]|[symbolId]|[symbolColor]|[name]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L21
  */
 public final class CreateGuildRequest implements Packet {
     private final GuildEmblem emblem;

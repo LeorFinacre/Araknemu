@@ -24,6 +24,8 @@ import fr.quatrevieux.araknemu.core.network.parser.PacketParser;
 
 /**
  * The dofus client version
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Account.as#L43
  */
 public final class DofusVersion implements Packet {
     private final String version;

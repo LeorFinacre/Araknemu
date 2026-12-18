@@ -23,6 +23,8 @@ import fr.quatrevieux.araknemu.realm.ConnectionKey;
 
 /**
  * Welcome message for realm server
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Aks.as#L592
  */
 public final class HelloConnection {
     private final ConnectionKey key;

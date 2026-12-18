@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.game.out.tutorial;
 
 /**
  * Launch the character creation cinematic
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Tutorial.as#L47
  */
 public final class GameBegin {
     @Override

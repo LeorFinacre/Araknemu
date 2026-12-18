@@ -25,6 +25,8 @@ import java.util.Collection;
 
 /**
  * Send list of game servers
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Account.as#L443
  */
 public final class HostList {
     private final Collection<GameHost> list;

@@ -30,6 +30,8 @@ import java.util.stream.Collectors;
  * Tax collectors characteristics and boosts of the guild
  *
  * Format: gIB[max tax collectors]|[tax collectors count]|[life]|[damage bonus]|[pods]|[prospecting]|[wisdom]|[max tax collectors]|[boost points]|[hire cost]|[spell];[level]|...
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L237
  */
 public final class GuildBoosts {
     private final GameGuild guild;
