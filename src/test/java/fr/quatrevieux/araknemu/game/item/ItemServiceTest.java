@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.item;
 
+import fr.quatrevieux.araknemu.game.item.effect.ItemEffectTemplates;
 import fr.quatrevieux.araknemu.data.constant.Characteristic;
 import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate;
@@ -64,7 +65,8 @@ class ItemServiceTest extends GameBaseCase {
             container.get(ItemSetRepository.class),
             container.get(ItemTypeRepository.class),
             container.get(EffectToCharacteristicMapping.class),
-            container.get(EffectToSpecialMapping.class)
+            container.get(EffectToSpecialMapping.class),
+            container.get(ItemEffectTemplates.class)
         );
     }
 

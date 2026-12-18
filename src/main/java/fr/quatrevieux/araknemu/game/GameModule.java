@@ -86,6 +86,7 @@ import fr.quatrevieux.araknemu.data.world.repository.environment.npc.NpcTemplate
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.QuestionRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.ResponseActionRepository;
 import fr.quatrevieux.araknemu.data.world.repository.fight.ChallengeTemplateRepository;
+import fr.quatrevieux.araknemu.data.world.repository.item.ItemEffectTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemSetRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTypeRepository;
@@ -384,6 +385,7 @@ import fr.quatrevieux.araknemu.game.handler.loader.LoggedLoader;
 import fr.quatrevieux.araknemu.game.handler.loader.PlayingLoader;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.item.SuperType;
+import fr.quatrevieux.araknemu.game.item.effect.ItemEffectTemplates;
 import fr.quatrevieux.araknemu.game.item.effect.mapping.EffectToCharacteristicMapping;
 import fr.quatrevieux.araknemu.game.item.effect.mapping.EffectToSpecialMapping;
 import fr.quatrevieux.araknemu.game.item.effect.mapping.EffectToTaxCollectorPotionMapping;
@@ -1112,7 +1114,8 @@ public final class GameModule implements ContainerModule {
                 container.get(ItemSetRepository.class),
                 container.get(ItemTypeRepository.class),
                 container.get(EffectToCharacteristicMapping.class),
-                container.get(EffectToSpecialMapping.class)
+                container.get(EffectToSpecialMapping.class),
+                container.get(ItemEffectTemplates.class)
             )
         );
 
@@ -1199,7 +1202,8 @@ public final class GameModule implements ContainerModule {
             container -> new SmithmagicService(
                 container.get(ItemService.class),
                 container.get(JobService.class),
-                new RandomUtil()
+                new RandomUtil(),
+                container.get(ItemEffectTemplates.class)
             )
         );
 
@@ -1533,10 +1537,15 @@ public final class GameModule implements ContainerModule {
 
         configurator.persist(SpectatorFactory.class, container -> new DefaultSpectatorFactory());
 
-        configurator.persist(EffectToSpecialMapping.class, container -> new EffectToSpecialMapping());
-        configurator.persist(EffectToWeaponMapping.class, container -> new EffectToWeaponMapping());
-        configurator.persist(EffectToCharacteristicMapping.class, container -> new EffectToCharacteristicMapping());
+        configurator.persist(
+            ItemEffectTemplates.class,
+            container -> new ItemEffectTemplates(() -> container.get(ItemEffectTemplateRepository.class).load())
+        );
+        configurator.persist(EffectToSpecialMapping.class, container -> new EffectToSpecialMapping(container.get(ItemEffectTemplates.class)));
+        configurator.persist(EffectToWeaponMapping.class, container -> new EffectToWeaponMapping(container.get(ItemEffectTemplates.class)));
+        configurator.persist(EffectToCharacteristicMapping.class, container -> new EffectToCharacteristicMapping(container.get(ItemEffectTemplates.class)));
         configurator.persist(EffectToUseMapping.class, container -> new EffectToUseMapping(
+            container.get(ItemEffectTemplates.class),
             container.get(SpellService.class),
             () -> container.get(EnergyService.class),
             () -> container.get(JobService.class),
@@ -1553,7 +1562,7 @@ public final class GameModule implements ContainerModule {
                     container.get(EffectToSpecialMapping.class),
                     Collections.singletonMap(
                         EffectToTaxCollectorPotionMapping.ITEM_TYPE,
-                        new EffectToTaxCollectorPotionMapping(container.get(EffectToUseMapping.class))
+                        new EffectToTaxCollectorPotionMapping(container.get(ItemEffectTemplates.class), container.get(EffectToUseMapping.class))
                     )
                 ),
                 new WeaponFactory(

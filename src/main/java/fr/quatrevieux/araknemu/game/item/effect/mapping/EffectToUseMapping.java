@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.game.item.effect.mapping;
 
 import fr.quatrevieux.araknemu.data.constant.Characteristic;
 import fr.quatrevieux.araknemu.data.constant.Effect;
+import fr.quatrevieux.araknemu.data.constant.EffectType;
+import fr.quatrevieux.araknemu.game.item.effect.ItemEffectTemplates;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.item.effect.UseEffect;
@@ -48,9 +50,12 @@ import java.util.stream.Collectors;
  * Map template effect to use effect
  */
 public final class EffectToUseMapping implements EffectMapper<UseEffect> {
+    private final ItemEffectTemplates templates;
     private final Map<Effect, UseEffectHandler> handlers = new EnumMap<>(Effect.class);
 
-    public EffectToUseMapping(SpellService spellService, Supplier<EnergyService> energyService, Supplier<JobService> jobService, Supplier<ExplorationMapService> mapService) {
+    public EffectToUseMapping(ItemEffectTemplates templates, SpellService spellService, Supplier<EnergyService> energyService, Supplier<JobService> jobService, Supplier<ExplorationMapService> mapService) {
+        this.templates = templates;
+
         handlers.put(Effect.ADD_CHARACT_WISDOM,       new AddCharacteristicEffect(Characteristic.WISDOM));
         handlers.put(Effect.ADD_CHARACT_STRENGTH,     new AddCharacteristicEffect(Characteristic.STRENGTH));
         handlers.put(Effect.ADD_CHARACT_LUCK,         new AddCharacteristicEffect(Characteristic.LUCK));
@@ -91,7 +96,7 @@ public final class EffectToUseMapping implements EffectMapper<UseEffect> {
     public List<UseEffect> create(List<ItemTemplateEffectEntry> effects) {
         return effects
             .stream()
-            .filter(e -> e.effect().type() == Effect.Type.USE)
+            .filter(e -> templates.type(e.effect()) == EffectType.USE)
             .map(this::create)
             .collect(Collectors.toList())
         ;

@@ -121,7 +121,7 @@ public final class SmithmagicExchangeParty implements ExchangeParty {
         }
 
         final ItemTemplate template = itemEntry.item().template();
-        final SmithmagicEffects effects = new SmithmagicEffects(itemEntry.effects());
+        final SmithmagicEffects effects = service.effects(itemEntry.effects());
         final InventoryEntry signatureEntry = canSign() ? entry(signature) : null;
 
         final Operation operation = operate(template, modifierEntry.item().template(), effects);

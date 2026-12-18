@@ -60,6 +60,7 @@ import fr.quatrevieux.araknemu.data.world.repository.implementation.local.NpcTem
 import fr.quatrevieux.araknemu.data.world.repository.implementation.local.PlayerRaceRepositoryCache;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemSetRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTemplateRepository;
+import fr.quatrevieux.araknemu.data.world.repository.item.ItemEffectTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTypeRepository;
 import fr.quatrevieux.araknemu.data.world.repository.job.CraftRecipeRepository;
 import fr.quatrevieux.araknemu.data.world.repository.quest.QuestObjectiveRepository;
@@ -231,6 +232,11 @@ public final class SqlWorldRepositoriesModule implements ContainerModule {
                     container.get(ItemSetBonusTransformer.class)
                 )
             )
+        );
+
+        configurator.persist(
+            ItemEffectTemplateRepository.class,
+            container -> new SqlItemEffectTemplateRepository(executor)
         );
 
         configurator.persist(

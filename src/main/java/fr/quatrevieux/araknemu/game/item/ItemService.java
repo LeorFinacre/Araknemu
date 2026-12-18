@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.item;
 
+import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.data.world.entity.item.ItemSet;
 import fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate;
@@ -27,6 +28,7 @@ import fr.quatrevieux.araknemu.data.world.repository.item.ItemTemplateRepository
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTypeRepository;
 import fr.quatrevieux.araknemu.game.PreloadableService;
 import fr.quatrevieux.araknemu.game.item.effect.CharacteristicEffect;
+import fr.quatrevieux.araknemu.game.item.effect.ItemEffectTemplates;
 import fr.quatrevieux.araknemu.game.item.effect.SpecialEffect;
 import fr.quatrevieux.araknemu.game.item.effect.mapping.EffectMapper;
 import fr.quatrevieux.araknemu.game.item.factory.ItemFactory;
@@ -37,6 +39,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
@@ -50,20 +53,23 @@ public final class ItemService implements PreloadableService {
     private final ItemTypeRepository itemTypeRepository;
     private final EffectMapper<CharacteristicEffect> characteristicEffectEffectMapper;
     private final EffectMapper<SpecialEffect> specialEffectEffectMapper;
+    private final ItemEffectTemplates effectTemplates;
 
     private final ConcurrentMap<Integer, GameItemSet> itemSetsById = new ConcurrentHashMap<>();
 
-    public ItemService(ItemTemplateRepository repository, ItemFactory factory, ItemSetRepository itemSetRepository, ItemTypeRepository itemTypeRepository, EffectMapper<CharacteristicEffect> characteristicEffectEffectMapper, EffectMapper<SpecialEffect> specialEffectEffectMapper) {
+    public ItemService(ItemTemplateRepository repository, ItemFactory factory, ItemSetRepository itemSetRepository, ItemTypeRepository itemTypeRepository, EffectMapper<CharacteristicEffect> characteristicEffectEffectMapper, EffectMapper<SpecialEffect> specialEffectEffectMapper, ItemEffectTemplates effectTemplates) {
         this.repository = repository;
         this.factory = factory;
         this.itemSetRepository = itemSetRepository;
         this.itemTypeRepository = itemTypeRepository;
         this.characteristicEffectEffectMapper = characteristicEffectEffectMapper;
         this.specialEffectEffectMapper = specialEffectEffectMapper;
+        this.effectTemplates = effectTemplates;
     }
 
     @Override
     public void preload(Logger logger) {
+        checkEffects(logger);
         loadItemTypes(logger);
         loadItemSets(logger);
         loadItems(logger);
@@ -183,6 +189,14 @@ public final class ItemService implements PreloadableService {
         }
 
         return new GameItemSet(entity, bonuses);
+    }
+
+    private void checkEffects(Logger logger) {
+        final Set<Effect> missing = effectTemplates.missing();
+
+        if (!missing.isEmpty()) {
+            logger.warn("Effects missing from the ITEM_EFFECT table, they are ignored: {}", missing);
+        }
     }
 
     private void loadItems(Logger logger) {

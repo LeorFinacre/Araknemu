@@ -20,7 +20,9 @@
 package fr.quatrevieux.araknemu.game.job.smithmagic;
 
 import fr.quatrevieux.araknemu.data.constant.Effect;
+import fr.quatrevieux.araknemu.data.constant.EffectType;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
+import fr.quatrevieux.araknemu.game.item.effect.ItemEffectTemplates;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.ArrayList;
@@ -35,9 +37,11 @@ import java.util.Map;
  * with a signed value. The other effects are kept as is.
  */
 public final class SmithmagicEffects {
+    private final ItemEffectTemplates templates;
     private final List<ItemTemplateEffectEntry> effects;
 
-    public SmithmagicEffects(List<ItemTemplateEffectEntry> effects) {
+    public SmithmagicEffects(ItemEffectTemplates templates, List<ItemTemplateEffectEntry> effects) {
+        this.templates = templates;
         this.effects = new ArrayList<>(effects);
     }
 
@@ -197,7 +201,7 @@ public final class SmithmagicEffects {
         for (int i = 0; i < effects.size(); ++i) {
             final Effect effect = effects.get(i).effect();
 
-            if (SmithmagicCharacteristic.byEffect(effect) != null || effect.type() == Effect.Type.WEAPON) {
+            if (SmithmagicCharacteristic.byEffect(effect) != null || templates.type(effect) == EffectType.WEAPON) {
                 position = i + 1;
             }
         }

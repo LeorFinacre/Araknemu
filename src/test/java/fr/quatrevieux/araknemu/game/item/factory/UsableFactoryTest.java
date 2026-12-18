@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.item.factory;
 
+import fr.quatrevieux.araknemu.game.item.effect.TestItemEffectTemplates;
 import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate;
@@ -95,7 +96,7 @@ class UsableFactoryTest extends GameBaseCase {
         factory = new UsableFactory(
             container.get(EffectToUseMapping.class),
             container.get(EffectToSpecialMapping.class),
-            Collections.singletonMap(86, new EffectToTaxCollectorPotionMapping(container.get(EffectToUseMapping.class)))
+            Collections.singletonMap(86, new EffectToTaxCollectorPotionMapping(TestItemEffectTemplates.templates(), container.get(EffectToUseMapping.class)))
         );
 
         Item potion = factory.create(

@@ -101,6 +101,7 @@ import fr.quatrevieux.araknemu.data.world.entity.environment.HouseChest;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.environment.InteractiveObjectTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.fight.ChallengeTemplate;
+import fr.quatrevieux.araknemu.data.world.entity.item.ItemEffectTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.job.CraftRecipe;
 import fr.quatrevieux.araknemu.data.world.entity.quest.Quest;
 import fr.quatrevieux.araknemu.data.world.entity.quest.QuestObjective;
@@ -158,6 +159,7 @@ import fr.quatrevieux.araknemu.data.world.repository.environment.npc.ResponseAct
 import fr.quatrevieux.araknemu.data.world.repository.implementation.sql.SqlWorldRepositoriesModule;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemSetRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTemplateRepository;
+import fr.quatrevieux.araknemu.data.world.repository.item.ItemEffectTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTypeRepository;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterGroupDataRepository;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterGroupPositionRepository;
@@ -355,6 +357,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(MapTrigger.class, MapTriggerRepository.class)
             .declare(InteractiveObjectTemplate.class, InteractiveObjectTemplateRepository.class)
             .declare(ChallengeTemplate.class, ChallengeTemplateRepository.class)
+            .declare(ItemEffectTemplate.class, ItemEffectTemplateRepository.class)
             .declare(Waypoint.class, WaypointRepository.class)
             .declare(House.class, HouseRepository.class)
             .declare(HouseChest.class, HouseChestRepository.class)
@@ -421,6 +424,8 @@ public class GameBaseCase extends DatabaseTestCase {
             .use(MarketplaceItem.class)
             .use(ChallengeTemplate.class)
         ;
+
+        dataSet.pushItemEffects();
 
         session = server.createSession();
         channel = (DummyChannel) session.channel();

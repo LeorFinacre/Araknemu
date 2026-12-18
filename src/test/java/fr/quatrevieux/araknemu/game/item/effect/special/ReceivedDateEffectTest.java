@@ -18,6 +18,7 @@
  */
 package fr.quatrevieux.araknemu.game.item.effect.special;
 
+import fr.quatrevieux.araknemu.game.item.effect.TestItemEffectTemplates;
 import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.game.item.effect.SpecialEffect;
@@ -49,7 +50,7 @@ class ReceivedDateEffectTest {
 
     @Test
     void mapping() {
-        SpecialEffect effect = new EffectToSpecialMapping().create(new ItemTemplateEffectEntry(Effect.RECEIVED_DATE, 0, 0, 0, ""), false);
+        SpecialEffect effect = new EffectToSpecialMapping(TestItemEffectTemplates.templates()).create(new ItemTemplateEffectEntry(Effect.RECEIVED_DATE, 0, 0, 0, ""), false);
 
         assertEquals(LocalDateTime.now().getYear(), effect.arguments()[0]);
     }

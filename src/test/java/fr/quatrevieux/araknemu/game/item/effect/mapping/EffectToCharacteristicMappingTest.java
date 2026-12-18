@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.item.effect.mapping;
 
+import fr.quatrevieux.araknemu.game.item.effect.TestItemEffectTemplates;
 import fr.quatrevieux.araknemu._test.TestCase;
 import fr.quatrevieux.araknemu.data.constant.Characteristic;
 import fr.quatrevieux.araknemu.data.constant.Effect;
@@ -37,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class EffectToCharacteristicMappingTest extends TestCase {
-    private EffectToCharacteristicMapping mapping = new EffectToCharacteristicMapping();
+    private EffectToCharacteristicMapping mapping = new EffectToCharacteristicMapping(TestItemEffectTemplates.templates());
     
     @Test
     void createNotFound() {

@@ -20,6 +20,8 @@
 package fr.quatrevieux.araknemu.game.item.effect.mapping;
 
 import fr.quatrevieux.araknemu.data.constant.Effect;
+import fr.quatrevieux.araknemu.data.constant.EffectType;
+import fr.quatrevieux.araknemu.game.item.effect.ItemEffectTemplates;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.game.item.effect.SpecialEffect;
 import fr.quatrevieux.araknemu.game.item.effect.special.AddSpecialEffect;
@@ -42,9 +44,12 @@ import java.util.stream.Collectors;
  * Map item effect to special effect
  */
 public final class EffectToSpecialMapping implements EffectMapper<SpecialEffect> {
+    private final ItemEffectTemplates templates;
     private final Map<Effect, SpecialEffectHandler> handlers = new EnumMap<>(Effect.class);
 
-    public EffectToSpecialMapping() {
+    public EffectToSpecialMapping(ItemEffectTemplates templates) {
+        this.templates = templates;
+
         handlers.put(Effect.ADD_DISCERNMENT, new AddSpecialEffect(SpecialEffects.Type.DISCERNMENT));
         handlers.put(Effect.ADD_PODS,        new AddSpecialEffect(SpecialEffects.Type.PODS));
         handlers.put(Effect.ADD_INITIATIVE,  new AddSpecialEffect(SpecialEffects.Type.INITIATIVE));
@@ -79,7 +84,7 @@ public final class EffectToSpecialMapping implements EffectMapper<SpecialEffect>
     public List<SpecialEffect> create(List<ItemTemplateEffectEntry> effects, boolean maximize) {
         return effects
             .stream()
-            .filter(effect -> effect.effect().type() == Effect.Type.SPECIAL)
+            .filter(effect -> templates.type(effect.effect()) == EffectType.SPECIAL)
             .map(effect -> create(effect, maximize))
             .collect(Collectors.toList())
         ;

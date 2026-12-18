@@ -19,7 +19,8 @@
 
 package fr.quatrevieux.araknemu.game.item.effect.mapping;
 
-import fr.quatrevieux.araknemu.data.constant.Effect;
+import fr.quatrevieux.araknemu.data.constant.EffectType;
+import fr.quatrevieux.araknemu.game.item.effect.ItemEffectTemplates;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.game.item.effect.WeaponEffect;
 
@@ -30,6 +31,12 @@ import java.util.stream.Collectors;
  * Map item effect to weapon effect
  */
 public final class EffectToWeaponMapping implements EffectMapper<WeaponEffect> {
+    private final ItemEffectTemplates templates;
+
+    public EffectToWeaponMapping(ItemEffectTemplates templates) {
+        this.templates = templates;
+    }
+
     /**
      * Create the effect from the template
      */
@@ -51,7 +58,7 @@ public final class EffectToWeaponMapping implements EffectMapper<WeaponEffect> {
     public List<WeaponEffect> create(List<ItemTemplateEffectEntry> effects) {
         return effects
             .stream()
-            .filter(e -> e.effect().type() == Effect.Type.WEAPON)
+            .filter(e -> templates.type(e.effect()) == EffectType.WEAPON)
             .map(this::create)
             .collect(Collectors.toList())
         ;

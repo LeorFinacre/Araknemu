@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.item.effect.mapping;
 
+import fr.quatrevieux.araknemu.game.item.effect.TestItemEffectTemplates;
 import fr.quatrevieux.araknemu._test.TestCase;
 import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
@@ -36,14 +37,14 @@ class EffectToWeaponMappingTest extends TestCase {
 
     @BeforeEach
     void setUp() {
-        mapping = new EffectToWeaponMapping();
+        mapping = new EffectToWeaponMapping(TestItemEffectTemplates.templates());
     }
 
     @Test
     void create() {
         assertEquals(
             new WeaponEffect(Effect.INFLICT_DAMAGE_NEUTRAL, 10, 15, 0),
-            new EffectToWeaponMapping().create(new ItemTemplateEffectEntry(Effect.INFLICT_DAMAGE_NEUTRAL, 10, 15, 0, "1d6+9"))
+            new EffectToWeaponMapping(TestItemEffectTemplates.templates()).create(new ItemTemplateEffectEntry(Effect.INFLICT_DAMAGE_NEUTRAL, 10, 15, 0, "1d6+9"))
         );
     }
 

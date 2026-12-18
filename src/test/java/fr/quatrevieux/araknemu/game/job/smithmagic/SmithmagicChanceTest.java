@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.job.smithmagic;
 
+import fr.quatrevieux.araknemu.game.item.effect.TestItemEffectTemplates;
 import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate;
@@ -49,7 +50,7 @@ class SmithmagicChanceTest {
         effects.add(new ItemTemplateEffectEntry(Effect.ADD_VITALITY, vitality, 0, 0, "0d0+" + vitality));
         effects.add(new ItemTemplateEffectEntry(Effect.ADD_WISDOM, wisdom, 0, 0, "0d0+" + wisdom));
 
-        return new SmithmagicEffects(effects);
+        return new SmithmagicEffects(TestItemEffectTemplates.templates(), effects);
     }
 
     static Rune rune(SmithmagicCharacteristic characteristic, int bonus) {
