@@ -72,6 +72,7 @@ class InvokeLastDeadFighterHandlerTest extends FightBaseCase {
         fight.register(module);
 
         fight.nextState();
+        fight.turnList().start();
 
         caster = player.fighter();
         turn = new FightTurn(caster, fight, Duration.ofSeconds(30));

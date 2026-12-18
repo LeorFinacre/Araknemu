@@ -62,6 +62,7 @@ class StaticInvocationHandlerTest extends FightBaseCase {
         fight = createFight();
         fight.register(new AiModule(container.get(AiFactory.class), fight, Mockito.mock(Logger.class)));
         fight.nextState();
+        fight.turnList().start();
 
         caster = player.fighter();
 

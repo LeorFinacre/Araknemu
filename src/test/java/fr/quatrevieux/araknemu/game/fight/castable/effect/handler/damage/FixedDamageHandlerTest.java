@@ -57,6 +57,7 @@ class FixedDamageHandlerTest extends FightBaseCase {
 
         fight = createFight();
         fight.nextState();
+        fight.turnList().start();
 
         caster = player.fighter();
         target = other.fighter();

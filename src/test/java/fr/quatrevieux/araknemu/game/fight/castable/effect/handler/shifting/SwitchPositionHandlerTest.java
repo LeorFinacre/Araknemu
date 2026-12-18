@@ -142,6 +142,7 @@ class SwitchPositionHandlerTest extends FightBaseCase {
         handler = new SwitchPositionHandler(fight);
 
         fight.nextState();
+        fight.turnList().start();
 
         requestStack.clear();
     }

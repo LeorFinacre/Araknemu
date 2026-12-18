@@ -58,6 +58,7 @@ class ApplyOnElementDamageTest extends FightBaseCase {
 
         fight = createFight();
         fight.nextState();
+        fight.turnList().start();
 
         caster = player.fighter();
         target = other.fighter();
@@ -163,7 +164,8 @@ class ApplyOnElementDamageTest extends FightBaseCase {
 
         requestStack.assertAll(
             new AddBuff(buff1),
-            new AddBuff(buff2)
+            // The caster is playing : the buff is sent before the turn added for the current fighter
+            "GIE145;1;10;;0;null;5;0"
         );
         requestStack.clear();
 

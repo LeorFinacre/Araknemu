@@ -172,6 +172,7 @@ class MoveFrontHandlerTest extends FightBaseCase {
         handler = new MoveFrontHandler(fight);
 
         fight.nextState();
+        fight.turnList().start();
 
         requestStack.clear();
     }

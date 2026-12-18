@@ -190,6 +190,7 @@ class CarryHandlerTest extends FightBaseCase {
         handler = new CarryHandler(new CarryingApplier(fight, 3, 8));
 
         fight.nextState();
+        fight.turnList().start();
 
         requestStack.clear();
     }

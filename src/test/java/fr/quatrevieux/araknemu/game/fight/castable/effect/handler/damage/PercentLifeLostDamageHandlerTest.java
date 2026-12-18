@@ -60,6 +60,7 @@ class PercentLifeLostDamageHandlerTest extends FightBaseCase {
 
         fight = createFight();
         fight.nextState();
+        fight.turnList().start();
 
         caster = player.fighter();
         caster.life().damage(caster, 200);

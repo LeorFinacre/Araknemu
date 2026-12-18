@@ -169,6 +169,7 @@ class MoveBackApplierTest extends FightBaseCase {
         applier = new MoveBackApplier(fight);
 
         fight.nextState();
+        fight.turnList().start();
 
         requestStack.clear();
     }

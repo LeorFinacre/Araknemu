@@ -150,6 +150,7 @@ class SwitchPositionApplierTest extends FightBaseCase {
         applier = new SwitchPositionApplier(fight);
 
         fight.nextState();
+        fight.turnList().start();
 
         requestStack.clear();
     }

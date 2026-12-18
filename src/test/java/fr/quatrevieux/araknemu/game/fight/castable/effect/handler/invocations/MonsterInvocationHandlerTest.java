@@ -73,6 +73,7 @@ class MonsterInvocationHandlerTest extends FightBaseCase {
         fight = createFight();
         fight.register(new AiModule(container.get(AiFactory.class), fight, Mockito.mock(Logger.class)));
         fight.nextState();
+        fight.turnList().start();
 
         caster = player.fighter();
         turn = new FightTurn(caster, fight, Duration.ofSeconds(30));

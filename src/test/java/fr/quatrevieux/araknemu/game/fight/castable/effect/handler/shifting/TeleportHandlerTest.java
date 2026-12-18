@@ -49,6 +49,7 @@ class TeleportHandlerTest extends FightBaseCase {
 
         fight = createFight();
         fight.nextState();
+        fight.turnList().start();
 
         caster = player.fighter();
 

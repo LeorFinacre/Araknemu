@@ -47,6 +47,7 @@ class CarryingApplierTest extends FightBaseCase {
 
         fight = createFight(true);
         fight.nextState();
+        fight.turnList().start();
         applier = new CarryingApplier(fight, 3, 8);
 
         caster = player.fighter();

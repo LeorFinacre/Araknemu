@@ -60,6 +60,7 @@ class DamageHandlerTest extends FightBaseCase {
 
         fight = createFight();
         fight.nextState();
+        fight.turnList().start();
 
         caster = player.fighter();
         target = other.fighter();
@@ -213,6 +214,7 @@ class DamageHandlerTest extends FightBaseCase {
         ;
 
         fight.nextState();
+        fight.turnList().start();
 
         handler = new DamageHandler(Element.AIR, fight);
         caster = (PlayerFighter) fight.map().get(152).fighter();
@@ -253,6 +255,7 @@ class DamageHandlerTest extends FightBaseCase {
         ;
 
         fight.nextState();
+        fight.turnList().start();
 
         handler = new DamageHandler(Element.AIR, fight);
         caster = (PlayerFighter) fight.map().get(298).fighter();

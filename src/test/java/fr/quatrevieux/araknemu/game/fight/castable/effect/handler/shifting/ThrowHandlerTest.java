@@ -149,6 +149,7 @@ class ThrowHandlerTest extends FightBaseCase {
         handler = new ThrowHandler(new CarryingApplier(fight, 3, 8));
 
         fight.nextState();
+        fight.turnList().start();
 
         requestStack.clear();
     }

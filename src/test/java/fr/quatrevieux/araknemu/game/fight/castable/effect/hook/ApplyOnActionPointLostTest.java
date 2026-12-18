@@ -59,6 +59,7 @@ class ApplyOnActionPointLostTest extends FightBaseCase {
 
         fight = createFight();
         fight.nextState();
+        fight.turnList().start();
 
         caster = player.fighter();
         target = other.fighter();
@@ -260,7 +261,8 @@ class ApplyOnActionPointLostTest extends FightBaseCase {
 
         requestStack.assertAll(
             new AddBuff(buff1),
-            new AddBuff(buff2)
+            // The caster is playing : the buff is sent before the turn added for the current fighter
+            "GIE96;1;10;;0;null;0;0"
         );
         requestStack.clear();
 

@@ -263,6 +263,7 @@ class MoveBackHandlerTest extends FightBaseCase {
         handler = new MoveBackHandler(fight);
 
         fight.nextState();
+        fight.turnList().start();
 
         requestStack.clear();
     }

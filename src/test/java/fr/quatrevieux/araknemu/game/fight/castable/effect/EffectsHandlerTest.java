@@ -66,6 +66,7 @@ class EffectsHandlerTest extends FightBaseCase {
 
         fight = createFight();
         fight.nextState();
+        fight.turnList().start();
         handler = new EffectsHandler(fight, logger = Mockito.mock(Logger.class));
 
         new CommonEffectsModule(fight).effects(handler);
