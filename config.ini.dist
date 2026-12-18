@@ -57,7 +57,7 @@ password.defaultHash = "${PASSWORD_HASH:-argon2, plain}"
 ; > Enable the bus. Default: false
 bus.enabled = ${REALM_BUS_ENABLED:-false}
 ; > The listened IP address. Use 0.0.0.0 to accept the game servers of other machines. Default: 127.0.0.1
-;bus.ip = 127.0.0.1
+bus.ip = ${REALM_BUS_IP:-127.0.0.1}
 ; > The listened port. Default: 4445
 bus.port = ${REALM_BUS_PORT:-4445}
 ; > The key shared with the game servers (their [game] realm.key). Required to enable the bus
