@@ -108,6 +108,8 @@ Current version : **0.4.0** (git tags `vX.Y.Z`).
     - Join Bonta or Brâkmar with the militia masters (10 "Epée de Boisaille" to Amayiro, 10 "Dagues de Boisaille" to Oto Mustam), become neutral again with Morrie Gane at the Amakna castle (cost by grade, refused with dishonor or less than 14 days after the last change)
     - PvP aggression: honour won or lost depending on the grades, dishonor point when aggressing a neutral player or a player without PvP mode, teams restricted to compatible alignments, losers sent back to their save position
     - Zaapis: 10 kamas instead of 20 for the players of the city alignment, forbidden to the enemy alignment and from 2 dishonor points
+    - Alignment orders: alignment level (0 to 100), join an order of the alignment, specialization given by the order and the level, feats ("dons") giving their characteristics (resistances, vitality, initiative), extra energy lost by the PvP losers with the "Affaiblissement" and "Perte d'énergie" feats, conditions `Pg` (feat) and `Pa` (alignment level), admin command `order`
+- **Boost food, blessings and curses**: their characteristics are given for a number of fights
 
 ### Jobs (in progress)
 
@@ -154,6 +156,8 @@ Current version : **0.4.0** (git tags `vX.Y.Z`).
 - **Traces** for debugging, written into `logs/trace.log` and enabled by category in `config.ini`: connections (sessions with IP, account and player, players entering the game), characters (creation, deletion, level up), fights (creation, start, end with duration and winners, cancellation), exchanges (accepted exchanges with players and NPCs, NPC stores and merchants purchases and sales), marketplaces (items put on sale with the tax, taken back, bought), server (start, stop, saves, scheduled shutdown), map changes and packets (disabled by default, verbose)
 - **Rates** of the job experience and of the quest experience
 - **Client admin menu** (`resources/client/menuadmin.xml`, to copy next to the client `loader.swf`): SHIFT + right click on a player with an admin account, to run the admin commands without typing them (player information, teleport, life and energy, experience, kamas, characteristics, alignment and honor, jobs, mounts, sanctions, stars and spawn of the map, boss groups, server). All its commands are checked by a test
+- **Items effects data** in the `ITEM_EFFECT` table (issue #150): type of each effect and modified characteristic, with the description of the client lang. The 166 effects known by the client only are ignored. SQL script required: `2026-12-18_1602_item_effects.sql`
+- **Characteristics** (issue #218): immutable and shared characteristics for the world data (monster grades, race stats), parsing cache, no boxing in the fights
 
 ## Roadmap
 
@@ -277,6 +281,10 @@ What remains to do, by theme.
 - [x] Job and quest experience rates
 - [x] Traces by category : connections, characters, fights, exchanges, marketplaces, server, maps and packets
 - [x] Client admin menu (SHIFT + right click)
+- [x] Items effects data stored into the database (issue #150)
+- [x] Immutable characteristics and parsing cache (issue #218)
+- [ ] Custom checkstyle checks (issue #153)
+- [ ] Bus between the authentication and the game servers, to run several game servers (test and live) with one authentication server (issue #120)
 - [ ] Traces of the marketplace expirations (unsold items moved to the bank) and of the bank, house and mount park transactions
 
 ## Getting started
