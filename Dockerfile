@@ -1,8 +1,8 @@
-ARG MAVEN_VERSION=3.8
+ARG MAVEN_VERSION=3.9
 ARG JAVA_VERSION=17
 
 # First stage: compile the application
-FROM maven:${MAVEN_VERSION}-openjdk-${JAVA_VERSION} AS development
+FROM maven:${MAVEN_VERSION}-eclipse-temurin-${JAVA_VERSION} AS development
 
 WORKDIR srv
 
@@ -18,7 +18,7 @@ RUN mvn package -DskipTests -P!checkerframework
 RUN cp target/araknemu-*-with-dependencies.jar araknemu.jar
 
 # Second stage: contains only runtime dependencies
-FROM openjdk:${JAVA_VERSION}-jdk-slim AS production
+FROM eclipse-temurin:${JAVA_VERSION}-jdk-alpine AS production
 
 ENV AUTH_PORT=4444
 ENV GAME_PORT=5555
@@ -30,8 +30,8 @@ COPY config.ini.dist config.ini.dist
 COPY scripts scripts
 COPY start.sh start.sh
 
-# Install netcat, used in start.sh to wait for mariadb to be ready
-RUN apt-get update && apt-get install -y netcat-openbsd
+# Install bash (start.sh) and netcat, used in start.sh to wait for mariadb to be ready
+RUN apk add --no-cache bash netcat-openbsd
 
 RUN mkdir -p logs
 RUN chmod +x start.sh

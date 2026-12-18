@@ -4,6 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
       target: production
+    image: araknemu:local        # reused by the other game servers
     env_file:
       - .env
     restart: on-failure # Database may not be ready when the app starts
@@ -14,17 +15,36 @@ services:
       - ./logs:/srv/logs
       - ./scripts:/srv/scripts
       #- ./araknemu.db:/srv/araknemu.db
-      #- ./config.ini:/srv/config.ini
-    depends_on:
-      - db
+      - ./config.ini:/srv/config.ini
+    #depends_on:
+      #- db
 
-  db:
-    image: mariadb:11.3
+  araknemu-test:                 # serveur de jeu 2
+    image: araknemu:local
+    env_file:
+      - .env
     environment:
-      MARIADB_RANDOM_ROOT_PASSWORD: 1
-      MARIADB_DATABASE: araknemu
-      MARIADB_USER: araknemu
-      MARIADB_PASSWORD: araknemu
+      REALM_ENABLED: "false"
+      REALM_REMOTE: "true"
+      REALM_BUS_HOST: araknemu   # nom du service, résolu par Docker
+      GAME_SERVER_ID: "2"
+      GAME_PORT: "5556"
+    restart: on-failure
+    ports:
+      - "5556:5556"
     volumes:
-      - ./db:/var/lib/mysql
-      - ./resources/db:/docker-entrypoint-initdb.d
+      - ./logs/test:/srv/logs    # un dossier de logs par conteneur
+      - ./scripts:/srv/scripts
+    depends_on:
+      #- db
+      - araknemu
+  #db:
+    #image: mariadb:11.3
+    #environment:
+      #MARIADB_RANDOM_ROOT_PASSWORD: 1
+      #MARIADB_DATABASE: araknemu
+      #MARIADB_USER: araknemu
+      #MARIADB_PASSWORD: araknemu
+    #volumes:
+      #- ./db:/var/lib/mysql
+      #- ./resources/db:/docker-entrypoint-initdb.d
