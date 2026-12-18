@@ -20,6 +20,8 @@
 package fr.quatrevieux.araknemu.game.item.effect.mapping;
 
 import fr.quatrevieux.araknemu.data.constant.Effect;
+import fr.quatrevieux.araknemu.data.constant.EffectType;
+import fr.quatrevieux.araknemu.game.item.effect.ItemEffectTemplates;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.game.item.effect.UseEffect;
 import fr.quatrevieux.araknemu.game.item.effect.use.ForgetGuildBoostEffect;
@@ -38,10 +40,12 @@ public final class EffectToTaxCollectorPotionMapping implements EffectMapper<Use
      */
     public static final int ITEM_TYPE = 86;
 
+    private final ItemEffectTemplates templates;
     private final EffectMapper<UseEffect> mapper;
     private final ForgetGuildBoostEffect forgetBoost = new ForgetGuildBoostEffect();
 
-    public EffectToTaxCollectorPotionMapping(EffectMapper<UseEffect> mapper) {
+    public EffectToTaxCollectorPotionMapping(ItemEffectTemplates templates, EffectMapper<UseEffect> mapper) {
+        this.templates = templates;
         this.mapper = mapper;
     }
 
@@ -58,7 +62,7 @@ public final class EffectToTaxCollectorPotionMapping implements EffectMapper<Use
     public List<UseEffect> create(List<ItemTemplateEffectEntry> effects, boolean maximize) {
         return effects
             .stream()
-            .filter(e -> e.effect().type() == Effect.Type.USE)
+            .filter(e -> templates.type(e.effect()) == EffectType.USE)
             .map(e -> create(e, maximize))
             .collect(Collectors.toList())
         ;

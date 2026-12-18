@@ -55,7 +55,7 @@ class UseObjectTest extends GameBaseCase {
     public void setUp() throws Exception {
         super.setUp();
 
-        handler = new UseObject(container.get(fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService.class), container.get(fr.quatrevieux.araknemu.game.exploration.house.HouseService.class), container.get(fr.quatrevieux.araknemu.game.mountpark.ParkItemService.class), container.get(fr.quatrevieux.araknemu.game.monster.soul.SoulStoneService.class));
+        handler = new UseObject(container.get(fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService.class), container.get(fr.quatrevieux.araknemu.game.exploration.house.HouseService.class), container.get(fr.quatrevieux.araknemu.game.mountpark.ParkItemService.class), container.get(fr.quatrevieux.araknemu.game.monster.soul.SoulStoneService.class), container.get(fr.quatrevieux.araknemu.game.condition.ConditionParser.class));
 
         dataSet.pushUsableItems();
         gamePlayer(true);
@@ -85,6 +85,26 @@ class UseObjectTest extends GameBaseCase {
     }
 
     @Test
+    void itemConditionNotSatisfied() throws Exception {
+        dataSet.pushItemTemplate(new fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate(
+            9999, 76, "Feat scroll", 1,
+            java.util.Collections.singletonList(new fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry(fr.quatrevieux.araknemu.data.constant.Effect.ADD_CHARACT_AGILITY, 1, 0, 0, "")),
+            1, "Pg=23", 0, "", 100
+        ));
+        InventoryEntry entry = explorationPlayer().inventory().add(container.get(ItemService.class).create(9999));
+
+        assertErrorPacket(Error.conditionsNotSatisfied(), () -> handler.handle(session, new ObjectUseRequest(entry.id(), 0, 0, false)));
+        assertEquals(1, entry.quantity());
+
+        gamePlayer().properties().alignment().change(fr.quatrevieux.araknemu.data.constant.Alignment.BONTARIAN);
+        gamePlayer().properties().alignment().joinOrder(3);
+        gamePlayer().properties().alignment().setLevel(20);
+
+        handler.handle(session, new ObjectUseRequest(entry.id(), 0, 0, false));
+        assertEquals(0, entry.quantity());
+    }
+
+    @Test
     void handleResourceBag() throws Exception {
         dataSet.pushResourceProtector(36, 800, 468, 50);
         InventoryEntry entry = explorationPlayer().inventory().add(container.get(ItemService.class).create(468));
@@ -109,6 +129,32 @@ class UseObjectTest extends GameBaseCase {
             requestStack.assertAll(id == 8883 ? "gUT" : "gUF");
             assertEquals(1, entry.quantity());
         }
+    }
+
+    @Test
+    void handleBuffItemShouldPlaceItOnItsSlot() throws Exception {
+        dataSet.pushBuffItems();
+        InventoryEntry entry = explorationPlayer().inventory().add(container.get(ItemService.class).create(9630), 2);
+        requestStack.clear();
+
+        handler.handle(session, new ObjectUseRequest(entry.id(), 0, 0, false));
+
+        assertEquals(1, entry.quantity());
+        assertEquals(9630, explorationPlayer().inventory().bySlot(21).get().templateId());
+        assertEquals(50, explorationPlayer().properties().characteristics().boost().get(Characteristic.AGILITY));
+    }
+
+    @Test
+    void handleBuffItemAlreadyPlacedShouldDoNothing() throws Exception {
+        dataSet.pushBuffItems();
+        InventoryEntry entry = explorationPlayer().inventory().add(container.get(ItemService.class).create(9630));
+        explorationPlayer().inventory().placeBuff(entry);
+        requestStack.clear();
+
+        handler.handle(session, new ObjectUseRequest(entry.id(), 0, 0, false));
+
+        requestStack.assertAll(new Noop());
+        assertEquals(21, entry.position());
     }
 
     @Test

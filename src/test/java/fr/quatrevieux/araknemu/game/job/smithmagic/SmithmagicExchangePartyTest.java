@@ -19,6 +19,8 @@
 
 package fr.quatrevieux.araknemu.game.job.smithmagic;
 
+import fr.quatrevieux.araknemu.game.item.effect.ItemEffectTemplates;
+import fr.quatrevieux.araknemu.game.item.effect.TestItemEffectTemplates;
 import fr.arakne.utils.value.helper.RandomUtil;
 import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.constant.Job;
@@ -90,7 +92,7 @@ class SmithmagicExchangePartyTest extends GameBaseCase {
         player = explorationPlayer();
         jobService = new JobService(container.get(PlayerJobRepository.class), container.get(JobSkillRepository.class), container.get(JobToolRepository.class));
         random = Mockito.mock(RandomUtil.class);
-        service = new SmithmagicService(container.get(ItemService.class), jobService, random);
+        service = new SmithmagicService(container.get(ItemService.class), jobService, random, container.get(ItemEffectTemplates.class));
 
         jobService.learn(player.player(), Job.JEWELLER).addExperience(JobExperience.min(65));
         job = jobService.learn(player.player(), Job.JEWELMAGUS);
@@ -205,7 +207,7 @@ class SmithmagicExchangePartyTest extends GameBaseCase {
 
         InventoryEntry modified = modifiedAmulet();
 
-        assertEquals(6, new SmithmagicEffects(modified.effects()).value(SmithmagicCharacteristic.STRENGTH));
+        assertEquals(6, new SmithmagicEffects(TestItemEffectTemplates.templates(), modified.effects()).value(SmithmagicCharacteristic.STRENGTH));
         assertEquals(4, rune.quantity());
         assertThrows(Exception.class, () -> player.inventory().get(amulet.id()));
 
@@ -229,7 +231,7 @@ class SmithmagicExchangePartyTest extends GameBaseCase {
 
         party.toggleAccept();
 
-        SmithmagicEffects effects = new SmithmagicEffects(modifiedAmulet().effects());
+        SmithmagicEffects effects = new SmithmagicEffects(TestItemEffectTemplates.templates(), modifiedAmulet().effects());
 
         assertEquals(6, effects.value(SmithmagicCharacteristic.STRENGTH));
         assertEquals(16, effects.value(SmithmagicCharacteristic.VITALITY));
@@ -252,7 +254,7 @@ class SmithmagicExchangePartyTest extends GameBaseCase {
 
         party.toggleAccept();
 
-        SmithmagicEffects effects = new SmithmagicEffects(modifiedAmulet().effects());
+        SmithmagicEffects effects = new SmithmagicEffects(TestItemEffectTemplates.templates(), modifiedAmulet().effects());
 
         assertEquals(5, effects.value(SmithmagicCharacteristic.STRENGTH));
         assertEquals(2, effects.value(SmithmagicCharacteristic.WISDOM));

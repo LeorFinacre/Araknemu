@@ -23,7 +23,9 @@ import fr.quatrevieux.araknemu.core.event.Dispatcher;
 import fr.quatrevieux.araknemu.game.item.inventory.ItemEntry;
 import fr.quatrevieux.araknemu.game.item.inventory.ItemStorage;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.InventoryException;
+import fr.quatrevieux.araknemu.game.item.SuperType;
 import fr.quatrevieux.araknemu.game.item.type.AbstractEquipment;
+import fr.quatrevieux.araknemu.game.item.type.BuffItem;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import org.checkerframework.common.value.qual.IntRange;
@@ -79,6 +81,19 @@ public final class InventorySlots {
         return equipments;
     }
 
+    /**
+     * Get the current buff items (boost food, blessings and curses)
+     */
+    public Collection<BuffItem> buffs() {
+        final Collection<BuffItem> buffs = new ArrayList<>();
+
+        for (@IntRange(from = 0, to = InventorySlots.SLOT_MAX) int id : BuffSlot.SLOT_IDS) {
+            get(id).buff().ifPresent(buffs::add);
+        }
+
+        return buffs;
+    }
+
     @SuppressWarnings("array.access.unsafe.low") // Adding default slot (i.e. id = -1) is forbidden
     private void add(InventorySlot slot) {
         slots[slot.id()] = slot;
@@ -108,7 +123,16 @@ public final class InventorySlots {
 
         initDofusSlots(owner);
         initNullSlots();
+        initBuffSlots();
         initUsableSlots();
+    }
+
+    private void initBuffSlots() {
+        for (SuperType type : new SuperType[] {SuperType.BOOST, SuperType.BLESSING, SuperType.CURSE}) {
+            for (@IntRange(from = 0, to = InventorySlots.SLOT_MAX) int id : BuffSlot.slotIds(type)) {
+                add(new BuffSlot(dispatcher, storage, id, type));
+            }
+        }
     }
 
     private void initDofusSlots(GamePlayer owner) {

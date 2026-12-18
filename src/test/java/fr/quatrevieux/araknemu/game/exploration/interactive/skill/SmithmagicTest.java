@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.exploration.interactive.skill;
 
+import fr.quatrevieux.araknemu.game.item.effect.ItemEffectTemplates;
 import fr.arakne.utils.value.helper.RandomUtil;
 import fr.quatrevieux.araknemu.data.constant.Job;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerJobRepository;
@@ -76,7 +77,7 @@ class SmithmagicTest extends GameBaseCase {
             executor
         );
         jobService = new JobService(container.get(PlayerJobRepository.class), container.get(JobSkillRepository.class), container.get(JobToolRepository.class));
-        smithmagicService = new SmithmagicService(container.get(ItemService.class), jobService, new RandomUtil());
+        smithmagicService = new SmithmagicService(container.get(ItemService.class), jobService, new RandomUtil(), container.get(ItemEffectTemplates.class));
         skill = new Smithmagic(new JobSkill(169, 63, 0, 1), jobService, smithmagicService);
         requestStack.clear();
     }

@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.item.effect.special;
 
+import fr.quatrevieux.araknemu.game.item.effect.TestItemEffectTemplates;
 import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.game.item.effect.SpecialEffect;
@@ -68,7 +69,7 @@ class BreakableItemEffectTest {
 
     @Test
     void mapping() {
-        SpecialEffect effect = new EffectToSpecialMapping().create(new ItemTemplateEffectEntry(Effect.BREAKABLE_ITEM_POINTS, 20, 0, 0, "0d0+20"), false);
+        SpecialEffect effect = new EffectToSpecialMapping(TestItemEffectTemplates.templates()).create(new ItemTemplateEffectEntry(Effect.BREAKABLE_ITEM_POINTS, 20, 0, 0, "0d0+20"), false);
 
         assertArrayEquals(new int[] {20, 20, 20}, effect.arguments());
     }

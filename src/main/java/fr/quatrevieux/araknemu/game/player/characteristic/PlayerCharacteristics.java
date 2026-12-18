@@ -25,14 +25,18 @@ import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.value.BoostStatsData;
 import fr.quatrevieux.araknemu.game.item.effect.SpecialEffect;
 import fr.quatrevieux.araknemu.game.item.type.AbstractEquipment;
+import fr.quatrevieux.araknemu.game.item.type.BuffItem;
 import fr.quatrevieux.araknemu.game.mount.GameMount;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
+import fr.quatrevieux.araknemu.game.player.alignment.PlayerAlignment;
+import fr.quatrevieux.araknemu.game.player.alignment.order.AlignmentFeat;
 import fr.quatrevieux.araknemu.game.player.characteristic.event.CharacteristicsChanged;
 import fr.quatrevieux.araknemu.game.player.inventory.PlayerInventory;
 import fr.quatrevieux.araknemu.game.player.race.GamePlayerRace;
 import fr.quatrevieux.araknemu.game.world.creature.characteristics.Characteristics;
 import fr.quatrevieux.araknemu.game.world.creature.characteristics.DefaultCharacteristics;
 import fr.quatrevieux.araknemu.game.world.creature.characteristics.MutableCharacteristics;
+import fr.quatrevieux.araknemu.game.world.creature.characteristics.NullCharacteristics;
 import org.checkerframework.checker.index.qual.NonNegative;
 
 /**
@@ -49,6 +53,9 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
     private final SpecialEffects specials = new SpecialEffects();
 
     private Characteristics stuff;
+    private Characteristics boost;
+    private Characteristics feats = NullCharacteristics.INSTANCE;
+    private int featsSpecialization = 0;
 
     public PlayerCharacteristics(Dispatcher dispatcher, GamePlayer player, Player entity) {
         this.dispatcher = dispatcher;
@@ -58,11 +65,12 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
         this.base = new MutableComputedCharacteristics(new BaseCharacteristics(dispatcher, race, entity));
 
         this.stuff = computeStuffStats(player);
+        this.boost = computeBoostStats(player);
     }
 
     @Override
     public int get(Characteristic characteristic) {
-        return base.get(characteristic) + stuff.get(characteristic);
+        return base.get(characteristic) + stuff.get(characteristic) + feats().get(characteristic) + boost.get(characteristic);
     }
 
     @Override
@@ -77,14 +85,20 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
 
     @Override
     public Characteristics feats() {
-        // @todo #218
-        return new DefaultCharacteristics();
+        final PlayerAlignment alignment = player.properties().alignment();
+        final int specialization = alignment.specialization();
+
+        if (specialization != featsSpecialization) {
+            feats = computeFeatsStats(alignment);
+            featsSpecialization = specialization;
+        }
+
+        return feats;
     }
 
     @Override
     public Characteristics boost() {
-        // @todo #218
-        return new DefaultCharacteristics();
+        return boost;
     }
 
     /**
@@ -166,6 +180,7 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
             + get(Characteristic.AGILITY)
             + get(Characteristic.INTELLIGENCE)
             + specials.get(SpecialEffects.Type.INITIATIVE)
+            + player.properties().alignment().feat(AlignmentFeat.INITIATIVE).map(AlignmentFeat::value).orElse(0)
         ;
 
         return Math.max(
@@ -196,6 +211,15 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
      */
     public void rebuildStuffStats() {
         stuff = computeStuffStats(player);
+
+        dispatcher.dispatch(new CharacteristicsChanged());
+    }
+
+    /**
+     * Rebuild the boost stats, given by the buff items (boost food, blessings and curses)
+     */
+    public void rebuildBoostStats() {
+        boost = computeBoostStats(player);
 
         dispatcher.dispatch(new CharacteristicsChanged());
     }
@@ -232,6 +256,36 @@ public final class PlayerCharacteristics implements CharacterCharacteristics {
         }
 
         inventory.itemSets().apply(characteristics);
+
+        return new ComputedCharacteristics<>(characteristics);
+    }
+
+    /**
+     * Compute the characteristics given by the alignment feats ("dons")
+     */
+    private static Characteristics computeFeatsStats(PlayerAlignment alignment) {
+        final MutableCharacteristics characteristics = new DefaultCharacteristics();
+
+        for (AlignmentFeat feat : alignment.feats()) {
+            final Characteristic characteristic = feat.characteristic();
+
+            if (characteristic != null) {
+                characteristics.add(characteristic, feat.value());
+            }
+        }
+
+        return new ComputedCharacteristics<>(characteristics);
+    }
+
+    /**
+     * Compute the boost stats, given by the buff items (boost food, blessings and curses)
+     */
+    private static Characteristics computeBoostStats(GamePlayer player) {
+        final MutableCharacteristics characteristics = new DefaultCharacteristics();
+
+        for (BuffItem buff : player.inventory().buffs()) {
+            buff.apply(characteristics);
+        }
 
         return new ComputedCharacteristics<>(characteristics);
     }

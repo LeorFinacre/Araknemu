@@ -19,6 +19,8 @@
 
 package fr.quatrevieux.araknemu.game.job.smithmagic;
 
+import fr.quatrevieux.araknemu.game.item.effect.ItemEffectTemplates;
+import fr.quatrevieux.araknemu.game.item.effect.TestItemEffectTemplates;
 import fr.arakne.utils.value.helper.RandomUtil;
 import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
@@ -60,7 +62,8 @@ class SmithmagicServiceTest extends GameBaseCase {
         service = new SmithmagicService(
             container.get(ItemService.class),
             new JobService(container.get(PlayerJobRepository.class), container.get(JobSkillRepository.class), container.get(JobToolRepository.class)),
-            random
+            random,
+            container.get(ItemEffectTemplates.class)
         );
     }
 
@@ -155,7 +158,7 @@ class SmithmagicServiceTest extends GameBaseCase {
 
     @Test
     void applyPotion() {
-        SmithmagicEffects weapon = new SmithmagicEffects(Arrays.asList(new ItemTemplateEffectEntry(Effect.INFLICT_DAMAGE_NEUTRAL, 10, 20, 0, "1d11+9")));
+        SmithmagicEffects weapon = new SmithmagicEffects(TestItemEffectTemplates.templates(), Arrays.asList(new ItemTemplateEffectEntry(Effect.INFLICT_DAMAGE_NEUTRAL, 10, 20, 0, "1d11+9")));
         ElementPotion potion = new ElementPotion(1345, Effect.INFLICT_DAMAGE_FIRE, 50);
 
         Mockito.when(random.rand(1, 100)).thenReturn(23);

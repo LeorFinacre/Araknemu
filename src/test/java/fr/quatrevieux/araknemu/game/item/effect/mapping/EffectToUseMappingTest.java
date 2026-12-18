@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.item.effect.mapping;
 
+import fr.quatrevieux.araknemu.game.item.effect.TestItemEffectTemplates;
 import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
@@ -47,7 +48,7 @@ class EffectToUseMappingTest extends GameBaseCase {
     public void setUp() throws Exception {
         super.setUp();
 
-        mapping = new EffectToUseMapping(
+        mapping = new EffectToUseMapping(TestItemEffectTemplates.templates(), 
             container.get(SpellService.class),
             () -> container.get(EnergyService.class),
             () -> container.get(JobService.class),

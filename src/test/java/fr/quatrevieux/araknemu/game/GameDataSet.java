@@ -30,6 +30,7 @@ import fr.quatrevieux.araknemu.core.di.Container;
 import fr.quatrevieux.araknemu.core.di.ContainerException;
 import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.constant.Effect;
+import fr.quatrevieux.araknemu.data.constant.EffectType;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.value.Geolocation;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
@@ -60,7 +61,9 @@ import fr.quatrevieux.araknemu.data.world.entity.environment.npc.NpcExchange;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.NpcTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.Question;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.ResponseAction;
+import fr.quatrevieux.araknemu.data.world.entity.item.ItemEffectTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.item.ItemSet;
+import fr.quatrevieux.araknemu.game.item.effect.TestItemEffectTemplates;
 import fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.item.ItemType;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupData;
@@ -592,6 +595,43 @@ public class GameDataSet extends TestingDataSet {
     }
 
     /**
+     * Push buff items : boost food "Shigekax Coco" (9630, 50 agility) and "Shigekax Acidulé" (9634, 100 wisdom), for 30 fights
+     * Blessings "Courage" (1724, 25 strength), "Aubaine" (2206, 25 chance) and "Souplesse" (1982, 25 agility), for 5 fights
+     * Curse "Découragé" (1725, -25 strength, 1 fight) and blessing "Coriacité" (7399, without effect, never expires)
+     */
+    public GameDataSet pushBuffItems() throws ContainerException, SQLException {
+        pushItemTypes();
+
+        pushItemTemplate(new ItemTemplate(9630, 28, "Shigekax Coco", 1, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.ADD_AGILITY, 50, 0, 0, "0d0+50"),
+            new ItemTemplateEffectEntry(Effect.REMAINING_TURNS, 30, 0, 0, "0d0+30")
+        ), 1, "", 0, "", 0));
+        pushItemTemplate(new ItemTemplate(9634, 28, "Shigekax Acidulé", 1, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.ADD_WISDOM, 100, 0, 0, "0d0+100"),
+            new ItemTemplateEffectEntry(Effect.REMAINING_TURNS, 30, 0, 0, "0d0+30")
+        ), 1, "", 0, "", 0));
+        pushItemTemplate(new ItemTemplate(1724, 29, "Courage", 1, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.ADD_STRENGTH, 25, 0, 0, "0d0+25"),
+            new ItemTemplateEffectEntry(Effect.REMAINING_TURNS, 5, 0, 0, "0d0+5")
+        ), 1, "", 0, "", 0));
+        pushItemTemplate(new ItemTemplate(2206, 29, "Aubaine", 1, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.ADD_CHANCE, 25, 0, 0, "0d0+25"),
+            new ItemTemplateEffectEntry(Effect.REMAINING_TURNS, 5, 0, 0, "0d0+5")
+        ), 1, "", 0, "", 0));
+        pushItemTemplate(new ItemTemplate(1982, 29, "Souplesse", 1, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.ADD_AGILITY, 25, 0, 0, "0d0+25"),
+            new ItemTemplateEffectEntry(Effect.REMAINING_TURNS, 5, 0, 0, "0d0+5")
+        ), 1, "", 0, "", 0));
+        pushItemTemplate(new ItemTemplate(1725, 30, "Découragé", 1, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.SUB_STRENGTH, 25, 0, 0, "0d0+25"),
+            new ItemTemplateEffectEntry(Effect.REMAINING_TURNS, 1, 0, 0, "0d0+1")
+        ), 1, "", 0, "", 0));
+        pushItemTemplate(new ItemTemplate(7399, 29, "Coriacité", 1, new ArrayList<>(), 1, "", 0, "", 0));
+
+        return this;
+    }
+
+    /**
      * Push pets : "Petit Chacha Blanc" (7414, 10 life points given by the template, ghost 7546)
      * , "Chacha" (1728, without life points on the template and without ghost)
      * , "Chienchien" (1711, fixed wisdom and 6 life points, not fed) and "Shushu de Rushu" (9785, soul eater)
@@ -1056,6 +1096,39 @@ public class GameDataSet extends TestingDataSet {
                 "(102, 103885000), (103, 108075000), (104, 112396000), (105, 116853000), (106, 121447000), (107, 126184000), (108, 131066000), (109, 136098000), (110, 141283000), (111, 146626000), (112, 152130000), (113, 157800000), (114, 163640000), (115, 169655000), (116, 175848000), (117, 182225000), (118, 188791000), (119, 195550000), (120, 202507000), (121, 209667000), (122, 217037000), (123, 224620000), (124, 232424000), (125, 240452000), (126, 248712000), (127, 257209000), (128, 265949000), (129, 274939000), (130, 284186000), (131, 293694000), (132, 303473000), (133, 313527000), (134, 323866000), (135, 334495000), (136, 345423000), (137, 356657000), (138, 368206000), (139, 380076000), (140, 392278000), (141, 404818000), (142, 417706000), (143, 430952000), (144, 444564000), (145, 458551000), (146, 472924000), (147, 487693000), (148, 502867000), (149, 518458000), (150, 534476000), (151, 551000000)," +
                 "(152, 567839000), (153, 585206000), (154, 603047000), (155, 621374000), (156, 640199000), (157, 659536000), (158, 679398000), (159, 699798000), (160, 720751000), (161, 742772000), (162, 764374000), (163, 787074000), (164, 810387000), (165, 834329000), (166, 858917000), (167, 884167000), (168, 910098000), (169, 936727000), (170, 964073000), (171, 992154000), (172, 1020991000), (173, 1050603000), (174, 1081010000), (175, 1112235000), (176, 1144298000), (177, 1177222000), (178, 1211030000), (179, 1245745000), (180, 1281393000), (181, 1317997000), (182, 1355584000), (183, 1404179000), (184, 1463811000), (185, 1534506000), (186, 1616294000), (187, 1709205000), (188, 1813267000), (189, 1928513000), (190, 2054975000), (191, 2192686000), (192, 2341679000), (193, 2501990000), (194, 2673655000), (195, 2856710000), (196, 3051194000), (197, 3257146000), (198, 3474606000), (199, 3703616000), (200, 7407232000)"
         );
+
+        return this;
+    }
+
+    /**
+     * Push the items effects data (ITEM_EFFECT table), same values as the SQL script
+     */
+    public GameDataSet pushItemEffects() throws ContainerException, SQLException {
+        use(ItemEffectTemplate.class);
+
+        if (repository(ItemEffectTemplate.class).has(new ItemEffectTemplate(0, EffectType.SPECIAL, null, 0, ""))) {
+            return this;
+        }
+
+        final StringBuilder query = new StringBuilder("INSERT INTO ITEM_EFFECT (EFFECT_ID, EFFECT_TYPE, CHARACTERISTIC, MULTIPLIER, EFFECT_DESCRIPTION) VALUES ");
+        boolean first = true;
+
+        for (ItemEffectTemplate effect : TestItemEffectTemplates.all()) {
+            if (!first) {
+                query.append(", ");
+            }
+
+            first = false;
+            query
+                .append("(").append(effect.id())
+                .append(", '").append(effect.type().name()).append("'")
+                .append(", ").append(effect.characteristic() == null ? "NULL" : "'" + effect.characteristic().name() + "'")
+                .append(", ").append(effect.multiplier())
+                .append(", '").append(effect.description().replace("'", "''")).append("')")
+            ;
+        }
+
+        connection.query(query.toString());
 
         return this;
     }

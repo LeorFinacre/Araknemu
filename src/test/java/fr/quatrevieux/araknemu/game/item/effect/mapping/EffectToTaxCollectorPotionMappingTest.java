@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.item.effect.mapping;
 
+import fr.quatrevieux.araknemu.game.item.effect.TestItemEffectTemplates;
 import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
@@ -42,7 +43,7 @@ class EffectToTaxCollectorPotionMappingTest extends GameBaseCase {
     public void setUp() throws Exception {
         super.setUp();
 
-        mapping = new EffectToTaxCollectorPotionMapping(container.get(EffectToUseMapping.class));
+        mapping = new EffectToTaxCollectorPotionMapping(TestItemEffectTemplates.templates(), container.get(EffectToUseMapping.class));
     }
 
     @Test

@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.handler.object;
 
 import fr.quatrevieux.araknemu.core.network.exception.ErrorPacket;
+import fr.quatrevieux.araknemu.game.condition.ConditionParser;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.creature.ExplorationCreature;
 import fr.quatrevieux.araknemu.game.exploration.creature.Operation;
@@ -29,6 +30,7 @@ import fr.quatrevieux.araknemu.game.exploration.house.GuildHouseService;
 import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
 import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
+import fr.quatrevieux.araknemu.game.item.type.BuffItem;
 import fr.quatrevieux.araknemu.game.item.type.UsableItem;
 import fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService;
 import fr.quatrevieux.araknemu.game.monster.soul.SoulStoneService;
@@ -51,12 +53,14 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
     private final HouseService houseService;
     private final ParkItemService parkItemService;
     private final SoulStoneService soulStoneService;
+    private final ConditionParser conditionParser;
 
-    public UseObject(ResourceProtectorService protectorService, HouseService houseService, ParkItemService parkItemService, SoulStoneService soulStoneService) {
+    public UseObject(ResourceProtectorService protectorService, HouseService houseService, ParkItemService parkItemService, SoulStoneService soulStoneService, ConditionParser conditionParser) {
         this.protectorService = protectorService;
         this.houseService = houseService;
         this.parkItemService = parkItemService;
         this.soulStoneService = soulStoneService;
+        this.conditionParser = conditionParser;
     }
 
     @Override
@@ -68,6 +72,11 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
         }
 
         final InventoryEntry entry = player.inventory().get(packet.objectId());
+
+        // Conditions of the item template (ex: "Pg=23" for the items which require an alignment feat)
+        if (!conditionParser.parse(entry.item().template().condition()).check(player)) {
+            throw new ErrorPacket(Error.conditionsNotSatisfied());
+        }
 
         if (handleSpecialItem(session, exploration, entry, packet)) {
             return;
@@ -119,6 +128,15 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
 
         if (entry.templateId() == MountParkService.GUILD_PARK_POTION) {
             session.send(OpenGuildPanel.MOUNT_PARKS);
+            return true;
+        }
+
+        // Buff item (boost food, blessing, curse) : placed on its buff slot instead of being consumed
+        if (entry.item() instanceof BuffItem) {
+            if (!exploration.player().inventory().placeBuff(entry)) {
+                session.send(new Noop());
+            }
+
             return true;
         }
 

@@ -20,10 +20,12 @@
 package fr.quatrevieux.araknemu.game.job.smithmagic;
 
 import fr.arakne.utils.value.helper.RandomUtil;
+import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.job.JobSkill;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.item.ItemService;
+import fr.quatrevieux.araknemu.game.item.effect.ItemEffectTemplates;
 import fr.quatrevieux.araknemu.game.job.GameJob;
 import fr.quatrevieux.araknemu.game.job.JobService;
 import org.checkerframework.checker.index.qual.NonNegative;
@@ -80,11 +82,22 @@ public final class SmithmagicService {
     private final ItemService itemService;
     private final JobService jobService;
     private final RandomUtil random;
+    private final ItemEffectTemplates effectTemplates;
 
-    public SmithmagicService(ItemService itemService, JobService jobService, RandomUtil random) {
+    public SmithmagicService(ItemService itemService, JobService jobService, RandomUtil random, ItemEffectTemplates effectTemplates) {
         this.itemService = itemService;
         this.jobService = jobService;
         this.random = random;
+        this.effectTemplates = effectTemplates;
+    }
+
+    /**
+     * Create the smithmagic effects of an item
+     *
+     * @param effects The item effects
+     */
+    public SmithmagicEffects effects(List<ItemTemplateEffectEntry> effects) {
+        return new SmithmagicEffects(effectTemplates, effects);
     }
 
     /**

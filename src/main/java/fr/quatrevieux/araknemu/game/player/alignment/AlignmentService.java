@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.core.event.Listener;
 import fr.quatrevieux.araknemu.game.listener.player.alignment.SendAlignmentUpdate;
 import fr.quatrevieux.araknemu.game.listener.player.alignment.SendHonorChanged;
 import fr.quatrevieux.araknemu.game.listener.player.alignment.SendSpecialization;
+import fr.quatrevieux.araknemu.game.listener.player.alignment.SendSpecializationChange;
 import fr.quatrevieux.araknemu.game.listener.player.alignment.SendSpecializationOnGameJoined;
 import fr.quatrevieux.araknemu.game.player.event.PlayerLoaded;
 
@@ -40,6 +41,7 @@ public final class AlignmentService implements EventsSubscriber {
                     event.player().dispatcher().add(new SendAlignmentUpdate(event.player()));
                     event.player().dispatcher().add(new SendHonorChanged(event.player()));
                     event.player().dispatcher().add(new SendSpecialization(event.player()));
+                    event.player().dispatcher().add(new SendSpecializationChange(event.player()));
                     event.player().dispatcher().add(new SendSpecializationOnGameJoined(event.player()));
                 }
 

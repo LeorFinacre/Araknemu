@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.job.smithmagic;
 
+import fr.quatrevieux.araknemu.game.item.effect.TestItemEffectTemplates;
 import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import org.junit.jupiter.api.Test;
@@ -42,7 +43,7 @@ class SmithmagicEffectsTest {
     }
 
     private SmithmagicEffects effects() {
-        return new SmithmagicEffects(Arrays.asList(
+        return new SmithmagicEffects(TestItemEffectTemplates.templates(), Arrays.asList(
             new ItemTemplateEffectEntry(Effect.INFLICT_DAMAGE_NEUTRAL, 10, 20, 0, "1d11+9"),
             new ItemTemplateEffectEntry(Effect.ADD_STRENGTH, 5, 0, 0, "0d0+5"),
             new ItemTemplateEffectEntry(Effect.SUB_WISDOM, 3, 0, 0, "0d0+3"),
@@ -168,7 +169,7 @@ class SmithmagicEffectsTest {
 
     @Test
     void changeElementShouldKeepAtLeastOneDamage() {
-        SmithmagicEffects effects = new SmithmagicEffects(Arrays.asList(
+        SmithmagicEffects effects = new SmithmagicEffects(TestItemEffectTemplates.templates(), Arrays.asList(
             new ItemTemplateEffectEntry(Effect.INFLICT_DAMAGE_NEUTRAL, 1, 1, 0, "0d0+1")
         ));
 

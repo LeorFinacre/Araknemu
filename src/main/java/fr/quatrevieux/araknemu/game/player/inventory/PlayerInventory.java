@@ -30,9 +30,11 @@ import fr.quatrevieux.araknemu.game.item.inventory.Wallet;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.InventoryException;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.ItemNotFoundException;
 import fr.quatrevieux.araknemu.game.item.type.AbstractEquipment;
+import fr.quatrevieux.araknemu.game.item.type.BuffItem;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.inventory.accessory.InventoryAccessories;
 import fr.quatrevieux.araknemu.game.player.inventory.itemset.ItemSets;
+import fr.quatrevieux.araknemu.game.player.inventory.slot.BuffSlot;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.InventorySlot;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.InventorySlots;
 import fr.quatrevieux.araknemu.game.world.creature.accessory.Accessories;
@@ -124,6 +126,58 @@ public final class PlayerInventory implements Inventory<InventoryEntry>, Dispatc
      */
     public Collection<AbstractEquipment> equipments() {
         return slots.equipments();
+    }
+
+    /**
+     * Get the current buff items (boost food, blessings and curses)
+     */
+    public Collection<BuffItem> buffs() {
+        return slots.buffs();
+    }
+
+    /**
+     * Place one buff item (boost food, blessing or curse) of the entry on its buff slot
+     * If all the slots of the item type are used, the item of the first slot is destroyed and replaced
+     *
+     * @param entry The entry to place
+     *
+     * @return false if the item is not a buff item, or if it is already on a buff slot
+     */
+    public boolean placeBuff(InventoryEntry entry) {
+        if (!(entry.item() instanceof BuffItem)) {
+            return false;
+        }
+
+        final @IntRange(from = 0, to = InventorySlots.SLOT_MAX) int[] slotIds = BuffSlot.slotIds(entry.item().type().superType());
+
+        if (slotIds.length == 0) {
+            return false;
+        }
+
+        for (int slotId : slotIds) {
+            if (entry.position() == slotId) {
+                return false;
+            }
+        }
+
+        @IntRange(from = 0, to = InventorySlots.SLOT_MAX) int target = slotIds[0];
+        boolean free = false;
+
+        for (@IntRange(from = 0, to = InventorySlots.SLOT_MAX) int slotId : slotIds) {
+            if (!slots.get(slotId).entry().isPresent()) {
+                target = slotId;
+                free = true;
+                break;
+            }
+        }
+
+        if (!free) {
+            slots.get(target).entry().ifPresent(replaced -> delete(replaced.id()));
+        }
+
+        entry.move(target, 1);
+
+        return true;
     }
 
     /**

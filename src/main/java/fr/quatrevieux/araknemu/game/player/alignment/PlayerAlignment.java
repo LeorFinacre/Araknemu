@@ -25,12 +25,20 @@ import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.game.player.alignment.event.AlignmentUpdated;
 import fr.quatrevieux.araknemu.game.player.alignment.event.HonorChanged;
 import fr.quatrevieux.araknemu.game.player.alignment.event.SideChanged;
+import fr.quatrevieux.araknemu.game.player.alignment.event.SpecializationChanged;
+import fr.quatrevieux.araknemu.game.player.alignment.order.AlignmentFeat;
+import fr.quatrevieux.araknemu.game.player.alignment.order.AlignmentOrders;
+import fr.quatrevieux.araknemu.game.player.alignment.order.Specialization;
 import fr.quatrevieux.araknemu.util.Asserter;
 import org.checkerframework.common.value.qual.IntRange;
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Alignment of a player : side, honor, dishonor, grade and PvP mode (wings)
@@ -120,13 +128,15 @@ public final class PlayerAlignment {
 
     /**
      * Change the alignment side
-     * The honor and dishonor points are reset, and the PvP mode is disabled
+     * The honor and dishonor points, the alignment level and the order are reset, and the PvP mode is disabled
      */
     public void change(Alignment side) {
         entity.setAlignment(side);
         entity.setHonor(0);
         entity.setDishonor(0);
         entity.setPvpEnabled(false);
+        entity.setAlignmentLevel(0);
+        entity.setAlignmentOrder(0);
         entity.setAlignmentChangedAt(Instant.now());
 
         dispatcher.dispatch(new SideChanged(side));
@@ -165,18 +175,159 @@ public final class PlayerAlignment {
     }
 
     /**
+     * Get the alignment level, from 0 to {@link AlignmentOrders#MAX_LEVEL}
+     * The level gives the specialization of the player in its order
+     */
+    public @NonNegative int level() {
+        return entity.alignmentLevel();
+    }
+
+    /**
+     * Get the order of the player : the joined one, or the default order of its alignment
+     *
+     * @return The order id (key of A.o in the alignment lang file), or 0 if the player is not aligned
+     */
+    public int order() {
+        if (!aligned()) {
+            return 0;
+        }
+
+        final int joined = entity.alignmentOrder();
+
+        return joined > 0 ? joined : AlignmentOrders.defaultOrder(side());
+    }
+
+    /**
+     * Check if the player has joined an order (i.e. it is not in the default order of its alignment)
+     */
+    public boolean hasJoinedOrder() {
+        return aligned() && entity.alignmentOrder() > 0;
+    }
+
+    /**
      * Get the specialization of the player, displayed on the alignment panel
-     * The orders are not yet implemented, so an aligned player always has the "Néophyte" specialization of its alignment
+     * It is the specialization of the order with the highest required level reached by the player
+     * If the player has joined an order without reaching its first specialization, the specialization of the default order is used ("Néophyte")
      *
      * @return The specialization id, as defined in the alignment lang file (A.s), or 0 if the player is not aligned
      */
     public int specialization() {
-        return switch (side()) {
-            case BONTARIAN -> BONTARIAN_NEOPHYTE;
-            case BRAKMARIAN -> BRAKMARIAN_NEOPHYTE;
-            case MERCENARY -> MERCENARY_NEOPHYTE;
-            default -> 0;
-        };
+        final Specialization specialization = currentSpecialization();
+
+        return specialization == null ? 0 : specialization.id();
+    }
+
+    /**
+     * Get the feats ("dons") given by the current specialization
+     */
+    public List<AlignmentFeat> feats() {
+        final Specialization specialization = currentSpecialization();
+
+        return specialization == null ? Collections.emptyList() : specialization.feats();
+    }
+
+    /**
+     * Get a feat of the player
+     *
+     * @param featId The feat id (key of A.f in the alignment lang file)
+     */
+    public Optional<AlignmentFeat> feat(int featId) {
+        final Specialization specialization = currentSpecialization();
+
+        return specialization == null ? Optional.empty() : specialization.feat(featId);
+    }
+
+    /**
+     * Add alignment levels, up to {@link AlignmentOrders#MAX_LEVEL}
+     * Does nothing if the player is not aligned
+     *
+     * @return false if the player is not aligned, or already at the maximal level
+     */
+    public boolean addLevel(@NonNegative int levels) {
+        return setLevel(Math.min(entity.alignmentLevel() + levels, AlignmentOrders.MAX_LEVEL));
+    }
+
+    /**
+     * Define the alignment level, between 0 and {@link AlignmentOrders#MAX_LEVEL}
+     * Does nothing if the player is not aligned
+     *
+     * @return false if the player is not aligned, or if the level is not changed
+     */
+    public boolean setLevel(@NonNegative int level) {
+        final int newLevel = Math.min(level, AlignmentOrders.MAX_LEVEL);
+
+        if (!aligned() || newLevel == entity.alignmentLevel()) {
+            return false;
+        }
+
+        final int oldSpecialization = specialization();
+
+        entity.setAlignmentLevel(Asserter.castNonNegative(newLevel));
+        specializationUpdated(oldSpecialization);
+
+        return true;
+    }
+
+    /**
+     * Join an order of the alignment of the player
+     *
+     * @param order The order id (key of A.o in the alignment lang file)
+     *
+     * @return false if the order cannot be joined : order of another alignment, default order, or order already joined
+     */
+    public boolean joinOrder(int order) {
+        if (!aligned() || !AlignmentOrders.canJoin(side(), order) || entity.alignmentOrder() == order) {
+            return false;
+        }
+
+        final int oldSpecialization = specialization();
+
+        entity.setAlignmentOrder(order);
+        specializationUpdated(oldSpecialization);
+
+        return true;
+    }
+
+    /**
+     * Leave the joined order : the player goes back to the default order of its alignment
+     *
+     * @return false if the player has not joined an order
+     */
+    public boolean leaveOrder() {
+        if (!hasJoinedOrder()) {
+            return false;
+        }
+
+        final int oldSpecialization = specialization();
+
+        entity.setAlignmentOrder(0);
+        specializationUpdated(oldSpecialization);
+
+        return true;
+    }
+
+    private @Nullable Specialization currentSpecialization() {
+        if (!aligned()) {
+            return null;
+        }
+
+        final Specialization specialization = AlignmentOrders.specialization(order(), entity.alignmentLevel());
+
+        if (specialization != null) {
+            return specialization;
+        }
+
+        return AlignmentOrders.specialization(AlignmentOrders.defaultOrder(side()), entity.alignmentLevel());
+    }
+
+    private void specializationUpdated(int oldSpecialization) {
+        final int newSpecialization = specialization();
+
+        if (newSpecialization != oldSpecialization) {
+            dispatcher.dispatch(new SpecializationChanged(newSpecialization));
+        }
+
+        dispatcher.dispatch(new AlignmentUpdated(false));
     }
 
     /**

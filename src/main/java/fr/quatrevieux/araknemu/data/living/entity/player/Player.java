@@ -73,6 +73,8 @@ public final class Player implements WalletEntity {
     private @Nullable Instant alignmentChangedAt = null;
     private int spouseId = 0;
     private boolean doploonReset = false;
+    private @NonNegative int alignmentLevel = 0;
+    private int alignmentOrder = 0;
 
     public Player(int id, int accountId, int serverId, String name, Race race, Gender gender, Colors colors, @Positive int level, MutableCharacteristics stats, Position position, Set<ChannelType> channels, @NonNegative int boostPoints, @NonNegative int spellPoints, @NonNegative int life, @NonNegative long experience, Position savedPosition, @NonNegative long kamas, @NonNegative long emotes, @NonNegative int energy, @Nullable Instant offlineSince) {
         this.id = id;
@@ -325,6 +327,28 @@ public final class Player implements WalletEntity {
     }
 
     /**
+     * The alignment level (from 0 to 100), which gives the specialization of the player in its order
+     */
+    public @NonNegative int alignmentLevel() {
+        return alignmentLevel;
+    }
+
+    public void setAlignmentLevel(@NonNegative int alignmentLevel) {
+        this.alignmentLevel = alignmentLevel;
+    }
+
+    /**
+     * The alignment order joined by the player (key of A.o in the alignment lang file), or 0 if the player has not joined an order
+     */
+    public int alignmentOrder() {
+        return alignmentOrder;
+    }
+
+    public void setAlignmentOrder(int alignmentOrder) {
+        this.alignmentOrder = alignmentOrder;
+    }
+
+    /**
      * Create a new player with new race
      *
      * @param newId The new race
@@ -360,6 +384,8 @@ public final class Player implements WalletEntity {
         player.alignmentChangedAt = alignmentChangedAt;
         player.spouseId = spouseId;
         player.doploonReset = doploonReset;
+        player.alignmentLevel = alignmentLevel;
+        player.alignmentOrder = alignmentOrder;
 
         return player;
     }
