@@ -54,6 +54,7 @@ class GivePercentLifeHandlerTest extends FightBaseCase {
 
         fight = createFight();
         fight.nextState();
+        fight.turnList().start();
 
         caster = player.fighter();
         target = other.fighter();
@@ -189,6 +190,7 @@ class GivePercentLifeHandlerTest extends FightBaseCase {
         ;
 
         fight.nextState();
+        fight.turnList().start();
 
         caster = (PlayerFighter) getFighter(0);
 
