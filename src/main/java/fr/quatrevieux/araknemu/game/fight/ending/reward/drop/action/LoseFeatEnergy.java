@@ -57,9 +57,7 @@ public final class LoseFeatEnergy implements DropRewardAction {
 
             for (Fighter opponent : team.fighters()) {
                 if (opponent instanceof PlayerFighter winner) {
-                    for (AlignmentFeat feat : winner.player().properties().alignment().feats()) {
-                        points = Math.max(points, feat.extraEnergyLoss());
-                    }
+                    points = Math.max(points, extraEnergyLoss(winner));
                 }
             }
         }
@@ -67,5 +65,18 @@ public final class LoseFeatEnergy implements DropRewardAction {
         if (points > 0) {
             service.get().lose(loser.player(), points);
         }
+    }
+
+    /**
+     * The highest extra energy loss given by the feats of the winner
+     */
+    private static int extraEnergyLoss(PlayerFighter winner) {
+        int points = 0;
+
+        for (AlignmentFeat feat : winner.player().properties().alignment().feats()) {
+            points = Math.max(points, feat.extraEnergyLoss());
+        }
+
+        return points;
     }
 }

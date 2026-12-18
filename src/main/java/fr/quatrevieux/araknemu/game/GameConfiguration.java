@@ -227,6 +227,20 @@ public final class GameConfiguration {
     }
 
     /**
+     * Is the game server started by this process ? Default: true
+     */
+    public boolean enabled() {
+        return pool.bool("enabled", true);
+    }
+
+    /**
+     * Get the configuration of the connection to the authentication server
+     */
+    public RealmConnectorConfiguration realm() {
+        return new RealmConnectorConfiguration();
+    }
+
+    /**
      * Get the configuration for the fight system
      */
     public FightConfiguration fight() {
@@ -833,6 +847,47 @@ public final class GameConfiguration {
          */
         public @Positive int maxHousesPerAccount() {
             return pool.positiveInteger("economy.house.maxPerAccount", 1);
+        }
+    }
+
+    /**
+     * Connection to the authentication server (realm)
+     */
+    public final class RealmConnectorConfiguration {
+        /**
+         * Is the authentication server running in another process ? The game server then connects to its bus.
+         * Else the authentication server must be enabled in this process. Default: false
+         */
+        public boolean remote() {
+            return pool.bool("realm.remote", false);
+        }
+
+        /**
+         * Host of the bus of the authentication server. Default: 127.0.0.1
+         */
+        public String host() {
+            return pool.string("realm.host", "127.0.0.1");
+        }
+
+        /**
+         * Port of the bus of the authentication server. Default: 4445
+         */
+        public int port() {
+            return pool.integer("realm.port", 4445);
+        }
+
+        /**
+         * The key shared with the authentication server (same value as its bus.key)
+         */
+        public String key() {
+            return pool.string("realm.key", "");
+        }
+
+        /**
+         * Delay before a new connection attempt, when the connection is lost or refused. Default: 5 seconds
+         */
+        public Duration reconnectDelay() {
+            return pool.duration("realm.reconnectDelay", Duration.ofSeconds(5));
         }
     }
 

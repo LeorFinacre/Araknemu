@@ -29,6 +29,8 @@ import org.checkerframework.common.value.qual.MinLen;
  * Request the lines of an item template
  *
  * Format : EHl[templateId]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Exchange.as#L92
  */
 public final class MarketplaceLinesRequest implements Packet {
     private final int templateId;

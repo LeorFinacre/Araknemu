@@ -7,7 +7,17 @@ A simple and modular open source Dofus 1.29 server emulator, implementing only b
 Features added on top of the base server.
 Each feature is configurable when it makes sense (see `config.ini.dist`), and covered by automated tests.
 
-Current version : **0.4.0** (git tags `vX.Y.Z`).
+Current version : **0.5.0** (git tags `vX.Y.Z`).
+
+### Changes in 0.5.0
+
+- Several game servers : the authentication server and the game servers run in separate processes, connected by an authenticated bus (see "Several game servers" below), with one log folder per process
+- Alignment orders, specializations and feats
+- Boost food, blessings and curses give their characteristics for a number of fights, items effects data stored into the database
+- Fights : move duration following the client walk and run speeds, ridden mount displayed, error message on a refused kick
+- Reset of the characteristics and spell forget against doploons at the temples, `spawn --id` admin command, QUEST_OBJ dialog action validating several objectives
+- Fixes : recall potion, glyphs on the same cell, static invocations in the summons limit, characters on a missing map, client UID longer than 32 characters, last rune after a failed smithmagic
+- The boot fails when a server port is already used
 
 ### Changes in 0.4.0
 
@@ -158,6 +168,8 @@ Current version : **0.4.0** (git tags `vX.Y.Z`).
 - **Client admin menu** (`resources/client/menuadmin.xml`, to copy next to the client `loader.swf`): SHIFT + right click on a player with an admin account, to run the admin commands without typing them (player information, teleport, life and energy, experience, kamas, characteristics, alignment and honor, jobs, mounts, sanctions, stars and spawn of the map, boss groups, server). All its commands are checked by a test
 - **Items effects data** in the `ITEM_EFFECT` table (issue #150): type of each effect and modified characteristic, with the description of the client lang. The 166 effects known by the client only are ignored. SQL script required: `2026-12-18_1602_item_effects.sql`
 - **Characteristics** (issue #218): immutable and shared characteristics for the world data (monster grades, race stats), parsing cache, no boxing in the fights
+- **Custom checkstyle checks** (issue #153): each packet links the client source which sends or handles it, the repositories are only used by the services, and each packet sent to the client has its test class (the existing debt is listed, to be cleared)
+- **Several game servers with one authentication server** (issue #120): the game servers running in other processes, or on other machines, connect to the bus of the authentication server. Any number of servers (live, tests...), each one with its own id, port and optionally its own world database. See [Several game servers](#several-game-servers)
 
 ## Roadmap
 
@@ -283,8 +295,8 @@ What remains to do, by theme.
 - [x] Client admin menu (SHIFT + right click)
 - [x] Items effects data stored into the database (issue #150)
 - [x] Immutable characteristics and parsing cache (issue #218)
-- [ ] Custom checkstyle checks (issue #153)
-- [ ] Bus between the authentication and the game servers, to run several game servers (test and live) with one authentication server (issue #120)
+- [x] Custom checkstyle checks (issue #153)
+- [x] Bus between the authentication and the game servers, to run several game servers (test and live) with one authentication server (issue #120)
 - [ ] Traces of the marketplace expirations (unsold items moved to the bank) and of the bank, house and mount park transactions
 
 ## Getting started
@@ -407,7 +419,7 @@ You can use the provided `docker-compose.yml` file to run the server in a contai
 
 #### Prerequisites
 
-- Java JDK >= 8
+- Java JDK >= 8 (with Java 24 or later, add `--sun-misc-unsafe-memory-access=allow` to the `java` command to hide the Netty warning about `sun.misc.Unsafe`)
 - Maven
 - Git
 - MySQL (or MariaDB)
@@ -437,8 +449,44 @@ Launch the built jar.
 To run the server, your working directory should contain the `config.ini` file.
 
 ```
-java -jar target/araknemu-0.4.0-jar-with-dependencies.jar
+java -jar target/araknemu-0.5.0-jar-with-dependencies.jar
 ```
+
+Another configuration file can be given as argument : `java -jar araknemu.jar config-test.ini`
+
+#### Several game servers
+
+One authentication server can list any number of game servers (a live server and several test servers for example).
+Each game server runs in its own process, with its own configuration file, and connects to the bus of the authentication server.
+
+- The process of the authentication server (here with the live game server) enables the bus :
+    ```ini
+    [realm]
+    bus.enabled = true
+    bus.port = 4445
+    bus.key = a long random secret
+    ; bus.ip = 0.0.0.0 to accept the game servers of other machines
+    ```
+- Each other game server (`config-test1.ini`, `config-test2.ini`...) disables the authentication server, and uses its own id and port :
+    ```ini
+    [realm]
+    enabled = false
+
+    [game]
+    id = 2
+    server.port = 5556
+    realm.remote = true
+    realm.host = 127.0.0.1
+    realm.port = 4445
+    realm.key = a long random secret
+    ```
+- Run each process, with its own log folder : `java -Daraknemu.logs=logs/test1 -jar araknemu.jar config-test1.ini` (default folder: `logs`). The processes can be started and restarted in any order : the game servers connect again automatically
+
+Notes :
+- The server id must be one of the servers of the client langs, and is used by only one game server : a second game server with the same id is refused while the first one is connected
+- The accounts must be shared : the `game` database connection of all the game servers uses the same database as the authentication server. The players, banks, guilds... are separated by server id
+- The world data (maps, items, monsters, NPCs...) are shared by default. A game server can read them from another database with a `world` connection in its `[database]` section, to test new data without changing the live server
+- The key never travels on the network : the game server signs a random challenge with it (HMAC-SHA256)
 
 ## About the project
 

@@ -26,6 +26,9 @@ import fr.quatrevieux.araknemu.data.constant.ContactType;
  * This is the only error supported by the client
  *
  * Format: [F|i]DEf
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Friends.as#L93
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Enemies.as#L77
  */
 public final class RemoveContactError {
     private final ContactType type;

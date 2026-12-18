@@ -4,6 +4,10 @@
 [realm]
 ; Section for configure the authentication server
 
+; > Start the authentication server in this process. Default: true
+; > Disable it to run only game servers, connected to the authentication server of another process (see [game] realm.remote)
+enabled = ${REALM_ENABLED:-true}
+
 ; Server Configuration
 ; --------------------
 ; > The listened port for authentication server. Default 444
@@ -46,6 +50,20 @@ password.defaultHash = "${PASSWORD_HASH:-argon2, plain}"
 ; > When the limit is reached, the client session is closed
 ; > Default: 100
 ;packetRateLimit = 100
+
+; Bus for the game servers running in other processes
+; ---------------------------------------------------
+; > Any number of game servers can connect to the bus, each one with its own server id (the ids known by the client langs)
+; > Enable the bus. Default: false
+bus.enabled = ${REALM_BUS_ENABLED:-false}
+; > The listened IP address. Use 0.0.0.0 to accept the game servers of other machines. Default: 127.0.0.1
+;bus.ip = 127.0.0.1
+; > The listened port. Default: 4445
+bus.port = ${REALM_BUS_PORT:-4445}
+; > The key shared with the game servers (their [game] realm.key). Required to enable the bus
+bus.key = $REALM_BUS_KEY
+; > Maximum time to wait for a response of a game server. Default: 5s
+;bus.timeout = 5s
 
 [database]
 ; Section for configure database connections
@@ -99,8 +117,33 @@ game.password = $DB_PASSWORD
 game.dbname = ${DB_NAME:-araknemu}
 game.poolSize = ${DB_POOL_SIZE:-8}
 
+; Optional database for the world data of the game server (maps, items, monsters...)
+; > By default, the world data are read from the "game" connection
+; > Useful to run several game servers, each one with its own world data, but with the same accounts
+;world.type = mysql
+;world.host = 127.0.0.1
+;world.user = araknemu
+;world.password =
+;world.dbname = araknemu_test
+
 [game]
 ; Section for configure the game server
+
+; > Start the game server in this process. Default: true
+enabled = ${GAME_ENABLED:-true}
+
+; Connection to the authentication server
+; ---------------------------------------
+; > Is the authentication server running in another process ? The game server then connects to its bus
+; > Else the authentication server must be enabled in this process. Default: false
+realm.remote = ${REALM_REMOTE:-false}
+; > Host and port of the bus of the authentication server. Default: 127.0.0.1:4445
+realm.host = ${REALM_BUS_HOST:-127.0.0.1}
+realm.port = ${REALM_BUS_PORT:-4445}
+; > The key shared with the authentication server (its [realm] bus.key)
+realm.key = $REALM_BUS_KEY
+; > Delay before a new connection attempt, when the connection is lost or refused. Default: 5s
+;realm.reconnectDelay = 5s
 
 ; Server Configuration
 ; --------------------

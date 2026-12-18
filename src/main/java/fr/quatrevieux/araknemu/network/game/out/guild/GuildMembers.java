@@ -30,6 +30,8 @@ import java.util.stream.Collectors;
  *
  * Format: gIM+[member]|[member]...
  * With member: [id];[name];[level];[gfxId];[rank];[given xp];[xp percent];[rights];[online];[alignment];[hours since last connection]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L183
  */
 public final class GuildMembers {
     private final Collection<GameGuildMember> members;

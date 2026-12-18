@@ -24,6 +24,8 @@ import fr.quatrevieux.araknemu.network.game.out.chat.ServerMessage;
 /**
  * Messages sent when a guild tries to hire a tax collector during its rest delay
  * The 1.29 client has no lang message for this case, so a server message is used
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Aks.as#L619
  */
 public final class TaxCollectorRestingMessage {
     private TaxCollectorRestingMessage() {

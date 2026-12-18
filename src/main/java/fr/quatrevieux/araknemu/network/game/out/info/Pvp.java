@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.game.out.info;
 
 /**
  * Pvp messages
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Infos.as#L96
  */
 public final class Pvp extends AbstractInformationMessage {
     public Pvp(Entry... entries) {

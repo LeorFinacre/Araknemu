@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.realm.out;
 
 /**
  * Error during selecting server
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Account.as#L614
  */
 public final class SelectServerError {
     public enum Error {

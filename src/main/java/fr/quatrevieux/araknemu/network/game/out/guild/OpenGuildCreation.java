@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.game.out.guild;
 
 /**
  * Open the guild creation dialog
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L121
  */
 public final class OpenGuildCreation {
     @Override

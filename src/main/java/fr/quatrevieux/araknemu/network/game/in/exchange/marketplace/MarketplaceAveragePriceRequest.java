@@ -29,6 +29,8 @@ import org.checkerframework.common.value.qual.MinLen;
  * Request the average price of an item template
  *
  * Format : EHP[templateId]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Exchange.as#L144
  */
 public final class MarketplaceAveragePriceRequest implements Packet {
     private final int templateId;

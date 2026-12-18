@@ -43,10 +43,10 @@ import java.util.Optional;
  */
 public final class BuffSlot implements InventorySlot {
     public static final int BOOST = 21;
-    private static final @IntRange(from = 0, to = InventorySlots.SLOT_MAX) int[] BOOSTS = new int[] {BOOST};
-    private static final @IntRange(from = 0, to = InventorySlots.SLOT_MAX) int[] NONE = new int[0];
     public static final @IntRange(from = 0, to = InventorySlots.SLOT_MAX) int[] BLESSINGS = new int[] {22, 23};
     public static final @IntRange(from = 0, to = InventorySlots.SLOT_MAX) int[] CURSES = new int[] {24, 25};
+    private static final @IntRange(from = 0, to = InventorySlots.SLOT_MAX) int[] BOOSTS = new int[] {BOOST};
+    private static final @IntRange(from = 0, to = InventorySlots.SLOT_MAX) int[] NONE = new int[0];
 
     /**
      * All the buff slot ids

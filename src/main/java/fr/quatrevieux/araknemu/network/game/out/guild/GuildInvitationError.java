@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.game.out.guild;
 
 /**
  * Error on guild invitation
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L547
  */
 public final class GuildInvitationError {
     private final String error;

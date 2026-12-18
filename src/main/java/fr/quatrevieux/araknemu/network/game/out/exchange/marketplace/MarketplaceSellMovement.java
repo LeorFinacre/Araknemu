@@ -28,6 +28,8 @@ import java.time.Instant;
  * An item has been put on sale, or taken back, on the marketplace
  *
  * Format : EmK+[id]|[quantity]|[template id]|[effects]|[price]|[remaining hours] or EmK-[id]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Exchange.as#L761
  */
 public final class MarketplaceSellMovement {
     private final String data;

@@ -26,6 +26,8 @@ import org.checkerframework.common.value.qual.MinLen;
 
 /**
  * Choose a game server
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Account.as#L78
  */
 public final class ChooseServer implements Packet {
     private final int id;

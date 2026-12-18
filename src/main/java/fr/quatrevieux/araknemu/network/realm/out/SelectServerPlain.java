@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.realm.out;
 
 /**
  * Send server selection request and token
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Account.as#L614
  */
 public final class SelectServerPlain {
     private final String ip;

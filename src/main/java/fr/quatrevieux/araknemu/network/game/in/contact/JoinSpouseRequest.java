@@ -26,6 +26,8 @@ import org.checkerframework.common.value.qual.MinLen;
 
 /**
  * Join the spouse ("Join" button of the spouse panel)
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Friends.as#L41
  */
 public final class JoinSpouseRequest implements Packet {
     public static final class Parser implements SinglePacketParser<JoinSpouseRequest> {

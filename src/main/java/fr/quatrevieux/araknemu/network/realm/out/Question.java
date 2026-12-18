@@ -23,6 +23,8 @@ import fr.quatrevieux.araknemu.util.Escape;
 
 /**
  * Send secret answer to client
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Account.as#L222
  */
 public final class Question {
     private final String answer;

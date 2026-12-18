@@ -29,6 +29,8 @@ import org.checkerframework.common.value.qual.MinLen;
  * Change the profile of a guild member
  *
  * Format: gP[member id]|[rank]|[experience percent]|[rights]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L73
  */
 public final class ChangeGuildMemberRequest implements Packet {
     private final int memberId;

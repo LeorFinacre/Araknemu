@@ -27,6 +27,8 @@ import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
  *
  * Format: gS[name]|[backgroundId]|[backgroundColor]|[symbolId]|[symbolColor]|[rights]
  * All numbers are encoded in base 36
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L155
  */
 public final class GuildStats {
     private final GameGuildMember member;

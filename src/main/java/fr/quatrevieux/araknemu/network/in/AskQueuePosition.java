@@ -28,6 +28,8 @@ import org.checkerframework.common.value.qual.MinLen;
  * Ask the position on the login queue
  *
  * @todo Implements queue position
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Account.as#L138
  */
 public final class AskQueuePosition implements Packet {
     public static final class Parser implements SinglePacketParser<AskQueuePosition> {

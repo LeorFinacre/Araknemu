@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.game.out.job;
 
 /**
  * Display the craft result over the crafter, to the players of the map
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Infos.as#L314
  */
 public final class CraftIcon {
     private final int playerId;

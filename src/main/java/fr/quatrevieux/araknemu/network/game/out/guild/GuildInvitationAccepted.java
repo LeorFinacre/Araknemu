@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.game.out.guild;
 
 /**
  * The invited player has joined the guild (packet sent to the inviter)
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L587
  */
 public final class GuildInvitationAccepted {
     private final String targetName;

@@ -28,6 +28,8 @@ import java.util.stream.Collectors;
  * List the lines of an item template, with the cheapest price of each lot size
  *
  * Format : EHl[template id]|[line id];[effects];[price 1];[price 10];[price 100]|...
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Exchange.as#L1218
  */
 public final class MarketplaceLines {
     private final int templateId;

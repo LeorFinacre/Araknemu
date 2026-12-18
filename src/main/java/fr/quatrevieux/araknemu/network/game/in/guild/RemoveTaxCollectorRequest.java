@@ -27,6 +27,8 @@ import org.checkerframework.common.value.qual.MinLen;
 /**
  * Remove a tax collector placed on the current map
  * Sent by the "remove" item of the tax collector menu on map
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L111
  */
 public final class RemoveTaxCollectorRequest implements Packet {
     private final int spriteId;

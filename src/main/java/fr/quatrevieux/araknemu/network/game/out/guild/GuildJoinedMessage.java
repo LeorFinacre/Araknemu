@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.game.out.guild;
 
 /**
  * The player has joined the guild (packet sent to the new member)
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L587
  */
 public final class GuildJoinedMessage {
     @Override

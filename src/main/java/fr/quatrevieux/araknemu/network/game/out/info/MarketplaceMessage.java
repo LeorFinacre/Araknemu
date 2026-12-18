@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.game.out.info;
 
 /**
  * Information and error messages related to the marketplaces
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Infos.as#L96
  */
 public final class MarketplaceMessage {
     private static final Error BAD_ITEM = new Error(64);

@@ -26,6 +26,8 @@ import org.checkerframework.common.value.qual.MinLen;
 
 /**
  * Ask for characters count per severs
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Account.as#L69
  */
 public final class AskServerList implements Packet {
     public static class Parser implements SinglePacketParser<AskServerList> {

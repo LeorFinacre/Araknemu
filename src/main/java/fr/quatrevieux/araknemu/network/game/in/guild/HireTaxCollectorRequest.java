@@ -27,6 +27,8 @@ import org.checkerframework.common.value.qual.MinLen;
 /**
  * Hire a tax collector on the current map
  * Sent by the "hire" button of the guild boosts panel
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L99
  */
 public final class HireTaxCollectorRequest implements Packet {
     public static final class Parser implements SinglePacketParser<HireTaxCollectorRequest> {

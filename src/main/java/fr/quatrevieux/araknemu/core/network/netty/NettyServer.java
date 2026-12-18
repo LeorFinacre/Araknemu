@@ -98,9 +98,11 @@ public final class NettyServer<S extends Session> implements Server<S> {
             })
         ;
 
+        // Wait for the bind, to fail the boot when the port is already used
         serverChannel = bootstrap
             .localAddress(port)
             .bind()
+            .syncUninterruptibly()
             .channel()
         ;
     }

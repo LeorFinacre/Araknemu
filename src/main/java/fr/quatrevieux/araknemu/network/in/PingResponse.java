@@ -26,6 +26,8 @@ import org.checkerframework.common.value.qual.MinLen;
 
 /**
  * Response for RPing request
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/DataProcessor.as#L67
  */
 public final class PingResponse implements Packet {
     private final String payload;

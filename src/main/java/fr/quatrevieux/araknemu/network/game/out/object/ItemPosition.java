@@ -23,6 +23,8 @@ import fr.quatrevieux.araknemu.game.item.inventory.ItemEntry;
 
 /**
  * Set the item position
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Items.as#L203
  */
 public final class ItemPosition {
     private final ItemEntry entry;

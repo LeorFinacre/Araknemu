@@ -30,6 +30,9 @@ import org.checkerframework.common.value.qual.MinLen;
  *
  * Format: [code][target] where target is prefixed by "*" for an account pseudo,
  * "%" or nothing for a character name
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Friends.as#L37
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Enemies.as#L37
  */
 public final class RemoveContactRequest implements Packet {
     private final ContactType type;

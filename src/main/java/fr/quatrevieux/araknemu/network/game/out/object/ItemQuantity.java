@@ -23,6 +23,8 @@ import fr.quatrevieux.araknemu.game.item.inventory.ItemEntry;
 
 /**
  * Send the item quantity
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Items.as#L196
  */
 public final class ItemQuantity {
     private final ItemEntry entry;

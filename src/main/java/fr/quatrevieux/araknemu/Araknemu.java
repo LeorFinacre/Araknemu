@@ -30,12 +30,17 @@ import fr.quatrevieux.araknemu.core.di.Container;
 import fr.quatrevieux.araknemu.core.di.ItemPoolContainer;
 import fr.quatrevieux.araknemu.data.living.repository.implementation.sql.SqlLivingRepositoriesModule;
 import fr.quatrevieux.araknemu.data.world.repository.implementation.sql.SqlWorldRepositoriesModule;
+import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.GameModule;
 import fr.quatrevieux.araknemu.game.GameService;
 import fr.quatrevieux.araknemu.game.admin.AdminModule;
 import fr.quatrevieux.araknemu.game.connector.LocalModule;
+import fr.quatrevieux.araknemu.game.connector.RemoteModule;
+import fr.quatrevieux.araknemu.game.connector.bus.RealmBusClient;
+import fr.quatrevieux.araknemu.realm.RealmConfiguration;
 import fr.quatrevieux.araknemu.realm.RealmModule;
 import fr.quatrevieux.araknemu.realm.RealmService;
+import fr.quatrevieux.araknemu.realm.host.bus.GameBusServer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.checkerframework.checker.nullness.qual.EnsuresNonNull;
@@ -196,11 +201,34 @@ public class Araknemu {
             )
         );
 
-        final Container realmContainer = makeRealmContainer(app);
-        final Container gameContainer  = makeGameContainer(app, realmContainer);
+        final RealmConfiguration realmConfiguration = configuration.module(RealmConfiguration.MODULE);
+        final GameConfiguration gameConfiguration = configuration.module(GameConfiguration.MODULE);
+        final boolean remoteRealm = gameConfiguration.realm().remote();
+        @Nullable Container realmContainer = null;
 
-        app.add(realmContainer.get(RealmService.class));
-        app.add(gameContainer.get(GameService.class));
+        if (realmConfiguration.enabled()) {
+            realmContainer = makeRealmContainer(app);
+            app.add(realmContainer.get(RealmService.class));
+
+            if (realmConfiguration.bus().enabled()) {
+                app.add(realmContainer.get(GameBusServer.class));
+            }
+        }
+
+        if (gameConfiguration.enabled()) {
+            if (realmContainer == null && !remoteRealm) {
+                app.shutdown(new BootException("The authentication server is disabled : enable it, or set [game] realm.remote = true to connect to its bus"));
+                return;
+            }
+
+            final Container gameContainer = makeGameContainer(app, remoteRealm ? null : realmContainer);
+
+            app.add(gameContainer.get(GameService.class));
+
+            if (remoteRealm) {
+                app.add(gameContainer.get(RealmBusClient.class));
+            }
+        }
 
         try {
             app.boot();
@@ -223,18 +251,23 @@ public class Araknemu {
         return container;
     }
 
-    private static Container makeGameContainer(Araknemu app, Container realmContainer) throws SQLException {
+    /**
+     * @param realmContainer The container of the authentication server of this process, or null to connect to a remote one
+     */
+    private static Container makeGameContainer(Araknemu app, @Nullable Container realmContainer) throws SQLException {
         final Container container = new ItemPoolContainer();
+        final DatabaseConfiguration databaseConfiguration = app.configuration().module(DatabaseConfiguration.MODULE);
 
         container.register(new SqlLivingRepositoriesModule(
             app.database().get("game")
         ));
+        // The world data (maps, items, monsters...) can use its own database, to give different data to each game server
         container.register(new SqlWorldRepositoriesModule(
-            app.database().get("game")
+            app.database().get(databaseConfiguration.has("world") ? "world" : "game")
         ));
         container.register(new GameModule(app));
         container.register(new AdminModule(app));
-        container.register(new LocalModule(realmContainer));
+        container.register(realmContainer != null ? new LocalModule(realmContainer) : new RemoteModule());
 
         return container;
     }

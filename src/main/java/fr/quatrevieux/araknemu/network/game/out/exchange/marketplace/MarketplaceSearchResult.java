@@ -23,6 +23,8 @@ package fr.quatrevieux.araknemu.network.game.out.exchange.marketplace;
  * Result of the search of an item template on the marketplace
  *
  * Format : EHSK if found, EHSE otherwise
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Exchange.as#L1274
  */
 public final class MarketplaceSearchResult {
     private static final MarketplaceSearchResult FOUND = new MarketplaceSearchResult(true);

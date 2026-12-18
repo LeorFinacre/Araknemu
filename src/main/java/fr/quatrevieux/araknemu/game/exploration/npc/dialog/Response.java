@@ -79,6 +79,9 @@ public final class Response {
         return actions.stream().anyMatch(AutomaticResponse.class::isInstance);
     }
 
+    /**
+     * Apply all the response actions to the player
+     */
     public void apply(ExplorationPlayer player) {
         for (Action action : actions) {
             action.apply(player);

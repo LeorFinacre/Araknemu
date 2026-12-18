@@ -24,6 +24,8 @@ import fr.quatrevieux.araknemu.util.Escape;
 
 /**
  * Message said by a npc on the map channel
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Chat.as#L225
  */
 public final class NpcMessage {
     private final int npcId;

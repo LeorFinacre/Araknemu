@@ -23,6 +23,8 @@ import fr.quatrevieux.araknemu.network.game.out.info.Error;
 
 /**
  * Error messages related to the jobs
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Infos.as#L96
  */
 public final class JobError {
     private JobError() {

@@ -23,6 +23,8 @@ package fr.quatrevieux.araknemu.network.game.out.exchange.marketplace;
  * An item template is no longer on sale
  *
  * Format : EHM-[template id]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Exchange.as#L1190
  */
 public final class MarketplaceTemplateMovement {
     private final String data;

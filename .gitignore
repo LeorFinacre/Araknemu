@@ -8,6 +8,7 @@ araknemu.iml
 .factorypath
 .project
 config.ini
+config-*.ini
 /scripts/commands
 hs_err_*
 replay_*

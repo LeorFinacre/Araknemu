@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.realm.out;
 
 /**
  * An error occurs during login process
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Account.as#L246
  */
 public final class LoginError {
     public static final char ALREADY_LOGGED_GAME_SERVER = 'c';

@@ -26,6 +26,8 @@ import fr.quatrevieux.araknemu.game.guild.GameGuild;
  *
  * Format: gIG[valid]|[level]|[current level experience]|[experience]|[next level experience]
  * The next level experience is -1 if the guild has reached the maximum level
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L173
  */
 public final class GuildGeneralInformation {
     private final GameGuild guild;

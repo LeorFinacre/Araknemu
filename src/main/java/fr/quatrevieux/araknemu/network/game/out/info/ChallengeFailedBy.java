@@ -16,11 +16,14 @@
  *
  * Copyright (c) 2017-2026 Leor Finacre
  */
+
 package fr.quatrevieux.araknemu.network.game.out.info;
 
 /**
  * Tell the team which player has failed a fight challenge
  * The message is "Et comme d'habitude, c'est à %1 que l'on doit cet exploit..."
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Infos.as#L96
  */
 public final class ChallengeFailedBy extends AbstractInformationMessage {
     public ChallengeFailedBy(String playerName) {

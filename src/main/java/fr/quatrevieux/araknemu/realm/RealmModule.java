@@ -67,6 +67,7 @@ import fr.quatrevieux.araknemu.realm.handler.account.ConnectGame;
 import fr.quatrevieux.araknemu.realm.handler.account.ListServers;
 import fr.quatrevieux.araknemu.realm.handler.account.SearchFriend;
 import fr.quatrevieux.araknemu.realm.host.HostService;
+import fr.quatrevieux.araknemu.realm.host.bus.GameBusServer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -190,6 +191,15 @@ public final class RealmModule implements ContainerModule {
             container -> new HostService(
                 container.get(PlayerRepository.class),
                 container.get(fr.quatrevieux.araknemu.core.event.Dispatcher.class)
+            )
+        );
+
+        configurator.persist(
+            GameBusServer.class,
+            container -> new GameBusServer(
+                container.get(RealmConfiguration.class).bus(),
+                container.get(HostService.class),
+                LogManager.getLogger(GameBusServer.class)
             )
         );
 

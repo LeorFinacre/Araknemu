@@ -23,6 +23,8 @@ package fr.quatrevieux.araknemu.network.game.out.guild;
  * The player is invited into a guild (packet sent to the target)
  *
  * Format: gJr[inviter id]|[inviter name]|[guild name]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L533
  */
 public final class GuildInvitationReceived {
     private final int inviterId;

@@ -27,6 +27,8 @@ import java.time.LocalDateTime;
 
 /**
  * Information messages
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Infos.as#L96
  */
 public final class Information extends AbstractInformationMessage {
     public Information(Entry... entries) {

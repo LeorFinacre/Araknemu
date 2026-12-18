@@ -23,6 +23,8 @@ package fr.quatrevieux.araknemu.network.game.out.contact;
  * Send the state of the friend connection notification
  *
  * Format: FO[+|-]
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Friends.as#L174
  */
 public final class NotifyOnConnectState {
     private final boolean enabled;

@@ -26,6 +26,8 @@ import java.util.stream.Collectors;
  * Remove members from the guild members list
  *
  * Format: gIM-[id]|[id]...
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L183
  */
 public final class GuildMembersRemoved {
     private final int[] ids;

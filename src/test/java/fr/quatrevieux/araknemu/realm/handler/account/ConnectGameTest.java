@@ -72,4 +72,14 @@ class ConnectGameTest extends RealmBaseCase {
         assertEquals(session.account(), connector.account);
         assertFalse(session.isAlive());
     }
+
+    @Test
+    void handleWithoutToken() {
+        gameHost.setCanLog(true);
+        connector.token = "";
+
+        handler.handle(session, new ChooseServer(1));
+
+        requestStack.assertLast(new SelectServerError(SelectServerError.Error.CANT_SELECT));
+    }
 }

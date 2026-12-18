@@ -30,6 +30,8 @@ import java.util.List;
  * Result of a craft, sent to the crafter
  *
  * The client displays itself the failure messages
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Exchange.as#L637
  */
 public final class CraftResult {
     private static final Transformer<List<ItemTemplateEffectEntry>> EFFECTS_TRANSFORMER = new ItemEffectsTransformer();

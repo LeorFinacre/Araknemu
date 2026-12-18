@@ -37,12 +37,15 @@ import fr.quatrevieux.araknemu.realm.host.event.HostsUpdated;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -278,5 +281,47 @@ class HostServiceTest extends RealmBaseCase {
         assertEquals(1, arr[1].charactersCount());
 
         assertEquals(1, service.searchFriendServers("other").size());
+    }
+
+    @Test
+    void find() {
+        GameHost host = new GameHost(new GameConnectorStub(), 1, 1234, "127.0.0.1");
+        service.declare(host);
+
+        assertSame(host, service.find(1));
+        assertNull(service.find(2));
+    }
+
+    @Test
+    void checkLoginWaitsTheResponsesOfAllTheHosts() throws ContainerException {
+        List<GameConnector.HostResponse<Boolean>> callbacks = new ArrayList<>();
+        GameConnector deferred = new GameConnector() {
+            @Override
+            public void checkLogin(AuthenticationAccount account, HostResponse<Boolean> response) {
+                callbacks.add(response);
+            }
+
+            @Override
+            public void token(AuthenticationAccount account, HostResponse<String> response) {
+            }
+        };
+
+        for (int id = 1; id <= 3; ++id) {
+            service.declare(new GameHost(deferred, id, 1234, "127.0.0.1"));
+        }
+
+        List<Boolean> responses = new ArrayList<>();
+        service.checkLogin(
+            new AuthenticationAccount(new Account(1), new PlainTextHash().parse("password"), container.get(AuthenticationService.class)),
+            responses::add
+        );
+
+        assertEquals(3, callbacks.size());
+        callbacks.get(0).response(false);
+        callbacks.get(1).response(true);
+        assertTrue(responses.isEmpty());
+
+        callbacks.get(2).response(false);
+        assertEquals(List.of(true), responses);
     }
 }

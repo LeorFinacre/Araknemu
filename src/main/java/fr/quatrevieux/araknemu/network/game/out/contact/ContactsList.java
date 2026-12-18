@@ -30,6 +30,9 @@ import java.util.Collection;
  * Format: [F|i]L(|[entry])*
  *
  * @see ContactFormat#entry(ContactStatus) for the entry format
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Friends.as#L112
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Enemies.as#L96
  */
 public final class ContactsList {
     private final ContactType type;

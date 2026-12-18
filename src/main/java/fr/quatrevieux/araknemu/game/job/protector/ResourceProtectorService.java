@@ -47,14 +47,14 @@ import java.util.Map;
  */
 public final class ResourceProtectorService {
     /**
-     * Number of job levels by grade of the protector
-     */
-    private static final int LEVELS_BY_GRADE = 20;
-
-    /**
      * Minimal job level from which the protectors can appear
      */
     public static final int MIN_JOB_LEVEL = 20;
+
+    /**
+     * Number of job levels by grade of the protector
+     */
+    private static final int LEVELS_BY_GRADE = 20;
 
     private final ResourceProtectorRepository repository;
     private final MonsterService monsterService;

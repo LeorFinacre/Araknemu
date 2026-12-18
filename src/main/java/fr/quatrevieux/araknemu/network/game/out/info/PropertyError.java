@@ -21,6 +21,8 @@ package fr.quatrevieux.araknemu.network.game.out.info;
 
 /**
  * Error messages related to houses and mount parks
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Infos.as#L96
  */
 public final class PropertyError {
     private static final Error STORAGE_ALREADY_USED = new Error(20);

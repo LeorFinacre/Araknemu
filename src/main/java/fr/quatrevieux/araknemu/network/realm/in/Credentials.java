@@ -27,6 +27,9 @@ import org.apache.commons.lang3.StringUtils;
 
 /**
  * Incoming login credentials
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Account.as#L48
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Account.as#L52
  */
 public final class Credentials implements Packet {
     public enum Method {

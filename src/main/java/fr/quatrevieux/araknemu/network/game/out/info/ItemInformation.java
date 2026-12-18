@@ -24,6 +24,8 @@ import org.checkerframework.checker.index.qual.Positive;
 /**
  * Information messages about the items of the player inventory
  * The client displays the item name from the item template id
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Infos.as#L96
  */
 public final class ItemInformation {
     private ItemInformation() {

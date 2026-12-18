@@ -26,6 +26,8 @@ import org.checkerframework.common.value.qual.MinLen;
 
 /**
  * Close the guild creation dialog
+ *
+ * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Guild.as#L25
  */
 public final class LeaveGuildCreation implements Packet {
     public static final class Parser implements SinglePacketParser<LeaveGuildCreation> {

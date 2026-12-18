@@ -23,6 +23,9 @@ import fr.quatrevieux.araknemu.core.config.ConfigurationModule;
 import fr.quatrevieux.araknemu.core.config.Pool;
 import fr.quatrevieux.araknemu.core.config.PoolUtils;
 
+import java.util.Iterator;
+import java.util.Map;
+
 /**
  * Configuration module for database system
  */
@@ -52,6 +55,24 @@ public final class DatabaseConfiguration {
      */
     public Connection connection(String name) {
         return new Connection(name, pool);
+    }
+
+    /**
+     * Check if a connection is configured, i.e. at least one of its options is defined
+     *
+     * @param name The connection name
+     */
+    public boolean has(String name) {
+        final String prefix = name + ".";
+        final Iterator<Map.Entry<String, String>> iterator = pool.iterator();
+
+        while (iterator.hasNext()) {
+            if (iterator.next().getKey().startsWith(prefix)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static final class Connection {

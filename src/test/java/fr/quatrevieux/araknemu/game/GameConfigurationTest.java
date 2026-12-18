@@ -251,4 +251,18 @@ class GameConfigurationTest extends GameBaseCase {
 
         assertEquals("America/Bogota", configuration.timezone().getId());
     }
+
+    @Test
+    void enabled() {
+        assertTrue(configuration.enabled());
+    }
+
+    @Test
+    void realmDefaults() {
+        assertFalse(configuration.realm().remote());
+        assertEquals("127.0.0.1", configuration.realm().host());
+        assertEquals(4445, configuration.realm().port());
+        assertEquals("", configuration.realm().key());
+        assertEquals(Duration.ofSeconds(5), configuration.realm().reconnectDelay());
+    }
 }
