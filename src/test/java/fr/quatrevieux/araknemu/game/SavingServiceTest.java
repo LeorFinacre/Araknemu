@@ -20,9 +20,11 @@
 package fr.quatrevieux.araknemu.game;
 
 import fr.quatrevieux.araknemu.core.event.Dispatcher;
+import fr.quatrevieux.araknemu.core.event.ListenerAggregate;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.game.connector.RealmConnector;
+import fr.quatrevieux.araknemu.game.event.SavingGame;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.PlayerService;
 import fr.quatrevieux.araknemu.network.game.out.info.Error;
@@ -33,6 +35,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.sql.SQLException;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -67,8 +71,22 @@ class SavingServiceTest extends GameBaseCase {
         makeOtherPlayer(1);
         SavingService service = container.get(SavingService.class);
 
-        assertTrue(service.execute());
-        assertFalse(service.execute());
+        // Keep the first save in progress until the second call : without it, a fast save ends before
+        final CountDownLatch release = new CountDownLatch(1);
+        container.get(ListenerAggregate.class).add(SavingGame.class, event -> {
+            try {
+                release.await(5, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+
+        try {
+            assertTrue(service.execute());
+            assertFalse(service.execute());
+        } finally {
+            release.countDown();
+        }
     }
 
     @Test

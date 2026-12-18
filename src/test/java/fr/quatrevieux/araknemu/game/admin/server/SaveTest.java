@@ -19,17 +19,21 @@
 
 package fr.quatrevieux.araknemu.game.admin.server;
 
+import fr.quatrevieux.araknemu.core.event.ListenerAggregate;
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.game.SavingService;
 import fr.quatrevieux.araknemu.game.admin.CommandTestCase;
 import fr.quatrevieux.araknemu.game.admin.exception.AdminException;
+import fr.quatrevieux.araknemu.game.event.SavingGame;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.util.ExecutorFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -59,9 +63,25 @@ class SaveTest extends CommandTestCase {
         gamePlayer(true);
         makeOtherPlayer(1);
 
-        execute("save");
-        execute("save");
-        assertOutput("A save is already in progress");
+        // Keep the first save in progress until the second command is executed : without it, a fast save ends before
+        final CountDownLatch release = new CountDownLatch(1);
+        container.get(ListenerAggregate.class).add(SavingGame.class, event -> {
+            try {
+                release.await(5, TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+
+        try {
+            execute("save");
+            assertOutput("Start save");
+
+            execute("save");
+            assertOutput("A save is already in progress");
+        } finally {
+            release.countDown();
+        }
     }
 
     @Test
