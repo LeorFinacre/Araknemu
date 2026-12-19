@@ -26,9 +26,12 @@ import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.ActionFactory;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.network.game.out.info.ItemInformation;
 import fr.quatrevieux.araknemu.util.Splitter;
+import org.apache.commons.lang3.StringUtils;
 import org.checkerframework.checker.index.qual.Positive;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.stream.Collectors;
 
 /**
@@ -42,6 +45,9 @@ import java.util.stream.Collectors;
  * - required : Does the item is needed to get the response ?
  *              If set to 1 (or not given) the quantity of the item is checked before display the response
  *              If set to 0, the response is always displayed
+ *
+ * Several items can be removed by the same response, separated by a semicolon : [itemId],[quantity];[itemId],[quantity]
+ * The response is displayed only if all the required items are present
  */
 public final class RemoveObject implements Action {
     private final int itemId;
@@ -116,13 +122,58 @@ public final class RemoveObject implements Action {
 
         @Override
         public Action create(ResponseAction entity) {
-            final Splitter splitter = new Splitter(entity.arguments(), ',');
+            final String[] items = StringUtils.split(entity.arguments(), ';');
+
+            if (items.length <= 1) {
+                return parse(entity.arguments());
+            }
+
+            final List<RemoveObject> actions = new ArrayList<>();
+
+            for (String item : items) {
+                actions.add(parse(item));
+            }
+
+            return new Several(actions);
+        }
+
+        private static RemoveObject parse(String arguments) {
+            final Splitter splitter = new Splitter(arguments.trim(), ',');
 
             return new RemoveObject(
                 splitter.nextInt(),
                 splitter.nextPositiveIntOrDefault(1),
                 !splitter.hasNext() || "1".equals(splitter.nextPart())
             );
+        }
+    }
+
+    /**
+     * Remove several items with the same response
+     */
+    public static final class Several implements Action {
+        private final List<RemoveObject> actions;
+
+        public Several(List<RemoveObject> actions) {
+            this.actions = actions;
+        }
+
+        @Override
+        public boolean check(ExplorationPlayer player) {
+            for (RemoveObject action : actions) {
+                if (!action.check(player)) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        @Override
+        public void apply(ExplorationPlayer player) {
+            for (RemoveObject action : actions) {
+                action.apply(player);
+            }
         }
     }
 }

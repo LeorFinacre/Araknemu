@@ -64,7 +64,7 @@ A response with the `AUTO` action is never displayed: its actions run as soon as
 | `START_QUEST`     | quest id                          | Start a quest                                             |
 | `QUEST_OBJ`       | `objective[,objective...]`        | Validate one or several quest objectives                  |
 | `ADD_OBJECT`      | `item,quantity`                   | Give an item                                              |
-| `REM_OBJECT`      | `item,quantity[,0]`               | Take an item. The response needs the item, unless the third argument is `0` |
+| `REM_OBJECT`      | `item,quantity[,0]`, several items separated by `;` | Take items. The response needs the items, unless the third argument is `0` |
 | `ADD_KAMAS`       | amount                            | Give kamas                                                |
 | `REM_KAMAS`       | amount                            | Take kamas (the response is hidden without enough kamas)  |
 | `ADD_XP`          | experience                        | Give experience, depending on the player level            |

@@ -9,6 +9,7 @@ The changes of each version of the fork. The features are described in the [feat
 - Roaming monster groups (`MONSTER_GROUP.ROAMING`): one map at a time, randomly selected among the group positions; several groups on the same map and cell
 - Crafts without job, like "Concasser des ressources"
 - Map triggers: conditions checked (`MAP_TRIGGER.CONDITIONS`), quest objective validated on a cell (action 5), object searched with an equipped tool (action 6)
+- Dialog action `REM_OBJECT` can take several items, separated by `;`
 - New conditions: free pods `PW`, hours since an item has been received `PT`, ghost `Pf`, equipped item `Pe`
 - Admin debug command `npcgfx`, to find the appearance of a NPC
 - Documentation reorganized: short README, features, data reference, installation and roadmap pages
