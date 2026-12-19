@@ -6,7 +6,7 @@ The original project is a modular and tested base, implementing only the core fe
 This fork builds the rest of the game on top of it: jobs, quests, alignments, guilds, mounts, houses, marketplaces...
 Every feature is covered by automated tests, and configurable when it makes sense (see `config.ini.dist`).
 
-Current version: **0.5.2** (git tags `vX.Y.Z`). See the [changelog](CHANGELOG.md).
+Current version: **0.6.0** (git tags `vX.Y.Z`). See the [changelog](CHANGELOG.md).
 
 ## Documentation
 
@@ -44,7 +44,7 @@ cd Araknemu
 mvn package -DskipTests=true
 mysql -u <user> -p <database_name> < resources/db/000-init_mysql.sql
 cp config.ini.dist config.ini
-java -jar target/araknemu-0.5.2-jar-with-dependencies.jar
+java -jar target/araknemu-0.6.0-jar-with-dependencies.jar
 ```
 
 Edit `config.ini` before the first start. The game data (maps, items, monsters...) are not provided: only the database structure is.

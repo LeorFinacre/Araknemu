@@ -41,7 +41,7 @@ Steps:
     ```
 5. Start the database, then the server, from the folder containing `config.ini`
     ```
-    java -jar target/araknemu-0.5.2-jar-with-dependencies.jar
+    java -jar target/araknemu-0.6.0-jar-with-dependencies.jar
     ```
 
 Another configuration file can be given as argument: `java -jar araknemu.jar config-test.ini`.

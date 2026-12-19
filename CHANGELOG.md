@@ -2,7 +2,7 @@
 
 The changes of each version of the fork. The features are described in the [features page](doc/features.md).
 
-## Unreleased
+## 0.6.0
 
 - Alignment quests: a finished quest gives alignment levels (`QUEST.ALIGNMENT_LEVEL`), the 20 first quests of Bonta and Brâkmar are playable
 - Conditions on the monster drops (`MONSTER_REWARD_ITEM.CONDITIONS`), for the quest items dropped only during a quest
