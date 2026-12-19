@@ -158,7 +158,11 @@ public final class TaxCollectorRewardProvider implements AdditionalRewardsProvid
         public void onMonster(MonsterFighter fighter) {
             minKamas += fighter.reward().kamas().min();
             maxKamas += fighter.reward().kamas().max();
-            items.addAll(fighter.reward().items());
+            // The items with conditions (like the quest items) are reserved to the players
+            fighter.reward().items().stream()
+                .filter(item -> item.conditions().isEmpty())
+                .forEach(items::add)
+            ;
         }
     }
 }

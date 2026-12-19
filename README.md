@@ -130,6 +130,7 @@ Current version : **0.5.2** (git tags `vX.Y.Z`).
     - Zaapis: 10 kamas instead of 20 for the players of the city alignment, forbidden to the enemy alignment and from 2 dishonor points
     - Alignment orders: alignment level (0 to 100), join an order of the alignment, specialization given by the order and the level, feats ("dons") giving their characteristics (resistances, vitality, initiative), extra energy lost by the PvP losers with the "Affaiblissement" and "Perte d'énergie" feats, conditions `Pg` (feat) and `Pa` (alignment level), admin command `order`
     - Alignment quests: a finished quest gives the alignment levels of the `QUEST.ALIGNMENT_LEVEL` column (1 for each alignment quest, 100 quests to reach the level 100), only to the aligned players. SQL script required: `2026-12-19_1530_alignment_quests.sql`
+- **Quest items dropped by the monsters**: conditions on the monster drops (`MONSTER_REWARD_ITEM.CONDITIONS`, like `QO=58` for a quest in progress), the item is only given to the winners checking them, and never to the tax collectors. SQL script required: `2026-12-19_2000_monster_drop_conditions.sql`
 - **Boost food, blessings and curses**: their characteristics are given for a number of fights
 
 ### Jobs (in progress)

@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider;
 
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterRewardItem;
+import fr.quatrevieux.araknemu.game.condition.ConditionParser;
 import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.FightBaseCase;
 import fr.quatrevieux.araknemu.game.fight.ending.EndFightResults;
@@ -39,6 +40,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PvmItemDropProviderTest extends FightBaseCase {
@@ -261,5 +263,108 @@ class PvmItemDropProviderTest extends FightBaseCase {
         assertEquals(2, items.size());
         assertEquals(2, (int) items.get(12));
         assertEquals(1, (int) items.get(13));
+    }
+
+    @Test
+    void itemWithConditionsCheckedByThePlayer() {
+        monsterFighters.get(0).reward().items().clear();
+        monsterFighters.get(0).reward().items().add(new MonsterRewardItem(0, 12, 1, 100, 100, "PL>0"));
+        monsterFighters.get(0).reward().items().add(new MonsterRewardItem(0, 13, 1, 100, 100));
+
+        formula = new PvmItemDropProvider(1.0, container.get(ConditionParser.class));
+
+        DropReward reward = dropToPlayer();
+
+        assertEquals(2, reward.items().size());
+        assertEquals(1, (int) reward.items().get(12));
+        assertEquals(1, (int) reward.items().get(13));
+    }
+
+    @Test
+    void itemWithConditionsNotCheckedByThePlayerIsNotDropped() {
+        monsterFighters.get(0).reward().items().clear();
+        monsterFighters.get(0).reward().items().add(new MonsterRewardItem(0, 12, 1, 100, 100, "PL>1000"));
+        monsterFighters.get(0).reward().items().add(new MonsterRewardItem(0, 13, 1, 100, 100));
+
+        formula = new PvmItemDropProvider(1.0, container.get(ConditionParser.class));
+
+        DropReward reward = dropToPlayer();
+
+        assertEquals(1, reward.items().size());
+        assertEquals(1, (int) reward.items().get(13));
+    }
+
+    @Test
+    void itemWithConditionsWithoutParserIsNeverDropped() {
+        monsterFighters.get(0).reward().items().clear();
+        monsterFighters.get(0).reward().items().add(new MonsterRewardItem(0, 12, 1, 100, 100, "PL>0"));
+        monsterFighters.get(0).reward().items().add(new MonsterRewardItem(0, 13, 1, 100, 100));
+
+        DropReward reward = dropToPlayer();
+
+        assertEquals(1, reward.items().size());
+        assertEquals(1, (int) reward.items().get(13));
+    }
+
+    @Test
+    void itemWithConditionsIsNotDroppedToAMonster() {
+        monsterFighters.get(0).reward().items().clear();
+        monsterFighters.get(0).reward().items().add(new MonsterRewardItem(0, 12, 1, 100, 100, "PL>0"));
+
+        formula = new PvmItemDropProvider(1.0, container.get(ConditionParser.class));
+
+        EndFightResults results = new EndFightResults(
+            fight,
+            Collections.singletonList(monsterFighters.get(1)),
+            Collections.singletonList(monsterFighters.get(0))
+        );
+
+        DropReward reward = new DropReward(RewardType.WINNER, monsterFighters.get(1), Collections.emptyList());
+
+        formula.initialize(results).provide(reward);
+
+        assertTrue(reward.items().isEmpty());
+    }
+
+    @Test
+    void itemWithConditionsNotCheckedDoesNotCountInTheItemsOfTheWinner() {
+        monsterFighters.get(0).reward().items().clear();
+        monsterFighters.get(0).reward().items().add(new MonsterRewardItem(0, 12, 1, 100, 100, "PL>1000"));
+        monsterFighters.get(0).reward().items().add(new MonsterRewardItem(0, 13, 1, 100, 100));
+        monsterFighters.get(0).reward().items().add(new MonsterRewardItem(0, 14, 1, 100, 100));
+
+        formula = new PvmItemDropProvider(1.0, container.get(ConditionParser.class));
+
+        EndFightResults results = new EndFightResults(
+            fight,
+            Arrays.asList(player.fighter(), player.fighter()),
+            Collections.singletonList(monsterFighters.get(0))
+        );
+
+        DropRewardProvider.Scope scope = formula.initialize(results);
+
+        // 3 items for 2 winners : 2 items by winner, the item with conditions is ignored
+        DropReward first = new DropReward(RewardType.WINNER, player.fighter(), Collections.emptyList());
+        scope.provide(first);
+        DropReward second = new DropReward(RewardType.WINNER, player.fighter(), Collections.emptyList());
+        scope.provide(second);
+
+        assertEquals(2, first.items().size() + second.items().size());
+        assertFalse(first.items().containsKey(12));
+        assertFalse(second.items().containsKey(12));
+    }
+
+    private DropReward dropToPlayer() {
+        EndFightResults results = new EndFightResults(
+            fight,
+            Collections.singletonList(player.fighter()),
+            Collections.singletonList(monsterFighters.get(0))
+        );
+
+        DropReward reward = new DropReward(RewardType.WINNER, player.fighter(), Collections.emptyList());
+
+        formula.initialize(results).provide(reward);
+
+        return reward;
     }
 }

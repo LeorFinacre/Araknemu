@@ -21,17 +21,24 @@ package fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider;
 
 import fr.arakne.utils.value.helper.RandomUtil;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterRewardItem;
+import fr.quatrevieux.araknemu.game.condition.ConditionParser;
+import fr.quatrevieux.araknemu.game.condition.PlayerCondition;
 import fr.quatrevieux.araknemu.game.fight.challenge.ChallengeBonus;
 import fr.quatrevieux.araknemu.game.fight.ending.EndFightResults;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.DropReward;
+import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.monster.MonsterFighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.operation.FighterOperation;
+import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.apache.commons.lang3.tuple.MutablePair;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Provider for dropped items on a Pvm fight
@@ -41,11 +48,15 @@ import java.util.List;
  * - randomize the dropped items
  * - distribute the same number of items between all winners
  * - for each items, remove one from the quantity, and test the rate
+ * - the items with conditions (like the quest items) are only given to the player fighters checking them,
+ *   the other winners leave them to the next winners
  *
  * Note: each winners can only have one occurrence of an item, per monster
  */
 public final class PvmItemDropProvider implements DropRewardProvider {
     private final double rate;
+    private final @Nullable ConditionParser conditionParser;
+    private final Map<String, PlayerCondition> conditions = new ConcurrentHashMap<>();
     private final RandomUtil random = new RandomUtil();
 
     public PvmItemDropProvider() {
@@ -56,7 +67,16 @@ public final class PvmItemDropProvider implements DropRewardProvider {
      * @param rate Drop chance multiplier. Should be a positive value.
      */
     public PvmItemDropProvider(double rate) {
+        this(rate, null);
+    }
+
+    /**
+     * @param rate Drop chance multiplier. Should be a positive value.
+     * @param conditionParser Parser of the drop conditions. If null, the items with conditions are never dropped
+     */
+    public PvmItemDropProvider(double rate, @Nullable ConditionParser conditionParser) {
         this.rate = rate;
+        this.conditionParser = conditionParser;
     }
 
     @Override
@@ -91,9 +111,17 @@ public final class PvmItemDropProvider implements DropRewardProvider {
         public void provide(DropReward reward) {
             final ItemDropIterator iterator = new ItemDropIterator(dropsAndQuantity);
 
-            for (int count = maxPerFighter; count > 0 && iterator.hasNext(); --count) {
+            int count = maxPerFighter;
+
+            while (count > 0 && iterator.hasNext()) {
                 final MonsterRewardItem drop = iterator.next();
 
+                // The item is left to the other winners
+                if (!allowed(drop, reward.fighter())) {
+                    continue;
+                }
+
+                --count;
                 iterator.remove();
 
                 if (random.decimal(100) > drop.rate() * dropRate) {
@@ -103,6 +131,26 @@ public final class PvmItemDropProvider implements DropRewardProvider {
                 reward.addItem(drop.itemTemplateId());
             }
         }
+    }
+
+    /**
+     * Check the conditions of the item for the given winner
+     * An item with conditions is only given to a player fighter
+     */
+    private boolean allowed(MonsterRewardItem drop, Fighter fighter) {
+        final String itemConditions = drop.conditions();
+
+        if (itemConditions.isEmpty()) {
+            return true;
+        }
+
+        final ConditionParser parser = conditionParser;
+
+        if (parser == null || !(fighter instanceof PlayerFighter)) {
+            return false;
+        }
+
+        return conditions.computeIfAbsent(itemConditions, parser::parse).check(((PlayerFighter) fighter).player());
     }
 
     private static class ItemDropIterator implements Iterator<MonsterRewardItem> {

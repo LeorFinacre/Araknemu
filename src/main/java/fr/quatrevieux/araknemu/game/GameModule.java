@@ -1624,7 +1624,7 @@ public final class GameModule implements ContainerModule {
                         new PvmGuildXpProvider(),
                         new PvmMountXpProvider(),
                         new PvmKamasProvider(),
-                        new PvmItemDropProvider(container.get(GameConfiguration.class).fight().dropRate()),
+                        new PvmItemDropProvider(container.get(GameConfiguration.class).fight().dropRate(), container.get(ConditionParser.class)),
                         new PvmMountCaptureProvider(PvmMountCaptureProvider.WILD_MOUNTS, container.get(GameConfiguration.class).fight().captureRate()),
                         new PvmSoulCaptureProvider(),
                         new PvmEndFightActionProvider()

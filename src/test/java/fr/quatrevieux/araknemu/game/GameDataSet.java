@@ -1566,7 +1566,7 @@ public class GameDataSet extends TestingDataSet {
         use(MonsterRewardItem.class);
 
         connection.prepare(
-            "INSERT INTO MONSTER_REWARD_ITEM (MONSTER_ID, ITEM_TEMPLATE_ID, QUANTITY, DISCERNMENT, RATE) VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO MONSTER_REWARD_ITEM (MONSTER_ID, ITEM_TEMPLATE_ID, QUANTITY, DISCERNMENT, RATE, CONDITIONS) VALUES (?, ?, ?, ?, ?, ?)",
             stmt -> {
                 int i = 1;
 
@@ -1575,6 +1575,7 @@ public class GameDataSet extends TestingDataSet {
                 stmt.setInt(i++, item.quantity());
                 stmt.setInt(i++, item.discernment());
                 stmt.setDouble(i++, item.rate());
+                stmt.setString(i++, item.conditions());
 
                 return stmt.executeUpdate();
             }

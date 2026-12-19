@@ -28,9 +28,18 @@ public final class MonsterRewardItem {
     private final int quantity;
     private final int discernment;
     private final double rate;
+    private final String conditions;
 
     public MonsterRewardItem(int monsterId, int itemTemplateId, int quantity, int discernment, double rate) {
+        this(monsterId, itemTemplateId, quantity, discernment, rate, "");
+    }
+
+    /**
+     * @param conditions Player conditions required to obtain the item (like a quest item), or an empty string
+     */
+    public MonsterRewardItem(int monsterId, int itemTemplateId, int quantity, int discernment, double rate, String conditions) {
         this.monsterId = monsterId;
+        this.conditions = conditions;
         this.itemTemplateId = itemTemplateId;
         this.quantity = quantity;
         this.discernment = discernment;
@@ -78,5 +87,15 @@ public final class MonsterRewardItem {
      */
     public double rate() {
         return rate;
+    }
+
+    /**
+     * Player conditions required to obtain the item, using the conditions syntax (like "QO=58" for a quest item)
+     * The item is only dropped to a player fighter checking them
+     *
+     * @return The conditions, or an empty string if the item can be dropped to anyone
+     */
+    public String conditions() {
+        return conditions;
     }
 }

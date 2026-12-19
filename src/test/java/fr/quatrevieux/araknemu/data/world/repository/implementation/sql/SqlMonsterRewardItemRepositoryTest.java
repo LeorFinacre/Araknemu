@@ -61,6 +61,18 @@ class SqlMonsterRewardItemRepositoryTest extends GameBaseCase {
         assertEquals(2, items.get(0).quantity());
         assertEquals(100, items.get(0).discernment());
         assertEquals(1d, items.get(0).rate());
+        assertEquals("", items.get(0).conditions());
+    }
+
+    @Test
+    void withConditions() throws Exception {
+        dataSet.pushRewardItem(new MonsterRewardItem(101, 1870, 1, 0, 100, "QO=58|QO=378"));
+
+        List<MonsterRewardItem> items = repository.byMonster(101);
+
+        assertCount(1, items);
+        assertEquals(1870, items.get(0).itemTemplateId());
+        assertEquals("QO=58|QO=378", items.get(0).conditions());
     }
 
     @Test
