@@ -143,6 +143,7 @@ Current version : **0.5.2** (git tags `vX.Y.Z`).
 - **Crafts without job**: the recipes of a skill of no job (like "Concasser des ressources" of the Concasseur Munster) are usable by everyone, always succeed and give no experience
 - **Roaming monster groups**: a group with `MONSTER_GROUP.ROAMING = 1` spawns on a single map at a time, randomly selected among its positions on each respawn (rare monsters wandering in a sub area or along a road). Maps without fight places are ignored. A map and cell can hold several groups. SQL script required: `2026-12-20_0030_roaming_monster_groups.sql`
 - **Free pods condition**: `PW` compares the free pods of the player (maximum pods minus the inventory weight), like `PW>499` before giving a 500 pods quest item
+- **Received date condition**: `PT` compares the hours since an item has been received (its effect "Reçu le", 805, set when the item is created), like `PT>2052,24` for a permission received more than 24 hours ago
 - **Quest objective on a cell**: map trigger action 5 (`MAP_TRIGGER.ARGUMENTS` = objective id) validates a quest objective when the player stops on the cell, like the breach of the gate of Brakmar
 - **Public mode**: the crafter next to a workshop of his job, with his tool, can be asked by the other players (or invite them) for a secure craft
     - Both players put ingredients, the customer gives a payment, and a second payment only given if the craft succeeds

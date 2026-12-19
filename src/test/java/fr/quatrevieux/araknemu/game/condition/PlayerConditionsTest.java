@@ -20,7 +20,10 @@
 package fr.quatrevieux.araknemu.game.condition;
 
 import fr.quatrevieux.araknemu.data.constant.Alignment;
+import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.constant.Job;
+import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
+import fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.job.JobService;
@@ -28,6 +31,9 @@ import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.spell.SpellService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.time.LocalDateTime;
+import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -71,6 +77,26 @@ class PlayerConditionsTest extends GameBaseCase {
 
         assertTrue(parser.parse("PK=" + kamas).check(player));
         assertFalse(parser.parse("PK>" + kamas).check(player));
+    }
+
+    @Test
+    void receivedSince() {
+        assertFalse(parser.parse("PT>2052,24").check(player));
+        assertFalse(parser.parse("PT<2052,24").check(player));
+
+        LocalDateTime received = LocalDateTime.now().minusHours(25);
+
+        player.inventory().add(container.get(ItemService.class).create(new ItemTemplate(
+            2052, 24, "Permission", 1,
+            Arrays.asList(new ItemTemplateEffectEntry(Effect.RECEIVED_DATE, received.getYear(), (received.getMonthValue() - 1) * 100 + received.getDayOfMonth(), received.getHour() * 100 + received.getMinute(), "")),
+            0, "", 0, "", 0
+        )), 1);
+
+        assertTrue(parser.parse("PT>2052,24").check(player));
+        assertFalse(parser.parse("PT<2052,24").check(player));
+        assertTrue(parser.parse("PT<2052,26").check(player));
+        assertEquals(25 * 60, PlayerConditions.receivedAge(player, 2052, received.withSecond(0).withNano(0).plusHours(25)).getAsLong());
+        assertFalse(PlayerConditions.receivedAge(player, 1925, LocalDateTime.now()).isPresent());
     }
 
     @Test
