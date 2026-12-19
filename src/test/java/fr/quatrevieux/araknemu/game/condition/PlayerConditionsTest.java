@@ -100,6 +100,34 @@ class PlayerConditionsTest extends GameBaseCase {
     }
 
     @Test
+    void ghost() {
+        assertTrue(parser.parse("Pf=0").check(player));
+        assertFalse(parser.parse("Pf=1").check(player));
+        assertTrue(parser.parse("Pf!1").check(player));
+
+        player.properties().energy().remove(10000);
+        player.properties().energy().freeSoul();
+
+        assertTrue(parser.parse("Pf=1").check(player));
+        assertFalse(parser.parse("Pf=0").check(player));
+    }
+
+    @Test
+    void equipped() throws Exception {
+        assertFalse(parser.parse("Pe=39").check(player));
+        assertTrue(parser.parse("Pe!39").check(player));
+
+        player.inventory().add(container.get(ItemService.class).create(39));
+
+        assertFalse(parser.parse("Pe=39").check(player));
+
+        player.inventory().add(container.get(ItemService.class).create(39), 1, 0);
+
+        assertTrue(parser.parse("Pe=39").check(player));
+        assertFalse(parser.parse("Pe!39").check(player));
+    }
+
+    @Test
     void freePods() {
         int free = player.properties().characteristics().pods() - player.inventory().weight();
 

@@ -47,6 +47,8 @@ import java.util.OptionalLong;
  * - PZ : number of days since the last alignment change, like "PZ<14"
  * - PW : the free pods of the player, like "PW>499"
  * - PT : hours since an item has been received (effect 805), like "PT>2052,24"
+ * - Pf : the player is a ghost, "Pf=1" for a ghost and "Pf=0" for a living player
+ * - Pe : the player has equipped an item of the template, like "Pe=150"
  */
 public final class PlayerConditions {
     private PlayerConditions() {
@@ -74,6 +76,22 @@ public final class PlayerConditions {
             })
             .register("PO", PlayerConditions::item)
             .register("PT", PlayerConditions::receivedSince)
+            .register("Pf", (operator, value) -> {
+                final boolean ghost = Integer.parseInt(value.trim()) != 0;
+
+                // Check the operator
+                ConditionParser.is(operator, true);
+
+                return player -> ConditionParser.is(operator, player.properties().energy().ghost() == ghost);
+            })
+            .register("Pe", (operator, value) -> {
+                final int itemId = Integer.parseInt(value.trim());
+
+                // Check the operator
+                ConditionParser.is(operator, true);
+
+                return player -> ConditionParser.is(operator, equipped(player, itemId));
+            })
             .register("PW", (operator, value) -> {
                 final long pods = Long.parseLong(value);
 
@@ -200,6 +218,19 @@ public final class PlayerConditions {
 
             return age.isPresent() && ConditionParser.compare(operator, age.getAsLong(), minutes);
         };
+    }
+
+    /**
+     * Check if the player has equipped an item of the given template
+     */
+    static boolean equipped(GamePlayer player, int itemId) {
+        for (InventoryEntry entry : player.inventory()) {
+            if (entry.templateId() == itemId && !entry.isDefaultPosition()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -913,7 +913,8 @@ public final class GameModule implements ContainerModule {
             MapTriggerService.class,
             container -> new MapTriggerService(
                 container.get(MapTriggerRepository.class),
-                container.get(CellActionFactory.class)
+                container.get(CellActionFactory.class),
+                container.get(ConditionParser.class)
             )
         );
 
