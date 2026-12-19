@@ -143,8 +143,8 @@ The conditions, actions and database columns used by these features are listed i
     - feats ("dons") giving their characteristics: resistances, vitality, initiative;
     - extra energy lost by the PvP losers with the "Affaiblissement" and "Perte d'énergie" feats.
 - **Alignment quests**: each finished alignment quest gives one alignment level, only to the aligned players (100 quests to reach the level 100).
-    - The 20 first quests of Bonta (Amayiro) and Brâkmar (Oto Mustam) are playable, in order.
-    - Their mechanics: monsters dropping quest items only during the quest, roaming monsters to hunt, crates to carry (free pods), dated permissions to wait for, a gate to reach, tombs only open to the ghosts, objects searched with an equipped shovel.
+    - The 20 first quests of Bonta (Amayiro) and Brâkmar (Oto Mustam) are playable, in order, then Bonta 21 to 24 and Brâkmar 21 and 22 (Bonta 26, 27, 29 and 33 are ready).
+    - Their mechanics: monsters dropping quest items only during the quest, roaming monsters to hunt, crates to carry (free pods), dated permissions to wait for, a gate to reach, tombs only open to the ghosts, objects searched with an equipped shovel, taxes to collect in the taverns (some by fighting the tavern keeper), a meeting at a given hour, potatoes to pick up and peel.
 
 ## Jobs
 
@@ -181,7 +181,8 @@ The conditions, actions and database columns used by these features are listed i
     - win a fight against monsters, or fight a NPC whatever the outcome;
     - find a quest item in a chest or on a cell;
     - stop on a cell of the map (like the breach of the gate of Brâkmar);
-    - search an object of the map with an equipped tool.
+    - search an object of the map with an equipped tool;
+    - use a quest item on an object of the map (like a cake dropped in a house).
 - Race objectives, ordered objectives, "talk again" objective available once the others are done.
 - Repeatable quests with a delay, fights started by a NPC, rewards depending on the player level.
 - **Quest items dropped by the monsters**: the drop has conditions (like a quest in progress). The item is only given to the winners checking them, never to the tax collectors.
@@ -209,6 +210,8 @@ The conditions, actions and database columns used by these features are listed i
 - **Clickable map objects**: the action is performed only when the object is clicked (guild pedestal, emote pedestals, searched objects).
 - **Cave passages on plates**: a cave opens only when several plates are stepped on by players at the same time (first use: the Incarnam dungeon entrance).
 - **Map triggers with conditions**, like a teleport only open to the ghosts (the tombs of the alignment quests).
+- **Condition on the hour** of the server time, like a NPC only found in the evening.
+- **Quest objects of the maps**: piles picked up with the skill "Ramasser" (like the potatoes of the militia kitchen), quest crafts without job (like peeling the potatoes).
 - **Zaaps and zaapis**: discovered on use, travel cost by distance, save position.
 - **Data fixes**:
     - no more random groups in the dungeon rooms of a fixed group;

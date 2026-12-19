@@ -194,6 +194,7 @@ import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmMou
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmSoulCaptureProvider;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmMountXpProvider;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenChest;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.PickUp;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.SearchTrashCan;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenCrafterBook;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenZaap;
@@ -229,6 +230,8 @@ import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.quest.Fi
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.quest.SearchWithTool;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.quest.SearchWithToolFactory;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.quest.ValidateQuestObjectiveOnCell;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.quest.UseQuestItem;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.quest.UseQuestItemFactory;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.quest.ValidateQuestObjectiveOnCellFactory;
 import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.DialogService;
@@ -930,6 +933,7 @@ public final class GameModule implements ContainerModule {
                 .register(FindQuestItem.ACTION_ID, new FindQuestItemFactory(container.get(ItemService.class)))
                 .register(SearchWithTool.ACTION_ID, new SearchWithToolFactory(container.get(ItemService.class)))
                 .register(ValidateQuestObjectiveOnCell.ACTION_ID, new ValidateQuestObjectiveOnCellFactory(container.get(QuestService.class)))
+                .register(UseQuestItem.ACTION_ID, new UseQuestItemFactory(container.get(QuestService.class)))
         );
 
         configurator.persist(
@@ -966,6 +970,7 @@ public final class GameModule implements ContainerModule {
                     new ManageHouseSale(ManageHouseSale.SELL, container.get(HouseService.class)),
                     new ManageHouseSale(ManageHouseSale.CHANGE_PRICE, container.get(HouseService.class)),
                     new OpenChest(container.get(ChestService.class)),
+                    new PickUp(),
                     new LockChest(LockChest.LOCK, container.get(ChestService.class)),
                     new LockChest(LockChest.UNLOCK, container.get(ChestService.class)),
                     new SearchTrashCan(container.get(ChestService.class)),

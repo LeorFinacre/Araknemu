@@ -33,6 +33,7 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.house.chest.ChestService;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenChest;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.PickUp;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.TriggerCell;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.quest.QuestService;
@@ -45,6 +46,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FindQuestItemTest extends GameBaseCase {
@@ -105,6 +107,51 @@ class FindQuestItemTest extends GameBaseCase {
         ghostAction.perform(player);
         assertEquals(1, quantity());
         requestStack.assertLast(ItemInformation.obtained(1, 39));
+    }
+
+    @Test
+    void withQuantity() {
+        action = (FindQuestItem) new FindQuestItemFactory(container.get(ItemService.class)).create(new MapTrigger(6161, 137, FindQuestItem.ACTION_ID, "24,39,10", "-1"));
+        container.get(QuestService.class).start(player.player(), 7);
+
+        action.perform(player);
+        requestStack.assertLast(ItemInformation.obtained(10, 39));
+        assertEquals(10, quantity());
+
+        // Already in the inventory : nothing
+        action.perform(player);
+        assertEquals(10, quantity());
+    }
+
+    @Test
+    void pickUpSkill() {
+        container.get(QuestService.class).start(player.player(), 7);
+
+        final ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor();
+
+        try {
+            final InteractiveObject pile = new InteractiveObject(
+                new TriggerCell(137, action, player.map()),
+                new InteractiveObjectTemplate(7510, "Tas de patates", new int[] {PickUp.SKILL_ID}, 0, 0, 0),
+                executor
+            );
+
+            assertEquals(42, new PickUp().id());
+            assertTrue(new PickUp().instant());
+            assertTrue(new PickUp().start(player, pile));
+            assertEquals(1, quantity());
+
+            // Not a trigger cell : nothing
+            final InteractiveObject other = new InteractiveObject(
+                player.map().get(138),
+                new InteractiveObjectTemplate(7510, "Tas de patates", new int[] {PickUp.SKILL_ID}, 0, 0, 0),
+                executor
+            );
+
+            assertFalse(new PickUp().start(player, other));
+        } finally {
+            executor.shutdownNow();
+        }
     }
 
     @Test
