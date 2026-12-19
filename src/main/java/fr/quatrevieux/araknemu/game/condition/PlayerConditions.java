@@ -223,7 +223,7 @@ public final class PlayerConditions {
     /**
      * Check if the player has equipped an item of the given template
      */
-    static boolean equipped(GamePlayer player, int itemId) {
+    public static boolean equipped(GamePlayer player, int itemId) {
         for (InventoryEntry entry : player.inventory()) {
             if (entry.templateId() == itemId && !entry.isDefaultPosition()) {
                 return true;

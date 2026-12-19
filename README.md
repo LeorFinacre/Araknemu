@@ -145,6 +145,7 @@ Current version : **0.5.2** (git tags `vX.Y.Z`).
 - **Free pods condition**: `PW` compares the free pods of the player (maximum pods minus the inventory weight), like `PW>499` before giving a 500 pods quest item
 - **Received date condition**: `PT` compares the hours since an item has been received (its effect "Reçu le", 805, set when the item is created), like `PT>2052,24` for a permission received more than 24 hours ago
 - **Map trigger conditions**: `MAP_TRIGGER.CONDITIONS` is now checked before the action of a cell (like a teleport only usable by a ghost). New player conditions: `Pf` (`Pf=1` for a ghost) and `Pe` (an item of the template is equipped, like `Pe=150`)
+- **Search with a tool**: map trigger action `6` (arguments `stepId,itemId,toolItemId`), performed when the player clicks an object of the map. Gives the quest item during the step if the tool is equipped, or displays the client error "missing item" without the tool
 - **Quest objective on a cell**: map trigger action 5 (`MAP_TRIGGER.ARGUMENTS` = objective id) validates a quest objective when the player stops on the cell, like the breach of the gate of Brakmar
 - **Public mode**: the crafter next to a workshop of his job, with his tool, can be asked by the other players (or invite them) for a secure craft
     - Both players put ingredients, the customer gives a payment, and a second payment only given if the craft succeeds
