@@ -56,7 +56,10 @@ import java.util.concurrent.ScheduledFuture;
  */
 public final class CraftExchangeParty implements ExchangeParty {
     private final ExplorationPlayer player;
-    private final GameJob job;
+    /**
+     * The job of the crafter, or null for a craft skill without job (like "Concasser des ressources")
+     */
+    private final @Nullable GameJob job;
     private final JobSkill skill;
     private final CraftService service;
     private final int slots;
@@ -78,12 +81,18 @@ public final class CraftExchangeParty implements ExchangeParty {
     private @Nullable ScheduledFuture<?> repeatTask;
     private int remaining;
 
-    public CraftExchangeParty(ExplorationPlayer player, GameJob job, JobSkill skill, CraftService service) {
+    /**
+     * @param player The crafter
+     * @param job The job of the crafter, or null for a craft skill without job (always succeeds, without experience)
+     * @param skill The craft skill
+     * @param service The craft service
+     */
+    public CraftExchangeParty(ExplorationPlayer player, @Nullable GameJob job, JobSkill skill, CraftService service) {
         this.player = player;
         this.job = job;
         this.skill = skill;
         this.service = service;
-        this.slots = job.craftSlots();
+        this.slots = job != null ? job.craftSlots() : CraftService.BASE_CRAFT_SLOTS;
     }
 
     @Override
@@ -322,7 +331,7 @@ public final class CraftExchangeParty implements ExchangeParty {
             return Outcome.INVALID;
         }
 
-        if (!service.success(job.craftSuccessChance(recipe.ingredients().size()))) {
+        if (job != null && !service.success(job.craftSuccessChance(recipe.ingredients().size()))) {
             send(CraftResult.failed());
             sendToMap(CraftIcon.failed(player.id(), recipe.itemTemplateId()));
             return Outcome.FAILED;
@@ -342,6 +351,13 @@ public final class CraftExchangeParty implements ExchangeParty {
         send(new DistantExchangeObject(crafted, 1));
         send(CraftResult.success(recipe.itemTemplateId()));
         sendToMap(CraftIcon.success(player.id(), recipe.itemTemplateId()));
+
+        final GameJob job = this.job;
+
+        // A craft skill without job gives no experience
+        if (job == null) {
+            return;
+        }
 
         final int experience = job.craftExperience(recipe.ingredients().size());
 

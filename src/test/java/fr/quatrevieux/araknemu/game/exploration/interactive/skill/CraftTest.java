@@ -74,6 +74,7 @@ class CraftTest extends GameBaseCase {
         dataSet.pushJobTool(new JobTool(2, 2416));
         dataSet.pushCraftRecipe(new CraftRecipe(101, 459, Collections.singletonMap(303, 2)));
         dataSet.pushCraftRecipe(new CraftRecipe(102, 460, Collections.singletonMap(303, 2)));
+        dataSet.pushCraftRecipe(new CraftRecipe(121, 1882, Collections.singletonMap(303, 4))); // Skill without job : Concasser des ressources
 
         player = explorationPlayer();
         executor = Executors.newSingleThreadScheduledExecutor();
@@ -104,7 +105,21 @@ class CraftTest extends GameBaseCase {
     @Test
     void craftSkills() {
         // Harvest skills and skills without recipe are ignored
-        assertEquals(Arrays.asList(101, 102), craftService.skills().stream().map(JobSkill::id).sorted().collect(Collectors.toList()));
+        assertEquals(Arrays.asList(101, 102, 121), craftService.skills().stream().map(JobSkill::id).sorted().collect(Collectors.toList()));
+
+        // The recipes of a skill of no job are a craft skill without job
+        JobSkill base = craftService.skills().stream().filter(s -> s.id() == 121).findFirst().get();
+        assertEquals(CraftService.NO_JOB, base.jobId());
+        assertEquals(1, base.minLevel());
+    }
+
+    @Test
+    void startWithoutJobForASkillWithoutJob() throws Exception {
+        Craft baseSkill = new Craft(new JobSkill(121, CraftService.NO_JOB, 0, 1), jobService, craftService);
+
+        assertTrue(baseSkill.start(player, object));
+        assertTrue(player.interactions().is(ExchangeDialog.class));
+        requestStack.assertLast(ExchangeCreated.withData(ExchangeType.FACTORY_TABLE, CraftService.BASE_CRAFT_SLOTS + ";121"));
     }
 
     @Test

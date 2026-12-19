@@ -36,6 +36,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
@@ -49,6 +50,17 @@ public final class CraftService {
      * Delay between two crafts of a repeated craft, in milliseconds
      */
     public static final int REPEAT_DELAY = 1000;
+
+    /**
+     * Job id of the craft skills without job (like "Concasser des ressources" of the "Concasseur Munster")
+     * These skills are usable by every player, the craft always succeeds and gives no experience
+     */
+    public static final int NO_JOB = 0;
+
+    /**
+     * Number of ingredient slots of the craft skills without job
+     */
+    public static final int BASE_CRAFT_SLOTS = 8;
 
     private final CraftRecipeRepository repository;
     private final JobService jobService;
@@ -68,14 +80,25 @@ public final class CraftService {
 
     /**
      * Get the craft skills which have at least one recipe
+     *
+     * The skills of the recipes which are not a skill of a job are craft skills without job (job id {@link CraftService#NO_JOB}),
+     * like "Concasser des ressources"
      */
     public List<JobSkill> skills() {
         final Map<Integer, List<CraftRecipe>> recipes = recipes();
-
-        return jobService.craftSkills().stream()
+        final List<JobSkill> skills = jobService.craftSkills().stream()
             .filter(skill -> recipes.containsKey(skill.id()))
             .collect(Collectors.toList())
         ;
+        final Set<Integer> jobSkillIds = jobService.allSkillIds();
+
+        recipes.keySet().stream()
+            .filter(skillId -> !jobSkillIds.contains(skillId))
+            .sorted()
+            .forEach(skillId -> skills.add(new JobSkill(skillId, NO_JOB, 0, 1)))
+        ;
+
+        return skills;
     }
 
     /**
@@ -100,10 +123,10 @@ public final class CraftService {
      * Open the craft table of the skill
      *
      * @param player The crafter
-     * @param job The job of the crafter
+     * @param job The job of the crafter, or null for a craft skill without job
      * @param skill The craft skill
      */
-    public void open(ExplorationPlayer player, GameJob job, JobSkill skill) {
+    public void open(ExplorationPlayer player, @Nullable GameJob job, JobSkill skill) {
         player.interactions().start(new CraftExchangeParty(player, job, skill, this).dialog());
     }
 

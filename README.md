@@ -140,6 +140,7 @@ Current version : **0.5.2** (git tags `vX.Y.Z`).
 - **Resource protectors**: a protector may attack the harvester at the end of a harvest (configurable chance, grade by job level), and drops a bag giving 50 resources
 - **Craft**: workshops and recipes, slots and success chance by job level, failed craft and invalid recipe lose the ingredients, experience for the recipes adapted to the job level
 - **Repeated craft**: repeat the last recipe, stop it, put back the last ingredients
+- **Crafts without job**: the recipes of a skill of no job (like "Concasser des ressources" of the Concasseur Munster) are usable by everyone, always succeed and give no experience
 - **Public mode**: the crafter next to a workshop of his job, with his tool, can be asked by the other players (or invite them) for a secure craft
     - Both players put ingredients, the customer gives a payment, and a second payment only given if the craft succeeds
     - The item goes to the customer, the experience and the payments to the crafter. An invalid recipe consumes nothing

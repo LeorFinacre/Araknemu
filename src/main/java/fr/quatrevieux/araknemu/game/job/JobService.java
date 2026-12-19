@@ -54,6 +54,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -247,6 +248,16 @@ public final class JobService implements EventsSubscriber {
             .flatMap(List::stream)
             .filter(skill -> !skill.harvest())
             .collect(Collectors.toList())
+        ;
+    }
+
+    /**
+     * Get the ids of all the skills of the jobs (harvest and craft)
+     */
+    public Set<Integer> allSkillIds() {
+        return skillRepository.all().stream()
+            .map(JobSkill::id)
+            .collect(Collectors.toSet())
         ;
     }
 

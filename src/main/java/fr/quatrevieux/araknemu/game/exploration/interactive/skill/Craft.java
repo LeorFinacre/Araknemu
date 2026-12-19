@@ -53,6 +53,13 @@ public final class Craft extends AbstractInstantSkill {
             return false;
         }
 
+        // Craft skill without job, like "Concasser des ressources" : usable by everyone
+        if (skill.jobId() == CraftService.NO_JOB) {
+            craftService.open(player, null, skill);
+
+            return true;
+        }
+
         final GameJob job = jobService.currentJob(player.player());
 
         if (job == null || job.job().id() != skill.jobId() || job.level() < skill.minLevel()) {
