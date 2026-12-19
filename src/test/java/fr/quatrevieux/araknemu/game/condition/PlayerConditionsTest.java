@@ -74,6 +74,22 @@ class PlayerConditionsTest extends GameBaseCase {
     }
 
     @Test
+    void freePods() {
+        int free = player.properties().characteristics().pods() - player.inventory().weight();
+
+        assertTrue(parser.parse("PW=" + free).check(player));
+        assertFalse(parser.parse("PW>" + free).check(player));
+
+        player.inventory().add(container.get(ItemService.class).create(284), 3);
+
+        int weight = player.inventory().weight();
+
+        assertTrue(weight > 0);
+        assertTrue(parser.parse("PW<" + free).check(player));
+        assertTrue(parser.parse("PW=" + (player.properties().characteristics().pods() - weight)).check(player));
+    }
+
+    @Test
     void item() {
         assertFalse(parser.parse("PO=284").check(player));
         assertTrue(parser.parse("PO!284").check(player));

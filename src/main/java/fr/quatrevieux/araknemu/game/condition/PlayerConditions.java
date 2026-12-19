@@ -64,6 +64,12 @@ public final class PlayerConditions {
                 return player -> ConditionParser.compare(operator, player.inventory().kamas(), kamas);
             })
             .register("PO", PlayerConditions::item)
+            .register("PW", (operator, value) -> {
+                final long pods = Long.parseLong(value);
+
+                // Free pods : maximum pods minus the inventory weight
+                return player -> ConditionParser.compare(operator, player.properties().characteristics().pods() - player.inventory().weight(), pods);
+            })
             .register("Ps", (operator, value) -> {
                 final long side = Long.parseLong(value);
 
