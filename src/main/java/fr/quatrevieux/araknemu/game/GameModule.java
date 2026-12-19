@@ -226,6 +226,8 @@ import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.PassageService;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.quest.FindQuestItem;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.quest.FindQuestItemFactory;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.quest.ValidateQuestObjectiveOnCell;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.quest.ValidateQuestObjectiveOnCellFactory;
 import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.DialogService;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.alignment.BecomeNeutral;
@@ -923,6 +925,7 @@ public final class GameModule implements ContainerModule {
                 .register(OpenPassage.ACTION_ID, new OpenPassageFactory(container.get(PassageService.class)))
                 .register(GuildCreationPedestal.ACTION_ID, new GuildCreationPedestalFactory(container.get(GuildService.class)))
                 .register(FindQuestItem.ACTION_ID, new FindQuestItemFactory(container.get(ItemService.class)))
+                .register(ValidateQuestObjectiveOnCell.ACTION_ID, new ValidateQuestObjectiveOnCellFactory(container.get(QuestService.class)))
         );
 
         configurator.persist(
