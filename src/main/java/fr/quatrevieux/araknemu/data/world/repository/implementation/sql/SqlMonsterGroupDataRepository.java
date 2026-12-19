@@ -61,7 +61,8 @@ final class SqlMonsterGroupDataRepository implements MonsterGroupDataRepository 
                     "`COMMENT` VARCHAR(24)," +
                     "`WIN_FIGHT_TELEPORT_MAP_ID` INTEGER," +
                     "`WIN_FIGHT_TELEPORT_CELL_ID` INTEGER," +
-                    "`FIXED_TEAM_NUMBER` INTEGER" +
+                    "`FIXED_TEAM_NUMBER` INTEGER," +
+                    "`ROAMING` INTEGER DEFAULT 0" +
                 ")"
             );
         } catch (SQLException e) {
@@ -118,7 +119,8 @@ final class SqlMonsterGroupDataRepository implements MonsterGroupDataRepository 
                     record.getNonNegativeInt("WIN_FIGHT_TELEPORT_MAP_ID"),
                     record.getNonNegativeInt("WIN_FIGHT_TELEPORT_CELL_ID")
                 ),
-                record.getBoolean("FIXED_TEAM_NUMBER")
+                record.getBoolean("FIXED_TEAM_NUMBER"),
+                record.getBoolean("ROAMING")
             );
         }
 

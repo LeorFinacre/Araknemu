@@ -64,6 +64,11 @@ public final class MonsterEnvironmentService implements EventsSubscriber, Preloa
     private final ConcurrentMap<Integer, Collection<LivingMonsterGroupPosition>> groupsByMap = new ConcurrentHashMap<>();
 
     /**
+     * Roaming groups indexed by group id
+     */
+    private final ConcurrentMap<Integer, RoamingMonsterGroup> roamingGroups = new ConcurrentHashMap<>();
+
+    /**
      * Groups are preloaded ?
      * If true, consider that all data are loaded, so loading maps without loaded groups do not execute a query
      */
@@ -97,7 +102,9 @@ public final class MonsterEnvironmentService implements EventsSubscriber, Preloa
             ;
         }
 
-        logger.info("{} Map positions loaded", groupsByMap.size());
+        roamingGroups.values().forEach(RoamingMonsterGroup::start);
+
+        logger.info("{} Map positions loaded, with {} roaming groups", groupsByMap.size(), roamingGroups.size());
 
         preloaded = true;
 
@@ -183,13 +190,27 @@ public final class MonsterEnvironmentService implements EventsSubscriber, Preloa
     }
 
     private LivingMonsterGroupPosition createByPosition(MonsterGroupPosition position) {
-        return new LivingMonsterGroupPosition(
+        final MonsterGroupData data = dataRepository.get(position.groupId());
+        final RoamingMonsterGroup roaming = data.roaming()
+            ? roamingGroups.computeIfAbsent(data.id(), id -> new RoamingMonsterGroup())
+            : null
+        ;
+
+        final LivingMonsterGroupPosition living = new LivingMonsterGroupPosition(
             factory,
             this,
             fightService,
-            dataRepository.get(position.groupId()),
+            data,
             position.cell() != -1 ? new FixedCellSelector(position.cell()) : new RandomCellSelector(),
-            position.cell() != -1
+            position.cell() != -1,
+            true,
+            roaming
         );
+
+        if (roaming != null) {
+            roaming.add(living);
+        }
+
+        return living;
     }
 }

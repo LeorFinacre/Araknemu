@@ -51,7 +51,7 @@ final class SqlMonsterGroupPositionRepository implements MonsterGroupPositionRep
                     "`MAP_ID` INTEGER," +
                     "`CELL_ID` INTEGER," +
                     "`MONSTER_GROUP_ID` INTEGER," +
-                    "PRIMARY KEY (`MAP_ID`, `CELL_ID`)" +
+                    "PRIMARY KEY (`MAP_ID`, `CELL_ID`, `MONSTER_GROUP_ID`)" +
                 ")"
             );
         } catch (SQLException e) {
@@ -71,10 +71,11 @@ final class SqlMonsterGroupPositionRepository implements MonsterGroupPositionRep
     @Override
     public MonsterGroupPosition get(MonsterGroupPosition entity) throws RepositoryException {
         return utils.findOne(
-            "SELECT * FROM MONSTER_GROUP_POSITION WHERE MAP_ID = ? AND CELL_ID = ?",
+            "SELECT * FROM MONSTER_GROUP_POSITION WHERE MAP_ID = ? AND CELL_ID = ? AND MONSTER_GROUP_ID = ?",
             stmt -> {
                 stmt.setInt(1, entity.map());
                 stmt.setInt(2, entity.cell());
+                stmt.setInt(3, entity.groupId());
             }
         );
     }
@@ -82,10 +83,11 @@ final class SqlMonsterGroupPositionRepository implements MonsterGroupPositionRep
     @Override
     public boolean has(MonsterGroupPosition entity) throws RepositoryException {
         return utils.aggregate(
-            "SELECT COUNT(*) FROM MONSTER_GROUP_POSITION WHERE MAP_ID = ? AND CELL_ID = ?",
+            "SELECT COUNT(*) FROM MONSTER_GROUP_POSITION WHERE MAP_ID = ? AND CELL_ID = ? AND MONSTER_GROUP_ID = ?",
             stmt -> {
                 stmt.setInt(1, entity.map());
                 stmt.setInt(2, entity.cell());
+                stmt.setInt(3, entity.groupId());
             }
         ) > 0;
     }

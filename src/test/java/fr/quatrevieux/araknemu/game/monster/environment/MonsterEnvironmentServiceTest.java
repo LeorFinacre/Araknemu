@@ -43,12 +43,16 @@ import org.mockito.Mockito;
 
 import java.sql.SQLException;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MonsterEnvironmentServiceTest extends GameBaseCase {
@@ -121,11 +125,157 @@ class MonsterEnvironmentServiceTest extends GameBaseCase {
         Mockito.verify(logger).info("Loading monster groups data...");
         Mockito.verify(logger).info("{} monster groups loaded", 4);
         Mockito.verify(logger).info("Loading monster groups positions...");
-        Mockito.verify(logger).info("{} Map positions loaded", 2);
+        Mockito.verify(logger).info("{} Map positions loaded, with {} roaming groups", 2, 0);
 
         dataSet.pushMonsterGroupPosition(new MonsterGroupPosition(10540, -1, 1));
         assertCount(0, service.byMap(10540));
         assertCount(1, service.byMap(10340));
+    }
+
+    @Test
+    void roamingGroupIsSpawnedOnOnlyOneMap() throws SQLException {
+        List<ExplorationMap> maps = loadRoamingMaps();
+
+        assertEquals(1, countGroups(maps));
+    }
+
+    @Test
+    void roamingGroupRespawnsOnARandomMap() throws SQLException {
+        List<ExplorationMap> maps = loadRoamingMaps();
+        Set<Integer> usedMaps = new HashSet<>();
+
+        for (int i = 0; i < 30; ++i) {
+            ExplorationMap current = maps.stream().filter(map -> !map.creatures().isEmpty()).findFirst().get();
+            LivingMonsterGroupPosition position = service.byMap(current.id()).iterator().next();
+            MonsterGroup group = position.available().get(0);
+
+            usedMaps.add(current.id());
+            assertTrue(current.remove(group));
+            assertEquals(0, countGroups(maps));
+
+            position.respawn();
+
+            assertEquals(1, countGroups(maps));
+        }
+
+        assertEquals(2, usedMaps.size());
+    }
+
+    @Test
+    void roamingGroupRespawnsOnAMapNotLoadedYet() throws SQLException {
+        dataSet.pushRoamingMonsterGroup();
+
+        ExplorationMap loaded = container.get(ExplorationMapService.class).load(10340);
+        ExplorationMap notLoaded = container.get(ExplorationMapService.class).load(10342);
+
+        dataSet.pushMonsterGroupPosition(new MonsterGroupPosition(10340, -1, 5));
+        dataSet.pushMonsterGroupPosition(new MonsterGroupPosition(10342, -1, 5));
+        service.preload(Mockito.mock(Logger.class));
+
+        ListenerAggregate dispatcher = new DefaultListenerAggregate();
+        dispatcher.register(service);
+        dispatcher.dispatch(new MapLoaded(loaded));
+
+        LivingMonsterGroupPosition position = service.byMap(10340).iterator().next();
+
+        // Respawn until the group is selected on the map which is not loaded
+        for (int i = 0; i < 100 && !loaded.creatures().isEmpty(); ++i) {
+            loaded.remove(position.available().get(0));
+            position.respawn();
+        }
+
+        assertEquals(0, countGroups(Arrays.asList(loaded, notLoaded)));
+
+        dispatcher.dispatch(new MapLoaded(notLoaded));
+
+        assertEquals(1, countGroups(Arrays.asList(loaded, notLoaded)));
+        assertCount(1, notLoaded.creatures());
+    }
+
+    @Test
+    void roamingGroupMapWithoutSpawnCellShouldBeRemoved() throws SQLException {
+        dataSet.pushRoamingMonsterGroup();
+
+        ExplorationMap valid = container.get(ExplorationMapService.class).load(10340);
+        ExplorationMap invalid = container.get(ExplorationMapService.class).load(10300);
+
+        dataSet.pushMonsterGroupPosition(new MonsterGroupPosition(10340, -1, 5));
+        dataSet.pushMonsterGroupPosition(new MonsterGroupPosition(10300, -1, 5));
+        service.preload(Mockito.mock(Logger.class));
+
+        ListenerAggregate dispatcher = new DefaultListenerAggregate();
+        dispatcher.register(service);
+
+        dispatcher.dispatch(new MapLoaded(invalid)); // The error is logged by the dispatcher
+        dispatcher.dispatch(new MapLoaded(valid));
+
+        assertCount(1, valid.creatures());
+
+        LivingMonsterGroupPosition position = service.byMap(10340).iterator().next();
+
+        for (int i = 0; i < 10; ++i) {
+            valid.remove(position.available().get(0));
+            position.respawn();
+
+            assertCount(1, valid.creatures());
+        }
+    }
+
+    @Test
+    void roamingGroupIsNotRestoredAfterAWonFight() throws SQLException {
+        List<ExplorationMap> maps = loadRoamingMaps();
+        ExplorationMap current = maps.stream().filter(map -> !map.creatures().isEmpty()).findFirst().get();
+        LivingMonsterGroupPosition position = service.byMap(current.id()).iterator().next();
+        MonsterGroup group = position.available().get(0);
+
+        current.remove(group);
+
+        assertFalse(position.restore(group));
+        assertEquals(0, countGroups(maps));
+    }
+
+    @Test
+    void preloadWithRoamingGroup() throws SQLException {
+        dataSet.pushRoamingMonsterGroup();
+        dataSet.pushMonsterGroupPosition(new MonsterGroupPosition(10340, -1, 1));
+        dataSet.pushMonsterGroupPosition(new MonsterGroupPosition(10340, -1, 5));
+        dataSet.pushMonsterGroupPosition(new MonsterGroupPosition(10300, -1, 5));
+
+        Logger logger = Mockito.mock(Logger.class);
+
+        service.preload(logger);
+
+        Mockito.verify(logger).info("{} Map positions loaded, with {} roaming groups", 2, 1);
+        assertCount(2, service.byMap(10340));
+        assertCount(1, service.byMap(10300));
+    }
+
+    private List<ExplorationMap> loadRoamingMaps() throws SQLException {
+        dataSet.pushRoamingMonsterGroup();
+
+        List<ExplorationMap> maps = Arrays.asList(
+            container.get(ExplorationMapService.class).load(10340),
+            container.get(ExplorationMapService.class).load(10342)
+        );
+
+        for (ExplorationMap map : maps) {
+            dataSet.pushMonsterGroupPosition(new MonsterGroupPosition(map.id(), -1, 5));
+        }
+
+        service.preload(Mockito.mock(Logger.class));
+
+        ListenerAggregate dispatcher = new DefaultListenerAggregate();
+        dispatcher.register(service);
+
+        for (ExplorationMap map : maps) {
+            dispatcher.dispatch(new MapLoaded(map));
+        }
+
+        return maps;
+    }
+
+    private long countGroups(List<ExplorationMap> maps) {
+        return maps.stream().flatMap(map -> map.creatures().stream()).filter(MonsterGroup.class::isInstance).count();
     }
 
     @RepeatedIfExceptionsTest

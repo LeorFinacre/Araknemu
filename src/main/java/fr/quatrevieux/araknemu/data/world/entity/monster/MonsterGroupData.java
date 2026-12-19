@@ -41,12 +41,19 @@ public final class MonsterGroupData {
     private final @Nullable String comment;
     private final Position winFightTeleport;
     private final boolean fixedTeamNumber;
+    private final boolean roaming;
 
     private final @Positive int totalRate;
 
     @SuppressWarnings("cast.unsafe") // @todo remove when nullable monsters list will be denied
     public MonsterGroupData(int id, Duration respawnTime, @NonNegative int maxSize, @NonNegative int maxCount, List<Monster> monsters, @Nullable String comment, Position winFightTeleport, boolean fixedTeamNumber) {
+        this(id, respawnTime, maxSize, maxCount, monsters, comment, winFightTeleport, fixedTeamNumber, false);
+    }
+
+    @SuppressWarnings("cast.unsafe") // @todo remove when nullable monsters list will be denied
+    public MonsterGroupData(int id, Duration respawnTime, @NonNegative int maxSize, @NonNegative int maxCount, List<Monster> monsters, @Nullable String comment, Position winFightTeleport, boolean fixedTeamNumber, boolean roaming) {
         this.id = id;
+        this.roaming = roaming;
         this.respawnTime = respawnTime;
         this.maxSize = maxSize;
         this.maxCount = maxCount;
@@ -145,6 +152,15 @@ public final class MonsterGroupData {
      */
     public boolean fixedTeamNumber() {
         return fixedTeamNumber;
+    }
+
+    /**
+     * Does the group roam between all its positions ?
+     * If true, only one spawn is shared by all the positions (i.e. maps) of the group,
+     * and a random map is selected on each respawn
+     */
+    public boolean roaming() {
+        return roaming;
     }
 
     public static final class Monster {

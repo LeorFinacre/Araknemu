@@ -141,6 +141,7 @@ Current version : **0.5.2** (git tags `vX.Y.Z`).
 - **Craft**: workshops and recipes, slots and success chance by job level, failed craft and invalid recipe lose the ingredients, experience for the recipes adapted to the job level
 - **Repeated craft**: repeat the last recipe, stop it, put back the last ingredients
 - **Crafts without job**: the recipes of a skill of no job (like "Concasser des ressources" of the Concasseur Munster) are usable by everyone, always succeed and give no experience
+- **Roaming monster groups**: a group with `MONSTER_GROUP.ROAMING = 1` spawns on a single map at a time, randomly selected among its positions on each respawn (rare monsters wandering in a sub area or along a road). Maps without fight places are ignored. A map and cell can hold several groups. SQL script required: `2026-12-20_0030_roaming_monster_groups.sql`
 - **Public mode**: the crafter next to a workshop of his job, with his tool, can be asked by the other players (or invite them) for a secure craft
     - Both players put ingredients, the customer gives a payment, and a second payment only given if the craft succeeds
     - The item goes to the customer, the experience and the payments to the crafter. An invalid recipe consumes nothing

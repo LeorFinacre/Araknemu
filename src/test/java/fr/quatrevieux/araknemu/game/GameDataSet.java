@@ -1627,6 +1627,21 @@ public class GameDataSet extends TestingDataSet {
         return this;
     }
 
+    public GameDataSet pushRoamingMonsterGroup() throws SQLException, ContainerException {
+        pushMonsterGroups();
+
+        if (repository(MonsterGroupData.class).has(new MonsterGroupData(5, null, 0, 0, null, null, null, false))) {
+            return this;
+        }
+
+        connection.query(
+            "INSERT INTO `MONSTER_GROUP` (`MONSTER_GROUP_ID`, `MONSTERS`, `MAX_SIZE`, `MAX_COUNT`, `RESPAWN_TIME`, `COMMENT`, `WIN_FIGHT_TELEPORT_MAP_ID`, `WIN_FIGHT_TELEPORT_CELL_ID`, `FIXED_TEAM_NUMBER`, `ROAMING`) VALUES" +
+                "(5, '36', 1, 1, 100, 'roaming', 0, 0, 0, 1);"
+        );
+
+        return this;
+    }
+
     public MonsterGroupPosition pushMonsterGroupPosition(MonsterGroupPosition entity) throws SQLException {
         use(MonsterGroupPosition.class);
 
