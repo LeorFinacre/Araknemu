@@ -92,8 +92,8 @@ public final class LivingMonsterGroupPosition {
     public void populate(ExplorationMap map) {
         try {
             this.cellSelector.setMap(map);
-        } catch (IllegalArgumentException e) {
-            // The map cannot be used by a roaming group : another map is selected
+        } catch (RuntimeException e) {
+            // The map cannot be used by a roaming group (no valid spawn cell) : another map is selected
             if (roaming != null) {
                 roaming.remove(this);
             }
