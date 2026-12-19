@@ -66,6 +66,12 @@ Each process takes its configuration file as argument, and its log folder with `
 java -Daraknemu.logs=logs/test -jar araknemu.jar config-test.ini
 ```
 
+### Data shared between the servers
+
+- A second game server with the same id is refused while the first one is connected.
+- The `game` database connection of all the game servers uses the database of the authentication server: the accounts are shared, and the players, banks, guilds... are separated by server id.
+- The world data (maps, items, monsters, NPCs...) are shared by default. A game server can read them from another database with a `world` connection in its `[database]` section, to test new data without changing the live server.
+
 ### The bus key
 
 - One secret value, **identical** on both sides: `bus.key` on the authentication server, `realm.key` on each game server.
