@@ -48,6 +48,7 @@ import fr.quatrevieux.araknemu.game.admin.debug.DebugContext;
 import fr.quatrevieux.araknemu.game.admin.debug.DebugContextResolver;
 import fr.quatrevieux.araknemu.game.admin.debug.FightPos;
 import fr.quatrevieux.araknemu.game.admin.debug.LineOfSight;
+import fr.quatrevieux.araknemu.game.admin.debug.NpcGfx;
 import fr.quatrevieux.araknemu.game.admin.exception.ExceptionHandler;
 import fr.quatrevieux.araknemu.game.admin.executor.CommandExecutor;
 import fr.quatrevieux.araknemu.game.admin.executor.DefaultCommandExecutor;
@@ -262,6 +263,7 @@ public final class AdminModule implements ContainerModule {
                     public void configure(DebugContext context) {
                         add(new FightPos());
                         add(new LineOfSight(container.get(MapTemplateRepository.class)));
+                        add(new NpcGfx());
                     }
                 }),
                 ctx -> container,
