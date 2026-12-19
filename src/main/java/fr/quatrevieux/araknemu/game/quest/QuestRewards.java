@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.game.quest;
 import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
 import fr.quatrevieux.araknemu.data.constant.Emote;
 import fr.quatrevieux.araknemu.data.constant.Job;
+import fr.quatrevieux.araknemu.data.world.entity.quest.Quest;
 import fr.quatrevieux.araknemu.data.world.entity.quest.QuestStep;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.job.JobException;
@@ -83,6 +84,18 @@ public final class QuestRewards {
 
         for (int spellId : step.spells()) {
             learnSpell(player, spellId);
+        }
+    }
+
+    /**
+     * Give the rewards of the finished quest to the player : the alignment levels of the alignment quests
+     * The levels are not given to a player without alignment, and are limited to the maximal alignment level
+     */
+    public void finish(GamePlayer player, Quest quest) {
+        final int alignmentLevel = quest.alignmentLevel();
+
+        if (alignmentLevel > 0) {
+            player.properties().alignment().addLevel(alignmentLevel);
         }
     }
 

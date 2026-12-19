@@ -366,6 +366,7 @@ public final class QuestService implements EventsSubscriber {
             rewards.give(player, step);
 
             if (quest.next()) {
+                rewards.finish(player, quest.quest());
                 player.send(new Information(MESSAGE_FINISHED, quest.id()));
             } else {
                 player.send(new Information(MESSAGE_UPDATED, quest.id()));
