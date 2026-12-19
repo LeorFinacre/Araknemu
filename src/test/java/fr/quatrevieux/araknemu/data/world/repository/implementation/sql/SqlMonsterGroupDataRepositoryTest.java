@@ -91,6 +91,14 @@ class SqlMonsterGroupDataRepositoryTest extends GameBaseCase {
     }
 
     @Test
+    void getWithRoaming() throws Exception {
+        dataSet.pushRoamingMonsterGroup();
+
+        assertFalse(repository.get(1).roaming());
+        assertTrue(repository.get(5).roaming());
+    }
+
+    @Test
     void getByEntity() {
         MonsterGroupData data = repository.get(new MonsterGroupData(1, null, 0, 0, null, null, null, false));
 

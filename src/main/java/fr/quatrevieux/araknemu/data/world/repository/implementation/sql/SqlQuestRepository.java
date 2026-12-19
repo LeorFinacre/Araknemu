@@ -51,7 +51,8 @@ final class SqlQuestRepository implements QuestRepository {
                 "CREATE TABLE QUEST (" +
                     "QUEST_ID INTEGER PRIMARY KEY," +
                     "STEPS TEXT NOT NULL," +
-                    "REPEAT_DELAY INTEGER NOT NULL DEFAULT -1" +
+                    "REPEAT_DELAY INTEGER NOT NULL DEFAULT -1," +
+                    "ALIGNMENT_LEVEL INTEGER NOT NULL DEFAULT 0" +
                 ")"
             );
         } catch (SQLException e) {
@@ -95,7 +96,8 @@ final class SqlQuestRepository implements QuestRepository {
             return new Quest(
                 record.getInt("QUEST_ID"),
                 record.getIntArray("STEPS", ','),
-                record.getInt("REPEAT_DELAY")
+                record.getInt("REPEAT_DELAY"),
+                record.getNonNegativeInt("ALIGNMENT_LEVEL")
             );
         }
 

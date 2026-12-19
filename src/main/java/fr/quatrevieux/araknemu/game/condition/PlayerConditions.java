@@ -19,10 +19,17 @@
 
 package fr.quatrevieux.araknemu.game.condition;
 
+import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.constant.Job;
+import fr.quatrevieux.araknemu.game.item.effect.SpecialEffect;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.alignment.order.AlignmentFeat;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
+
+import java.time.DateTimeException;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.OptionalLong;
 
 /**
  * The basic conditions on a player
@@ -38,6 +45,10 @@ import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
  * - PD : the player dishonor points, like "PD>0"
  * - PS : the player gender, "PS=0" for a male and "PS=1" for a female
  * - PZ : number of days since the last alignment change, like "PZ<14"
+ * - PW : the free pods of the player, like "PW>499"
+ * - PT : hours since an item has been received (effect 805), like "PT>2052,24"
+ * - Pf : the player is a ghost, "Pf=1" for a ghost and "Pf=0" for a living player
+ * - Pe : the player has equipped an item of the template, like "Pe=150"
  */
 public final class PlayerConditions {
     private PlayerConditions() {
@@ -64,6 +75,29 @@ public final class PlayerConditions {
                 return player -> ConditionParser.compare(operator, player.inventory().kamas(), kamas);
             })
             .register("PO", PlayerConditions::item)
+            .register("PT", PlayerConditions::receivedSince)
+            .register("Pf", (operator, value) -> {
+                final boolean ghost = Integer.parseInt(value.trim()) != 0;
+
+                // Check the operator
+                ConditionParser.is(operator, true);
+
+                return player -> ConditionParser.is(operator, player.properties().energy().ghost() == ghost);
+            })
+            .register("Pe", (operator, value) -> {
+                final int itemId = Integer.parseInt(value.trim());
+
+                // Check the operator
+                ConditionParser.is(operator, true);
+
+                return player -> ConditionParser.is(operator, equipped(player, itemId));
+            })
+            .register("PW", (operator, value) -> {
+                final long pods = Long.parseLong(value);
+
+                // Free pods : maximum pods minus the inventory weight
+                return player -> ConditionParser.compare(operator, player.properties().characteristics().pods() - player.inventory().weight(), pods);
+            })
             .register("Ps", (operator, value) -> {
                 final long side = Long.parseLong(value);
 
@@ -161,6 +195,78 @@ public final class PlayerConditions {
         ConditionParser.is(hasOperator, true);
 
         return player -> ConditionParser.is(hasOperator, player.properties().alignment().feat(featId).isPresent());
+    }
+
+    /**
+     * Condition on the time since an item has been received (effect "Recu le", 805) : "PT>item,hours" or "PT<item,hours"
+     * Like "PT>2052,24" for a permission received more than 24 hours ago
+     *
+     * The age of the most recent dated item of the template is compared, in minutes
+     * The condition is always false if the player has no dated item of this template
+     */
+    private static PlayerCondition receivedSince(char operator, String value) {
+        final String[] parts = value.split(",", 2);
+        if (parts.length != 2) {
+            throw new IllegalArgumentException("Invalid PT condition : expected item and hours, like \"PT>2052,24\"");
+        }
+
+        final int itemId = Integer.parseInt(parts[0].trim());
+        final long minutes = Long.parseLong(parts[1].trim()) * 60;
+
+        return player -> {
+            final OptionalLong age = receivedAge(player, itemId, LocalDateTime.now());
+
+            return age.isPresent() && ConditionParser.compare(operator, age.getAsLong(), minutes);
+        };
+    }
+
+    /**
+     * Check if the player has equipped an item of the given template
+     */
+    public static boolean equipped(GamePlayer player, int itemId) {
+        for (InventoryEntry entry : player.inventory()) {
+            if (entry.templateId() == itemId && !entry.isDefaultPosition()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Get the age, in minutes, of the most recent dated item of the given template
+     */
+    static OptionalLong receivedAge(GamePlayer player, int itemId, LocalDateTime now) {
+        OptionalLong age = OptionalLong.empty();
+
+        for (InventoryEntry entry : player.inventory()) {
+            if (entry.templateId() != itemId) {
+                continue;
+            }
+
+            for (SpecialEffect effect : entry.item().specials()) {
+                if (effect.effect() != Effect.RECEIVED_DATE) {
+                    continue;
+                }
+
+                final int[] arguments = effect.arguments();
+                final LocalDateTime received;
+
+                try {
+                    received = LocalDateTime.of(arguments[0], arguments[1] / 100 + 1, arguments[1] % 100, arguments[2] / 100, arguments[2] % 100);
+                } catch (DateTimeException e) {
+                    continue;
+                }
+
+                final long minutes = Duration.between(received, now).toMinutes();
+
+                if (!age.isPresent() || minutes < age.getAsLong()) {
+                    age = OptionalLong.of(minutes);
+                }
+            }
+        }
+
+        return age;
     }
 
     private static PlayerCondition item(char operator, String value) {

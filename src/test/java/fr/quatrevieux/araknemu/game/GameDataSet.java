@@ -299,11 +299,12 @@ public class GameDataSet extends TestingDataSet {
         use(Quest.class);
 
         connection.prepare(
-            "INSERT INTO QUEST (QUEST_ID, STEPS, REPEAT_DELAY) VALUES (?, ?, ?)",
+            "INSERT INTO QUEST (QUEST_ID, STEPS, REPEAT_DELAY, ALIGNMENT_LEVEL) VALUES (?, ?, ?, ?)",
             stmt -> {
                 stmt.setInt(1, quest.id());
                 stmt.setString(2, Arrays.stream(quest.steps()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
                 stmt.setInt(3, quest.repeatDelay());
+                stmt.setInt(4, quest.alignmentLevel());
 
                 return stmt.executeUpdate();
             }
@@ -1565,7 +1566,7 @@ public class GameDataSet extends TestingDataSet {
         use(MonsterRewardItem.class);
 
         connection.prepare(
-            "INSERT INTO MONSTER_REWARD_ITEM (MONSTER_ID, ITEM_TEMPLATE_ID, QUANTITY, DISCERNMENT, RATE) VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO MONSTER_REWARD_ITEM (MONSTER_ID, ITEM_TEMPLATE_ID, QUANTITY, DISCERNMENT, RATE, CONDITIONS) VALUES (?, ?, ?, ?, ?, ?)",
             stmt -> {
                 int i = 1;
 
@@ -1574,6 +1575,7 @@ public class GameDataSet extends TestingDataSet {
                 stmt.setInt(i++, item.quantity());
                 stmt.setInt(i++, item.discernment());
                 stmt.setDouble(i++, item.rate());
+                stmt.setString(i++, item.conditions());
 
                 return stmt.executeUpdate();
             }
@@ -1620,6 +1622,21 @@ public class GameDataSet extends TestingDataSet {
                 "(2, '36,3,6', 6, 3, 75000, 'bouftous', 0, 0, 1)," +
                 "(3, '36', 1, 1, 100, 'reswpan', 10340, 125, 0)," +
                 "(4, '31x2|34x4', 1, 1, 100, 'reswpan', 0, 0, 0);"
+        );
+
+        return this;
+    }
+
+    public GameDataSet pushRoamingMonsterGroup() throws SQLException, ContainerException {
+        pushMonsterGroups();
+
+        if (repository(MonsterGroupData.class).has(new MonsterGroupData(5, null, 0, 0, null, null, null, false))) {
+            return this;
+        }
+
+        connection.query(
+            "INSERT INTO `MONSTER_GROUP` (`MONSTER_GROUP_ID`, `MONSTERS`, `MAX_SIZE`, `MAX_COUNT`, `RESPAWN_TIME`, `COMMENT`, `WIN_FIGHT_TELEPORT_MAP_ID`, `WIN_FIGHT_TELEPORT_CELL_ID`, `FIXED_TEAM_NUMBER`, `ROAMING`) VALUES" +
+                "(5, '36', 1, 1, 100, 'roaming', 0, 0, 0, 1);"
         );
 
         return this;

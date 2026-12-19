@@ -25,7 +25,10 @@ import fr.quatrevieux.araknemu.data.world.entity.quest.Quest;
 import fr.quatrevieux.araknemu.data.world.entity.quest.QuestObjective;
 import fr.quatrevieux.araknemu.data.world.entity.quest.QuestStep;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
+import fr.quatrevieux.araknemu.game.condition.ConditionParser;
 import fr.quatrevieux.araknemu.game.condition.PlayerConditions;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.CellAction;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.ConditionalCellAction;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.house.chest.ChestService;
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
@@ -83,6 +86,25 @@ class FindQuestItemTest extends GameBaseCase {
 
         action.perform(player);
         assertEquals(1, quantity());
+    }
+
+    @Test
+    void onlyForAGhostWithTriggerCondition() {
+        final CellAction ghostAction = new ConditionalCellAction(action, container.get(ConditionParser.class).parse("Pf=1"));
+        container.get(QuestService.class).start(player.player(), 7);
+        requestStack.clear();
+
+        // Alive : nothing
+        ghostAction.perform(player);
+        assertEquals(0, quantity());
+        requestStack.assertEmpty();
+
+        player.player().properties().energy().remove(10000);
+        player.player().properties().energy().freeSoul();
+
+        ghostAction.perform(player);
+        assertEquals(1, quantity());
+        requestStack.assertLast(ItemInformation.obtained(1, 39));
     }
 
     @Test

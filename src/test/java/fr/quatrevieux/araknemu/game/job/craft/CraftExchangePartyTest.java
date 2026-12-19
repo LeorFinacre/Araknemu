@@ -201,6 +201,29 @@ class CraftExchangePartyTest extends GameBaseCase {
     }
 
     @Test
+    void craftWithoutJobAlwaysSucceedsWithoutExperience() {
+        player.interactions().start(new CraftExchangeParty(player, null, new JobSkill(101, CraftService.NO_JOB, 0, 1), craftService).dialog());
+        requestStack.assertLast(ExchangeCreated.withData(ExchangeType.FACTORY_TABLE, CraftService.BASE_CRAFT_SLOTS + ";101"));
+
+        dialog().item(plank.id(), 2);
+        dialog().item(nail.id(), 1);
+        requestStack.clear();
+
+        // Would fail with a job of level 1
+        roll(false, 50);
+        dialog().accept();
+
+        assertEquals(3, plank.quantity());
+        assertEquals(2, nail.quantity());
+        assertEquals(1, count(90003));
+        assertEquals(0, job.experience());
+
+        requestStack.assertOne(CraftResult.success(90003));
+        requestStack.assertOne(CraftIcon.success(player.id(), 90003));
+        requestStack.assertNotContains(fr.quatrevieux.araknemu.network.game.out.job.JobXp.class);
+    }
+
+    @Test
     void craftFailed() {
         open();
 

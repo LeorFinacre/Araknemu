@@ -63,7 +63,10 @@ public final class CrafterBook {
             final Set<Integer> ids = new TreeSet<>();
 
             for (JobSkill skill : service.craftService().skills()) {
-                ids.add(skill.jobId());
+                // The crafts without job (like "Concasser des ressources") have no crafter
+                if (skill.jobId() != CraftService.NO_JOB) {
+                    ids.add(skill.jobId());
+                }
             }
 
             this.jobs = jobs = new ArrayList<>(ids);

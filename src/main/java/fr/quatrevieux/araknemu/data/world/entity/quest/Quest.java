@@ -19,6 +19,8 @@
 
 package fr.quatrevieux.araknemu.data.world.entity.quest;
 
+import org.checkerframework.checker.index.qual.NonNegative;
+
 /**
  * A quest, made of ordered steps
  * The quest names are stored in the client lang files
@@ -27,6 +29,7 @@ public final class Quest {
     private final int id;
     private final int[] steps;
     private final int repeatDelay;
+    private final @NonNegative int alignmentLevel;
 
     public Quest(int id, int[] steps) {
         this(id, steps, -1);
@@ -36,8 +39,17 @@ public final class Quest {
      * @param repeatDelay Delay in seconds before the quest can be started again once finished, or -1 if the quest cannot be repeated
      */
     public Quest(int id, int[] steps, int repeatDelay) {
+        this(id, steps, repeatDelay, 0);
+    }
+
+    /**
+     * @param repeatDelay Delay in seconds before the quest can be started again once finished, or -1 if the quest cannot be repeated
+     * @param alignmentLevel Alignment levels given to the player when the quest is finished (alignment quests), or 0
+     */
+    public Quest(int id, int[] steps, int repeatDelay, @NonNegative int alignmentLevel) {
         this.id = id;
         this.steps = steps;
+        this.alignmentLevel = alignmentLevel;
         this.repeatDelay = repeatDelay;
     }
 
@@ -59,5 +71,15 @@ public final class Quest {
      */
     public int repeatDelay() {
         return repeatDelay;
+    }
+
+    /**
+     * Alignment levels given to the player when the quest is finished
+     * Each alignment quest of Bonta and Brâkmar gives one level, up to the level 100
+     *
+     * @return The number of levels, or 0 if the quest is not an alignment quest
+     */
+    public @NonNegative int alignmentLevel() {
+        return alignmentLevel;
     }
 }

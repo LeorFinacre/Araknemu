@@ -19,6 +19,8 @@
 
 package fr.quatrevieux.araknemu.game.quest;
 
+import fr.quatrevieux.araknemu.data.constant.Alignment;
+import fr.quatrevieux.araknemu.data.world.entity.quest.Quest;
 import fr.quatrevieux.araknemu.data.world.entity.quest.QuestStep;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.item.ItemService;
@@ -72,6 +74,46 @@ class QuestRewardsTest extends GameBaseCase {
         rewards(2.0).give(player, step(0));
 
         assertEquals(xp, player.properties().experience().current());
+        requestStack.assertEmpty();
+    }
+
+    @Test
+    void finishAlignmentQuestShouldAddAlignmentLevel() {
+        player.properties().alignment().change(Alignment.BONTARIAN);
+        player.properties().alignment().setLevel(19);
+
+        rewards(1.0).finish(player, new Quest(1, new int[0], -1, 1));
+
+        assertEquals(20, player.properties().alignment().level());
+    }
+
+    @Test
+    void finishAlignmentQuestShouldNotExceedTheMaximalLevel() {
+        player.properties().alignment().change(Alignment.BONTARIAN);
+        player.properties().alignment().setLevel(100);
+
+        rewards(1.0).finish(player, new Quest(1, new int[0], -1, 1));
+
+        assertEquals(100, player.properties().alignment().level());
+    }
+
+    @Test
+    void finishAlignmentQuestWithoutAlignmentShouldDoNothing() {
+        rewards(1.0).finish(player, new Quest(1, new int[0], -1, 1));
+
+        assertEquals(0, player.properties().alignment().level());
+        requestStack.assertEmpty();
+    }
+
+    @Test
+    void finishQuestWithoutAlignmentLevel() {
+        player.properties().alignment().change(Alignment.BRAKMARIAN);
+        player.properties().alignment().setLevel(5);
+        requestStack.clear();
+
+        rewards(1.0).finish(player, new Quest(1, new int[0]));
+
+        assertEquals(5, player.properties().alignment().level());
         requestStack.assertEmpty();
     }
 

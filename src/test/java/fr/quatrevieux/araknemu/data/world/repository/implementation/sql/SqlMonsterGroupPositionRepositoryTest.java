@@ -26,6 +26,7 @@ import fr.quatrevieux.araknemu.game.GameBaseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.sql.SQLException;
 import java.util.Collection;
 import java.util.Collections;
 
@@ -52,7 +53,7 @@ class SqlMonsterGroupPositionRepositoryTest  extends GameBaseCase {
 
     @Test
     void get() {
-        MonsterGroupPosition position = repository.get(new MonsterGroupPosition(10340, -1, 0));
+        MonsterGroupPosition position = repository.get(new MonsterGroupPosition(10340, -1, 1));
 
         assertEquals(10340, position.map());
         assertEquals(-1, position.cell());
@@ -61,8 +62,18 @@ class SqlMonsterGroupPositionRepositoryTest  extends GameBaseCase {
 
     @Test
     void has() {
-        assertTrue(repository.has(new MonsterGroupPosition(10340, -1, 0)));
-        assertFalse(repository.has(new MonsterGroupPosition(404, -1, 0)));
+        assertTrue(repository.has(new MonsterGroupPosition(10340, -1, 1)));
+        assertFalse(repository.has(new MonsterGroupPosition(10340, -1, 2)));
+        assertFalse(repository.has(new MonsterGroupPosition(404, -1, 1)));
+    }
+
+    @Test
+    void sameCellForTwoGroups() throws SQLException {
+        dataSet.pushMonsterGroupPosition(new MonsterGroupPosition(10340, -1, 5));
+
+        assertEquals(5, repository.get(new MonsterGroupPosition(10340, -1, 5)).groupId());
+        assertEquals(1, repository.get(new MonsterGroupPosition(10340, -1, 1)).groupId());
+        assertCount(3, repository.byMap(10340));
     }
 
     @Test

@@ -55,6 +55,7 @@ final class SqlMonsterRewardItemRepository implements MonsterRewardItemRepositor
                     "`QUANTITY` INTEGER," +
                     "`DISCERNMENT` INTEGER," +
                     "`RATE` INTEGER," +
+                    "`CONDITIONS` VARCHAR(255) NOT NULL DEFAULT ''," +
                     "PRIMARY KEY (`MONSTER_ID`, `ITEM_TEMPLATE_ID`)" +
                 ")"
             );
@@ -106,7 +107,8 @@ final class SqlMonsterRewardItemRepository implements MonsterRewardItemRepositor
                 record.getInt("ITEM_TEMPLATE_ID"),
                 record.getPositiveInt("QUANTITY"),
                 record.getNonNegativeInt("DISCERNMENT"),
-                record.getDouble("RATE")
+                record.getDouble("RATE"),
+                record.getString("CONDITIONS")
             );
         }
 

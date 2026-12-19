@@ -175,6 +175,20 @@ class TaxCollectorRewardProviderTest extends FightBaseCase {
     }
 
     @Test
+    void itemsWithConditionsShouldBeIgnored() {
+        placeTaxCollector();
+
+        monsterFighters.get(0).reward().items().add(new MonsterRewardItem(0, 284, 1, 100, 100));
+        monsterFighters.get(0).reward().items().add(new MonsterRewardItem(0, 40, 1, 100, 100, "QO=58")); // Quest item
+
+        TaxCollectorReward reward = (TaxCollectorReward) provider.generate(playersWin(), Collections.emptyList()).get(0);
+        Map<Item, Integer> items = reward.items();
+
+        assertEquals(1, (int) items.get(itemService.create(284)));
+        assertEquals(0, items.keySet().stream().filter(item -> item.template().id() == 40).count());
+    }
+
+    @Test
     void itemsShouldBeLimitedByPods() {
         GameTaxCollector taxCollector = placeTaxCollector();
         service.collect(taxCollector, 0, 0, Collections.singletonMap(itemService.create(284), 995)); // 1000 pods

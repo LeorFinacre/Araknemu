@@ -53,6 +53,7 @@ public final class LivingMonsterGroupPosition {
     private final MonsterGroupData data;
     private final SpawnCellSelector cellSelector;
     private final boolean respawn;
+    private final @Nullable RoamingMonsterGroup roaming;
 
     private @MonotonicNonNull ExplorationMap map;
 
@@ -64,7 +65,16 @@ public final class LivingMonsterGroupPosition {
      * @param respawn Respawn a new group when a fight is started ? A group released from a soul stone does not respawn
      */
     public LivingMonsterGroupPosition(MonsterGroupFactory factory, MonsterEnvironmentService environmentService, FightService fightService, MonsterGroupData data, SpawnCellSelector cellSelector, boolean fixed, boolean respawn) {
+        this(factory, environmentService, fightService, data, cellSelector, fixed, respawn, null);
+    }
+
+    /**
+     * @param respawn Respawn a new group when a fight is started ? A group released from a soul stone does not respawn
+     * @param roaming The roaming group, shared by all the positions of the group, if the group roams between several maps
+     */
+    public LivingMonsterGroupPosition(MonsterGroupFactory factory, MonsterEnvironmentService environmentService, FightService fightService, MonsterGroupData data, SpawnCellSelector cellSelector, boolean fixed, boolean respawn, @Nullable RoamingMonsterGroup roaming) {
         this.factory = factory;
+        this.roaming = roaming;
         this.respawn = respawn;
         this.fightService = fightService;
         this.environmentService = environmentService;
@@ -80,8 +90,23 @@ public final class LivingMonsterGroupPosition {
      * @see fr.quatrevieux.araknemu.game.exploration.map.event.MapLoaded
      */
     public void populate(ExplorationMap map) {
+        try {
+            this.cellSelector.setMap(map);
+        } catch (RuntimeException e) {
+            // The map cannot be used by a roaming group (no valid spawn cell) : another map is selected
+            if (roaming != null) {
+                roaming.remove(this);
+            }
+
+            throw e;
+        }
+
         this.map = map;
-        this.cellSelector.setMap(map);
+
+        // A roaming group is only spawned on its current map
+        if (roaming != null && !roaming.active(this)) {
+            return;
+        }
 
         for (long i = groupStream().count(); i < data.maxCount(); ++i) {
             spawn();
@@ -136,11 +161,29 @@ public final class LivingMonsterGroupPosition {
      * and this method will do nothing if the map is already full
      */
     public void respawn() {
+        // A roaming group respawns on a random map
+        if (roaming != null) {
+            roaming.respawn();
+            return;
+        }
+
         if (map == null) {
             throw new IllegalStateException("Monster group is not on map");
         }
 
         if (groupStream().count() < data.maxCount()) {
+            map.add(factory.create(data, this));
+        }
+    }
+
+    /**
+     * Spawn a group on the map if the map is loaded and not full
+     * If the map is not loaded, the group will be spawned on map load
+     *
+     * @see RoamingMonsterGroup#respawn()
+     */
+    void spawnIfLoaded() {
+        if (map != null && groupStream().count() < data.maxCount()) {
             map.add(factory.create(data, this));
         }
     }
@@ -237,6 +280,11 @@ public final class LivingMonsterGroupPosition {
      * @return true if the group has been restored
      */
     public boolean restore(MonsterGroup group) {
+        // A roaming group which has won a fight leaves : it will respawn on another map
+        if (roaming != null) {
+            return false;
+        }
+
         if (this.map == null || groupStream().count() >= data.maxCount() || this.map.has(group.id())) {
             return false;
         }

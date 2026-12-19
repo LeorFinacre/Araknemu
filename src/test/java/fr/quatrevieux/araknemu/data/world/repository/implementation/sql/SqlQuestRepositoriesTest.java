@@ -64,12 +64,16 @@ class SqlQuestRepositoriesTest extends GameBaseCase {
         assertEquals(3, quest.id());
         assertArrayEquals(new int[] {10, 11}, quest.steps());
         assertEquals(-1, quest.repeatDelay());
+        assertEquals(0, quest.alignmentLevel());
         assertEquals(82800, dataSet.pushQuest(new Quest(4, new int[] {12}, 82800)).repeatDelay());
         assertEquals(82800, quests.get(new Quest(4, new int[0])).repeatDelay());
         assertTrue(quests.has(new Quest(3, new int[0])));
         assertFalse(quests.has(new Quest(5, new int[0])));
         assertThrows(EntityNotFoundException.class, () -> quests.get(new Quest(5, new int[0])));
         assertEquals(2, quests.all().size());
+
+        dataSet.pushQuest(new Quest(5, new int[] {13}, -1, 1));
+        assertEquals(1, quests.get(new Quest(5, new int[0])).alignmentLevel());
     }
 
     @Test

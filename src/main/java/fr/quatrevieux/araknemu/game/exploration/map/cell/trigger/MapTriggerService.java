@@ -24,13 +24,18 @@ import fr.quatrevieux.araknemu.core.event.Listener;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTrigger;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTriggerRepository;
 import fr.quatrevieux.araknemu.game.PreloadableService;
+import fr.quatrevieux.araknemu.game.condition.ConditionParser;
+import fr.quatrevieux.araknemu.game.condition.PlayerCondition;
 import fr.quatrevieux.araknemu.game.event.GameStarted;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.CellAction;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.CellActionFactory;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.ClickableCellAction;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.ConditionalCellAction;
 import fr.quatrevieux.araknemu.game.exploration.map.event.MapLoaded;
 import fr.quatrevieux.araknemu.game.listener.map.PerformCellActions;
 import org.apache.logging.log4j.Logger;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -45,13 +50,22 @@ import java.util.stream.Collectors;
 public final class MapTriggerService implements PreloadableService, EventsSubscriber {
     private final MapTriggerRepository repository;
     private final CellActionFactory actionFactory;
+    private final @Nullable ConditionParser conditionParser;
 
     private final Map<Integer, Collection<MapTrigger>> triggers = new HashMap<>();
     private boolean preloading = false;
 
     public MapTriggerService(MapTriggerRepository repository, CellActionFactory actionFactory) {
+        this(repository, actionFactory, null);
+    }
+
+    /**
+     * @param conditionParser Parser of the trigger conditions. If null, the conditions are ignored
+     */
+    public MapTriggerService(MapTriggerRepository repository, CellActionFactory actionFactory, @Nullable ConditionParser conditionParser) {
         this.repository = repository;
         this.actionFactory = actionFactory;
+        this.conditionParser = conditionParser;
     }
 
     @Override
@@ -120,8 +134,24 @@ public final class MapTriggerService implements PreloadableService, EventsSubscr
         }
 
         return triggersOnMap.stream()
-            .map(actionFactory::create)
+            .map(this::createAction)
             .collect(Collectors.toList())
         ;
+    }
+
+    /**
+     * Create the action of the trigger, performed only if the player checks the trigger conditions
+     * The conditions of a clickable action (performed by a skill) are ignored
+     */
+    private CellAction createAction(MapTrigger trigger) {
+        final CellAction action = actionFactory.create(trigger);
+
+        if (conditionParser == null || action instanceof ClickableCellAction) {
+            return action;
+        }
+
+        final PlayerCondition condition = conditionParser.parse(trigger.conditions());
+
+        return condition == PlayerCondition.TRUE ? action : new ConditionalCellAction(action, condition);
     }
 }

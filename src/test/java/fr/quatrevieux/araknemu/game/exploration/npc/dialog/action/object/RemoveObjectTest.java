@@ -23,6 +23,7 @@ import fr.quatrevieux.araknemu.core.di.ContainerException;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.ResponseAction;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.Action;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import org.junit.jupiter.api.AfterEach;
@@ -68,6 +69,33 @@ class RemoveObjectTest extends GameBaseCase {
     @Test
     void factory() {
         assertInstanceOf(RemoveObject.class, factory.create(new ResponseAction(1, "REM_OBJECT", "123")));
+    }
+
+    @Test
+    void severalItems() {
+        Action action = factory.create(new ResponseAction(1, "REM_OBJECT", "2425,2;2428"));
+
+        assertInstanceOf(RemoveObject.Several.class, action);
+        assertFalse(action.check(player));
+
+        player.inventory().add(service.create(2425), 2);
+        assertFalse(action.check(player));
+
+        player.inventory().add(service.create(2428));
+        assertTrue(action.check(player));
+
+        action.apply(player);
+
+        assertFalse(player.inventory().stream().anyMatch(entry -> entry.item().template().id() == 2425));
+        assertFalse(player.inventory().stream().anyMatch(entry -> entry.item().template().id() == 2428));
+    }
+
+    @Test
+    void severalItemsNotRequired() {
+        Action action = factory.create(new ResponseAction(1, "REM_OBJECT", "2425,2,0; 2428,1,0"));
+
+        assertTrue(action.check(player));
+        action.apply(player);
     }
 
     @Test

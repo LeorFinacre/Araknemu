@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.quest;
 
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.constant.Emote;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerQuest;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerQuestRepository;
@@ -173,6 +174,22 @@ class QuestServiceTest extends GameBaseCase {
     }
 
     @Test
+    void finishAlignmentQuestShouldAddAlignmentLevel() {
+        player.properties().alignment().change(Alignment.BONTARIAN);
+        player.properties().alignment().setLevel(19);
+
+        service.start(player, 6);
+        service.validate(player, 120);
+        assertEquals(19, player.properties().alignment().level());
+
+        assertTrue(service.validate(player, 130));
+
+        assertTrue(player.quests().get(6).finished());
+        assertEquals(20, player.properties().alignment().level());
+        requestStack.assertLast(new Information(56, 6));
+    }
+
+    @Test
     void repeatableQuest() {
         service.start(player, 5);
         assertTrue(service.validate(player, 120));
@@ -269,5 +286,9 @@ class QuestServiceTest extends GameBaseCase {
         dataSet.pushQuest(new Quest(5, new int[] {12}, 3600));
         dataSet.pushQuestStep(new QuestStep(12, new int[] {120}, 0, 0, new LinkedHashMap<>(), new int[0], new int[0], new int[0]));
         dataSet.pushQuestObjective(new QuestObjective(120, QuestObjective.TALK, new String[] {"472"}));
+
+        dataSet.pushQuest(new Quest(6, new int[] {12, 13}, -1, 1));
+        dataSet.pushQuestStep(new QuestStep(13, new int[] {130}, 0, 0, new LinkedHashMap<>(), new int[0], new int[0], new int[0]));
+        dataSet.pushQuestObjective(new QuestObjective(130, QuestObjective.TALK, new String[] {"472"}));
     }
 }
