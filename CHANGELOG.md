@@ -8,6 +8,7 @@ The changes of each version of the fork. The features are described in the [feat
 - Map triggers: quest item used on a clickable object (action 7), quantity of the found quest item (action 4)
 - Skill "Ramasser" of the objects which are not a resource of a job : performs the trigger of the cell (like the pile of potatoes)
 - New condition: hour of the server time `Th`
+- Skill "Briser un objet" of the Concasseur Munster: equipment broken into a "Fragment Magique" giving runes (`ITEM_EFFECT` 815 must be `SPECIAL`)
 
 ## 0.6.0
 

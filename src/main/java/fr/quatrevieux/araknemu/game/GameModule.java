@@ -407,6 +407,7 @@ import fr.quatrevieux.araknemu.game.item.factory.WeaponFactory;
 import fr.quatrevieux.araknemu.game.item.factory.PetFactory;
 import fr.quatrevieux.araknemu.game.item.factory.WearableFactory;
 import fr.quatrevieux.araknemu.game.job.craft.CraftService;
+import fr.quatrevieux.araknemu.game.job.smithmagic.BreakingService;
 import fr.quatrevieux.araknemu.game.job.smithmagic.SmithmagicService;
 import fr.quatrevieux.araknemu.game.job.craft.CraftPublicModeService;
 import fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService;
@@ -1205,7 +1206,18 @@ public final class GameModule implements ContainerModule {
                 container.get(JobService.class),
                 container.get(ItemService.class),
                 new RandomUtil(),
-                ExecutorFactory.createSingleThread()
+                ExecutorFactory.createSingleThread(),
+                container.get(BreakingService.class)
+            )
+        );
+
+        configurator.persist(
+            BreakingService.class,
+            container -> new BreakingService(
+                container.get(ItemService.class),
+                container.get(ItemTemplateRepository.class),
+                container.get(ItemEffectTemplates.class),
+                new RandomUtil()
             )
         );
 

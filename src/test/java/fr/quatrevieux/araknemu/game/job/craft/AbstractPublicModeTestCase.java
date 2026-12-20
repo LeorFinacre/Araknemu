@@ -38,6 +38,7 @@ import fr.quatrevieux.araknemu.game.player.PlayerService;
 import fr.quatrevieux.araknemu.game.job.GameJob;
 import fr.quatrevieux.araknemu.data.constant.Job;
 import fr.quatrevieux.araknemu.game.job.JobService;
+import fr.quatrevieux.araknemu.game.job.smithmagic.BreakingService;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.WeaponSlot;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -93,7 +94,7 @@ public abstract class AbstractPublicModeTestCase extends GameBaseCase {
         executor = Executors.newSingleThreadScheduledExecutor();
         random = new RandomUtil();
         jobService = new JobService(container.get(PlayerJobRepository.class), container.get(JobSkillRepository.class), container.get(JobToolRepository.class));
-        craftService = new CraftService(container.get(CraftRecipeRepository.class), jobService, container.get(ItemService.class), random, executor);
+        craftService = new CraftService(container.get(CraftRecipeRepository.class), jobService, container.get(ItemService.class), random, executor, container.get(BreakingService.class));
 
         // The map has a saw (skill 101) and a tree (harvest skill 6)
         interactiveObjectService = Mockito.mock(InteractiveObjectService.class);

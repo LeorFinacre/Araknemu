@@ -213,6 +213,7 @@ public enum Effect {
     REMAINING_TURNS(811),
     BREAKABLE_ITEM_POINTS(812),
     KEY_RING_KEY(814), // Dungeon key available on the key ring : key item template id as third parameter
+    RUNE_FRAGMENT(815), // Runes contained by a "Fragment Magique" : rune item template id as first parameter, quantity as second. Not displayed by the client
 
     ADD_SERENITY(930),
     ADD_AGGRESSIVENESS(931),

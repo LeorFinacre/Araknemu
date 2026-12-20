@@ -27,6 +27,7 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.job.GameJob;
 import fr.quatrevieux.araknemu.game.job.JobService;
+import fr.quatrevieux.araknemu.game.job.smithmagic.BreakingService;
 import org.checkerframework.checker.index.qual.Positive;
 import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -67,15 +68,20 @@ public final class CraftService {
     private final ItemService itemService;
     private final RandomUtil random;
     private final ScheduledExecutorService executor;
+    private final BreakingService breakingService;
 
     private @MonotonicNonNull Map<Integer, List<CraftRecipe>> recipes;
 
-    public CraftService(CraftRecipeRepository repository, JobService jobService, ItemService itemService, RandomUtil random, ScheduledExecutorService executor) {
+    /**
+     * @param breakingService Handle the skill "Briser un objet", which uses the craft table
+     */
+    public CraftService(CraftRecipeRepository repository, JobService jobService, ItemService itemService, RandomUtil random, ScheduledExecutorService executor, BreakingService breakingService) {
         this.repository = repository;
         this.jobService = jobService;
         this.itemService = itemService;
         this.random = random;
         this.executor = executor;
+        this.breakingService = breakingService;
     }
 
     /**
@@ -83,6 +89,8 @@ public final class CraftService {
      *
      * The skills of the recipes which are not a skill of a job are craft skills without job (job id {@link CraftService#NO_JOB}),
      * like "Concasser des ressources"
+     *
+     * The skill "Briser un objet" ({@link BreakingService#SKILL}) is also a craft skill without job, without recipe
      */
     public List<JobSkill> skills() {
         final Map<Integer, List<CraftRecipe>> recipes = recipes();
@@ -97,6 +105,10 @@ public final class CraftService {
             .sorted()
             .forEach(skillId -> skills.add(new JobSkill(skillId, NO_JOB, 0, 1)))
         ;
+
+        if (!jobSkillIds.contains(BreakingService.SKILL) && !recipes.containsKey(BreakingService.SKILL)) {
+            skills.add(new JobSkill(BreakingService.SKILL, NO_JOB, 0, 1));
+        }
 
         return skills;
     }
@@ -136,6 +148,10 @@ public final class CraftService {
 
     ItemService itemService() {
         return itemService;
+    }
+
+    BreakingService breakingService() {
+        return breakingService;
     }
 
     /**

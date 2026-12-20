@@ -80,7 +80,7 @@ class SqlItemEffectTemplateRepositoryTest extends GameBaseCase {
 
     @Test
     void load() {
-        assertEquals(179, repository.load().size());
+        assertEquals(180, repository.load().size());
     }
 
     private static ItemEffectTemplate effect(int id) {

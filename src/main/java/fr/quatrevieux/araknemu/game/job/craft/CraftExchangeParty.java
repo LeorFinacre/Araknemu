@@ -30,6 +30,7 @@ import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.item.Item;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.InventoryException;
 import fr.quatrevieux.araknemu.game.job.GameJob;
+import fr.quatrevieux.araknemu.game.job.smithmagic.BreakingService;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.game.world.creature.Creature;
 import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeCreated;
@@ -53,6 +54,9 @@ import java.util.concurrent.ScheduledFuture;
  * The ingredients stay in the player inventory until the craft is performed (exchange ready packet)
  * The ingredients are consumed on failure, and also when they do not match any recipe
  * The last craft can be repeated (one craft every {@link CraftService#REPEAT_DELAY} ms), or its ingredients put back on the table
+ *
+ * The skill "Briser un objet" ({@link BreakingService#SKILL}) uses the same table : the equipment put on the table is broken,
+ * and replaced by a "Fragment Magique" containing the extracted runes
  */
 public final class CraftExchangeParty implements ExchangeParty {
     private final ExplorationPlayer player;
@@ -177,6 +181,11 @@ public final class CraftExchangeParty implements ExchangeParty {
         }
 
         if (quantity > 0 && !entry.isDefaultPosition()) {
+            return;
+        }
+
+        // Only the equipment can be broken
+        if (quantity > 0 && breaking() && !service.breakingService().breakable(entry.item())) {
             return;
         }
 
@@ -313,18 +322,13 @@ public final class CraftExchangeParty implements ExchangeParty {
             return Outcome.MISSING;
         }
 
-        final CraftRecipe recipe = service.recipe(skill.id(), templates(entries));
-
-        for (Map.Entry<InventoryEntry, @Positive Integer> entry : entries.entrySet()) {
-            entry.getKey().remove(entry.getValue());
-
-            // Remove the ingredient from the craft table of the client
-            if (table) {
-                send(new LocalExchangeObject(entry.getKey(), 0));
-            }
+        if (breaking()) {
+            return breakItems(entries, table);
         }
 
-        ingredients.clear();
+        final CraftRecipe recipe = service.recipe(skill.id(), templates(entries));
+
+        consume(entries, table);
 
         if (recipe == null) {
             invalid();
@@ -339,6 +343,66 @@ public final class CraftExchangeParty implements ExchangeParty {
 
         success(recipe);
         return Outcome.SUCCESS;
+    }
+
+    /**
+     * Break the items of the table, and give the "Fragment Magique" containing their runes
+     *
+     * @param entries The broken items, with their quantity
+     * @param table The items are on the craft table (not a repeat)
+     */
+    private Outcome breakItems(Map<InventoryEntry, @Positive Integer> entries, boolean table) {
+        final BreakingService breakingService = service.breakingService();
+        final Map<Item, @Positive Integer> items = new LinkedHashMap<>();
+
+        for (Map.Entry<InventoryEntry, @Positive Integer> entry : entries.entrySet()) {
+            final Item item = entry.getKey().item();
+
+            if (!breakingService.breakable(item)) {
+                invalid();
+                return Outcome.INVALID;
+            }
+
+            items.merge(item, entry.getValue(), (a, b) -> a + b);
+        }
+
+        final Item fragment = breakingService.breakItems(items);
+
+        consume(entries, table);
+
+        final InventoryEntry added = player.inventory().add(fragment);
+
+        send(new DistantExchangeObject(added, 1));
+        send(CraftResult.success(BreakingService.FRAGMENT));
+        sendToMap(CraftIcon.success(player.id(), BreakingService.FRAGMENT));
+
+        return Outcome.SUCCESS;
+    }
+
+    /**
+     * Remove the used items from the inventory, and clear the table
+     *
+     * @param entries The used items, with their quantity
+     * @param table The items are on the craft table (not a repeat)
+     */
+    private void consume(Map<InventoryEntry, @Positive Integer> entries, boolean table) {
+        for (Map.Entry<InventoryEntry, @Positive Integer> entry : entries.entrySet()) {
+            entry.getKey().remove(entry.getValue());
+
+            // Remove the ingredient from the craft table of the client
+            if (table) {
+                send(new LocalExchangeObject(entry.getKey(), 0));
+            }
+        }
+
+        ingredients.clear();
+    }
+
+    /**
+     * The skill is "Briser un objet"
+     */
+    private boolean breaking() {
+        return skill.id() == BreakingService.SKILL;
     }
 
     /**
