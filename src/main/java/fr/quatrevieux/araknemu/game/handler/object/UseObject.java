@@ -33,6 +33,7 @@ import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
 import fr.quatrevieux.araknemu.game.item.type.BuffItem;
 import fr.quatrevieux.araknemu.game.item.type.UsableItem;
 import fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService;
+import fr.quatrevieux.araknemu.game.job.smithmagic.BreakingService;
 import fr.quatrevieux.araknemu.game.monster.soul.SoulStoneService;
 import fr.quatrevieux.araknemu.game.mountpark.ParkItemService;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
@@ -54,13 +55,15 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
     private final ParkItemService parkItemService;
     private final SoulStoneService soulStoneService;
     private final ConditionParser conditionParser;
+    private final BreakingService breakingService;
 
-    public UseObject(ResourceProtectorService protectorService, HouseService houseService, ParkItemService parkItemService, SoulStoneService soulStoneService, ConditionParser conditionParser) {
+    public UseObject(ResourceProtectorService protectorService, HouseService houseService, ParkItemService parkItemService, SoulStoneService soulStoneService, ConditionParser conditionParser, BreakingService breakingService) {
         this.protectorService = protectorService;
         this.houseService = houseService;
         this.parkItemService = parkItemService;
         this.soulStoneService = soulStoneService;
         this.conditionParser = conditionParser;
+        this.breakingService = breakingService;
     }
 
     @Override
@@ -112,6 +115,13 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
         // Bag of resources : give the resources instead of applying the effects
         if (protectorService.isBag(entry.templateId())) {
             consume(session, entry, protectorService.open(exploration, entry.templateId()));
+            return true;
+        }
+
+        // Fragment Magique : give the runes extracted from the broken items
+        if (entry.templateId() == BreakingService.FRAGMENT) {
+            breakingService.open(exploration, entry.item());
+            consume(session, entry, true);
             return true;
         }
 

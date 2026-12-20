@@ -26,6 +26,7 @@ import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.network.game.out.info.ItemInformation;
 import org.checkerframework.checker.index.qual.NonNegative;
+import org.checkerframework.checker.index.qual.Positive;
 
 /**
  * Find a quest item into a chest which does not belong to a house (i.e. the spy report of the Sram class quest)
@@ -33,7 +34,8 @@ import org.checkerframework.checker.index.qual.NonNegative;
  *
  * The chest cell is an interactive object, so the action is performed by the "open" skill, and not by a move
  *
- * Arguments: the quest step and the item template, separated by ",". Example: "24,6779"
+ * Arguments: the quest step, the item template, and optionally the quantity (1 by default), separated by ",".
+ * Example: "24,6779", or "703,537,10" to give 10 items
  *
  * @see fr.quatrevieux.araknemu.game.exploration.interactive.skill.OpenChest
  */
@@ -44,12 +46,18 @@ public final class FindQuestItem implements CellAction {
     private final ItemService service;
     private final int stepId;
     private final int itemId;
+    private final @Positive int quantity;
 
     public FindQuestItem(@NonNegative int cell, ItemService service, int stepId, int itemId) {
+        this(cell, service, stepId, itemId, 1);
+    }
+
+    public FindQuestItem(@NonNegative int cell, ItemService service, int stepId, int itemId, @Positive int quantity) {
         this.cell = cell;
         this.service = service;
         this.stepId = stepId;
         this.itemId = itemId;
+        this.quantity = quantity;
     }
 
     @Override
@@ -60,8 +68,8 @@ public final class FindQuestItem implements CellAction {
             return;
         }
 
-        player.inventory().add(service.create(itemId), 1);
-        player.send(ItemInformation.obtained(1, itemId));
+        player.inventory().add(service.create(itemId), quantity);
+        player.send(ItemInformation.obtained(quantity, itemId));
     }
 
     @Override

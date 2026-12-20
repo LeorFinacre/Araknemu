@@ -26,6 +26,7 @@ The operators are `=`, `!`, `<` and `>`.
 | `PJ`      | Knows the job                                            | `PJ=36`                          |
 | `SP`      | Knows the spell                                          | `SP=413`, `SP!413`               |
 | `PR`      | Is married                                               | `PR=1`                           |
+| `Th`      | Hour of the server time (0 to 23)                        | `Th=21` from 21:00 to 21:59      |
 
 ### Alignment
 
@@ -99,9 +100,10 @@ The `CONDITIONS` column is checked before the action (not for the clickable acti
 | `1`      | Learn an emote                  | emote id                  | Click (emote pedestals)                                                  |
 | `2`      | Open a passage                  | passage definition        | On the cell, when all the plates are stepped on                          |
 | `3`      | Guild creation                  |                           | Click (guild pedestal)                                                   |
-| `4`      | Find a quest item               | `stepId,itemId`           | On the cell, during the quest step, once                                 |
+| `4`      | Find a quest item               | `stepId,itemId[,quantity]`| On the cell, during the quest step, when the player has none of the item. Also performed by the skills "open" of a chest of no house and "Ramasser" (skill 42) of the object of the cell |
 | `5`      | Validate a quest objective      | objective id              | On the cell                                                              |
 | `6`      | Search with a tool              | `stepId,itemId,toolItemId`| Click: gives the item during the step if the tool is equipped, otherwise the client error "missing item" |
+| `7`      | Use a quest item                | `objectiveId,itemId`      | Click: if the player has the item and can validate the objective, one item is taken and the objective is validated |
 
 ## Columns added to the original structure
 

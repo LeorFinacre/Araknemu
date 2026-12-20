@@ -36,6 +36,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.ExchangeDia
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.job.JobService;
+import fr.quatrevieux.araknemu.game.job.smithmagic.BreakingService;
 import fr.quatrevieux.araknemu.game.job.craft.CraftService;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.WeaponSlot;
 import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeCreated;
@@ -84,7 +85,7 @@ class CraftTest extends GameBaseCase {
             executor
         );
         jobService = new JobService(container.get(PlayerJobRepository.class), container.get(JobSkillRepository.class), container.get(JobToolRepository.class));
-        craftService = new CraftService(container.get(CraftRecipeRepository.class), jobService, container.get(ItemService.class), new RandomUtil(), executor);
+        craftService = new CraftService(container.get(CraftRecipeRepository.class), jobService, container.get(ItemService.class), new RandomUtil(), executor, container.get(BreakingService.class));
         skill = new Craft(new JobSkill(101, 2, 0, 1), jobService, craftService);
         requestStack.clear();
     }
@@ -104,8 +105,9 @@ class CraftTest extends GameBaseCase {
 
     @Test
     void craftSkills() {
-        // Harvest skills and skills without recipe are ignored
-        assertEquals(Arrays.asList(101, 102, 121), craftService.skills().stream().map(JobSkill::id).sorted().collect(Collectors.toList()));
+        // Harvest skills and skills without recipe are ignored, except "Briser un objet" (181)
+        assertEquals(Arrays.asList(101, 102, 121, 181), craftService.skills().stream().map(JobSkill::id).sorted().collect(Collectors.toList()));
+        assertEquals(CraftService.NO_JOB, craftService.skills().stream().filter(s -> s.id() == 181).findFirst().get().jobId());
 
         // The recipes of a skill of no job are a craft skill without job
         JobSkill base = craftService.skills().stream().filter(s -> s.id() == 121).findFirst().get();

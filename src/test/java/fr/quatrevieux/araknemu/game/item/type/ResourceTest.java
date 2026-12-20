@@ -20,10 +20,12 @@
 package fr.quatrevieux.araknemu.game.item.type;
 
 import fr.quatrevieux.araknemu.data.constant.Effect;
+import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.item.ItemType;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.item.SuperType;
+import fr.quatrevieux.araknemu.game.item.effect.DisplayEffect;
 import fr.quatrevieux.araknemu.game.item.effect.SpecialEffect;
 import fr.quatrevieux.araknemu.game.item.effect.special.NullEffectHandler;
 import org.junit.jupiter.api.Test;
@@ -77,6 +79,21 @@ class ResourceTest extends GameBaseCase {
             ),
             resource.effects()
         );
+    }
+
+    @Test
+    void effectsWithDisplayedEffects() {
+        ItemTemplate template = new ItemTemplate(1519, 78, "Rune Fo", 10, new ArrayList<>(), 1, "", 0, "", 10);
+        ItemType type = new ItemType(78, "Rune de forgemagie", SuperType.RESOURCE, null);
+        DisplayEffect strength = new DisplayEffect(new ItemTemplateEffectEntry(Effect.ADD_STRENGTH, 1, 0, 0, "0d0+1"));
+        SpecialEffect special = new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {0, 0, 0}, "");
+        Resource resource = new Resource(template, type, Arrays.asList(special), Arrays.asList(strength));
+
+        assertIterableEquals(Arrays.asList(strength, special), resource.effects());
+        assertIterableEquals(Arrays.asList(special), resource.specials());
+
+        // The displayed effects come from the template : they are ignored by the equality
+        assertEquals(new Resource(template, type, Arrays.asList(special)), resource);
     }
 
     @Test

@@ -19,22 +19,31 @@
 
 package fr.quatrevieux.araknemu.game.item.factory;
 
+import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.item.ItemType;
 import fr.quatrevieux.araknemu.game.item.GameItemSet;
 import fr.quatrevieux.araknemu.game.item.Item;
 import fr.quatrevieux.araknemu.game.item.SuperType;
+import fr.quatrevieux.araknemu.game.item.effect.DisplayEffect;
 import fr.quatrevieux.araknemu.game.item.effect.SpecialEffect;
 import fr.quatrevieux.araknemu.game.item.effect.mapping.EffectMapper;
 import fr.quatrevieux.araknemu.game.item.type.Resource;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Factory for resources.
  * Will be used as default factory
+ *
+ * The special effects are kept on the item. The other effects of the template (like the characteristic of a rune)
+ * are only displayed by the client : they are always taken from the template, so the items stored without them get them back.
  */
 public final class ResourceFactory implements ItemFactory {
     private final SuperType type;
@@ -71,7 +80,29 @@ public final class ResourceFactory implements ItemFactory {
         return new Resource(
             template,
             type,
-            specialEffectEffectMapper.create(effects, maximize)
+            specialEffectEffectMapper.create(effects, maximize),
+            displayed(template)
         );
+    }
+
+    /**
+     * Get the effects of the template which are not special effects
+     */
+    private List<DisplayEffect> displayed(ItemTemplate template) {
+        if (template.effects().isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        final Set<Effect> specials = EnumSet.noneOf(Effect.class);
+
+        for (SpecialEffect special : specialEffectEffectMapper.create(template.effects(), false)) {
+            specials.add(special.effect());
+        }
+
+        return template.effects().stream()
+            .filter(effect -> !specials.contains(effect.effect()))
+            .map(DisplayEffect::new)
+            .collect(Collectors.toList())
+        ;
     }
 }

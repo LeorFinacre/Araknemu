@@ -811,6 +811,23 @@ public class GameDataSet extends TestingDataSet {
         return this;
     }
 
+    /**
+     * Push the strength and vitality runes, the "Rune Ga Pa", and the "Fragment Magique" of the breaking
+     */
+    public GameDataSet pushRunes() throws SQLException, ContainerException {
+        pushItemTemplate(new ItemTemplate(1519, 78, "Rune Fo", 10, Arrays.asList(new ItemTemplateEffectEntry(Effect.ADD_STRENGTH, 1, 0, 0, "0d0+1")), 1, "", 0, "", 1));
+        pushItemTemplate(new ItemTemplate(1545, 78, "Rune Pa Fo", 20, Arrays.asList(new ItemTemplateEffectEntry(Effect.ADD_STRENGTH, 3, 0, 0, "0d0+3")), 1, "", 0, "", 1));
+        pushItemTemplate(new ItemTemplate(1551, 78, "Rune Ra Fo", 30, Arrays.asList(new ItemTemplateEffectEntry(Effect.ADD_STRENGTH, 10, 0, 0, "0d0+10")), 1, "", 0, "", 1));
+        pushItemTemplate(new ItemTemplate(1523, 78, "Rune Vi", 10, Arrays.asList(new ItemTemplateEffectEntry(Effect.ADD_VITALITY, 3, 0, 0, "0d0+3")), 1, "", 0, "", 1));
+        pushItemTemplate(new ItemTemplate(1548, 78, "Rune Pa Vi", 20, Arrays.asList(new ItemTemplateEffectEntry(Effect.ADD_VITALITY, 10, 0, 0, "0d0+10")), 1, "", 0, "", 1));
+        pushItemTemplate(new ItemTemplate(1554, 78, "Rune Ra Vi", 30, Arrays.asList(new ItemTemplateEffectEntry(Effect.ADD_VITALITY, 30, 0, 0, "0d0+30")), 1, "", 0, "", 1));
+        pushItemTemplate(new ItemTemplate(8379, 78, "Rune Vie", 20, Arrays.asList(new ItemTemplateEffectEntry(Effect.ADD_VITALITY, 3, 0, 0, "0d0+3")), 1, "", 0, "", 1));
+        pushItemTemplate(new ItemTemplate(1557, 78, "Rune Ga Pa", 50, Arrays.asList(new ItemTemplateEffectEntry(Effect.ADD_ACTION_POINTS, 1, 0, 0, "0d0+1")), 1, "", 0, "", 1));
+        pushItemTemplate(new ItemTemplate(fr.quatrevieux.araknemu.game.job.smithmagic.BreakingService.FRAGMENT, 88, "Fragment Magique", 1, new ArrayList<>(), 1, "", 0, "", 1));
+
+        return this;
+    }
+
     public GameDataSet pushUsableItems() throws SQLException, ContainerException {
         pushItemTemplate(new ItemTemplate(283, 12, "Fiole de Soin", 10, Arrays.asList(new ItemTemplateEffectEntry(Effect.ADD_LIFE, 31, 60, 0, "1d30+30")), 1, "", 0, "", 10));
         pushItemTemplate(new ItemTemplate(468, 33, "Pain d'Amakna", 1, Arrays.asList(new ItemTemplateEffectEntry(Effect.ADD_LIFE, 10, 0, 0, "0d0+10")), 1, "", 0, "", 1));

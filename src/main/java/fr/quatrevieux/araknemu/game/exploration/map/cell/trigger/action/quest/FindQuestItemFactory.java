@@ -39,6 +39,6 @@ public final class FindQuestItemFactory implements CellActionFactory {
     public CellAction create(MapTrigger trigger) {
         final Splitter splitter = new Splitter(trigger.arguments(), ',');
 
-        return new FindQuestItem(trigger.cell(), service, splitter.nextInt(), splitter.nextInt());
+        return new FindQuestItem(trigger.cell(), service, splitter.nextInt(), splitter.nextInt(), splitter.nextPositiveIntOrDefault(1));
     }
 }

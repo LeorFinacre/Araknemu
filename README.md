@@ -25,7 +25,7 @@ Current version: **0.6.0** (git tags `vX.Y.Z`). See the [changelog](CHANGELOG.md
 - **Guilds**: ranks and rights, tax collectors and their attacks, guild houses and mount parks
 - **Economy**: merchant mode, marketplaces of the four cities (with an optional bot for small servers), houses and chests, trash cans
 - **Mounts and pets**: riding, breeding in the parks, capture of the wild dragoturkeys, pets meals and soul eaters
-- **Jobs**: harvest, craft, public mode and craftsmen book, smithmagic
+- **Jobs**: harvest, craft, public mode and craftsmen book, smithmagic, breaking items into runes
 - **Quests**: quest engine and book, Incarnam and Astrub quests, Dofus Ocre, alignment quests
 - **Alignments**: Bonta, Brâkmar and mercenaries, grades and wings, PvP aggression, orders and feats
 - **Dopeuls**: daily fights in the class temples, doploons exchanges and services

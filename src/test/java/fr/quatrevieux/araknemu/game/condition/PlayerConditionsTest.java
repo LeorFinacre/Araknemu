@@ -32,7 +32,9 @@ import fr.quatrevieux.araknemu.game.spell.SpellService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -97,6 +99,18 @@ class PlayerConditionsTest extends GameBaseCase {
         assertTrue(parser.parse("PT<2052,26").check(player));
         assertEquals(25 * 60, PlayerConditions.receivedAge(player, 2052, received.withSecond(0).withNano(0).plusHours(25)).getAsLong());
         assertFalse(PlayerConditions.receivedAge(player, 1925, LocalDateTime.now()).isPresent());
+    }
+
+    @Test
+    void hour() {
+        final Clock clock = Clock.fixed(LocalDateTime.of(2026, 12, 19, 21, 30).toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
+        final ConditionParser parser = PlayerConditions.register(new ConditionParser(container.get(org.apache.logging.log4j.Logger.class)), clock);
+
+        assertTrue(parser.parse("Th=21").check(player));
+        assertFalse(parser.parse("Th=22").check(player));
+        assertTrue(parser.parse("Th>20&Th<22").check(player));
+        assertFalse(parser.parse("Th>21").check(player));
+        assertTrue(parser.parse("Th!23").check(player));
     }
 
     @Test

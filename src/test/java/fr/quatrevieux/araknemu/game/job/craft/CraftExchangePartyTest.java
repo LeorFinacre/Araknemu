@@ -20,8 +20,10 @@
 package fr.quatrevieux.araknemu.game.job.craft;
 
 import fr.arakne.utils.value.helper.RandomUtil;
+import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.constant.Job;
 import fr.quatrevieux.araknemu.data.living.repository.player.PlayerJobRepository;
+import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate;
 import fr.quatrevieux.araknemu.data.world.entity.job.CraftRecipe;
 import fr.quatrevieux.araknemu.data.world.entity.job.JobSkill;
@@ -36,6 +38,7 @@ import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.job.GameJob;
 import fr.quatrevieux.araknemu.game.job.JobExperience;
 import fr.quatrevieux.araknemu.game.job.JobService;
+import fr.quatrevieux.araknemu.game.job.smithmagic.BreakingService;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeCreated;
 import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeLeaved;
@@ -47,6 +50,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -103,7 +107,7 @@ class CraftExchangePartyTest extends GameBaseCase {
             scheduled.add(invocation.getArgument(0));
             return future;
         }).when(executor).schedule(Mockito.any(Runnable.class), Mockito.eq((long) CraftService.REPEAT_DELAY), Mockito.eq(TimeUnit.MILLISECONDS));
-        craftService = new CraftService(container.get(CraftRecipeRepository.class), jobService, container.get(ItemService.class), random, executor);
+        craftService = new CraftService(container.get(CraftRecipeRepository.class), jobService, container.get(ItemService.class), random, executor, container.get(BreakingService.class));
         job = jobService.learn(player.player(), Job.LUMBERJACK);
         skill = new JobSkill(101, 2, 0, 1);
 
@@ -221,6 +225,55 @@ class CraftExchangePartyTest extends GameBaseCase {
         requestStack.assertOne(CraftResult.success(90003));
         requestStack.assertOne(CraftIcon.success(player.id(), 90003));
         requestStack.assertNotContains(fr.quatrevieux.araknemu.network.game.out.job.JobXp.class);
+    }
+
+    @Test
+    void breakItems() throws Exception {
+        dataSet.pushRunes();
+
+        ItemService itemService = container.get(ItemService.class);
+        InventoryEntry amulet = player.inventory().add(itemService.retrieve(39, Arrays.asList(new ItemTemplateEffectEntry(Effect.ADD_STRENGTH, 60, 0, 0, "0d0+60"))));
+        InventoryEntry rings = player.inventory().add(itemService.retrieve(849, Arrays.asList(new ItemTemplateEffectEntry(Effect.ADD_STRENGTH, 20, 0, 0, "0d0+20"))), 2);
+
+        player.interactions().start(new CraftExchangeParty(player, null, new JobSkill(BreakingService.SKILL, CraftService.NO_JOB, 0, 1), craftService).dialog());
+        requestStack.assertLast(ExchangeCreated.withData(ExchangeType.FACTORY_TABLE, CraftService.BASE_CRAFT_SLOTS + ";181"));
+        requestStack.clear();
+
+        // Only the equipment can be broken
+        dialog().item(plank.id(), 2);
+        requestStack.assertEmpty();
+
+        dialog().item(amulet.id(), 1);
+        dialog().item(rings.id(), 2);
+        requestStack.clear();
+
+        dialog().accept();
+
+        assertEquals(0, count(39));
+        assertEquals(0, count(849));
+        assertEquals(5, plank.quantity());
+        assertEquals(1, count(BreakingService.FRAGMENT));
+
+        InventoryEntry fragment = null;
+
+        for (InventoryEntry entry : player.inventory()) {
+            if (entry.templateId() == BreakingService.FRAGMENT) {
+                fragment = entry;
+            }
+        }
+
+        // 60 strength on the amulet : power of at least 36, so at least 2 Ra Fo
+        assertTrue(container.get(BreakingService.class).runes(fragment.item()).get(1551) >= 2);
+
+        requestStack.assertOne(CraftResult.success(BreakingService.FRAGMENT));
+        requestStack.assertOne(CraftIcon.success(player.id(), BreakingService.FRAGMENT));
+        requestStack.assertOne(new fr.quatrevieux.araknemu.network.game.out.exchange.movement.local.LocalExchangeObject(amulet, 0));
+        requestStack.assertOne(new fr.quatrevieux.araknemu.network.game.out.exchange.movement.distant.DistantExchangeObject(fragment, 1));
+
+        // The broken items are not available anymore
+        party().repeat(2);
+        runScheduled();
+        requestStack.assertLast(CraftRepeat.missingIngredients());
     }
 
     @Test

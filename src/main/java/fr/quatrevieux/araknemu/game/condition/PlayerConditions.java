@@ -26,9 +26,11 @@ import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.alignment.order.AlignmentFeat;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 
+import java.time.Clock;
 import java.time.DateTimeException;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.OptionalLong;
 
 /**
@@ -49,6 +51,7 @@ import java.util.OptionalLong;
  * - PT : hours since an item has been received (effect 805), like "PT>2052,24"
  * - Pf : the player is a ghost, "Pf=1" for a ghost and "Pf=0" for a living player
  * - Pe : the player has equipped an item of the template, like "Pe=150"
+ * - Th : the hour of the server time (0 to 23), like "Th=21" from 21:00 to 21:59, or "Th>21" from 22:00 to 23:59
  */
 public final class PlayerConditions {
     private PlayerConditions() {
@@ -58,7 +61,21 @@ public final class PlayerConditions {
      * Register the conditions into the parser
      */
     public static ConditionParser register(ConditionParser parser) {
+        return register(parser, Clock.systemDefaultZone());
+    }
+
+    /**
+     * Register the conditions into the parser
+     *
+     * @param clock The clock of the server time, for the condition on the hour
+     */
+    public static ConditionParser register(ConditionParser parser, Clock clock) {
         return parser
+            .register("Th", (operator, value) -> {
+                final long hour = Long.parseLong(value);
+
+                return player -> ConditionParser.compare(operator, LocalTime.now(clock).getHour(), hour);
+            })
             .register("PL", (operator, value) -> {
                 final long level = Long.parseLong(value);
 
