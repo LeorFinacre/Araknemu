@@ -143,8 +143,8 @@ The conditions, actions and database columns used by these features are listed i
     - feats ("dons") giving their characteristics: resistances, vitality, initiative;
     - extra energy lost by the PvP losers with the "Affaiblissement" and "Perte d'énergie" feats.
 - **Alignment quests**: each finished alignment quest gives one alignment level, only to the aligned players (100 quests to reach the level 100).
-    - The 20 first quests of Bonta (Amayiro) and Brâkmar (Oto Mustam) are playable, in order, then Bonta 21 to 24 and Brâkmar 21 and 22 (Bonta 26, 27, 29 and 33 are ready).
-    - Their mechanics: monsters dropping quest items only during the quest, roaming monsters to hunt, crates to carry (free pods), dated permissions to wait for, a gate to reach, tombs only open to the ghosts, objects searched with an equipped shovel, taxes to collect in the taverns (some by fighting the tavern keeper), a meeting at a given hour, potatoes to pick up and peel.
+    - The 20 first quests of Bonta (Amayiro) and Brâkmar (Oto Mustam) are playable, in order, then Bonta 21 to 24 and Brâkmar 21 to 23 (Bonta 26, 27, 29 and 33 are ready).
+    - Their mechanics: monsters dropping quest items only during the quest, roaming monsters to hunt, crates to carry (free pods), dated permissions to wait for, a gate to reach, tombs only open to the ghosts, objects searched with an equipped shovel, taxes to collect in the taverns (some by fighting the tavern keeper), a meeting at a given hour, a guard sleeping at night, potatoes to pick up and peel.
 
 ## Jobs
 
