@@ -22,12 +22,15 @@ package fr.quatrevieux.araknemu.game.item.inventory;
 import fr.quatrevieux.araknemu.core.event.Dispatcher;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.game.item.Item;
+import fr.quatrevieux.araknemu.game.item.effect.DisplayEffect;
+import fr.quatrevieux.araknemu.game.item.effect.ItemEffect;
 import fr.quatrevieux.araknemu.game.item.inventory.event.ObjectQuantityChanged;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.InventoryException;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.index.qual.Positive;
 import org.checkerframework.dataflow.qual.Pure;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -91,10 +94,37 @@ public abstract class AbstractItemEntry implements ItemEntry {
         changeQuantity(newQuantity);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * The effects only displayed by the client (like the characteristic of a rune) come from the item template :
+     * they are added when they are missing from the stored effects (items stored before, or stacked on them)
+     */
     @Pure
     @Override
     public final List<ItemTemplateEffectEntry> effects() {
-        return entity.effects();
+        final List<ItemTemplateEffectEntry> stored = entity.effects();
+        List<ItemTemplateEffectEntry> effects = null;
+
+        for (ItemEffect effect : item.effects()) {
+            if (!(effect instanceof DisplayEffect) || contains(stored, effect)) {
+                continue;
+            }
+
+            if (effects == null) {
+                effects = new ArrayList<>();
+            }
+
+            effects.add(effect.toTemplate());
+        }
+
+        if (effects == null) {
+            return stored;
+        }
+
+        effects.addAll(stored);
+
+        return effects;
     }
 
     @Pure
@@ -109,6 +139,16 @@ public abstract class AbstractItemEntry implements ItemEntry {
      */
     protected final void replaceItem(Item item) {
         this.item = item;
+    }
+
+    private static boolean contains(List<ItemTemplateEffectEntry> effects, ItemEffect effect) {
+        for (ItemTemplateEffectEntry entry : effects) {
+            if (entry.effect() == effect.effect()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void changeQuantity(@Positive int quantity) {

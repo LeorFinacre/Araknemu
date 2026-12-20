@@ -83,6 +83,25 @@ class InventoryEntryTest extends GameBaseCase {
     }
 
     @Test
+    void effectsShouldContainTheDisplayedEffectsMissingFromTheStoredItem() throws Exception {
+        dataSet.pushRunes();
+        Item rune = container.get(ItemService.class).create(1519);
+
+        // Rune stored before the displayed effects : no stored effect
+        InventoryEntry stored = new InventoryEntry(inventory, new fr.quatrevieux.araknemu.data.living.entity.player.PlayerItem(gamePlayer().id(), 5, 1519, new ArrayList<>(), 3, -1), rune);
+
+        assertEquals(1, stored.effects().size());
+        assertEquals(fr.quatrevieux.araknemu.data.constant.Effect.ADD_STRENGTH, stored.effects().get(0).effect());
+        assertEquals(1, stored.effects().get(0).min());
+
+        // New rune : the effect is stored, and not duplicated
+        InventoryEntry added = inventory.add(rune, 2, -1);
+
+        assertEquals(1, added.effects().size());
+        assertEquals(fr.quatrevieux.araknemu.data.constant.Effect.ADD_STRENGTH, added.effects().get(0).effect());
+    }
+
+    @Test
     void moveNegativeQuantity() throws InventoryException, ContainerException {
         InventoryEntry entry = inventory.add(container.get(ItemService.class).create(284));
 

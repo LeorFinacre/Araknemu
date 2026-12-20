@@ -53,11 +53,13 @@ class SendInventoryUpdateTest extends GameBaseCase {
     }
 
     @Test
-    void onObjectAdded() {
+    void onObjectAdded() throws Exception {
+        dataSet.pushItemTemplates();
+
         InventoryEntry entry = new InventoryEntry(
             null,
             new PlayerItem(1, 1, 284, new ArrayList<>(), 5, -1),
-            null
+            container.get(fr.quatrevieux.araknemu.game.item.ItemService.class).create(284)
         );
 
         dispatcher.dispatch(new ObjectAdded(entry));

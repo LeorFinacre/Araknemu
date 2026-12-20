@@ -9,6 +9,7 @@ The changes of each version of the fork. The features are described in the [feat
 - Skill "Ramasser" of the objects which are not a resource of a job : performs the trigger of the cell (like the pile of potatoes)
 - New condition: hour of the server time `Th`
 - Skill "Briser un objet" of the Concasseur Munster: equipment broken into a "Fragment Magique" giving runes (`ITEM_EFFECT` 815 must be `SPECIAL`)
+- Fix: the resources show the effects of their template, like the characteristic of the runes or the element of the smithmagic potions
 
 ## 0.6.0
 

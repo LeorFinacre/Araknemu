@@ -26,6 +26,7 @@ import fr.quatrevieux.araknemu.data.world.entity.item.ItemType;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.item.Item;
 import fr.quatrevieux.araknemu.game.item.SuperType;
+import fr.quatrevieux.araknemu.game.item.effect.DisplayEffect;
 import fr.quatrevieux.araknemu.game.item.effect.mapping.EffectToSpecialMapping;
 import fr.quatrevieux.araknemu.game.item.type.Resource;
 import org.junit.jupiter.api.BeforeEach;
@@ -78,15 +79,39 @@ class ResourceFactoryTest extends GameBaseCase {
     }
 
     @Test
-    void createWillFilterNonSpecialEffects() {
-        ItemTemplate template = new ItemTemplate(284, 48, "Sel", 1, Arrays.asList(new ItemTemplateEffectEntry(Effect.INFLICT_DAMAGE_FIRE, 1, 2, 0, "")), 1, "", 0, "", 10);
-        ItemType type = new ItemType(48, "Poudre", SuperType.RESOURCE, null);
+    void createShouldDisplayTheNonSpecialEffectsOfTheTemplate() {
+        ItemTemplate template = new ItemTemplate(1519, 78, "Rune Fo", 10, Arrays.asList(new ItemTemplateEffectEntry(Effect.ADD_STRENGTH, 1, 0, 0, "0d0+1")), 1, "", 0, "", 10);
+        ItemType type = new ItemType(78, "Rune de forgemagie", SuperType.RESOURCE, null);
         Item item = factory.create(template, type, null, false);
 
         assertInstanceOf(Resource.class, item);
         assertSame(template, item.template());
-        assertTrue(item.effects().isEmpty());
+        assertTrue(item.specials().isEmpty());
+        assertCount(1, item.effects());
+        assertInstanceOf(DisplayEffect.class, item.effects().get(0));
+        assertEquals(Effect.ADD_STRENGTH, item.effects().get(0).effect());
+        assertEquals(1, item.effects().get(0).toTemplate().min());
+        assertEquals("0d0+1", item.effects().get(0).toTemplate().text());
         assertSame(type, item.type());
+    }
+
+    @Test
+    void retrieveShouldDisplayTheEffectsOfTheTemplateEvenIfNotStored() {
+        ItemTemplate template = new ItemTemplate(1519, 78, "Rune Fo", 10, Arrays.asList(new ItemTemplateEffectEntry(Effect.ADD_STRENGTH, 1, 0, 0, "0d0+1")), 1, "", 0, "", 10);
+        ItemType type = new ItemType(78, "Rune de forgemagie", SuperType.RESOURCE, null);
+
+        Item stored = factory.retrieve(template, type, null, new ArrayList<>());
+        Item created = factory.create(template, type, null, false);
+        Item reloaded = factory.retrieve(template, type, null, created.effects().stream().map(e -> e.toTemplate()).collect(java.util.stream.Collectors.toList()));
+
+        assertCount(1, stored.effects());
+        assertEquals(Effect.ADD_STRENGTH, stored.effects().get(0).effect());
+
+        // The displayed effects are not duplicated, and the runes stored without effect stack with the new ones
+        assertCount(1, reloaded.effects());
+        assertEquals(created, stored);
+        assertEquals(created, reloaded);
+        assertEquals(created.hashCode(), stored.hashCode());
     }
 
     @Test
