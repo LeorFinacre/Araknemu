@@ -2,7 +2,7 @@
 
 The changes of each version of the fork. The features are described in the [features page](doc/features.md).
 
-## Unreleased
+## 0.7.0
 
 - Alignment quests: Bonta 21 to 24, 26, 27, 29 and 33, Brâkmar 21 to 23
 - Map triggers: quest item used on a clickable object (action 7), quantity of the found quest item (action 4)
