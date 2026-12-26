@@ -14,6 +14,7 @@ Current version: **0.7.0** (git tags `vX.Y.Z`). See the [changelog](CHANGELOG.md
 |-----------------------------------------------|-------------------------------------------------------------------------------|
 | [Features](doc/features.md)                   | Everything the server implements, by theme                                    |
 | [Data reference](doc/data-reference.md)       | Conditions, dialog actions, map trigger actions, database columns, admin commands |
+| [Architecture](doc/architecture.md)           | How the code is organised: packages, layers, data, network, game logic, tests |
 | [Installation](doc/installation.md)           | Docker, docker-compose, local setup and environment variables                 |
 | [Several game servers](doc/multi-server.md)   | One authentication server with several game servers (live, tests...)          |
 | [Roadmap](doc/roadmap.md)                     | What is done and what remains, by theme                                       |
@@ -36,7 +37,7 @@ The details are in the [features page](doc/features.md).
 
 ## Quick start
 
-You need Java (JDK 8 or later), Maven and a MySQL or MariaDB database.
+You need Java (JDK 17 or later), Maven and a MySQL or MariaDB database.
 
 ```
 git clone https://github.com/LeorFinacre/Araknemu.git
@@ -57,7 +58,7 @@ reliability through automated tests, long uptime without memory leaks, and many 
 
 ## Contributing
 
-Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for the code of conduct and the process for submitting pull requests.
+Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for the setup, the code rules and the process for submitting pull requests, and the [architecture page](doc/architecture.md) for an overview of the code.
 
 ## Licence
 
