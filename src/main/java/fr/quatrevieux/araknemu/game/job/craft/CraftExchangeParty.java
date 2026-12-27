@@ -149,7 +149,7 @@ public final class CraftExchangeParty implements ExchangeParty {
         }
 
         lastCraft = new LinkedHashMap<>(ingredients);
-        lastOutcome = craft(ingredients, true);
+        lastOutcome = craft(ingredients);
     }
 
     @Override
@@ -291,7 +291,7 @@ public final class CraftExchangeParty implements ExchangeParty {
         --remaining;
         send(CraftRepeat.progress(remaining));
 
-        final Outcome outcome = craft(last, false);
+        final Outcome outcome = craft(last);
 
         if (outcome == Outcome.INVALID) {
             endRepeat(CraftRepeat.invalidRecipe());
@@ -311,9 +311,8 @@ public final class CraftExchangeParty implements ExchangeParty {
      * Perform a craft
      *
      * @param used The ingredients, by inventory entry id
-     * @param table The ingredients are on the craft table (not a repeat)
      */
-    private Outcome craft(Map<Integer, @Positive Integer> used, boolean table) {
+    private Outcome craft(Map<Integer, @Positive Integer> used) {
         final Map<InventoryEntry, @Positive Integer> entries = entries(used);
 
         // An ingredient is missing : nothing is consumed
@@ -323,12 +322,12 @@ public final class CraftExchangeParty implements ExchangeParty {
         }
 
         if (breaking()) {
-            return breakItems(entries, table);
+            return breakItems(entries);
         }
 
         final CraftRecipe recipe = service.recipe(skill.id(), templates(entries));
 
-        consume(entries, table);
+        consume(entries);
 
         if (recipe == null) {
             invalid();
@@ -349,9 +348,8 @@ public final class CraftExchangeParty implements ExchangeParty {
      * Break the items of the table, and give the "Fragment Magique" containing their runes
      *
      * @param entries The broken items, with their quantity
-     * @param table The items are on the craft table (not a repeat)
      */
-    private Outcome breakItems(Map<InventoryEntry, @Positive Integer> entries, boolean table) {
+    private Outcome breakItems(Map<InventoryEntry, @Positive Integer> entries) {
         final BreakingService breakingService = service.breakingService();
         final Map<Item, @Positive Integer> items = new LinkedHashMap<>();
 
@@ -368,7 +366,7 @@ public final class CraftExchangeParty implements ExchangeParty {
 
         final Item fragment = breakingService.breakItems(items);
 
-        consume(entries, table);
+        consume(entries);
 
         final InventoryEntry added = player.inventory().add(fragment);
 
@@ -382,17 +380,15 @@ public final class CraftExchangeParty implements ExchangeParty {
     /**
      * Remove the used items from the inventory, and clear the table
      *
+     * The ingredients are not removed from the table with a local exchange packet, like the runes of the smithmagic :
+     * the client clears its table on the craft result, and keeps them hidden from the inventory of the craft window.
+     * A removal from the table would put them back into this inventory (a copy of the inventory done when the window is opened,
+     * which does not handle the removed items).
+     *
      * @param entries The used items, with their quantity
-     * @param table The items are on the craft table (not a repeat)
      */
-    private void consume(Map<InventoryEntry, @Positive Integer> entries, boolean table) {
+    private void consume(Map<InventoryEntry, @Positive Integer> entries) {
         for (Map.Entry<InventoryEntry, @Positive Integer> entry : entries.entrySet()) {
-            // Remove the ingredient from the craft table of the client, before removing it from the inventory :
-            // the client puts back the item of the table into the displayed inventory, so an item removed before stays displayed
-            if (table) {
-                send(new LocalExchangeObject(entry.getKey(), 0));
-            }
-
             entry.getKey().remove(entry.getValue());
         }
 

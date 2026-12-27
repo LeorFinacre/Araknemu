@@ -196,8 +196,8 @@ class CraftExchangePartyTest extends GameBaseCase {
         assertEquals(1, count(90003));
         assertEquals(JobExperience.min(40) + 10, job.experience());
 
-        requestStack.assertOne("EMKO-" + plank.id());
-        requestStack.assertOne("EMKO-" + nail.id());
+        requestStack.assertNotContainsPrefix("EMKO-" + plank.id());
+        requestStack.assertNotContainsPrefix("EMKO-" + nail.id());
         requestStack.assertOne(CraftResult.success(90003));
         requestStack.assertOne(CraftIcon.success(player.id(), 90003));
         requestStack.assertOne("JX|2;40;" + JobExperience.min(40) + ";" + (JobExperience.min(40) + 10) + ";" + JobExperience.next(40));
@@ -267,13 +267,12 @@ class CraftExchangePartyTest extends GameBaseCase {
 
         requestStack.assertOne(CraftResult.success(BreakingService.FRAGMENT));
         requestStack.assertOne(CraftIcon.success(player.id(), BreakingService.FRAGMENT));
-        requestStack.assertOne(new fr.quatrevieux.araknemu.network.game.out.exchange.movement.local.LocalExchangeObject(amulet, 0));
         requestStack.assertOne(new fr.quatrevieux.araknemu.network.game.out.exchange.movement.distant.DistantExchangeObject(fragment, 1));
 
-        // The item is removed from the table before being destroyed : else the client keeps displaying it into the inventory
-        List<String> packets = requestStack.channel.getMessages().stream().map(Object::toString).collect(java.util.stream.Collectors.toList());
-        assertTrue(packets.indexOf("EMKO-" + amulet.id()) < packets.indexOf("OR" + amulet.id()));
-        assertTrue(packets.indexOf("EMKO-" + amulet.id()) >= 0);
+        // The item is not removed from the table : the craft result clears the table of the client,
+        // and a removal from the table would put the broken item back into the inventory of the craft window
+        requestStack.assertNotContainsPrefix("EMKO-" + amulet.id());
+        requestStack.assertOne("OR" + amulet.id());
 
         // The broken items are not available anymore
         party().repeat(2);
@@ -298,7 +297,7 @@ class CraftExchangePartyTest extends GameBaseCase {
         assertEquals(0, count(90003));
         assertEquals(0, job.experience());
 
-        requestStack.assertOne("EMKO-" + plank.id());
+        requestStack.assertNotContainsPrefix("EMKO-" + plank.id());
         requestStack.assertOne(CraftResult.failed());
         requestStack.assertOne(CraftIcon.failed(player.id(), 90003));
     }
@@ -317,8 +316,8 @@ class CraftExchangePartyTest extends GameBaseCase {
         assertEquals(2, nail.quantity());
         assertEquals(0, count(90003));
         assertEquals(0, job.experience());
-        requestStack.assertOne("EMKO-" + plank.id());
-        requestStack.assertOne("EMKO-" + nail.id());
+        requestStack.assertNotContainsPrefix("EMKO-" + plank.id());
+        requestStack.assertNotContainsPrefix("EMKO-" + nail.id());
         requestStack.assertOne(CraftResult.invalidRecipe());
         requestStack.assertOne(CraftIcon.invalidRecipe(player.id()));
 
