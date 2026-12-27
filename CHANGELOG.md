@@ -2,6 +2,19 @@
 
 The changes of each version of the fork. The features are described in the [features page](doc/features.md).
 
+## 0.8.0
+
+- Territory conquest: conquerable subareas, prisms (placement, attack and defense fights), conquest villages and their advantages, alignment prisons with bail, levers and phoenix rooms, prism teleport and recall potion, zaap restriction, territory bonus on the PvM experience, drops and harvests
+- New conditions: friends `Fr`, minority alignment `Am`, prisoner `Pi`, village `Pv`, map `Mp`
+- Marketplace tax of 1% in the city of the seller alignment; free change to the minority alignment with Morrie Gane
+- The pet is unequipped when the player rides a mount
+- Gifts: the five "Cadeaux de Nowel" give an item drawn from the new table `ITEM_GIFT`, and show the effect "Qu'y a-t-il là dedans ?" (`ITEM_EFFECT` 222 must be `SPECIAL`)
+- Aggression distance by grade of the monster (`MONSTER_TEMPLATE.AGGRESSION_DISTANCE` becomes a text, like `4|5|6|7|8`)
+- Fix: the monsters no longer spawn nor walk into the mount parks
+- Fix: the death of an invisible fighter is shown on its actual cell
+- Fix: the challenge "Imprévisible" was displayed again at each new target
+- Fix: the broken items stayed displayed in the inventory of the craft window
+
 ## 0.7.0
 
 - Alignment quests: Bonta 21 to 24, 26, 27, 29 and 33, Brâkmar 21 to 23
