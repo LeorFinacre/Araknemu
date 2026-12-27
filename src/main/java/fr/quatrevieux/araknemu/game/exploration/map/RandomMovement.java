@@ -23,13 +23,17 @@ import fr.arakne.utils.maps.CoordinateCell;
 import fr.arakne.utils.maps.path.Decoder;
 import fr.arakne.utils.maps.path.Path;
 import fr.arakne.utils.maps.path.PathException;
+import fr.arakne.utils.maps.path.PathStep;
 import fr.arakne.utils.value.helper.RandomUtil;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
 import org.checkerframework.checker.index.qual.Positive;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
 
 /**
  * Generate random paths for creatures which wander on the map (i.e. monster groups or tax collectors)
@@ -37,14 +41,25 @@ import java.util.Optional;
 public final class RandomMovement {
     private final RandomUtil random;
     private final @Positive int maxDistance;
+    private final Function<ExplorationMap, Set<Integer>> excludedCells;
 
     /**
      * @param random The random generator
      * @param maxDistance Maximum distance between the current cell and the target cell
      */
     public RandomMovement(RandomUtil random, @Positive int maxDistance) {
+        this(random, maxDistance, map -> Collections.emptySet());
+    }
+
+    /**
+     * @param random The random generator
+     * @param maxDistance Maximum distance between the current cell and the target cell
+     * @param excludedCells Cells of the map where the creature must not go (ex: the cells of a mount park)
+     */
+    public RandomMovement(RandomUtil random, @Positive int maxDistance, Function<ExplorationMap, Set<Integer>> excludedCells) {
         this.random = random;
         this.maxDistance = maxDistance;
+        this.excludedCells = excludedCells;
     }
 
     /**
@@ -55,13 +70,17 @@ public final class RandomMovement {
      * @return The path, or empty if there is no free cell or no path is found
      */
     public Optional<Path<ExplorationMapCell>> path(ExplorationMapCell currentCell) {
-        return targetCell(currentCell).map(target -> {
+        final Set<Integer> excluded = excludedCells.apply(currentCell.map());
+
+        return targetCell(currentCell, excluded).map(target -> {
             try {
-                return new Decoder<>(target.map())
+                final Path<ExplorationMapCell> path = new Decoder<>(target.map())
                     .pathfinder()
                     .exploredCellLimit(50)
                     .findPath(currentCell, target)
                 ;
+
+                return crossesExcludedCell(path, excluded) ? null : path;
             } catch (PathException e) {
                 // Ignore exception
                 return null;
@@ -69,7 +88,7 @@ public final class RandomMovement {
         });
     }
 
-    private Optional<ExplorationMapCell> targetCell(ExplorationMapCell currentCell) {
+    private Optional<ExplorationMapCell> targetCell(ExplorationMapCell currentCell, Set<Integer> excluded) {
         final CoordinateCell<ExplorationMapCell> currentCoordinates = currentCell.coordinate();
         final List<ExplorationMapCell> cells = new ArrayList<>();
         final ExplorationMap map = currentCell.map();
@@ -77,11 +96,28 @@ public final class RandomMovement {
         for (int id = 0; id < map.size(); ++id) {
             final ExplorationMapCell cell = map.get(id);
 
-            if (cell.free() && currentCoordinates.distance(cell) <= maxDistance) {
+            if (cell.free() && !excluded.contains(cell.id()) && currentCoordinates.distance(cell) <= maxDistance) {
                 cells.add(cell);
             }
         }
 
         return cells.isEmpty() ? Optional.empty() : Optional.of(random.of(cells));
+    }
+
+    /**
+     * Check if the path walks on an excluded cell (ex: through the gate of a mount park)
+     */
+    private boolean crossesExcludedCell(Path<ExplorationMapCell> path, Set<Integer> excluded) {
+        if (excluded.isEmpty()) {
+            return false;
+        }
+
+        for (PathStep<ExplorationMapCell> step : path) {
+            if (excluded.contains(step.cell().id())) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

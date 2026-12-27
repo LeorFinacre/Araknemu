@@ -230,7 +230,7 @@ The conditions, actions and database columns used by these features are listed i
 
 ## Monsters and fights
 
-- **Aggressive monsters**: a group attacks the players entering its aggression area. The player stops on the cell before a targeted group. The aggression distance can change with the grade of the monster (like the militiamen of Bonta and the warriors of Brâkmar: 4 cells at level 20, up to 8 cells at level 100). The monsters never spawn into the mount parks.
+- **Aggressive monsters**: a group attacks the players entering its aggression area. The player stops on the cell before a targeted group. The aggression distance can change with the grade of the monster (like the militiamen of Bonta and the warriors of Brâkmar: 4 cells at level 20, up to 8 cells at level 100). The monsters never spawn nor walk into the mount parks.
 - **Monster group stars**: bonus over time on the experience and the drops. The stars are kept when the monsters win, and then increase twice faster (`activity.monsters.wonFightBonusRate`).
 - **Archmonsters**: random replacement of a monster when a group is generated, also in the fixed groups. Only one is alive per species on the server.
 - **Wanted monsters** (like Fouduglen): only one alive on the server.

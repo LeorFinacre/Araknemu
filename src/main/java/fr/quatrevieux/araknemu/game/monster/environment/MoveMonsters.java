@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.game.monster.environment;
 import fr.arakne.utils.value.helper.RandomUtil;
 import fr.quatrevieux.araknemu.game.activity.ActivityService;
 import fr.quatrevieux.araknemu.game.activity.Task;
+import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.RandomMovement;
 import fr.quatrevieux.araknemu.game.monster.group.MonsterGroup;
 import org.apache.logging.log4j.Logger;
@@ -29,6 +30,9 @@ import org.checkerframework.checker.index.qual.Positive;
 import org.checkerframework.common.value.qual.IntRange;
 
 import java.time.Duration;
+import java.util.Collections;
+import java.util.Set;
+import java.util.function.Function;
 
 /**
  * Task for random move monsters on exploration maps
@@ -53,10 +57,23 @@ public final class MoveMonsters implements Task {
      * @param maxDistance The maximum move distance in cell count
      */
     public MoveMonsters(MonsterEnvironmentService service, Duration delay, @IntRange(from = 0, to = 100) int moveChance, @Positive int maxDistance) {
+        this(service, delay, moveChance, maxDistance, map -> Collections.emptySet());
+    }
+
+    /**
+     * Initialise the move task
+     *
+     * @param service The environment server
+     * @param delay  The period delay
+     * @param moveChance Move chance for each groups, in percent
+     * @param maxDistance The maximum move distance in cell count
+     * @param excludedCells Cells of a map where the groups must not go (ex: the cells of a mount park)
+     */
+    public MoveMonsters(MonsterEnvironmentService service, Duration delay, @IntRange(from = 0, to = 100) int moveChance, @Positive int maxDistance, Function<ExplorationMap, Set<Integer>> excludedCells) {
         this.service = service;
         this.delay = delay;
         this.moveChance = moveChance;
-        this.movement = new RandomMovement(random, maxDistance);
+        this.movement = new RandomMovement(random, maxDistance, excludedCells);
     }
 
     @Override

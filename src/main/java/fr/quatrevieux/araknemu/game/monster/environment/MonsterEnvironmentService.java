@@ -124,7 +124,8 @@ public final class MonsterEnvironmentService implements EventsSubscriber, Preloa
                 this,
                 Duration.ofSeconds(configuration.monsterMoveInterval()),
                 configuration.monsterMovePercent(),
-                configuration.monsterMoveDistance()
+                configuration.monsterMoveDistance(),
+                excludedSpawnCells
             )
         );
     }

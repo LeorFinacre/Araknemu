@@ -59,4 +59,32 @@ class RandomMovementTest extends GameBaseCase {
             assertTrue(map.get(123).coordinate().distance(path.get().target()) <= 3);
         }
     }
+
+    @Test
+    void pathShouldAvoidExcludedCells() {
+        java.util.Set<Integer> excluded = new java.util.HashSet<>();
+
+        for (int id = 124; id < map.size(); ++id) {
+            excluded.add(id);
+        }
+
+        RandomMovement movement = new RandomMovement(new RandomUtil(), 3, m -> excluded);
+        int found = 0;
+
+        for (int i = 0; i < 50; ++i) {
+            Optional<Path<ExplorationMapCell>> path = movement.path(map.get(123));
+
+            if (!path.isPresent()) {
+                continue;
+            }
+
+            ++found;
+
+            for (fr.arakne.utils.maps.path.PathStep<ExplorationMapCell> step : path.get()) {
+                assertTrue(step.cell().id() <= 123);
+            }
+        }
+
+        assertTrue(found > 0);
+    }
 }
