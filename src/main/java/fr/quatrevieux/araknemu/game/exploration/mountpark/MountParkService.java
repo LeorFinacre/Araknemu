@@ -52,6 +52,7 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -165,9 +166,27 @@ public final class MountParkService implements PreloadableService, EventsSubscri
             return target.ensureCellWalkable();
         }
 
-        final Set<Integer> parkCells = Arrays.stream(park.cells()).boxed().collect(Collectors.toSet());
+        final Set<Integer> parkCells = parkCells(target.map().id());
 
         return target.ensureCellWalkable(cell -> !parkCells.contains(cell));
+    }
+
+    /**
+     * Get the cells inside the mount park of the map
+     * Used to avoid spawning monsters inside a park (ex: the militiamen of the cities)
+     *
+     * @param mapId The map id
+     *
+     * @return The cells of the park, or an empty set if the map has no park
+     */
+    public Set<Integer> parkCells(int mapId) {
+        final GameMountPark park = get(mapId);
+
+        if (park == null) {
+            return Collections.emptySet();
+        }
+
+        return Arrays.stream(park.cells()).boxed().collect(Collectors.toSet());
     }
 
     /**

@@ -28,7 +28,10 @@ import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 import org.checkerframework.common.value.qual.MinLen;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Function;
 
 /**
  * Select a random cell from all free cells of the map
@@ -36,17 +39,31 @@ import java.util.List;
 public final class RandomCellSelector implements SpawnCellSelector {
     private static final RandomUtil RANDOM = RandomUtil.createShared();
 
+    private final Function<ExplorationMap, Set<Integer>> excludedCells;
+
     private @MonotonicNonNull ExplorationMap map;
     private @IndexFor("map") int @MonotonicNonNull @MinLen(1) [] availableCells;
+
+    public RandomCellSelector() {
+        this(map -> Collections.emptySet());
+    }
+
+    /**
+     * @param excludedCells Get the cells of the map where the group must not spawn (ex: the cells of a mount park)
+     */
+    public RandomCellSelector(Function<ExplorationMap, Set<Integer>> excludedCells) {
+        this.excludedCells = excludedCells;
+    }
 
     @Override
     @SuppressWarnings("assignment") // cell ids are safe
     public void setMap(ExplorationMap map) {
         final List<Integer> freeCells = new ArrayList<>();
+        final Set<Integer> excluded = excludedCells.apply(map);
 
         for (int team = 0; team < 2; ++team) {
             for (ExplorationMapCell cell : map.fightPlaces(team)) {
-                if (cell.walkable()) {
+                if (cell.walkable() && !excluded.contains(cell.id())) {
                     freeCells.add(cell.id());
                 }
             }

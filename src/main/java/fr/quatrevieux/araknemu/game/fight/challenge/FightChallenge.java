@@ -23,7 +23,6 @@ import fr.quatrevieux.araknemu.data.world.entity.fight.ChallengeTemplate;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
 import fr.quatrevieux.araknemu.network.game.out.fight.CellShown;
-import fr.quatrevieux.araknemu.network.game.out.fight.challenge.FightChallengeInfo;
 import fr.quatrevieux.araknemu.network.game.out.fight.challenge.FightChallengeResult;
 import fr.quatrevieux.araknemu.network.game.out.info.ChallengeFailedBy;
 import org.checkerframework.checker.index.qual.NonNegative;
@@ -79,14 +78,15 @@ public final class FightChallenge {
 
     /**
      * Designate a new target (ex: on each turn for the challenge "Imprévisible")
-     * The team is informed of the new target, and its cell is shown
+     * The cell of the new target is shown to the team
+     *
+     * The challenge information packet is not sent again : the client adds a new challenge on each packet,
+     * so the challenge would be displayed twice
      *
      * @param target The new target, or null if there is no more target
      */
     public void designate(@Nullable Fighter target) {
         this.target = target;
-
-        challenges.team().send(new FightChallengeInfo(this));
 
         if (target != null) {
             challenges.team().send(new CellShown(target, target.cell().id()));

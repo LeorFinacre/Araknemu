@@ -74,7 +74,7 @@ final class SqlMonsterTemplateRepository implements MonsterTemplateRepository {
                     "  `LIFE_POINTS` VARCHAR(200)," +
                     "  `INITIATIVES` VARCHAR(200)," +
                     "  `SPELLS` TEXT," +
-                    "  `AGGRESSION_DISTANCE` INTEGER NOT NULL DEFAULT 0," +
+                    "  `AGGRESSION_DISTANCE` VARCHAR(50) NOT NULL DEFAULT '0'," +
                     "  `MONSTER_RACE` INTEGER NOT NULL DEFAULT 0," +
                     "  `ALIGNMENT` TINYINT NOT NULL DEFAULT -1" +
                 ")"
@@ -142,7 +142,7 @@ final class SqlMonsterTemplateRepository implements MonsterTemplateRepository {
                 record.unserialize("COLORS", colorsTransformer),
                 record.getString("AI"),
                 parseGrades(characteristics, lifePoints, initiatives, spells),
-                record.getNonNegativeInt("AGGRESSION_DISTANCE"),
+                parseAggressionDistances(record.getString("AGGRESSION_DISTANCE")),
                 record.getInt("MONSTER_RACE"),
                 Alignment.byId(record.getGTENegativeOneInt("ALIGNMENT"))
             );
@@ -151,6 +151,20 @@ final class SqlMonsterTemplateRepository implements MonsterTemplateRepository {
         @Override
         public MonsterTemplate fillKeys(MonsterTemplate entity, ResultSet keys) {
             throw new RepositoryException("Read-only entity");
+        }
+
+        /**
+         * Parse the aggression distances : one distance for all the grades (ex: "4"), or one by grade (ex: "4|5|6|7|8")
+         */
+        private int[] parseAggressionDistances(String value) {
+            final String[] parts = StringUtils.split(value.trim(), "|");
+            final int[] distances = new int[parts.length];
+
+            for (int i = 0; i < parts.length; ++i) {
+                distances[i] = Integer.parseInt(parts[i].trim());
+            }
+
+            return distances;
         }
 
         private MonsterTemplate.Grade[] parseGrades(String @SameLen({"#2", "#3", "#4"}) [] characteristics, String @SameLen({"#1", "#3", "#4"}) [] lifePoints, String @SameLen({"#1", "#2", "#4"}) [] initiatives, String @SameLen({"#1", "#2", "#3"}) [] spells) {

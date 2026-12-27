@@ -270,6 +270,11 @@ class CraftExchangePartyTest extends GameBaseCase {
         requestStack.assertOne(new fr.quatrevieux.araknemu.network.game.out.exchange.movement.local.LocalExchangeObject(amulet, 0));
         requestStack.assertOne(new fr.quatrevieux.araknemu.network.game.out.exchange.movement.distant.DistantExchangeObject(fragment, 1));
 
+        // The item is removed from the table before being destroyed : else the client keeps displaying it into the inventory
+        List<String> packets = requestStack.channel.getMessages().stream().map(Object::toString).collect(java.util.stream.Collectors.toList());
+        assertTrue(packets.indexOf("EMKO-" + amulet.id()) < packets.indexOf("OR" + amulet.id()));
+        assertTrue(packets.indexOf("EMKO-" + amulet.id()) >= 0);
+
         // The broken items are not available anymore
         party().repeat(2);
         runScheduled();

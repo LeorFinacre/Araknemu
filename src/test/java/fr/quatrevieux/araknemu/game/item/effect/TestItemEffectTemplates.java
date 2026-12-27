@@ -206,6 +206,7 @@ public final class TestItemEffectTemplates {
             new ItemEffectTemplate(939, EffectType.SPECIAL, null, 0, "Augmente les capacités d'un familier #3"),
             new ItemEffectTemplate(940, EffectType.SPECIAL, null, 0, "Capacités accrues"),
             new ItemEffectTemplate(815, EffectType.SPECIAL, null, 0, "null"),
+            new ItemEffectTemplate(222, EffectType.SPECIAL, null, 0, "Qu'y a-t-il là dedans ?"),
             new ItemEffectTemplate(948, EffectType.SPECIAL, null, 0, "Objet pour enclos"),
             new ItemEffectTemplate(970, EffectType.SPECIAL, null, 0, "null"),
             new ItemEffectTemplate(971, EffectType.SPECIAL, null, 0, "null"),

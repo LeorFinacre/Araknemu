@@ -99,7 +99,7 @@ public final class BaseFighterLife implements FighterLife {
 
         if (newLife == 0) {
             dead = true;
-            fighter.fight().dispatch(new FighterDie(fighter, caster));
+            die(caster);
         } else {
             fighter.buffs().onDamageApplied(actualDamage);
         }
@@ -118,7 +118,7 @@ public final class BaseFighterLife implements FighterLife {
 
         if (current == 0) {
             dead = true;
-            fighter.fight().dispatch(new FighterDie(fighter, caster));
+            die(caster);
         } else {
             fighter.fight().dispatch(new FighterMaxLifeChanged(fighter, caster));
         }
@@ -132,6 +132,18 @@ public final class BaseFighterLife implements FighterLife {
 
         current = 0;
         dead = true;
+        die(caster);
+    }
+
+    /**
+     * Trigger the death of the fighter
+     * An invisible fighter is revealed before : its actual position is sent, so the death is shown on its cell
+     */
+    private void die(Fighter caster) {
+        if (fighter.hidden()) {
+            fighter.setHidden(caster, false);
+        }
+
         fighter.fight().dispatch(new FighterDie(fighter, caster));
     }
 

@@ -68,6 +68,17 @@ class MonsterTest extends GameBaseCase {
     }
 
     @Test
+    void aggressionDistanceByGrade() throws Exception {
+        dataSet.setMonsterAggressionDistance(36, "4|5|6|7|8");
+
+        Monster first = new Monster(container.get(MonsterTemplateRepository.class).get(36), new MonsterSpellList(new HashMap<>()), null, 0);
+        Monster last = new Monster(container.get(MonsterTemplateRepository.class).get(36), new MonsterSpellList(new HashMap<>()), null, 4);
+
+        assertEquals(4, first.aggressionDistance());
+        assertEquals(8, last.aggressionDistance());
+    }
+
+    @Test
     void equals() {
         assertEquals(monster, monster);
         assertEquals(monster, new Monster(

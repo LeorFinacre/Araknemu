@@ -120,6 +120,8 @@ The `CONDITIONS` column is checked before the action (not for the clickable acti
 | `MONSTER_GROUP_POSITION`        | The primary key includes the group id: a map and cell can hold several groups                   |
 | `MAP_TRIGGER.CONDITIONS`        | Conditions of the trigger, now checked                                                         |
 | `ITEM_EFFECT` (table)           | Type of each item effect and modified characteristic                                           |
+| `ITEM_GIFT` (table)             | Items of the gifts: gift item, obtained item and weight of the draw (chance = weight / total)  |
+| `MONSTER_TEMPLATE.AGGRESSION_DISTANCE` | Text: one distance for all the grades (`4`), or one by grade (`4\|5\|6\|7\|8`, the last one for the next grades) |
 
 ## Admin commands
 

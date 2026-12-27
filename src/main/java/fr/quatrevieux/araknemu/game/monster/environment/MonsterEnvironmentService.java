@@ -42,6 +42,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.function.Function;
@@ -58,6 +59,7 @@ public final class MonsterEnvironmentService implements EventsSubscriber, Preloa
     private final MonsterGroupPositionRepository positionRepository;
     private final MonsterGroupDataRepository dataRepository;
     private final GameConfiguration.ActivityConfiguration configuration;
+    private final Function<ExplorationMap, Set<Integer>> excludedSpawnCells;
 
     /**
      * Groups indexed by map id
@@ -76,6 +78,14 @@ public final class MonsterEnvironmentService implements EventsSubscriber, Preloa
     private boolean preloaded = false;
 
     public MonsterEnvironmentService(ActivityService activityService, FightService fightService, MonsterGroupFactory factory, MonsterGroupPositionRepository positionRepository, MonsterGroupDataRepository dataRepository, GameConfiguration.ActivityConfiguration configuration) {
+        this(activityService, fightService, factory, positionRepository, dataRepository, configuration, map -> Collections.emptySet());
+    }
+
+    /**
+     * @param excludedSpawnCells Cells of a map where the groups without fixed cell must not spawn (ex: the cells of a mount park)
+     */
+    public MonsterEnvironmentService(ActivityService activityService, FightService fightService, MonsterGroupFactory factory, MonsterGroupPositionRepository positionRepository, MonsterGroupDataRepository dataRepository, GameConfiguration.ActivityConfiguration configuration, Function<ExplorationMap, Set<Integer>> excludedSpawnCells) {
+        this.excludedSpawnCells = excludedSpawnCells;
         this.activityService = activityService;
         this.fightService = fightService;
         this.factory = factory;
@@ -114,7 +124,8 @@ public final class MonsterEnvironmentService implements EventsSubscriber, Preloa
                 this,
                 Duration.ofSeconds(configuration.monsterMoveInterval()),
                 configuration.monsterMovePercent(),
-                configuration.monsterMoveDistance()
+                configuration.monsterMoveDistance(),
+                excludedSpawnCells
             )
         );
     }
@@ -217,7 +228,7 @@ public final class MonsterEnvironmentService implements EventsSubscriber, Preloa
             this,
             fightService,
             data,
-            position.cell() != -1 ? new FixedCellSelector(position.cell()) : new RandomCellSelector(),
+            position.cell() != -1 ? new FixedCellSelector(position.cell()) : new RandomCellSelector(excludedSpawnCells),
             position.cell() != -1,
             true,
             roaming

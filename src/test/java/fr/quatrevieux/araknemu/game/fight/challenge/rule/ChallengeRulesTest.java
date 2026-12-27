@@ -36,7 +36,6 @@ import fr.quatrevieux.araknemu.game.spell.Spell;
 import fr.quatrevieux.araknemu.game.spell.SpellConstraints;
 import fr.quatrevieux.araknemu.game.spell.effect.SpellEffect;
 import fr.quatrevieux.araknemu.network.game.out.fight.CellShown;
-import fr.quatrevieux.araknemu.network.game.out.fight.challenge.FightChallengeInfo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -207,11 +206,13 @@ class ChallengeRulesTest extends FightBaseCase {
 
         FightTurn turn = Mockito.mock(FightTurn.class);
         Mockito.when(turn.fighter()).thenReturn((PlayableFighter) fighter);
+        requestStack.clear();
 
         challenge.rule().onTurnStarted(challenge, turn);
         Fighter target = challenge.target();
         Fighter other = monsters.get(0) == target ? monsters.get(1) : monsters.get(0);
-        requestStack.assertOne(new FightChallengeInfo(challenge));
+        // The challenge is not sent again : the client would display it twice
+        requestStack.assertNotContainsPrefix("Gd");
         requestStack.assertOne(new CellShown(target, target.cell().id()));
 
         // Turn of a monster : the target is kept

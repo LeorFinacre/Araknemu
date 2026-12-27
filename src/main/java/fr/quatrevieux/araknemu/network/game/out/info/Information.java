@@ -166,6 +166,16 @@ public final class Information extends AbstractInformationMessage {
     }
 
     /**
+     * An item has been obtained
+     *
+     * @param quantity The obtained quantity
+     * @param itemTemplateId The item template id
+     */
+    public static Information itemObtained(int quantity, int itemTemplateId) {
+        return new Information(21, quantity, itemTemplateId);
+    }
+
+    /**
      * Kamas have been lost
      *
      * @param kamas The lost kamas

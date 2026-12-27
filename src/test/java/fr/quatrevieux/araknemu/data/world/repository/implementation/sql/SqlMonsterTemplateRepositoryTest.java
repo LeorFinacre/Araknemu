@@ -129,6 +129,21 @@ class SqlMonsterTemplateRepositoryTest extends GameBaseCase {
         executor.query("UPDATE MONSTER_TEMPLATE SET AGGRESSION_DISTANCE = 2 WHERE MONSTER_ID = 31");
 
         assertEquals(2, repository.get(31).aggressionDistance());
+        assertEquals(2, repository.get(31).aggressionDistance(4));
+    }
+
+    @Test
+    void getAggressionDistanceByGrade() throws SQLException {
+        executor.query("UPDATE MONSTER_TEMPLATE SET AGGRESSION_DISTANCE = '4|5|6' WHERE MONSTER_ID = 31");
+
+        MonsterTemplate template = repository.get(31);
+
+        assertEquals(4, template.aggressionDistance());
+        assertEquals(4, template.aggressionDistance(0));
+        assertEquals(5, template.aggressionDistance(1));
+        assertEquals(6, template.aggressionDistance(2));
+        // The last distance is used by the next grades
+        assertEquals(6, template.aggressionDistance(4));
     }
 
     @Test

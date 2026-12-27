@@ -87,7 +87,7 @@ public final class Monster {
      * A value of 0 means that the monster is not aggressive
      */
     public @NonNegative int aggressionDistance() {
-        return template.aggressionDistance();
+        return template.aggressionDistance(grade);
     }
 
     /**
