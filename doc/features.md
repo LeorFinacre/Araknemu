@@ -64,6 +64,7 @@ The conditions, actions and database columns used by these features are listed i
 - **Ethereal weapons**: the resistance (effect 812) of the equipped weapon decreases by one at the end of each fight, or when leaving it with a penalty. The weapon is destroyed at 0.
 - **Shields**: shield slot. A two-handed weapon and a shield cannot be equipped together: the other item is unequipped, like on the official servers.
 - Usable items without effect are no longer consumed for nothing.
+- **Gifts** (the five "Cadeaux de Nowel"): opening a gift gives one item drawn among its contents (`ITEM_GIFT` table, chance by weight), with the message of the obtained item. A gift can contain a gift of the lower size. The gifts show the effect "Qu'y a-t-il là dedans ?".
 
 ## Houses and mount parks
 
@@ -102,7 +103,7 @@ The conditions, actions and database columns used by these features are listed i
     - a gain every 3 meals on the characteristic of the third meal, with a weighted capital (wisdom 3, % damage 2, % resistance 4, damage and heal 8);
     - forgotten meals (life points lost) are checked when joining the game, and the Poudre d'Eniripsa restores a life point.
 - **Soul eaters** gain their characteristics by killing monsters.
-- The pet cannot follow its master on a mount: it is hidden while the player rides, with the message of the client.
+- The pet cannot follow its master on a mount: it is unequipped when the player rides, with the message of the client, and equipping a pet makes the player get off the mount.
 
 ## Player
 
@@ -229,7 +230,7 @@ The conditions, actions and database columns used by these features are listed i
 
 ## Monsters and fights
 
-- **Aggressive monsters**: a group attacks the players entering its aggression area. The player stops on the cell before a targeted group.
+- **Aggressive monsters**: a group attacks the players entering its aggression area. The player stops on the cell before a targeted group. The aggression distance can change with the grade of the monster (like the militiamen of Bonta and the warriors of Brâkmar: 4 cells at level 20, up to 8 cells at level 100). The monsters never spawn into the mount parks.
 - **Monster group stars**: bonus over time on the experience and the drops. The stars are kept when the monsters win, and then increase twice faster (`activity.monsters.wonFightBonusRate`).
 - **Archmonsters**: random replacement of a monster when a group is generated, also in the fixed groups. Only one is alive per species on the server.
 - **Wanted monsters** (like Fouduglen): only one alive on the server.
