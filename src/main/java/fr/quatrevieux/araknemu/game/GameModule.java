@@ -1558,7 +1558,8 @@ public final class GameModule implements ContainerModule {
                 container.get(MonsterGroupFactory.class),
                 container.get(MonsterGroupPositionRepository.class),
                 container.get(MonsterGroupDataRepository.class),
-                container.get(GameConfiguration.class).activity()
+                container.get(GameConfiguration.class).activity(),
+                map -> container.get(MountParkService.class).parkCells(map.id())
             )
         );
 

@@ -46,7 +46,9 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -85,6 +87,15 @@ class MountParkServiceTest extends GameBaseCase {
 
         service = container.get(MountParkService.class);
         requestStack.clear();
+    }
+
+    @Test
+    void parkCells() {
+        service.init(container.get(Logger.class));
+
+        assertEquals(new HashSet<>(Arrays.asList(250, 251)), service.parkCells(10300));
+        assertTrue(service.parkCells(10540).isEmpty());
+        assertTrue(service.parkCells(404).isEmpty());
     }
 
     @Test

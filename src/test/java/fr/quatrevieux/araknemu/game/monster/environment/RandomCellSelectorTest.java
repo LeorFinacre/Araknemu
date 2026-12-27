@@ -32,7 +32,10 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -59,6 +62,21 @@ class RandomCellSelectorTest extends GameBaseCase {
         List<ExplorationMapCell> cells = new ArrayList<>(map.fightPlaces(0));
         cells.addAll(map.fightPlaces(1));
         assertTrue(cells.contains(selector.cell()));
+    }
+
+    @Test
+    void excludedCells() {
+        List<ExplorationMapCell> cells = new ArrayList<>(map.fightPlaces(0));
+        cells.addAll(map.fightPlaces(1));
+        ExplorationMapCell kept = cells.stream().filter(ExplorationMapCell::walkable).findFirst().get();
+        Set<Integer> excluded = cells.stream().map(ExplorationMapCell::id).filter(id -> id != kept.id()).collect(Collectors.toSet());
+
+        RandomCellSelector selector = new RandomCellSelector(m -> excluded);
+        selector.setMap(map);
+
+        for (int i = 0; i < 10; ++i) {
+            assertEquals(kept, selector.cell());
+        }
     }
 
     @Test
