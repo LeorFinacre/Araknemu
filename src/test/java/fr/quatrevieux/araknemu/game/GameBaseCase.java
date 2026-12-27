@@ -365,6 +365,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(MapTrigger.class, MapTriggerRepository.class)
             .declare(InteractiveObjectTemplate.class, InteractiveObjectTemplateRepository.class)
             .declare(ChallengeTemplate.class, ChallengeTemplateRepository.class)
+            .declare(fr.quatrevieux.araknemu.data.world.entity.item.ItemGift.class, fr.quatrevieux.araknemu.data.world.repository.item.ItemGiftRepository.class)
             .declare(ItemEffectTemplate.class, ItemEffectTemplateRepository.class)
             .declare(Waypoint.class, WaypointRepository.class)
             .declare(House.class, HouseRepository.class)
@@ -435,6 +436,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .use(fr.quatrevieux.araknemu.data.world.entity.job.ResourceProtector.class)
             .use(MarketplaceItem.class)
             .use(ChallengeTemplate.class)
+            .use(fr.quatrevieux.araknemu.data.world.entity.item.ItemGift.class)
         ;
 
         dataSet.pushItemEffects();

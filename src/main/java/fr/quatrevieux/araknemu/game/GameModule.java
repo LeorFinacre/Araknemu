@@ -92,6 +92,7 @@ import fr.quatrevieux.araknemu.data.world.repository.environment.npc.ResponseAct
 import fr.quatrevieux.araknemu.data.world.repository.fight.ChallengeTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemEffectTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemSetRepository;
+import fr.quatrevieux.araknemu.data.world.repository.item.ItemGiftRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.item.ItemTypeRepository;
 import fr.quatrevieux.araknemu.data.world.repository.job.CraftRecipeRepository;
@@ -437,6 +438,7 @@ import fr.quatrevieux.araknemu.game.item.factory.WeaponFactory;
 import fr.quatrevieux.araknemu.game.item.factory.PetFactory;
 import fr.quatrevieux.araknemu.game.item.factory.WearableFactory;
 import fr.quatrevieux.araknemu.game.job.craft.CraftService;
+import fr.quatrevieux.araknemu.game.item.gift.GiftService;
 import fr.quatrevieux.araknemu.game.job.smithmagic.BreakingService;
 import fr.quatrevieux.araknemu.game.job.smithmagic.SmithmagicService;
 import fr.quatrevieux.araknemu.game.job.craft.CraftPublicModeService;
@@ -1276,6 +1278,15 @@ public final class GameModule implements ContainerModule {
                 new RandomUtil(),
                 ExecutorFactory.createSingleThread(),
                 container.get(BreakingService.class)
+            )
+        );
+
+        configurator.persist(
+            GiftService.class,
+            container -> new GiftService(
+                container.get(ItemGiftRepository.class),
+                container.get(ItemService.class),
+                new Random()
             )
         );
 

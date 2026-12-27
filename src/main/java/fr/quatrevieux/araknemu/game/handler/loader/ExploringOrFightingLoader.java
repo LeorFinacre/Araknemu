@@ -29,6 +29,7 @@ import fr.quatrevieux.araknemu.game.conquest.prison.PrisonService;
 import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
 import fr.quatrevieux.araknemu.game.mountpark.ParkItemService;
 import fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService;
+import fr.quatrevieux.araknemu.game.item.gift.GiftService;
 import fr.quatrevieux.araknemu.game.job.smithmagic.BreakingService;
 import fr.quatrevieux.araknemu.game.monster.soul.SoulStoneService;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.ActionFactory;
@@ -63,7 +64,7 @@ public final class ExploringOrFightingLoader implements Loader {
                 new TerminateTurnAction()
             ),
             new ExploringOrFightingSwitcher<>(
-                new UseObject(container.get(ResourceProtectorService.class), container.get(HouseService.class), container.get(ParkItemService.class), container.get(SoulStoneService.class), container.get(ConditionParser.class), container.get(BreakingService.class), container.get(ConquestService.class), container.get(PrismTravelService.class), container.get(PrisonService.class)),
+                new UseObject(container.get(ResourceProtectorService.class), container.get(HouseService.class), container.get(ParkItemService.class), container.get(SoulStoneService.class), container.get(ConditionParser.class), container.get(BreakingService.class), container.get(ConquestService.class), container.get(PrismTravelService.class), container.get(PrisonService.class), container.get(GiftService.class)),
                 new EnsureInactiveFight<>(new UseObjectBeforeStart())
             ),
             new ExploringOrFightingSwitcher<>(

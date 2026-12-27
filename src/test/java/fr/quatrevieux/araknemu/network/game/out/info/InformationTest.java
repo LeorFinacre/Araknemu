@@ -96,6 +96,11 @@ class InformationTest {
     }
 
     @Test
+    void itemObtained() {
+        assertEquals("Im021;1~8378", Information.itemObtained(1, 8378).toString());
+    }
+
+    @Test
     void kamasEarnedAndLost() {
         assertEquals("Im045;1000", Information.kamasEarned(1000).toString());
         assertEquals("Im046;2", Information.kamasLost(2).toString());

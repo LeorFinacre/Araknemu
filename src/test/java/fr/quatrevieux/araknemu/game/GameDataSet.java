@@ -222,6 +222,23 @@ public class GameDataSet extends TestingDataSet {
         return trigger;
     }
 
+    public fr.quatrevieux.araknemu.data.world.entity.item.ItemGift pushItemGift(int giftId, int itemTemplateId, int weight) throws ContainerException, SQLException {
+        use(fr.quatrevieux.araknemu.data.world.entity.item.ItemGift.class);
+
+        connection.prepare(
+            "INSERT INTO ITEM_GIFT (GIFT_ID, ITEM_TEMPLATE_ID, WEIGHT) VALUES (?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, giftId);
+                stmt.setInt(2, itemTemplateId);
+                stmt.setInt(3, weight);
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return new fr.quatrevieux.araknemu.data.world.entity.item.ItemGift(giftId, itemTemplateId, weight);
+    }
+
     public ChallengeTemplate pushChallenge(ChallengeTemplate template) throws ContainerException, SQLException {
         use(ChallengeTemplate.class);
 

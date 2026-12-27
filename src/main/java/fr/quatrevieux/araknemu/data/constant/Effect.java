@@ -127,6 +127,7 @@ public enum Effect {
     SUB_REDUCE_DAMAGE_PERCENT_NEUTRAL(219),
 
     ADD_COUNTER_DAMAGE(220),
+    GIFT_CONTENT(222), // "Qu'y a-t-il la dedans ?" : displayed on the gifts (ex: "Cadeau de Nowel"), without parameters
     ADD_TRAP_DAMAGE(225),
     ADD_TRAP_PERCENT_DAMAGE(226),
 

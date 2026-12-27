@@ -37,6 +37,7 @@ import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
 import fr.quatrevieux.araknemu.game.item.type.BuffItem;
 import fr.quatrevieux.araknemu.game.item.type.UsableItem;
 import fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService;
+import fr.quatrevieux.araknemu.game.item.gift.GiftService;
 import fr.quatrevieux.araknemu.game.job.smithmagic.BreakingService;
 import fr.quatrevieux.araknemu.game.monster.soul.SoulStoneService;
 import fr.quatrevieux.araknemu.game.mountpark.ParkItemService;
@@ -63,8 +64,9 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
     private final ConquestService conquestService;
     private final PrismTravelService prismTravelService;
     private final PrisonService prisonService;
+    private final GiftService giftService;
 
-    public UseObject(ResourceProtectorService protectorService, HouseService houseService, ParkItemService parkItemService, SoulStoneService soulStoneService, ConditionParser conditionParser, BreakingService breakingService, ConquestService conquestService, PrismTravelService prismTravelService, PrisonService prisonService) {
+    public UseObject(ResourceProtectorService protectorService, HouseService houseService, ParkItemService parkItemService, SoulStoneService soulStoneService, ConditionParser conditionParser, BreakingService breakingService, ConquestService conquestService, PrismTravelService prismTravelService, PrisonService prisonService, GiftService giftService) {
         this.protectorService = protectorService;
         this.houseService = houseService;
         this.parkItemService = parkItemService;
@@ -74,6 +76,7 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
         this.conquestService = conquestService;
         this.prismTravelService = prismTravelService;
         this.prisonService = prisonService;
+        this.giftService = giftService;
     }
 
     @Override
@@ -127,16 +130,7 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
      * @return true if the item is handled
      */
     private boolean handleSpecialItem(GameSession session, ExplorationPlayer exploration, InventoryEntry entry, ObjectUseRequest packet) {
-        // Bag of resources : give the resources instead of applying the effects
-        if (protectorService.isBag(entry.templateId())) {
-            consume(session, entry, protectorService.open(exploration, entry.templateId()));
-            return true;
-        }
-
-        // Fragment Magique : give the runes extracted from the broken items
-        if (entry.templateId() == BreakingService.FRAGMENT) {
-            breakingService.open(exploration, entry.item());
-            consume(session, entry, true);
+        if (handleContainer(session, exploration, entry)) {
             return true;
         }
 
@@ -168,6 +162,35 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
         // Breeding item : placed on the target cell of the mount park
         if (parkItemService.isBreedingItem(entry.item())) {
             consume(session, entry, packet.isTarget() && parkItemService.place(exploration, entry.item(), packet.cell()));
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Handle the items which are opened to give other items : bags of resources, Fragment Magique and gifts
+     *
+     * @return true if the item is handled
+     */
+    private boolean handleContainer(GameSession session, ExplorationPlayer exploration, InventoryEntry entry) {
+        // Bag of resources : give the resources instead of applying the effects
+        if (protectorService.isBag(entry.templateId())) {
+            consume(session, entry, protectorService.open(exploration, entry.templateId()));
+            return true;
+        }
+
+        // Fragment Magique : give the runes extracted from the broken items
+        if (entry.templateId() == BreakingService.FRAGMENT) {
+            breakingService.open(exploration, entry.item());
+            consume(session, entry, true);
+            return true;
+        }
+
+        // Gift (ex: "Cadeau de Nowel") : give an item drawn among the items of the gift
+        if (giftService.isGift(entry.templateId())) {
+            giftService.open(exploration, entry.templateId());
+            consume(session, entry, true);
             return true;
         }
 

@@ -55,7 +55,7 @@ class UseObjectTest extends GameBaseCase {
     public void setUp() throws Exception {
         super.setUp();
 
-        handler = new UseObject(container.get(fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService.class), container.get(fr.quatrevieux.araknemu.game.exploration.house.HouseService.class), container.get(fr.quatrevieux.araknemu.game.mountpark.ParkItemService.class), container.get(fr.quatrevieux.araknemu.game.monster.soul.SoulStoneService.class), container.get(fr.quatrevieux.araknemu.game.condition.ConditionParser.class), container.get(fr.quatrevieux.araknemu.game.job.smithmagic.BreakingService.class), container.get(fr.quatrevieux.araknemu.game.conquest.ConquestService.class), container.get(fr.quatrevieux.araknemu.game.conquest.PrismTravelService.class), container.get(fr.quatrevieux.araknemu.game.conquest.prison.PrisonService.class));
+        handler = new UseObject(container.get(fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService.class), container.get(fr.quatrevieux.araknemu.game.exploration.house.HouseService.class), container.get(fr.quatrevieux.araknemu.game.mountpark.ParkItemService.class), container.get(fr.quatrevieux.araknemu.game.monster.soul.SoulStoneService.class), container.get(fr.quatrevieux.araknemu.game.condition.ConditionParser.class), container.get(fr.quatrevieux.araknemu.game.job.smithmagic.BreakingService.class), container.get(fr.quatrevieux.araknemu.game.conquest.ConquestService.class), container.get(fr.quatrevieux.araknemu.game.conquest.PrismTravelService.class), container.get(fr.quatrevieux.araknemu.game.conquest.prison.PrisonService.class), container.get(fr.quatrevieux.araknemu.game.item.gift.GiftService.class));
 
         dataSet.pushUsableItems();
         gamePlayer(true);
@@ -133,6 +133,26 @@ class UseObjectTest extends GameBaseCase {
         assertEquals(0, entry.quantity());
         assertEquals(2, explorationPlayer().inventory().stream().filter(item -> item.templateId() == 1551).mapToInt(InventoryEntry::quantity).sum());
         assertEquals(5, explorationPlayer().inventory().stream().filter(item -> item.templateId() == 1519).mapToInt(InventoryEntry::quantity).sum());
+    }
+
+    @Test
+    void openGift() throws Exception {
+        dataSet.pushItemTemplates();
+        dataSet.pushItemTemplate(new fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate(8335, 12, "Tout petit cadeau de Nowel", 1, java.util.Arrays.asList(new fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry(fr.quatrevieux.araknemu.data.constant.Effect.GIFT_CONTENT, 0, 0, 0, "")), 1, "", 0, "", 1));
+        dataSet.pushItemGift(8335, 39, 1);
+
+        InventoryEntry entry = explorationPlayer().inventory().add(container.get(ItemService.class).create(8335));
+        requestStack.clear();
+
+        // The effect "Qu'y a-t-il la dedans ?" is kept, to be displayed by the client
+        assertEquals(1, entry.item().effects().size());
+        assertEquals(fr.quatrevieux.araknemu.data.constant.Effect.GIFT_CONTENT, entry.item().effects().get(0).effect());
+
+        handler.handle(session, new ObjectUseRequest(entry.id(), 0, 0, false));
+
+        assertEquals(0, entry.quantity());
+        assertEquals(1, explorationPlayer().inventory().stream().filter(item -> item.templateId() == 39).mapToInt(InventoryEntry::quantity).sum());
+        requestStack.assertOne(fr.quatrevieux.araknemu.network.game.out.info.Information.itemObtained(1, 39));
     }
 
     @Test
