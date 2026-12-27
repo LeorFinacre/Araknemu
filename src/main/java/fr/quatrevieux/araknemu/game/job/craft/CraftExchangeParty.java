@@ -387,12 +387,13 @@ public final class CraftExchangeParty implements ExchangeParty {
      */
     private void consume(Map<InventoryEntry, @Positive Integer> entries, boolean table) {
         for (Map.Entry<InventoryEntry, @Positive Integer> entry : entries.entrySet()) {
-            entry.getKey().remove(entry.getValue());
-
-            // Remove the ingredient from the craft table of the client
+            // Remove the ingredient from the craft table of the client, before removing it from the inventory :
+            // the client puts back the item of the table into the displayed inventory, so an item removed before stays displayed
             if (table) {
                 send(new LocalExchangeObject(entry.getKey(), 0));
             }
+
+            entry.getKey().remove(entry.getValue());
         }
 
         ingredients.clear();
