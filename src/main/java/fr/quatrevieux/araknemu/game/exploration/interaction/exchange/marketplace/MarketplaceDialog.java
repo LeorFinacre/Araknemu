@@ -45,8 +45,14 @@ public interface MarketplaceDialog extends ExchangeInteraction {
     /**
      * Format the marketplace parameters for the exchange creation packet
      * Format : [lot sizes];[item types];[tax];[max level];[max items];[npc id];[sell duration]
+     *
+     * @param marketplace The marketplace
+     * @param npc The npc of the marketplace
+     * @param tax The tax rate of the player, in percent
+     *
+     * @see GameMarketplace#taxRate(fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer)
      */
-    public static String parameters(GameMarketplace marketplace, GameNpc npc) {
+    public static String parameters(GameMarketplace marketplace, GameNpc npc, double tax) {
         final Marketplace entity = marketplace.entity();
         final StringBuilder types = new StringBuilder();
 
@@ -58,7 +64,6 @@ public interface MarketplaceDialog extends ExchangeInteraction {
             types.append(type);
         }
 
-        final double tax = entity.tax();
         final String formattedTax = tax == Math.rint(tax) ? Long.toString((long) tax) : Double.toString(tax);
 
         return GameMarketplace.lotSizes() + ";"

@@ -32,6 +32,7 @@ class ErrorTest {
         assertEquals("Im1135;", Error.notInGuild().toString());
         assertEquals("Im1127;", Error.incarnamNotAccessible().toString());
         assertEquals("Im160;", Error.etherealWeaponBroken().toString());
+        assertEquals("Im188;", Error.petCannotFollowOnMount().toString());
     }
 
     @Test
@@ -55,6 +56,27 @@ class ErrorTest {
     void conditionsNotSatisfied() {
         assertEquals("Im11;", Error.conditionsNotSatisfied().toString());
         assertSame(Error.conditionsNotSatisfied(), Error.conditionsNotSatisfied());
+    }
+
+    @Test
+    void prismErrors() {
+        assertEquals("Im1146;", Error.cantPlacePrismOnMap().toString());
+        assertEquals("Im1147;", Error.cantPlacePrismInSubArea().toString());
+        assertEquals("Im1148;", Error.prismRequiresWings().toString());
+        assertEquals("Im1149;", Error.prismAlreadyInSubArea().toString());
+        assertEquals("Im1152;", Error.notEnoughBaseTerritories().toString());
+        assertEquals("Im1153;", Error.prismTooManyEnemies().toString());
+        assertEquals("Im1154;", Error.prismProtected().toString());
+        assertEquals("Im1156;", Error.prismDefenderHigherGrade().toString());
+        assertEquals("Im1157;", Error.prismTooFar().toString());
+        assertEquals("Im1160;", Error.prismAttackTooManyEnemies().toString());
+        assertEquals("Im1143;", Error.prismCantAccess().toString());
+        assertEquals("Im1144;", Error.prismTravelRequiresWings().toString());
+    }
+
+    @Test
+    void prismTransporter() {
+        assertEquals("Im1221;", Error.prismTransporter().toString());
     }
 
     @Test

@@ -86,6 +86,23 @@ class TeleportTest extends GameBaseCase {
     }
 
     @Test
+    void teleportToReservedSubArea() throws Exception {
+        ExplorationPlayer player = explorationPlayer();
+        requestStack.clear();
+
+        // The gate of a conquest village is closed
+        service.load(10540).subArea().setAccess(side -> false);
+
+        teleport = new Teleport(service, 123, new Position(10540, 321));
+        teleport.perform(player);
+
+        assertEquals(new Position(10300, 279), player.position());
+        requestStack.assertLast(new fr.quatrevieux.araknemu.network.game.out.info.Information(Teleport.LOCKED_DOOR_MESSAGE));
+
+        service.load(10540).subArea().setAccess(null);
+    }
+
+    @Test
     void teleportOnOtherMapInvalidCell() throws Exception {
         ExplorationPlayer player = explorationPlayer();
         requestStack.clear();

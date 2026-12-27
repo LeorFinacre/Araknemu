@@ -55,6 +55,7 @@ The conditions, actions and database columns used by these features are listed i
     - buy the cheapest lot of a line, search an item, average price;
     - the price of a sold item is credited on the seller bank; unsold items go back to the bank after the sell duration, with a notification at the next login;
     - Astrub: items of level 20 max, 5 items per account, tax 5%, 72 hours. The other cities: 20 items, tax 2%, 2 weeks.
+    - tax of 1% only in Bonta and Brâkmar for the players of the city alignment.
 - **Marketplace bot** (not on the official servers, disabled by default): keeps an offer of resources and equipments for servers with a small population.
     - Prices come from a reference table: market prices of the scroll resources, then estimated from the drops, harvests and crafts. A random variation applies, and big lots are cheaper.
     - The bot is never cheaper than the players, its kamas are destroyed, and its unsold items are removed when they expire.
@@ -101,7 +102,7 @@ The conditions, actions and database columns used by these features are listed i
     - a gain every 3 meals on the characteristic of the third meal, with a weighted capital (wisdom 3, % damage 2, % resistance 4, damage and heal 8);
     - forgotten meals (life points lost) are checked when joining the game, and the Poudre d'Eniripsa restores a life point.
 - **Soul eaters** gain their characteristics by killing monsters.
-- The pet cannot follow its master on a mount yet.
+- The pet cannot follow its master on a mount: it is hidden while the player rides, with the message of the client.
 
 ## Player
 
@@ -131,7 +132,8 @@ The conditions, actions and database columns used by these features are listed i
     - "Neophyte" specialization on the alignment panel, alignment icon on the friends and guild lists.
 - **Join or leave**:
     - join Bonta or Brâkmar with the militia masters: 10 "Épée de Boisaille" to Amayiro, 10 "Dagues de Boisaille" to Oto Mustam;
-    - become neutral again with Morrie Gane at the Amakna castle: cost by grade, refused with dishonor or less than 14 days after the last change.
+    - become neutral again with Morrie Gane at the Amakna castle: cost by grade, refused with dishonor or less than 14 days after the last change;
+    - Morrie Gane also changes the alignment for free to join the minority alignment of the conquest (the lowest world balance).
 - **PvP aggression**:
     - honor won or lost depending on the grades;
     - a dishonor point when aggressing a neutral player or a player without PvP mode;

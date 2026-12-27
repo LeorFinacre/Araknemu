@@ -56,7 +56,7 @@ public final class MarketplaceBuyDialog implements MarketplaceDialog {
 
     @Override
     public Interaction start() {
-        player.send(ExchangeCreated.withData(ExchangeType.HDV_BUY, MarketplaceDialog.parameters(marketplace, npc)));
+        player.send(ExchangeCreated.withData(ExchangeType.HDV_BUY, MarketplaceDialog.parameters(marketplace, npc, marketplace.taxRate(player))));
 
         return this;
     }

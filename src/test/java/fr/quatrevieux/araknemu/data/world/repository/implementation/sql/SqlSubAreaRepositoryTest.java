@@ -31,6 +31,7 @@ import org.junit.jupiter.api.Test;
 import java.sql.SQLException;
 import java.util.Collection;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -63,7 +64,14 @@ class SqlSubAreaRepositoryTest extends GameBaseCase {
         assertEquals(0, area.area());
         assertEquals("La forêt d'Amakna", area.name());
         assertEquals(true, area.conquestable());
-        assertEquals(Alignment.NONE, area.alignment());
+        assertArrayEquals(new int[0], area.neighbours());
+    }
+
+    @Test
+    void getWithNeighbours() throws SQLException, ContainerException {
+        dataSet.pushSubArea(new SubArea(4, 0, "La forêt d'Amakna", true, Alignment.NONE, new int[] {1, 2, 15}));
+
+        assertArrayEquals(new int[] {1, 2, 15}, repository.get(4).neighbours());
     }
 
     @Test

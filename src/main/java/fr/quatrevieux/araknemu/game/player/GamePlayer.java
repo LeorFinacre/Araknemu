@@ -74,7 +74,7 @@ public final class GamePlayer implements PlayerSessionScope {
     private @Nullable GameGuildMember guildMember;
     private @Nullable GameMount mount;
 
-    @SuppressWarnings({"assignment", "argument"})
+    @SuppressWarnings({"assignment", "argument", "methodref.receiver.bound"})
     public GamePlayer(GameAccount account, Player entity, GamePlayerRace race, GameSession session, PlayerService service, LoadedInventory inventory, SpellBook spells, GamePlayerExperience experience, ContactList contacts) {
         this.account = account;
         this.entity = entity;
@@ -85,7 +85,7 @@ public final class GamePlayer implements PlayerSessionScope {
         this.inventory = inventory.attach(this);
         this.emotes = new EmoteBook(dispatcher, entity);
         this.data = new PlayerData(dispatcher, this, entity, spells, experience);
-        this.spriteInfo = new GamePlayerSpriteInfo(entity, this.inventory, data.energy());
+        this.spriteInfo = new GamePlayerSpriteInfo(entity, this.inventory, data.energy(), this::riding);
         this.restrictions = new Restrictions(session);
         this.contacts = contacts;
 

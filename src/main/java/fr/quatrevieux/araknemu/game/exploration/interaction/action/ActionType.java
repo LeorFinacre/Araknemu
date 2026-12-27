@@ -37,12 +37,14 @@ public enum ActionType {
     MARRIAGE_ACCEPT(618),
     MARRIAGE_REFUSE(619),
     INTERACTIVE_OBJECT_ACTION(501),
+    USE_PRISM(512),
     CHALLENGE(900),
     ACCEPT_CHALLENGE(901),
     REFUSE_CHALLENGE(902),
     JOIN_FIGHT(903),
     AGGRESS(906),
-    ATTACK_TAX_COLLECTOR(909);
+    ATTACK_TAX_COLLECTOR(909),
+    ATTACK_PRISM(912);
 
     private static final Map<Integer, ActionType> actionsById = new HashMap<>();
 

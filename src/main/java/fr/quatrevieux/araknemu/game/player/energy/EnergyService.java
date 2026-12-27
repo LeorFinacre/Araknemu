@@ -89,16 +89,25 @@ public final class EnergyService implements EventsSubscriber {
     private final ExplorationMapService mapService;
     private final HouseService houseService;
     private final ChestService chestService;
+    private final GhostCemetery ghostCemetery;
 
     private volatile @MonotonicNonNull List<Phoenix> phoenixes;
     private volatile @MonotonicNonNull List<ExplorationMap> cemeteries;
     private final RandomUtil random = new RandomUtil();
 
     public EnergyService(GameConfiguration.EnergyConfiguration configuration, ExplorationMapService mapService, HouseService houseService, ChestService chestService) {
+        this(configuration, mapService, houseService, chestService, GhostCemetery.NONE);
+    }
+
+    /**
+     * @param ghostCemetery Get the forced cemetery of a ghost (i.e. the prison for a prisoner). The nearest cemetery is used if it returns null
+     */
+    public EnergyService(GameConfiguration.EnergyConfiguration configuration, ExplorationMapService mapService, HouseService houseService, ChestService chestService, GhostCemetery ghostCemetery) {
         this.configuration = configuration;
         this.mapService = mapService;
         this.houseService = houseService;
         this.chestService = chestService;
+        this.ghostCemetery = ghostCemetery;
     }
 
     @Override
@@ -319,12 +328,13 @@ public final class EnergyService implements EventsSubscriber {
     }
 
     /**
-     * Teleport the ghost on a random free cell of the nearest cemetery
+     * Teleport the ghost on a random free cell of its forced cemetery (see {@link GhostCemetery}), or of the nearest one
      * Nothing is done if there is no cemetery, or no free cell
      */
     private void teleportToCemetery(ExplorationPlayer player) {
         final ExplorationMap current = player.map();
-        final ExplorationMap cemetery = nearestCemetery(current);
+        final ExplorationMap forced = ghostCemetery.cemetery(player);
+        final ExplorationMap cemetery = forced != null ? forced : nearestCemetery(current);
 
         if (cemetery == null) {
             return;

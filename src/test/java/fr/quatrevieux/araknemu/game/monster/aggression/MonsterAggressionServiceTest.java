@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.monster.aggression;
 
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupPosition;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
@@ -32,6 +33,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -88,6 +90,46 @@ class MonsterAggressionServiceTest extends GameBaseCase {
 
         assertNull(service.aggressor(player, map.get(166)));
         assertNull(service.aggressor(player, map.get(185)));
+    }
+
+    @Test
+    void alignedGroupAttacksTheEnemyAlignment() throws Exception {
+        dataSet
+            .setMonsterAggressionDistance(31, 2).setMonsterAggressionDistance(34, 2)
+            .setMonsterAlignment(31, 1).setMonsterAlignment(34, 1)
+        ;
+        loadMap();
+
+        assertEquals(Alignment.BONTARIAN, map.get(123).map().creatures().stream().filter(c -> c instanceof MonsterGroup).map(c -> ((MonsterGroup) c).alignment()).findFirst().get());
+
+        // Not aligned
+        assertNull(service.aggressor(player, map.get(138)));
+
+        player.player().properties().alignment().change(Alignment.NEUTRAL);
+        assertNull(service.aggressor(player, map.get(138)));
+
+        player.player().properties().alignment().change(Alignment.BONTARIAN);
+        assertNull(service.aggressor(player, map.get(138)));
+
+        player.player().properties().alignment().change(Alignment.BRAKMARIAN);
+        assertEquals(map.get(123), service.aggressor(player, map.get(138)).cell());
+
+        // Outside the aggression area
+        assertNull(service.aggressor(player, map.get(185)));
+    }
+
+    @Test
+    void neutralGroupAttacksAllThePlayers() throws Exception {
+        dataSet
+            .setMonsterAggressionDistance(31, 2).setMonsterAggressionDistance(34, 2)
+            .setMonsterAlignment(31, 0).setMonsterAlignment(34, 0)
+        ;
+        loadMap();
+
+        assertNotNull(service.aggressor(player, map.get(138)));
+
+        player.player().properties().alignment().change(Alignment.BONTARIAN);
+        assertNotNull(service.aggressor(player, map.get(138)));
     }
 
     @Test

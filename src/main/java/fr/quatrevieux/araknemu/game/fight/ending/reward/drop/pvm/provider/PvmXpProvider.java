@@ -30,6 +30,7 @@ import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
 import org.checkerframework.checker.index.qual.NonNegative;
 
 import java.util.Collection;
+import java.util.function.ToDoubleFunction;
 import java.util.stream.IntStream;
 
 /**
@@ -39,13 +40,23 @@ public final class PvmXpProvider implements DropRewardProvider {
     private static final double[] LVL_DEV_BONUS = { 3.5, 1.0, 1.1, 1.3, 2.2, 2.5, 2.8, 3.1 };
 
     private final double rate;
+    private final ToDoubleFunction<Fighter> bonus;
 
     public PvmXpProvider() {
         this(1.0);
     }
 
     public PvmXpProvider(double rate) {
+        this(rate, fighter -> 1);
+    }
+
+    /**
+     * @param rate Experience multiplier
+     * @param bonus Additional multiplier of each winner, like the territory bonus of the conquest
+     */
+    public PvmXpProvider(double rate, ToDoubleFunction<Fighter> bonus) {
         this.rate = rate;
+        this.bonus = bonus;
     }
 
     @Override
@@ -54,7 +65,8 @@ public final class PvmXpProvider implements DropRewardProvider {
             totalXp(results),
             teamsLevelsRate(results),
             teamLevelDeviationBonus(results),
-            levels(results.winners()).sum()
+            levels(results.winners()).sum(),
+            bonus
         );
     }
 
@@ -109,12 +121,14 @@ public final class PvmXpProvider implements DropRewardProvider {
         private final double teamsLevelsRate;
         private final double teamLevelDeviationBonus;
         private final double winnersLevel;
+        private final ToDoubleFunction<Fighter> bonus;
 
-        public Scope(long totalXp, double teamsLevelsRate, double teamLevelDeviationBonus, double winnersLevel) {
+        public Scope(long totalXp, double teamsLevelsRate, double teamLevelDeviationBonus, double winnersLevel, ToDoubleFunction<Fighter> bonus) {
             this.totalXp = totalXp;
             this.teamsLevelsRate = teamsLevelsRate;
             this.teamLevelDeviationBonus = teamLevelDeviationBonus;
             this.winnersLevel = winnersLevel;
+            this.bonus = bonus;
         }
 
         @Override
@@ -122,7 +136,7 @@ public final class PvmXpProvider implements DropRewardProvider {
             reward.fighter().apply(new FighterOperation() {
                 @Override
                 public void onPlayer(PlayerFighter fighter) {
-                    final long winXp = computeXp(fighter.level(), fighter.characteristics().get(Characteristic.WISDOM));
+                    final long winXp = (long) (computeXp(fighter.level(), fighter.characteristics().get(Characteristic.WISDOM)) * bonus.applyAsDouble(fighter));
 
                     reward.setXp(Math.max(winXp, 0));
                 }

@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.monster.group.generator;
 
 import fr.arakne.utils.value.helper.RandomUtil;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupData;
 import fr.quatrevieux.araknemu.game.monster.Monster;
 import fr.quatrevieux.araknemu.game.monster.MonsterService;
@@ -37,6 +38,10 @@ import java.util.List;
  *
  * - A random group size will be choose
  * - For each monster, a random one is choose from group data
+ * - All the monsters of the group have the alignment of the first one : the aligned guards (bontarian or brakmarian)
+ *   of a group data are never mixed with each other or with the not aligned monsters
+ * - Into a bontarian or brakmarian territory, the guards of the enemy alignment are not generated :
+ *   the guards defend the owner of the territory
  */
 public final class RandomMonsterListGenerator implements MonsterListGenerator {
     private static final int[][] SIZE_PROBABILITIES = new int[][] {
@@ -69,6 +74,11 @@ public final class RandomMonsterListGenerator implements MonsterListGenerator {
 
     @Override
     public List<Monster> generate(MonsterGroupData data) {
+        return generate(data, Alignment.NONE);
+    }
+
+    @Override
+    public List<Monster> generate(MonsterGroupData data, Alignment territory) {
         final int size = groupSize(data.maxSize());
         final List<Monster> monsters = new ArrayList<>(size);
 
@@ -90,12 +100,18 @@ public final class RandomMonsterListGenerator implements MonsterListGenerator {
             archis.clear();
         }
 
-        for (int i = size; i > 0; --i) {
-            monsters.add(monster(normal));
+        final Monster first = monster(territoryMonsters(normal, territory));
+        final List<MonsterGroupData.Monster> candidates = sameAlignment(normal, first.alignment());
+        final List<MonsterGroupData.Monster> archiCandidates = sameAlignment(archis, first.alignment());
+
+        monsters.add(first);
+
+        for (int i = size - 1; i > 0; --i) {
+            monsters.add(monster(candidates));
         }
 
-        if (archmonsters != null && !archis.isEmpty()) {
-            addArchmonster(archmonsters, archis, monsters);
+        if (archmonsters != null && !archiCandidates.isEmpty()) {
+            addArchmonster(archmonsters, archiCandidates, monsters);
         }
 
         return monsters;
@@ -131,6 +147,42 @@ public final class RandomMonsterListGenerator implements MonsterListGenerator {
                 return;
             }
         }
+    }
+
+    /**
+     * Remove the monsters of the enemy alignment of a bontarian or brakmarian territory
+     * If all the monsters are removed, the monsters are kept as is
+     */
+    private List<MonsterGroupData.Monster> territoryMonsters(List<MonsterGroupData.Monster> monsters, Alignment territory) {
+        if (territory != Alignment.BONTARIAN && territory != Alignment.BRAKMARIAN) {
+            return monsters;
+        }
+
+        final Alignment enemy = territory == Alignment.BONTARIAN ? Alignment.BRAKMARIAN : Alignment.BONTARIAN;
+        final List<MonsterGroupData.Monster> filtered = new ArrayList<>(monsters.size());
+
+        for (MonsterGroupData.Monster monsterData : monsters) {
+            if (service.load(monsterData.id()).all().get(0).alignment() != enemy) {
+                filtered.add(monsterData);
+            }
+        }
+
+        return filtered.isEmpty() ? monsters : filtered;
+    }
+
+    /**
+     * Filter the monsters of the group data having the given alignment
+     */
+    private List<MonsterGroupData.Monster> sameAlignment(List<MonsterGroupData.Monster> monsters, Alignment alignment) {
+        final List<MonsterGroupData.Monster> filtered = new ArrayList<>(monsters.size());
+
+        for (MonsterGroupData.Monster monsterData : monsters) {
+            if (service.load(monsterData.id()).all().get(0).alignment() == alignment) {
+                filtered.add(monsterData);
+            }
+        }
+
+        return filtered;
     }
 
     /**

@@ -257,6 +257,13 @@ public final class Error extends AbstractInformationMessage {
     }
 
     /**
+     * The pet cannot follow its master on a mount : it is hidden while the player rides
+     */
+    public static Error petCannotFollowOnMount() {
+        return forCode(88);
+    }
+
+    /**
      * Not enough kamas to perform the action
      */
     public static Error notEnoughKamas() {
@@ -289,6 +296,97 @@ public final class Error extends AbstractInformationMessage {
      */
     public static Error conditionsNotSatisfied() {
         return forCode(1);
+    }
+
+    /**
+     * A prism cannot be placed on this map (no aggression possible)
+     */
+    public static Error cantPlacePrismOnMap() {
+        return forCode(146);
+    }
+
+    /**
+     * A prism cannot be placed into this subarea (not conquerable, or not next to an allied territory)
+     */
+    public static Error cantPlacePrismInSubArea() {
+        return forCode(147);
+    }
+
+    /**
+     * The PvP mode must be enabled since 5 minutes to place a prism
+     */
+    public static Error prismRequiresWings() {
+        return forCode(148);
+    }
+
+    /**
+     * The subarea has already a prism
+     */
+    public static Error prismAlreadyInSubArea() {
+        return forCode(149);
+    }
+
+    /**
+     * The alignment does not own enough conquest villages to capture another subarea
+     */
+    public static Error notEnoughBaseTerritories() {
+        return forCode(152);
+    }
+
+    /**
+     * The balance of the subarea is not favourable to place a prism : too many enemies
+     */
+    public static Error prismTooManyEnemies() {
+        return forCode(153);
+    }
+
+    /**
+     * The prism cannot be attacked during its first hour
+     */
+    public static Error prismProtected() {
+        return forCode(154);
+    }
+
+    /**
+     * A reservist can only take the place of a lower grade defender
+     */
+    public static Error prismDefenderHigherGrade() {
+        return forCode(156);
+    }
+
+    /**
+     * The prism cannot be attacked : no territory of the attacker alignment next to its subarea
+     */
+    public static Error prismTooFar() {
+        return forCode(157);
+    }
+
+    /**
+     * The balance of the subarea is not favourable to attack the prism : too many enemies
+     */
+    public static Error prismAttackTooManyEnemies() {
+        return forCode(160);
+    }
+
+    /**
+     * The prism cannot be used as destination (removed, attacked, or the player has dishonour points)
+     */
+    public static Error prismCantAccess() {
+        return forCode(143);
+    }
+
+    /**
+     * The player needs to enable the PvP mode to travel between the prisms
+     */
+    public static Error prismTravelRequiresWings() {
+        return forCode(144);
+    }
+
+    /**
+     * The transporter is linked to the prism of a conquest village which is not owned by the alignment of the player
+     */
+    public static Error prismTransporter() {
+        return forCode(221);
     }
 
     private static Error forCode(int code) {

@@ -51,7 +51,9 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.ItemNotFoundException;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
+import fr.quatrevieux.araknemu.game.player.inventory.slot.PetSlot;
 import fr.quatrevieux.araknemu.network.game.out.game.ReplaceSprite;
+import fr.quatrevieux.araknemu.network.game.out.info.Error;
 import fr.quatrevieux.araknemu.network.game.out.mount.RidingState;
 import org.checkerframework.checker.index.qual.NonNegative;
 
@@ -419,6 +421,14 @@ public final class MountService implements PreloadableService, EventsSubscriber 
 
         if (riding && (!mount.mountable() || player.properties().experience().level() < MIN_RIDE_LEVEL)) {
             return false;
+        }
+
+        // The pet cannot follow its master on a mount : it is unequipped
+        if (riding) {
+            player.inventory().bySlot(PetSlot.SLOT_ID).ifPresent(pet -> {
+                pet.unequip();
+                player.send(Error.petCannotFollowOnMount());
+            });
         }
 
         mount.entity().setRiding(riding);

@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.exploration.creature;
 
+import fr.quatrevieux.araknemu.game.conquest.GamePrism;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.merchant.GameMerchant;
 import fr.quatrevieux.araknemu.game.exploration.npc.GameNpc;
@@ -67,6 +68,13 @@ public interface Operation<R> {
      */
     public default @Nullable R onMerchant(GameMerchant merchant) {
         return onCreature(merchant);
+    }
+
+    /**
+     * Apply the operation on a conquest prism
+     */
+    public default @Nullable R onPrism(GamePrism prism) {
+        return onCreature(prism);
     }
 
     public default @Nullable R onCreature(ExplorationCreature creature) {

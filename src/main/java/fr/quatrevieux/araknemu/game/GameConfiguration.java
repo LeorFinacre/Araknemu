@@ -185,6 +185,13 @@ public final class GameConfiguration {
     }
 
     /**
+     * Get the configuration for the conquest system
+     */
+    public ConquestConfiguration conquest() {
+        return new ConquestConfiguration();
+    }
+
+    /**
      * Get the configuration for the party system
      */
     public PartyConfiguration party() {
@@ -996,6 +1003,41 @@ public final class GameConfiguration {
         }
     }
 
+    public final class ConquestConfiguration {
+        /**
+         * Duration of the preparation of a prism attack
+         * During this delay, the players of the prism alignment can register as defenders, and the attackers can join the fight
+         * Default: 1 minute
+         */
+        public Duration prismAttackPreparation() {
+            return pool.duration("conquest.prism.attackPreparation", Duration.ofMinutes(1));
+        }
+
+        /**
+         * Placement time of the defenders of a prism, after their arrival in the fight
+         * Default: 10 seconds
+         */
+        public Duration prismDefendersPlacement() {
+            return pool.duration("conquest.prism.defendersPlacement", Duration.ofSeconds(10));
+        }
+
+        /**
+         * Maximum number of defenders fighting for a prism. The other registered defenders are reservists.
+         * Default: 7
+         */
+        public @Positive int prismMaxDefenders() {
+            return pool.positiveInteger("conquest.prism.maxDefenders", 7);
+        }
+
+        /**
+         * Delay after the placement of a prism, during which it cannot be attacked
+         * Default: 1 hour
+         */
+        public Duration prismProtection() {
+            return pool.duration("conquest.prism.protection", Duration.ofHours(1));
+        }
+    }
+
     public final class PartyConfiguration {
         /**
          * Maximum number of members of a party
@@ -1192,7 +1234,7 @@ public final class GameConfiguration {
          * The values are map ids separated by a comma ","
          */
         public Set<Integer> phoenixMaps() {
-            return integers("player.energy.phoenixMaps", "268,270,844,1118,3360,5717,7796,7910,8054,8534,9227,9558,10347,10430,10590,10672");
+            return integers("player.energy.phoenixMaps", "268,270,844,1118,3360,5717,7796,7910,8054,8316,8320,8534,9227,9558,10347,10430,10590,10672");
         }
 
         /**

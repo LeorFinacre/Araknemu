@@ -87,6 +87,29 @@ class ValidateWalkableWithPassagesTest extends GameBaseCase {
     }
 
     @Test
+    void withOneWayPassageFromAnAllowedCell() {
+        final int playerCell = player.cell().id();
+        Passage passage = service.register(map.id(), 1, new int[0], new int[] {move.path().get(2).cell().id()}, Duration.ofSeconds(10)).oneWay(from -> from.id() == playerCell);
+        passage.open(map);
+
+        assertEquals(move.path().size(), validator.validate(move, move.path()).size());
+
+        passage.close(map);
+    }
+
+    @Test
+    void withOneWayPassageFromAForbiddenCell() {
+        final int playerCell = player.cell().id();
+        Passage passage = service.register(map.id(), 1, new int[0], new int[] {move.path().get(2).cell().id()}, Duration.ofSeconds(10)).oneWay(from -> from.id() != playerCell);
+        passage.open(map);
+
+        // Stopped before the passage
+        assertEquals(2, validator.validate(move, move.path()).size());
+
+        passage.close(map);
+    }
+
+    @Test
     void withOpenedPassageOnPath() {
         Passage passage = service.register(map.id(), 1, new int[0], new int[] {move.path().get(2).cell().id()}, Duration.ofSeconds(10));
         passage.open(map);

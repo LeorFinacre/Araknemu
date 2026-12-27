@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage
 import fr.arakne.utils.maps.constant.CellMovement;
 import fr.arakne.utils.maps.serializer.CellData;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
 import fr.quatrevieux.araknemu.network.game.out.game.ObjectFrame;
 import fr.quatrevieux.araknemu.network.game.out.game.UpdateCells;
 import org.apache.commons.lang3.ArrayUtils;
@@ -33,6 +34,7 @@ import java.util.Collection;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
 
 /**
  * A passage which can be temporarily opened (i.e. a cave hidden by a rock)
@@ -60,6 +62,7 @@ public final class Passage {
     private final int[] cells;
     private final Duration duration;
     private final ScheduledExecutorService executor;
+    private volatile Predicate<ExplorationMapCell> origin = cell -> true;
 
     private boolean opened = false;
     private @Nullable ScheduledFuture<?> closeTask;
@@ -158,6 +161,29 @@ public final class Passage {
      */
     public synchronized boolean opens(int cell) {
         return opened && ArrayUtils.contains(cells, cell);
+    }
+
+    /**
+     * Make the passage one way : when opened, the cells are walkable only by the players coming from the given cells
+     * (i.e. the bars of a prison, which let the prisoners go out, but forbid to enter)
+     *
+     * @param origin Check the cell where the player starts its move
+     *
+     * @return The passage instance
+     */
+    public Passage oneWay(Predicate<ExplorationMapCell> origin) {
+        this.origin = origin;
+
+        return this;
+    }
+
+    /**
+     * Check if a player can cross the opened passage when it starts its move from the given cell
+     *
+     * @param from The cell where the player starts its move
+     */
+    public boolean allows(ExplorationMapCell from) {
+        return origin.test(from);
     }
 
     /**

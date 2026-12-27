@@ -75,6 +75,23 @@ class PvmXpProviderTest extends FightBaseCase {
     }
 
     @Test
+    void bonusOfTheWinner() {
+        EndFightResults results = new EndFightResults(
+            fight,
+            Collections.singletonList(player.fighter()),
+            Collections.singletonList(monsterFighters.get(0))
+        );
+
+        DropReward reward = new DropReward(RewardType.WINNER, player.fighter(), Collections.emptyList());
+        new PvmXpProvider(1.0, fighter -> fighter == player.fighter() ? 1.2 : 1).initialize(results).provide(reward);
+
+        assertEquals(30, reward.xp());
+
+        // The bonus is not applied on the experience of the other participants, like the tax collectors
+        assertEquals(25, new PvmXpProvider(1.0, fighter -> 1.2).computeXp(results, player.fighter().level(), 0));
+    }
+
+    @Test
     void withGroupBonus() throws Exception {
         Field field = MonsterGroup.class.getDeclaredField("bonusSince");
         field.setAccessible(true);

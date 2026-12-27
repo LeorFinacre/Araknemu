@@ -84,9 +84,15 @@ public final class PlayerAlignment {
     private final Dispatcher dispatcher;
     private final Player entity;
 
+    /**
+     * Date of the activation of the PvP mode, kept in memory : the PvP mode of a player loaded with the wings starts on the login
+     */
+    private volatile @Nullable Instant pvpEnabledDate;
+
     public PlayerAlignment(Dispatcher dispatcher, Player entity) {
         this.dispatcher = dispatcher;
         this.entity = entity;
+        this.pvpEnabledDate = entity.pvpEnabled() ? Instant.now() : null;
     }
 
     /**
@@ -124,6 +130,18 @@ public final class PlayerAlignment {
      */
     public boolean pvpEnabled() {
         return entity.pvpEnabled();
+    }
+
+    /**
+     * Get the duration since the activation of the PvP mode
+     * Used by the conquest, which requires the wings since some minutes to place a prism
+     *
+     * @return The duration, or zero if the PvP mode is not enabled
+     */
+    public Duration pvpEnabledDuration() {
+        final Instant date = pvpEnabledDate;
+
+        return entity.pvpEnabled() && date != null ? Duration.between(date, Instant.now()) : Duration.ZERO;
     }
 
     /**
@@ -383,6 +401,7 @@ public final class PlayerAlignment {
         }
 
         entity.setPvpEnabled(true);
+        pvpEnabledDate = Instant.now();
         dispatcher.dispatch(new AlignmentUpdated(true));
 
         return true;
@@ -401,6 +420,7 @@ public final class PlayerAlignment {
         final int cost = disablePvpCost();
 
         entity.setPvpEnabled(false);
+        pvpEnabledDate = null;
 
         if (cost > 0) {
             removeHonor(cost);

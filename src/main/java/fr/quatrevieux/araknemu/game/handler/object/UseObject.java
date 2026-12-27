@@ -20,7 +20,11 @@
 package fr.quatrevieux.araknemu.game.handler.object;
 
 import fr.quatrevieux.araknemu.core.network.exception.ErrorPacket;
+import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.game.condition.ConditionParser;
+import fr.quatrevieux.araknemu.game.conquest.ConquestService;
+import fr.quatrevieux.araknemu.game.conquest.PrismTravelService;
+import fr.quatrevieux.araknemu.game.conquest.prison.PrisonService;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.creature.ExplorationCreature;
 import fr.quatrevieux.araknemu.game.exploration.creature.Operation;
@@ -56,14 +60,20 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
     private final SoulStoneService soulStoneService;
     private final ConditionParser conditionParser;
     private final BreakingService breakingService;
+    private final ConquestService conquestService;
+    private final PrismTravelService prismTravelService;
+    private final PrisonService prisonService;
 
-    public UseObject(ResourceProtectorService protectorService, HouseService houseService, ParkItemService parkItemService, SoulStoneService soulStoneService, ConditionParser conditionParser, BreakingService breakingService) {
+    public UseObject(ResourceProtectorService protectorService, HouseService houseService, ParkItemService parkItemService, SoulStoneService soulStoneService, ConditionParser conditionParser, BreakingService breakingService, ConquestService conquestService, PrismTravelService prismTravelService, PrisonService prisonService) {
         this.protectorService = protectorService;
         this.houseService = houseService;
         this.parkItemService = parkItemService;
         this.soulStoneService = soulStoneService;
         this.conditionParser = conditionParser;
         this.breakingService = breakingService;
+        this.conquestService = conquestService;
+        this.prismTravelService = prismTravelService;
+        this.prisonService = prisonService;
     }
 
     @Override
@@ -79,6 +89,11 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
         // Conditions of the item template (ex: "Pg=23" for the items which require an alignment feat)
         if (!conditionParser.parse(entry.item().template().condition()).check(player)) {
             throw new ErrorPacket(Error.conditionsNotSatisfied());
+        }
+
+        // A prisoner cannot escape from the prison with a teleport item
+        if (prisonService.isPrisoner(player) && isTeleportItem(entry)) {
+            throw new ErrorPacket(Error.cantDoOnCurrentState());
         }
 
         if (handleSpecialItem(session, exploration, entry, packet)) {
@@ -125,19 +140,13 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
             return true;
         }
 
-        if (entry.templateId() == HouseService.HEARTH_POTION) {
-            consume(session, entry, houseService.hearth(exploration));
+        // Conquest prism : placed on the current cell of the player
+        if (entry.templateId() == ConquestService.PRISM_ITEM) {
+            consume(session, entry, conquestService.placeFromItem(exploration));
             return true;
         }
 
-        // Guild potions : the player chooses the destination on the guild panel, and the potion is consumed by the teleport
-        if (entry.templateId() == GuildHouseService.GUILD_HEARTH_POTION) {
-            session.send(OpenGuildPanel.HOUSES);
-            return true;
-        }
-
-        if (entry.templateId() == MountParkService.GUILD_PARK_POTION) {
-            session.send(OpenGuildPanel.MOUNT_PARKS);
+        if (handleTeleportPotion(session, exploration, entry)) {
             return true;
         }
 
@@ -163,6 +172,60 @@ public final class UseObject extends AbstractExploringPacketHandler<ObjectUseReq
         }
 
         return false;
+    }
+
+    /**
+     * Handle the potions which teleport to a house or a mount park
+     *
+     * @return true if the item is handled
+     */
+    private boolean handleTeleportPotion(GameSession session, ExplorationPlayer exploration, InventoryEntry entry) {
+        // Prismatic recall potion : teleport to the nearest allied prism
+        if (entry.templateId() == PrismTravelService.RECALL_POTION) {
+            consume(session, entry, prismTravelService.recall(exploration));
+            return true;
+        }
+
+        // Village potion : teleport to the heart of the village, if it's owned by the player alignment
+        if (PrismTravelService.isVillagePotion(entry.templateId())) {
+            consume(session, entry, prismTravelService.villageRecall(exploration, entry.templateId()));
+            return true;
+        }
+
+        if (entry.templateId() == HouseService.HEARTH_POTION) {
+            consume(session, entry, houseService.hearth(exploration));
+            return true;
+        }
+
+        // Guild potions : the player chooses the destination on the guild panel, and the potion is consumed by the teleport
+        if (entry.templateId() == GuildHouseService.GUILD_HEARTH_POTION) {
+            session.send(OpenGuildPanel.HOUSES);
+            return true;
+        }
+
+        if (entry.templateId() == MountParkService.GUILD_PARK_POTION) {
+            session.send(OpenGuildPanel.MOUNT_PARKS);
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Check if the item teleports the player : teleport potions, or items returning to the save point
+     */
+    private static boolean isTeleportItem(InventoryEntry entry) {
+        switch (entry.templateId()) {
+            case PrismTravelService.RECALL_POTION:
+            case HouseService.HEARTH_POTION:
+            case GuildHouseService.GUILD_HEARTH_POTION:
+            case MountParkService.GUILD_PARK_POTION:
+                return true;
+
+            default:
+                return PrismTravelService.isVillagePotion(entry.templateId())
+                    || entry.item().effects().stream().anyMatch(effect -> effect.effect() == Effect.RETURN_TO_SAVE_POINT);
+        }
     }
 
     private void consume(GameSession session, InventoryEntry entry, boolean success) {

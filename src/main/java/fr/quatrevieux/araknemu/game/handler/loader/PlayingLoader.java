@@ -24,6 +24,9 @@ import fr.quatrevieux.araknemu.core.di.ContainerException;
 import fr.quatrevieux.araknemu.core.network.parser.PacketHandler;
 import fr.quatrevieux.araknemu.game.account.contact.OnlineContacts;
 import fr.quatrevieux.araknemu.game.chat.ChatService;
+import fr.quatrevieux.araknemu.game.conquest.ConquestService;
+import fr.quatrevieux.araknemu.game.conquest.ConquestWorldViewers;
+import fr.quatrevieux.araknemu.game.conquest.attack.PrismAttackService;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.house.GuildHouseService;
 import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
@@ -33,6 +36,9 @@ import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorAttackService
 import fr.quatrevieux.araknemu.game.guild.taxcollector.TaxCollectorService;
 import fr.quatrevieux.araknemu.game.handler.alignment.SendConquestBalance;
 import fr.quatrevieux.araknemu.game.handler.alignment.SendConquestBonus;
+import fr.quatrevieux.araknemu.game.handler.alignment.ManagePrismDefense;
+import fr.quatrevieux.araknemu.game.handler.alignment.SendConquestWorld;
+import fr.quatrevieux.araknemu.game.handler.alignment.SendPrismDefense;
 import fr.quatrevieux.araknemu.game.handler.quest.SendQuestList;
 import fr.quatrevieux.araknemu.game.handler.quest.SendQuestStep;
 import fr.quatrevieux.araknemu.game.party.PartyService;
@@ -107,8 +113,11 @@ public final class PlayingLoader implements Loader {
             new JoinTaxCollectorDefense(container.get(TaxCollectorService.class), container.get(TaxCollectorAttackService.class)),
             new LeaveTaxCollectorDefense(container.get(TaxCollectorService.class), container.get(TaxCollectorAttackService.class)),
             new SendQuestList(),
-            new SendConquestBonus(),
-            new SendConquestBalance(),
+            new SendConquestBonus(container.get(ConquestService.class)),
+            new SendConquestBalance(container.get(ConquestService.class), container.get(ExplorationMapService.class)),
+            new SendConquestWorld(container.get(ConquestWorldViewers.class)),
+            new SendPrismDefense(container.get(PrismAttackService.class)),
+            new ManagePrismDefense(container.get(PrismAttackService.class)),
             new SendQuestStep(container.get(QuestService.class)),
             new SendContactList(container.get(OnlineContacts.class), container.get(MarriageService.class), container.get(SpouseJoinService.class)),
             new AddContact(container.get(OnlineContacts.class)),

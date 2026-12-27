@@ -131,6 +131,14 @@ class GameConfigurationTest extends GameBaseCase {
     }
 
     @Test
+    void conquest() {
+        assertEquals(Duration.ofMinutes(1), configuration.conquest().prismAttackPreparation());
+        assertEquals(Duration.ofSeconds(10), configuration.conquest().prismDefendersPlacement());
+        assertEquals(7, configuration.conquest().prismMaxDefenders());
+        assertEquals(Duration.ofHours(1), configuration.conquest().prismProtection());
+    }
+
+    @Test
     void party() {
         assertEquals(8, configuration.party().maxMembers());
     }
@@ -171,7 +179,8 @@ class GameConfigurationTest extends GameBaseCase {
         assertEquals(1000, configuration.energy().resurrectionEnergy());
         assertTrue(configuration.energy().restMaps().contains(10354));
         assertTrue(configuration.energy().restSubAreas().contains(13));
-        assertEquals(16, configuration.energy().phoenixMaps().size());
+        assertEquals(18, configuration.energy().phoenixMaps().size());
+        assertTrue(configuration.energy().phoenixMaps().containsAll(Arrays.asList(8316, 8320)));
     }
 
     @Test

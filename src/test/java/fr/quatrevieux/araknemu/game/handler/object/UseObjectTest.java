@@ -55,7 +55,7 @@ class UseObjectTest extends GameBaseCase {
     public void setUp() throws Exception {
         super.setUp();
 
-        handler = new UseObject(container.get(fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService.class), container.get(fr.quatrevieux.araknemu.game.exploration.house.HouseService.class), container.get(fr.quatrevieux.araknemu.game.mountpark.ParkItemService.class), container.get(fr.quatrevieux.araknemu.game.monster.soul.SoulStoneService.class), container.get(fr.quatrevieux.araknemu.game.condition.ConditionParser.class), container.get(fr.quatrevieux.araknemu.game.job.smithmagic.BreakingService.class));
+        handler = new UseObject(container.get(fr.quatrevieux.araknemu.game.job.protector.ResourceProtectorService.class), container.get(fr.quatrevieux.araknemu.game.exploration.house.HouseService.class), container.get(fr.quatrevieux.araknemu.game.mountpark.ParkItemService.class), container.get(fr.quatrevieux.araknemu.game.monster.soul.SoulStoneService.class), container.get(fr.quatrevieux.araknemu.game.condition.ConditionParser.class), container.get(fr.quatrevieux.araknemu.game.job.smithmagic.BreakingService.class), container.get(fr.quatrevieux.araknemu.game.conquest.ConquestService.class), container.get(fr.quatrevieux.araknemu.game.conquest.PrismTravelService.class), container.get(fr.quatrevieux.araknemu.game.conquest.prison.PrisonService.class));
 
         dataSet.pushUsableItems();
         gamePlayer(true);
@@ -143,6 +143,46 @@ class UseObjectTest extends GameBaseCase {
         handler.handle(session, new ObjectUseRequest(entry.id(), 0, 0, false));
 
         assertEquals(0, entry.quantity());
+    }
+
+    @Test
+    void conquestPrismCannotBePlacedShouldNotBeConsumed() throws Exception {
+        dataSet.pushItemTemplate(new fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate(8990, 12, "Prisme de conquête", 1, new java.util.ArrayList<>(), 10, "", 0, "", 1));
+        InventoryEntry entry = explorationPlayer().inventory().add(container.get(ItemService.class).create(8990));
+        requestStack.clear();
+
+        // The player is not aligned
+        handler.handle(session, new ObjectUseRequest(entry.id(), 0, 0, false));
+
+        assertEquals(1, entry.quantity());
+        requestStack.assertAll(fr.quatrevieux.araknemu.network.game.out.info.Error.cantPlacePrismInSubArea(), new fr.quatrevieux.araknemu.network.game.out.basic.Noop());
+    }
+
+    @Test
+    void prismaticRecallPotionWithoutPrismShouldNotBeConsumed() throws Exception {
+        dataSet.pushItemTemplate(new fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate(9039, 12, "Potion de rappel prismatique", 1, new java.util.ArrayList<>(), 1, "", 0, "", 10));
+        InventoryEntry entry = explorationPlayer().inventory().add(container.get(ItemService.class).create(9039));
+        requestStack.clear();
+
+        handler.handle(session, new ObjectUseRequest(entry.id(), 0, 0, false));
+
+        assertEquals(1, entry.quantity());
+        requestStack.assertAll(fr.quatrevieux.araknemu.network.game.out.info.Error.prismCantAccess(), new fr.quatrevieux.araknemu.network.game.out.basic.Noop());
+    }
+
+    @Test
+    void prisonerCannotUseTeleportItems() throws Exception {
+        dataSet.use(fr.quatrevieux.araknemu.data.living.entity.conquest.Prisoner.class);
+        dataSet.pushItemTemplate(new fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate(9039, 12, "Potion de rappel prismatique", 1, new java.util.ArrayList<>(), 1, "", 0, "", 10));
+        dataSet.pushItemTemplate(new fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate(548, 12, "Potion de Rappel", 1, java.util.Collections.singletonList(new fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry(fr.quatrevieux.araknemu.data.constant.Effect.RETURN_TO_SAVE_POINT, 0, 0, 1, "0d0+0")), 1, "", 0, "", 10));
+        InventoryEntry recall = explorationPlayer().inventory().add(container.get(ItemService.class).create(9039));
+        InventoryEntry savePoint = explorationPlayer().inventory().add(container.get(ItemService.class).create(548));
+        container.get(fr.quatrevieux.araknemu.game.conquest.prison.PrisonService.class).imprison(gamePlayer(), fr.quatrevieux.araknemu.data.constant.Alignment.BRAKMARIAN);
+
+        assertThrows(ErrorPacket.class, () -> handler.handle(session, new ObjectUseRequest(recall.id(), 0, 0, false)));
+        assertThrows(ErrorPacket.class, () -> handler.handle(session, new ObjectUseRequest(savePoint.id(), 0, 0, false)));
+        assertEquals(1, recall.quantity());
+        assertEquals(1, savePoint.quantity());
     }
 
     @Test

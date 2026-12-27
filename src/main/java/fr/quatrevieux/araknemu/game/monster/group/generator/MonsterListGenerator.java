@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.monster.group.generator;
 
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupData;
 import fr.quatrevieux.araknemu.game.monster.Monster;
 
@@ -32,6 +33,17 @@ public interface MonsterListGenerator {
      * Generates the monsters list
      */
     public List<Monster> generate(MonsterGroupData data);
+
+    /**
+     * Generates the monsters list of a group spawned into a territory
+     * By default, the alignment of the territory is ignored
+     *
+     * @param data The group data
+     * @param territory The alignment of the subarea of the group (owner of the conquest village, or conqueror of the territory)
+     */
+    public default List<Monster> generate(MonsterGroupData data, Alignment territory) {
+        return generate(data);
+    }
 
     /**
      * Release the monsters of a group which has left the world without being captured (i.e. killed)

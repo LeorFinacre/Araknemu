@@ -54,6 +54,9 @@ import fr.quatrevieux.araknemu.data.living.repository.account.ConnectionLogRepos
 import fr.quatrevieux.araknemu.data.living.repository.account.HouseChestItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.HouseChestStorageRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.HouseOwnerRepository;
+import fr.quatrevieux.araknemu.data.living.repository.conquest.ConquestVillageOwnerRepository;
+import fr.quatrevieux.araknemu.data.living.repository.conquest.PrismRepository;
+import fr.quatrevieux.araknemu.data.living.repository.conquest.PrisonerRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildMemberRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.MountParkOwnerRepository;
@@ -69,6 +72,7 @@ import fr.quatrevieux.araknemu.data.living.repository.player.PlayerWaypointRepos
 import fr.quatrevieux.araknemu.data.world.repository.SpellTemplateRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerExperienceRepository;
 import fr.quatrevieux.araknemu.data.world.repository.character.PlayerRaceRepository;
+import fr.quatrevieux.araknemu.data.world.repository.conquest.ConquestVillageRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.HouseChestRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.HouseRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTemplateRepository;
@@ -116,6 +120,7 @@ import fr.quatrevieux.araknemu.game.activity.ActivityService;
 import fr.quatrevieux.araknemu.game.chat.channel.AlignmentChannel;
 import fr.quatrevieux.araknemu.game.condition.ConditionParser;
 import fr.quatrevieux.araknemu.game.condition.PlayerConditions;
+import fr.quatrevieux.araknemu.game.condition.PositionConditions;
 import fr.quatrevieux.araknemu.game.chat.ChannelType;
 import fr.quatrevieux.araknemu.game.chat.ChatService;
 import fr.quatrevieux.araknemu.game.chat.channel.Channel;
@@ -130,6 +135,19 @@ import fr.quatrevieux.araknemu.game.chat.channel.NullChannel;
 import fr.quatrevieux.araknemu.game.chat.channel.PartyChannel;
 import fr.quatrevieux.araknemu.game.chat.channel.PrivateChannel;
 import fr.quatrevieux.araknemu.game.connector.ConnectorService;
+import fr.quatrevieux.araknemu.game.conquest.ConquestConditions;
+import fr.quatrevieux.araknemu.game.conquest.ConquestService;
+import fr.quatrevieux.araknemu.game.conquest.ConquestWorldViewers;
+import fr.quatrevieux.araknemu.game.conquest.PrismTravelService;
+import fr.quatrevieux.araknemu.game.conquest.ReplaceTerritoryGuards;
+import fr.quatrevieux.araknemu.game.conquest.TerritoryBonus;
+import fr.quatrevieux.araknemu.game.conquest.VillageAttackService;
+import fr.quatrevieux.araknemu.game.conquest.VillageConditions;
+import fr.quatrevieux.araknemu.game.conquest.VillageSkill;
+import fr.quatrevieux.araknemu.game.conquest.VillageStore;
+import fr.quatrevieux.araknemu.game.conquest.attack.PrismAttackService;
+import fr.quatrevieux.araknemu.game.conquest.prison.PrisonConditions;
+import fr.quatrevieux.araknemu.game.conquest.prison.PrisonService;
 import fr.quatrevieux.araknemu.game.connector.RealmConnector;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationService;
 import fr.quatrevieux.araknemu.game.exploration.area.AreaService;
@@ -145,6 +163,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.action.ActionFactory
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.ExplorationActionRegistry;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.challenge.ChallengeActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.fight.FightActionsFactories;
+import fr.quatrevieux.araknemu.game.exploration.interaction.action.fight.PrismActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.fight.TaxCollectorActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.marriage.MarriageActionsFactories;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.object.InteractiveObjectActionsFactories;
@@ -160,6 +179,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.validato
 import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObjectService;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.Craft;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.Smithmagic;
+import fr.quatrevieux.araknemu.game.exploration.interactive.skill.ActivateObject;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.DrawWater;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.EnterHouse;
 import fr.quatrevieux.araknemu.game.exploration.interactive.skill.Harvest;
@@ -177,6 +197,7 @@ import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.marriage.Divor
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.marriage.Marry;
 import fr.quatrevieux.araknemu.game.fight.builder.PvpBuilderFactory;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.ApplyHonour;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.conquest.PrismRewardsGenerator;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvp.PvpRewardsGenerator;
 import fr.quatrevieux.araknemu.game.fight.type.PvpType;
 import fr.quatrevieux.araknemu.game.mount.MountService;
@@ -225,6 +246,8 @@ import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.guild.Gu
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.OpenPassage;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.OpenPassageFactory;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.passage.PassageService;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.prison.FreePrisoners;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.prison.FreePrisonersFactory;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.quest.FindQuestItem;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.quest.FindQuestItemFactory;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.quest.SearchWithTool;
@@ -239,6 +262,8 @@ import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.alignment.Beco
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.alignment.AddAlignmentLevel;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.alignment.JoinAlignment;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.alignment.JoinOrder;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.alignment.LeavePrison;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.alignment.PayPrisonBail;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.exchange.DoplonTrade;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.exchange.OpenBank;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.job.LearnJob;
@@ -252,6 +277,7 @@ import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.reward.GiveKam
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.reward.TakeKamas;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.quest.ValidateQuestObjective;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.teleport.GoToAstrub;
+import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.teleport.VillageTransport;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.parameter.BankCostResolver;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.parameter.GetterResolver;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.parameter.ParametersResolver;
@@ -310,6 +336,7 @@ import fr.quatrevieux.araknemu.game.fight.ai.simulation.effect.StealLifeSimulato
 import fr.quatrevieux.araknemu.game.fight.ai.simulation.effect.SwitchPositionOnAttackSimulator;
 import fr.quatrevieux.araknemu.game.fight.builder.ChallengeBuilderFactory;
 import fr.quatrevieux.araknemu.game.fight.builder.PvmBuilderFactory;
+import fr.quatrevieux.araknemu.game.fight.builder.PrismBuilderFactory;
 import fr.quatrevieux.araknemu.game.fight.builder.TaxCollectorBuilderFactory;
 import fr.quatrevieux.araknemu.game.fight.castable.closeCombat.CloseCombatValidator;
 import fr.quatrevieux.araknemu.game.fight.castable.effect.Element;
@@ -324,6 +351,8 @@ import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.PetEatSouls;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.PetLoseLife;
 import fr.quatrevieux.araknemu.game.player.pet.PetService;
 import fr.quatrevieux.araknemu.data.world.repository.item.PetTemplateRepository;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.Imprison;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.OpenVillageDoor;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.ReturnToSavePosition;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.SetDead;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.action.SynchronizeLife;
@@ -363,6 +392,7 @@ import fr.quatrevieux.araknemu.game.fight.turn.action.move.validators.TackleVali
 import fr.quatrevieux.araknemu.game.fight.turn.action.util.BaseCriticalityStrategy;
 import fr.quatrevieux.araknemu.game.fight.turn.action.util.CriticalityStrategy;
 import fr.quatrevieux.araknemu.game.fight.type.ChallengeType;
+import fr.quatrevieux.araknemu.game.fight.type.PrismType;
 import fr.quatrevieux.araknemu.game.fight.type.TaxCollectorType;
 import fr.quatrevieux.araknemu.game.fight.type.PvmType;
 import fr.quatrevieux.araknemu.game.guild.GuildService;
@@ -496,6 +526,8 @@ public final class GameModule implements ContainerModule {
                     container.get(MonsterEnvironmentService.class),
 
                     container.get(AreaService.class),
+                    container.get(ConquestService.class),
+                    container.get(PrisonService.class),
                     container.get(MapTriggerService.class),
                     container.get(InteractiveObjectService.class),
                     container.get(WaypointService.class),
@@ -552,6 +584,10 @@ public final class GameModule implements ContainerModule {
                     container.get(ChestService.class),
                     container.get(EnergyService.class),
                     container.get(AlignmentService.class),
+                    container.get(ConquestService.class),
+                    container.get(VillageAttackService.class),
+                    container.get(ConquestWorldViewers.class),
+                    new ReplaceTerritoryGuards(container.get(MonsterEnvironmentService.class)),
                     container.get(MountParkService.class),
                     container.get(MountService.class),
                     container.get(ParkMountService.class),
@@ -691,7 +727,8 @@ public final class GameModule implements ContainerModule {
                 container.get(GameConfiguration.class).energy(),
                 container.get(ExplorationMapService.class),
                 container.get(HouseService.class),
-                container.get(ChestService.class)
+                container.get(ChestService.class),
+                player -> container.get(PrisonService.class).cemetery(player)
             )
         );
 
@@ -935,6 +972,7 @@ public final class GameModule implements ContainerModule {
                 .register(SearchWithTool.ACTION_ID, new SearchWithToolFactory(container.get(ItemService.class)))
                 .register(ValidateQuestObjectiveOnCell.ACTION_ID, new ValidateQuestObjectiveOnCellFactory(container.get(QuestService.class)))
                 .register(UseQuestItem.ACTION_ID, new UseQuestItemFactory(container.get(QuestService.class)))
+                .register(FreePrisoners.ACTION_ID, new FreePrisonersFactory(container.get(PassageService.class), () -> container.get(PrisonService.class), () -> container.get(ExplorationMapService.class)))
         );
 
         configurator.persist(
@@ -975,6 +1013,7 @@ public final class GameModule implements ContainerModule {
                     new LockChest(LockChest.LOCK, container.get(ChestService.class)),
                     new LockChest(LockChest.UNLOCK, container.get(ChestService.class)),
                     new SearchTrashCan(container.get(ChestService.class)),
+                    new ActivateObject(container.get(MapTriggerService.class)),
                     new ManageMountParkSale(ManageMountParkSale.BUY, container.get(MountParkService.class)),
                     new ManageMountParkSale(ManageMountParkSale.SELL, container.get(MountParkService.class)),
                     new ManageMountParkSale(ManageMountParkSale.CHANGE_PRICE, container.get(MountParkService.class)),
@@ -982,9 +1021,14 @@ public final class GameModule implements ContainerModule {
                 },
                 () -> Stream.of(
                     container.get(JobService.class).harvestSkills().stream()
-                        .map(skill -> (Skill) new Harvest(skill, container.get(JobService.class), container.get(ItemService.class), new RandomUtil(), container.get(ResourceProtectorService.class), container.get(GameConfiguration.class).job().rareHarvestChance())),
+                        .map(skill -> (Skill) new Harvest(skill, container.get(JobService.class), container.get(ItemService.class), new RandomUtil(), container.get(ResourceProtectorService.class), container.get(GameConfiguration.class).job().rareHarvestChance(), container.get(TerritoryBonus.class)::rate)),
                     container.get(CraftService.class).skills().stream()
-                        .map(skill -> (Skill) new Craft(skill, container.get(JobService.class), container.get(CraftService.class))),
+                        .map(skill -> {
+                            final Skill craft = new Craft(skill, container.get(JobService.class), container.get(CraftService.class));
+
+                            // The craft skills without job of a conquest village are reserved to its owner (pyrotechnic workbench)
+                            return skill.jobId() == CraftService.NO_JOB ? new VillageSkill(craft, container.get(ConquestService.class)) : craft;
+                        }),
                     container.get(SmithmagicService.class).skills().stream()
                         .map(skill -> (Skill) new Smithmagic(skill, container.get(JobService.class), container.get(SmithmagicService.class))),
                     Stream.of((Skill) new OpenCrafterBook(container.get(CraftPublicModeService.class)))
@@ -1038,6 +1082,7 @@ public final class GameModule implements ContainerModule {
                     container.get(PartyService.class)
                 ),
                 new TaxCollectorActionsFactories(container.get(TaxCollectorAttackService.class)),
+                new PrismActionsFactories(container.get(PrismAttackService.class), container.get(PrismTravelService.class)),
                 new InteractiveObjectActionsFactories(container.get(InteractiveObjectService.class))
             )
         );
@@ -1085,6 +1130,20 @@ public final class GameModule implements ContainerModule {
             container -> new AreaService(
                 container.get(AreaRepository.class),
                 container.get(SubAreaRepository.class)
+            )
+        );
+
+        configurator.persist(
+            ConquestService.class,
+            container -> new ConquestService(
+                container.get(PrismRepository.class),
+                container.get(ConquestVillageRepository.class),
+                container.get(ConquestVillageOwnerRepository.class),
+                container.get(AreaService.class),
+                container.get(PlayerService.class),
+                container.get(ExplorationMapService.class),
+                container.get(GameConfiguration.class),
+                container.get(fr.quatrevieux.araknemu.core.event.Dispatcher.class)
             )
         );
 
@@ -1194,8 +1253,17 @@ public final class GameModule implements ContainerModule {
 
         configurator.persist(
             ConditionParser.class,
-            container -> QuestConditions.register(
-                PlayerConditions.register(new ConditionParser(container.get(Logger.class)))
+            container -> ConquestConditions.register(
+                QuestConditions.register(
+                    VillageConditions.register(
+                        PrisonConditions.register(
+                            PositionConditions.register(PlayerConditions.register(new ConditionParser(container.get(Logger.class)))),
+                            () -> container.get(PrisonService.class)
+                        ),
+                        () -> container.get(ConquestService.class)
+                    )
+                ),
+                () -> container.get(ConquestService.class)
             )
         );
 
@@ -1363,6 +1431,11 @@ public final class GameModule implements ContainerModule {
                         container.get(FighterFactory.class),
                         container.get(SpellService.class),
                         container.get(TaxCollectorType.class)
+                    ),
+                    new PrismBuilderFactory(
+                        container.get(FighterFactory.class),
+                        container.get(MonsterService.class),
+                        container.get(PrismType.class)
                     )
                 ),
                 Arrays.asList(
@@ -1390,7 +1463,8 @@ public final class GameModule implements ContainerModule {
                 container.get(NpcTemplateRepository.class),
                 container.get(NpcRepository.class),
                 Arrays.asList(
-                    container.get(NpcStoreService.class),
+                    // The stores of the conquest villages are reserved to the owner alignment
+                    new VillageStore(container.get(NpcStoreService.class), () -> container.get(ConquestService.class)),
                     container.get(NpcExchangeService.class),
                     container.get(MarketplaceService.class).provider(ExchangeType.HDV_SELL),
                     container.get(MarketplaceService.class).provider(ExchangeType.HDV_BUY)
@@ -1429,6 +1503,9 @@ public final class GameModule implements ContainerModule {
                         new Marry.Factory(container.get(MarriageService.class)),
                         new Divorce.Factory(container.get(MarriageService.class)),
                         new CheckCondition.Factory(container.get(ConditionParser.class)),
+                        new PayPrisonBail.Factory(container.get(PrisonService.class)),
+                        new VillageTransport.Factory(container.get(ConquestService.class), container.get(ExplorationMapService.class)),
+                        new LeavePrison.Factory(container.get(PrisonService.class)),
                         new StartMonsterFight.Factory(container.get(MonsterService.class), container.get(MonsterGroupFactory.class), container.get(FightService.class)),
                     },
                     container.get(ParametersResolver.class),
@@ -1641,14 +1718,14 @@ public final class GameModule implements ContainerModule {
                 new PvmRewardsGenerator(
                     // Issue #192 (https://github.com/Arakne/Araknemu/issues/192) : Perform SynchronizeLife before AddExperience
                     // to ensure that level up (which trigger restore life) is performed after life synchronisation
-                    Arrays.asList(new SynchronizeLife(), new AddExperience(), new AddGuildExperience(), new AddMountExperience(() -> container.get(MountService.class)), new CaptureMount(() -> container.get(MountService.class)), new CaptureSoul(() -> container.get(SoulStoneService.class)), new PetEatSouls(() -> container.get(PetService.class)), new AddKamas(), new AddItems(container.get(ItemService.class), container.get(Logger.class))),
+                    Arrays.asList(new SynchronizeLife(), new AddExperience(), new AddGuildExperience(), new AddMountExperience(() -> container.get(MountService.class)), new CaptureMount(() -> container.get(MountService.class)), new CaptureSoul(() -> container.get(SoulStoneService.class)), new PetEatSouls(() -> container.get(PetService.class)), new AddKamas(), new AddItems(container.get(ItemService.class), container.get(Logger.class)), new OpenVillageDoor(() -> container.get(VillageAttackService.class))),
                     Arrays.asList(new SetDead(), new LoseEnergy(() -> container.get(EnergyService.class), LoseEnergy.PVM, container.get(GameConfiguration.class).energy().lossRate()), new PetLoseLife(() -> container.get(PetService.class)), new ReturnToSavePosition()),
                     Arrays.asList(
-                        new PvmXpProvider(container.get(GameConfiguration.class).fight().xpRate()),
+                        new PvmXpProvider(container.get(GameConfiguration.class).fight().xpRate(), container.get(TerritoryBonus.class)::fighterRate),
                         new PvmGuildXpProvider(),
                         new PvmMountXpProvider(),
                         new PvmKamasProvider(),
-                        new PvmItemDropProvider(container.get(GameConfiguration.class).fight().dropRate(), container.get(ConditionParser.class)),
+                        new PvmItemDropProvider(container.get(GameConfiguration.class).fight().dropRate(), container.get(ConditionParser.class), container.get(TerritoryBonus.class)::fighterRate),
                         new PvmMountCaptureProvider(PvmMountCaptureProvider.WILD_MOUNTS, container.get(GameConfiguration.class).fight().captureRate()),
                         new PvmSoulCaptureProvider(),
                         new PvmEndFightActionProvider()
@@ -1679,6 +1756,73 @@ public final class GameModule implements ContainerModule {
                 ),
                 container.get(GameConfiguration.class).fight(),
                 container.get(GameConfiguration.class).guild()
+            )
+        );
+
+        configurator.persist(
+            PrismType.class,
+            container -> new PrismType(
+                new PrismRewardsGenerator(
+                    Arrays.asList(new SynchronizeLife(), new ApplyHonour()),
+                    Arrays.asList(new SetDead(), new ApplyHonour(), new LoseFeatEnergy(() -> container.get(EnergyService.class)), new PetLoseLife(() -> container.get(PetService.class)), new Imprison(() -> container.get(PrisonService.class), PrisonService::prismFightPrison))
+                ),
+                container.get(GameConfiguration.class).fight(),
+                container.get(GameConfiguration.class).conquest()
+            )
+        );
+
+        configurator.persist(
+            VillageAttackService.class,
+            container -> new VillageAttackService(
+                container.get(ConquestService.class),
+                container.get(PlayerService.class),
+                container.get(ExplorationMapService.class),
+                ExecutorFactory.createSingleThread(),
+                container.get(fr.quatrevieux.araknemu.core.event.Dispatcher.class)
+            )
+        );
+
+        configurator.persist(
+            PrisonService.class,
+            container -> new PrisonService(
+                container.get(PrisonerRepository.class),
+                container.get(ExplorationMapService.class),
+                container.get(ConquestService.class),
+                Clock.systemDefaultZone()
+            )
+        );
+
+        configurator.persist(
+            PrismTravelService.class,
+            container -> new PrismTravelService(
+                container.get(ConquestService.class),
+                container.get(AreaService.class),
+                container.get(ExplorationMapService.class)
+            )
+        );
+
+        configurator.persist(
+            ConquestWorldViewers.class,
+            container -> new ConquestWorldViewers(() -> container.get(ConquestService.class), () -> container.get(PrismAttackService.class), container.get(PlayerService.class))
+        );
+
+        configurator.persist(
+            TerritoryBonus.class,
+            container -> new TerritoryBonus(() -> container.get(ConquestService.class), () -> container.get(ExplorationMapService.class))
+        );
+
+        configurator.persist(
+            PrismAttackService.class,
+            container -> new PrismAttackService(
+                container.get(ConquestService.class),
+                container.get(FightService.class),
+                container.get(FighterFactory.class),
+                container.get(PlayerService.class),
+                container.get(ExplorationMapService.class),
+                container.get(fr.quatrevieux.araknemu.core.event.Dispatcher.class),
+                container.get(GameConfiguration.class).conquest(),
+                container.get(Logger.class),
+                ExecutorFactory.createSingleThread()
             )
         );
 
@@ -1721,7 +1865,7 @@ public final class GameModule implements ContainerModule {
                 new PvpRewardsGenerator(
                     Arrays.asList(new SynchronizeLife(), new ApplyHonour()),
                     // The losers return to their save position to avoid being aggressed again and again
-                    Arrays.asList(new SetDead(), new ApplyHonour(), new LoseFeatEnergy(() -> container.get(EnergyService.class)), new PetLoseLife(() -> container.get(PetService.class)), new ReturnToSavePosition())
+                    Arrays.asList(new SetDead(), new ApplyHonour(), new LoseFeatEnergy(() -> container.get(EnergyService.class)), new PetLoseLife(() -> container.get(PetService.class)), new Imprison(() -> container.get(PrisonService.class), PrisonService::aggressionPrison))
                 ),
                 container.get(GameConfiguration.class).fight()
             )

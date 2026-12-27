@@ -178,6 +178,22 @@ class HarvestTest extends GameBaseCase {
     }
 
     @Test
+    void endWithQuantityRate() throws Exception {
+        skill = new Harvest(new JobSkill(6, 2, 303, 1), jobService, container.get(ItemService.class), new RandomUtil(), protectorService, 0, p -> p == player.player() ? 2.0 : 1);
+
+        learnAndEquip();
+        skill.start(player, object);
+        skill.end(player, object);
+
+        InventoryEntry wood = resource();
+
+        // 1 or 2 resources at level 1, doubled
+        assertTrue(wood.quantity() == 2 || wood.quantity() == 4);
+        requestStack.assertOne(new QuantityGained(player.id(), wood.quantity()));
+        assertEquals(10, player.player().jobs().get(Job.LUMBERJACK).experience());
+    }
+
+    @Test
     void endWithProtectorAttack() throws Exception {
         learnAndEquip();
         skill.start(player, object);

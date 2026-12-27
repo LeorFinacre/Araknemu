@@ -55,6 +55,7 @@ import fr.quatrevieux.araknemu.data.world.entity.environment.npc.Marketplace;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.MarketplaceBotPrice;
 import fr.quatrevieux.araknemu.data.world.entity.environment.Waypoint;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.Area;
+import fr.quatrevieux.araknemu.data.world.entity.conquest.ConquestVillage;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.SubArea;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.Npc;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.NpcExchange;
@@ -677,19 +678,42 @@ public class GameDataSet extends TestingDataSet {
         use(SubArea.class);
 
         connection.prepare(
-            "INSERT INTO SUBAREA (SUBAREA_ID, AREA_ID, SUBAREA_NAME, CONQUESTABLE, ALIGNMENT) VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO SUBAREA (SUBAREA_ID, AREA_ID, SUBAREA_NAME, CONQUESTABLE, ALIGNMENT, NEIGHBOURS) VALUES (?, ?, ?, ?, ?, ?)",
             stmt -> {
                 stmt.setInt(1, area.id());
                 stmt.setInt(2, area.area());
                 stmt.setString(3, area.name());
                 stmt.setBoolean(4, area.conquestable());
                 stmt.setInt(5, area.alignment().id());
+                stmt.setString(6, Arrays.stream(area.neighbours()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
 
                 return stmt.executeUpdate();
             }
         );
 
         return area;
+    }
+
+    public ConquestVillage pushConquestVillage(ConquestVillage village) throws ContainerException, SQLException {
+        use(ConquestVillage.class);
+
+        connection.prepare(
+            "INSERT INTO CONQUEST_VILLAGE (VILLAGE_ID, SUBAREAS, PRISM_MAP, PRISM_CELL, DEFAULT_ALIGNMENT, RESTRICTED_SUBAREAS, GATE_MAP, DOOR_DURATION) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            stmt -> {
+                stmt.setInt(1, village.id());
+                stmt.setString(2, Arrays.stream(village.subAreas()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
+                stmt.setInt(3, village.prismPosition().map());
+                stmt.setInt(4, village.prismPosition().cell());
+                stmt.setInt(5, village.defaultAlignment().id());
+                stmt.setString(6, Arrays.stream(village.restrictedSubAreas()).mapToObj(Integer::toString).collect(Collectors.joining(",")));
+                stmt.setInt(7, village.gateMap());
+                stmt.setLong(8, village.doorDuration().getSeconds());
+
+                return stmt.executeUpdate();
+            }
+        );
+
+        return village;
     }
 
     public GameDataSet pushSubAreas() throws SQLException, ContainerException {
@@ -1540,6 +1564,25 @@ public class GameDataSet extends TestingDataSet {
         return this;
     }
 
+    /**
+     * Push the conquest prisms monsters (1111 : bontarian prism, 1112 : brakmarian prism)
+     */
+    public GameDataSet pushPrismMonsters() throws SQLException, ContainerException {
+        if (repository(MonsterTemplate.class).has(new MonsterTemplate(1111, null, 0, null, null, null, 0))) {
+            return this;
+        }
+
+        connection.query(
+            "INSERT OR IGNORE INTO `MONSTER_TEMPLATE` (`MONSTER_ID`, `MONSTER_NAME`, `GFXID`, `COLORS`, `AI`, `CHARACTERISTICS`, `LIFE_POINTS`, `INITIATIVES`, `SPELLS`) VALUES " +
+                "(1111, 'Prisme bontarien', 8101, '-1,-1,-1', 'AGGRESSIVE', '1@v:a;13:a;1f:a;17:a;1b:a;s:a;t:a;a:2g;f:2g;d:2g;8:1;9:1;|2@v:k;13:k;1f:k;17:k;1b:k;s:k;t:k;a:2l;f:2l;d:2l;8:1;9:1;|3@v:u;13:u;1f:u;17:u;1b:u;s:u;t:u;a:2q;f:2q;d:2q;8:1;9:1;|4@v:18;13:18;1f:18;17:18;1b:18;s:18;t:18;a:2v;f:2v;d:2v;8:1;9:1;|5@v:1i;13:1i;1f:1i;17:1i;1b:1i;s:1i;t:1i;a:34;f:34;d:34;8:1;9:1;', '1000|2000|3000|4000|5000', '1|1|1|1|1', '||||')," +
+                "(1112, 'Prisme brâkmarien', 8100, '-1,-1,-1', 'AGGRESSIVE', '1@v:a;13:a;1f:a;17:a;1b:a;s:a;t:a;a:2g;f:2g;d:2g;8:1;9:1;|2@v:k;13:k;1f:k;17:k;1b:k;s:k;t:k;a:2l;f:2l;d:2l;8:1;9:1;|3@v:u;13:u;1f:u;17:u;1b:u;s:u;t:u;a:2q;f:2q;d:2q;8:1;9:1;|4@v:18;13:18;1f:18;17:18;1b:18;s:18;t:18;a:2v;f:2v;d:2v;8:1;9:1;|5@v:1i;13:1i;1f:1i;17:1i;1b:1i;s:1i;t:1i;a:34;f:34;d:34;8:1;9:1;', '1000|2000|3000|4000|5000', '1|1|1|1|1', '||||')"
+        );
+
+        use(MonsterRewardData.class, MonsterRewardItem.class);
+
+        return this;
+    }
+
     public GameDataSet pushMonsterSpellsInvocations() throws SQLException, ContainerException {
         if (repository(SpellTemplate.class).has(new SpellTemplate(2003, null, 0, null, null, null))) {
             return this;
@@ -1624,6 +1667,12 @@ public class GameDataSet extends TestingDataSet {
      */
     public GameDataSet setMonsterAggressionDistance(int monsterId, int distance) throws SQLException {
         connection.query("UPDATE MONSTER_TEMPLATE SET AGGRESSION_DISTANCE = " + distance + " WHERE MONSTER_ID = " + monsterId);
+
+        return this;
+    }
+
+    public GameDataSet setMonsterAlignment(int monsterId, int alignment) throws SQLException {
+        connection.query("UPDATE MONSTER_TEMPLATE SET ALIGNMENT = " + alignment + " WHERE MONSTER_ID = " + monsterId);
 
         return this;
     }

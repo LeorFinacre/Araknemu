@@ -51,7 +51,7 @@ class GamePlayerSpriteInfoTest extends GameBaseCase {
         assertEquals("100x100", spriteInfo.size().toString());
         assertEquals(Gender.MALE, spriteInfo.gender());
         assertEquals(Race.FECA, spriteInfo.race());
-        assertEquals(gamePlayer().inventory().accessories(), spriteInfo.accessories());
+        assertEquals(gamePlayer().inventory().accessories().toString(), spriteInfo.accessories().toString());
     }
 
     @Test

@@ -24,6 +24,8 @@ import fr.quatrevieux.araknemu.game.player.energy.PlayerEnergy;
 import fr.quatrevieux.araknemu.game.player.inventory.PlayerInventory;
 import fr.quatrevieux.araknemu.game.world.creature.accessory.Accessories;
 
+import java.util.function.BooleanSupplier;
+
 /**
  * Sprite info for game player
  */
@@ -33,14 +35,24 @@ public final class GamePlayerSpriteInfo extends AbstractPlayerSpriteInfo {
      */
     public static final int GHOST_GFX = 8004;
 
-    private final PlayerInventory inventory;
     private final PlayerEnergy energy;
+    private final Accessories accessories;
 
     public GamePlayerSpriteInfo(Player player, PlayerInventory inventory, PlayerEnergy energy) {
+        this(player, inventory, energy, () -> false);
+    }
+
+    /**
+     * @param player The player entity
+     * @param inventory The inventory, for the accessories
+     * @param energy The energy, for the tomb and ghost appearance
+     * @param riding Check if the player rides its mount : the pet is hidden while riding
+     */
+    public GamePlayerSpriteInfo(Player player, PlayerInventory inventory, PlayerEnergy energy, BooleanSupplier riding) {
         super(player);
 
-        this.inventory = inventory;
         this.energy = energy;
+        this.accessories = new RidingAccessories(inventory.accessories(), riding);
     }
 
     @Override
@@ -59,6 +71,6 @@ public final class GamePlayerSpriteInfo extends AbstractPlayerSpriteInfo {
 
     @Override
     public Accessories accessories() {
-        return inventory.accessories();
+        return accessories;
     }
 }

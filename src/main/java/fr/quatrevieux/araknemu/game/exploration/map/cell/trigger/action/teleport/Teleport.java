@@ -22,8 +22,10 @@ package fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.telepor
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.TeleportationTarget;
+import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.CellAction;
+import fr.quatrevieux.araknemu.network.game.out.info.Information;
 import org.checkerframework.checker.index.qual.NonNegative;
 
 /**
@@ -31,6 +33,11 @@ import org.checkerframework.checker.index.qual.NonNegative;
  */
 public final class Teleport implements CellAction {
     public static final int ACTION_ID = 0;
+
+    /**
+     * Client message : the door is locked, it cannot be forced
+     */
+    public static final int LOCKED_DOOR_MESSAGE = 172;
 
     private final ExplorationMapService service;
     private final @NonNegative int cell;
@@ -50,6 +57,14 @@ public final class Teleport implements CellAction {
                 : service.load(this.target.map()),
             this.target.cell()
         );
+
+        final ExplorationMap current = player.map();
+
+        // The gate of a conquest village is closed : only its owner can enter
+        if ((current == null || current.subArea() != target.map().subArea()) && !target.map().subArea().canEnter(player.player().properties().alignment().side())) {
+            player.send(new Information(LOCKED_DOOR_MESSAGE));
+            return;
+        }
 
         target.apply(player);
     }

@@ -19,10 +19,14 @@
 
 package fr.quatrevieux.araknemu.network.game.in.alignment;
 
+import fr.quatrevieux.araknemu.core.network.parser.ParsePacketException;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ConquestRequestsTest {
     @Test
@@ -31,5 +35,25 @@ class ConquestRequestsTest {
         assertNotNull(new ConquestBonusRequest.Parser().parse(""));
         assertEquals("Cb", new ConquestBalanceRequest.Parser().code());
         assertNotNull(new ConquestBalanceRequest.Parser().parse(""));
+        assertEquals("CW", new ConquestWorldRequest.Parser().code());
+        assertTrue(new ConquestWorldRequest.Parser().parse("J").join());
+        assertFalse(new ConquestWorldRequest.Parser().parse("V").join());
+        assertThrows(ParsePacketException.class, () -> new ConquestWorldRequest.Parser().parse("X"));
+    }
+
+    @Test
+    void prismParsers() {
+        assertEquals("CI", new PrismDefenseRequest.Parser().code());
+        assertTrue(new PrismDefenseRequest.Parser().parse("J").join());
+        assertFalse(new PrismDefenseRequest.Parser().parse("V").join());
+        assertThrows(ParsePacketException.class, () -> new PrismDefenseRequest.Parser().parse("X"));
+
+        assertEquals("CF", new PrismFightRequest.Parser().code());
+        assertEquals(new PrismFightRequest(PrismFightRequest.Action.JOIN, null), new PrismFightRequest.Parser().parse("J"));
+        assertEquals(new PrismFightRequest(PrismFightRequest.Action.LEAVE, null), new PrismFightRequest.Parser().parse("V"));
+        assertEquals(new PrismFightRequest(PrismFightRequest.Action.SWITCH, 123), new PrismFightRequest.Parser().parse("S123"));
+        assertThrows(ParsePacketException.class, () -> new PrismFightRequest.Parser().parse(""));
+        assertThrows(ParsePacketException.class, () -> new PrismFightRequest.Parser().parse("X"));
+        assertThrows(ParsePacketException.class, () -> new PrismFightRequest.Parser().parse("Sabc"));
     }
 }

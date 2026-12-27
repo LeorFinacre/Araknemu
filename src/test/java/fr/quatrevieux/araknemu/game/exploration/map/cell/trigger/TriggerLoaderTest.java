@@ -27,6 +27,7 @@ import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.BasicCell;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.emote.LearnEmote;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.prison.FreePrisoners;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -79,6 +80,18 @@ class TriggerLoaderTest extends GameBaseCase {
     void loadWithClickableAction() throws SQLException, ContainerException {
         dataSet.pushTrigger(new MapTrigger(10300, 123, 0, "13001,321", "-1"));
         dataSet.pushTrigger(new MapTrigger(10300, 267, LearnEmote.ACTION_ID, "5", ""));
+
+        Collection<ExplorationMapCell> cells = loader.load(mapService.load(10300), repository.get(10300).cells());
+
+        assertCount(1, cells);
+        assertEquals(123, cells.iterator().next().id());
+        assertInstanceOf(BasicCell.class, mapService.load(10300).get(267));
+    }
+
+    @Test
+    void loadWithInteractiveObjectAction() throws SQLException, ContainerException {
+        dataSet.pushTrigger(new MapTrigger(10300, 123, 0, "13001,321", "-1"));
+        dataSet.pushTrigger(new MapTrigger(10300, 267, FreePrisoners.ACTION_ID, "6171;312;312;60", ""));
 
         Collection<ExplorationMapCell> cells = loader.load(mapService.load(10300), repository.get(10300).cells());
 

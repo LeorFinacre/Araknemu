@@ -20,6 +20,8 @@
 package fr.quatrevieux.araknemu.game.exploration.interaction.waypoint;
 
 import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
+import fr.quatrevieux.araknemu.game.conquest.ConquestService;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.interaction.Interaction;
 import fr.quatrevieux.araknemu.game.exploration.interaction.action.move.TeleportationTarget;
@@ -104,6 +106,11 @@ public final class ZaapDialog implements Interaction {
             return;
         }
 
+        if (isAttackedEnemyZone(map) || !map.subArea().canEnter(player.player().properties().alignment().side())) {
+            player.send(new ZaapUseError());
+            return;
+        }
+
         player.interactions().remove();
         stop();
 
@@ -112,5 +119,17 @@ public final class ZaapDialog implements Interaction {
         }
 
         new TeleportationTarget(map, target.cell()).apply(player);
+    }
+
+    /**
+     * It's not possible to use a zaap to an enemy subarea when its prism is under attack
+     */
+    private boolean isAttackedEnemyZone(ExplorationMap map) {
+        final Alignment zoneAlignment = map.subArea().alignment();
+
+        return map.subArea().attacked()
+            && ConquestService.canConquer(zoneAlignment)
+            && zoneAlignment != player.player().properties().alignment().side()
+        ;
     }
 }
