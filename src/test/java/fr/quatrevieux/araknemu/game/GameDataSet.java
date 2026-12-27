@@ -1665,6 +1665,12 @@ public class GameDataSet extends TestingDataSet {
      * Change the aggression distance of a monster template
      * Must be called before loading the monster template
      */
+    public GameDataSet setMonsterAggressionDistance(int monsterId, String distances) throws SQLException {
+        connection.query("UPDATE MONSTER_TEMPLATE SET AGGRESSION_DISTANCE = '" + distances + "' WHERE MONSTER_ID = " + monsterId);
+
+        return this;
+    }
+
     public GameDataSet setMonsterAggressionDistance(int monsterId, int distance) throws SQLException {
         connection.query("UPDATE MONSTER_TEMPLATE SET AGGRESSION_DISTANCE = " + distance + " WHERE MONSTER_ID = " + monsterId);
 

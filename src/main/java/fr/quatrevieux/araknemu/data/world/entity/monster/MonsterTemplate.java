@@ -49,7 +49,7 @@ public final class MonsterTemplate {
     private final Colors colors;
     private final String ai;
     private final Grade[] grades;
-    private final @NonNegative int aggressionDistance;
+    private final int[] aggressionDistances;
     private final int race;
     private final Alignment alignment;
 
@@ -62,6 +62,13 @@ public final class MonsterTemplate {
     }
 
     public MonsterTemplate(int id, String name, int gfxId, Colors colors, String ai, Grade[] grades, @NonNegative int aggressionDistance, int race, Alignment alignment) {
+        this(id, name, gfxId, colors, ai, grades, new int[] {aggressionDistance}, race, alignment);
+    }
+
+    /**
+     * @param aggressionDistances The aggression distance of each grade. The last value is used by the next grades
+     */
+    public MonsterTemplate(int id, String name, int gfxId, Colors colors, String ai, Grade[] grades, int[] aggressionDistances, int race, Alignment alignment) {
         this.alignment = alignment;
         this.race = race;
         this.id = id;
@@ -70,7 +77,7 @@ public final class MonsterTemplate {
         this.colors = colors;
         this.ai = ai;
         this.grades = grades;
-        this.aggressionDistance = aggressionDistance;
+        this.aggressionDistances = aggressionDistances.length > 0 ? aggressionDistances : new int[] {0};
     }
 
     /**
@@ -125,9 +132,31 @@ public final class MonsterTemplate {
     /**
      * The distance, in cells, from which the monster attacks the players
      * A value of 0 means that the monster is not aggressive
+     *
+     * @return The aggression distance of the first grade
+     * @see MonsterTemplate#aggressionDistance(int) For the distance of a given grade
      */
     public @NonNegative int aggressionDistance() {
-        return aggressionDistance;
+        return aggressionDistance(0);
+    }
+
+    /**
+     * The distance, in cells, from which the monster of the given grade attacks the players
+     * The distance can change with the grade (ex: the militiamen of Bonta attack from 4 cells at level 20, and from 8 cells at level 100)
+     *
+     * @param grade The grade index, starting at 0
+     *
+     * @return The distance. 0 if the monster is not aggressive
+     */
+    public @NonNegative int aggressionDistance(@NonNegative int grade) {
+        final int[] distances = aggressionDistances;
+
+        if (grade < distances.length) {
+            return Math.max(0, distances[grade]);
+        }
+
+        // The last distance is used by the next grades
+        return distances.length > 0 ? Math.max(0, distances[distances.length - 1]) : 0;
     }
 
     /**
