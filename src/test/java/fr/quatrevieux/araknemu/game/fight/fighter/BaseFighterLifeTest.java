@@ -30,6 +30,7 @@ import fr.quatrevieux.araknemu.game.fight.FightService;
 import fr.quatrevieux.araknemu.game.fight.castable.effect.buff.FightBuff;
 import fr.quatrevieux.araknemu.game.fight.castable.effect.buff.BuffHook;
 import fr.quatrevieux.araknemu.game.fight.fighter.event.FighterDie;
+import fr.quatrevieux.araknemu.game.fight.fighter.event.FighterVisible;
 import fr.quatrevieux.araknemu.game.fight.fighter.event.FighterLifeChanged;
 import fr.quatrevieux.araknemu.game.fight.fighter.event.FighterMaxLifeChanged;
 import fr.quatrevieux.araknemu.game.fight.fighter.monster.MonsterFighter;
@@ -47,12 +48,15 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -485,6 +489,57 @@ class BaseFighterLifeTest extends FightBaseCase {
         life.kill(caster);
 
         assertNull(ref.get());
+    }
+
+    @Test
+    void killHiddenFighterShouldRevealItBeforeTheDeath() {
+        List<Object> events = new ArrayList<>();
+        // The dispatcher keeps one listener by class : an anonymous class is used for the second listener
+        fight.dispatcher().add(new fr.quatrevieux.araknemu.core.event.Listener<FighterVisible>() {
+            @Override
+            public void on(FighterVisible event) {
+                events.add(event);
+            }
+
+            @Override
+            public Class<FighterVisible> event() {
+                return FighterVisible.class;
+            }
+        });
+        fight.dispatcher().add(FighterDie.class, events::add);
+
+        fighter.setHidden(fighter, true);
+        life.kill(fighter);
+
+        assertFalse(fighter.hidden());
+        assertEquals(2, events.size());
+        assertInstanceOf(FighterVisible.class, events.get(0));
+        assertInstanceOf(FighterDie.class, events.get(1));
+    }
+
+    @Test
+    void damageHiddenFighterToDeathShouldRevealIt() {
+        List<Object> events = new ArrayList<>();
+        // The dispatcher keeps one listener by class : an anonymous class is used for the second listener
+        fight.dispatcher().add(new fr.quatrevieux.araknemu.core.event.Listener<FighterVisible>() {
+            @Override
+            public void on(FighterVisible event) {
+                events.add(event);
+            }
+
+            @Override
+            public Class<FighterVisible> event() {
+                return FighterVisible.class;
+            }
+        });
+        fight.dispatcher().add(FighterDie.class, events::add);
+
+        fighter.setHidden(fighter, true);
+        life.damage(fighter, 10000);
+
+        assertFalse(fighter.hidden());
+        assertInstanceOf(FighterVisible.class, events.get(0));
+        assertInstanceOf(FighterDie.class, events.get(1));
     }
 
     @Test
