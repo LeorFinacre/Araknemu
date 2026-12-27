@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.monster;
 
 import fr.arakne.utils.value.Colors;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterTemplate;
 import fr.quatrevieux.araknemu.game.monster.reward.MonsterReward;
 import fr.quatrevieux.araknemu.game.spell.SpellList;
@@ -87,6 +88,15 @@ public final class Monster {
      */
     public @NonNegative int aggressionDistance() {
         return template.aggressionDistance();
+    }
+
+    /**
+     * The alignment of the monster
+     *
+     * @see MonsterTemplate#alignment()
+     */
+    public Alignment alignment() {
+        return template.alignment();
     }
 
     /**

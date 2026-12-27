@@ -11,10 +11,10 @@ What is done and what remains, by theme.
 - [x] Marketplaces (Astrub, Bonta, Brâkmar, Pandala)
 - [x] Marketplace bot (configurable offer of resources and equipments)
 - [x] Marketplace bot prices depending on the item rarity (drop rates, harvests and crafts)
-- [ ] Marketplace tax of 1% in the city of the player alignment (requires the alignments)
+- [x] Marketplace tax of 1% in the city of the player alignment (not conquerable subarea of the seller alignment, also shown in the sell window)
 - [x] Public mode (secure craft for other players)
 - [x] Craftsmen book
-- [ ] Harvest bonuses
+- [x] Harvest bonuses : territory bonus of the aligned players on the harvested quantity (see the conquest)
 - [x] Specializations and smithmagic (runes, well, element potions, signature)
 - [x] Resource protectors (fight and bag of 50 resources)
 - [x] Rare harvest resources (farmers and fishermen)
@@ -31,9 +31,9 @@ What is done and what remains, by theme.
 - [ ] Pandawa class quest (requires Pandala)
 - [x] "L'éternelle moisson" quest (bring soul objectives)
 - [x] Fight started by a NPC (dialog action `FIGHT`, Incarnam quests 191 and 193)
-- [ ] Friend condition (Incarnam quest 189)
+- [x] Friend condition (Incarnam quest 189 : condition "Fr" on the number of friends, the objective 782 is validated by the dialog when the player has a friend)
 - [x] Experience and kamas given by a dialog answer
-- [ ] Compass flag of the objectives
+- [x] Compass flag of the objectives (handled by the client with the coordinates of its quest objectives)
 - [x] Alignment quests: alignment level given by the quests, the 20 first quests of Bonta and Brâkmar
 - [ ] Alignment quests 21 and next
 - [ ] Quests of the other areas (NPC dialogs data)
@@ -85,7 +85,7 @@ What is done and what remains, by theme.
 
 ## Monsters
 
-- [ ] Aggression of aligned monsters
+- [x] Aggression of aligned monsters : only the players of the enemy alignment (see the aligned monsters of the conquest)
 - [x] Soul stones (capture and arenas)
 - [x] Fight challenges
 - [x] Remaining fight challenges: spells to cast when available (Jardinier, Fossoyeur, Casino Royal, Araknophile), Mains propres, Elémentaire, Imprévisible, Tueur à gages, Contamination, one challenge outside the dungeons, bosses exclusions, outnumbered bonus
@@ -100,18 +100,35 @@ What is done and what remains, by theme.
 - [x] Join or leave an alignment with the NPCs
 - [x] PvP aggression
 - [x] Zaapis price and access depending on the alignment
-- [ ] Alignment uses of the PvP: aligned monsters, dishonor sanctions
-- [ ] Free change to the minority alignment with Morrie Gane (requires the conquest balance)
+- [x] Alignment uses of the PvP: aligned monsters, dishonor sanctions (alignment channel, zaapis, prism placement and travel, Morrie Gane)
+- [x] Free change to the minority alignment with Morrie Gane (condition "Am", client responses 4637-4641)
 - [x] Orders, specializations and feats (alignment level)
-- [ ] Conquest and prisms
+- [x] Conquest foundation : prisms of the game server, subarea alignment given by its prism, admin command `prism`
+- [x] Conquerable subareas (data : only the outdoor subareas, without the dungeons, the cities and Incarnam) : 90 subareas ; to check in game : 93, 119, 143, 152, 161 to 166, 171, 209, 452, 476 (Moon, Wabbits, Pandala Neutre, Minotoror, Otomai sea)
+- [x] Prism placement with the conquest prism item (wings since 5 minutes, map with fight places, neighbour allied since 5 minutes, villages limit, favourable balance), prism displayed on its map
+- [x] Prism attack and defense : fight type 2 against the prism and its 7 defenders (reservists can take the place of lower grades), protection of 1h, balance and neighbour checks, alerts to the alignment, defense tab of the conquest panel, honor (+250 attack, +100 defense, -1% on defeat)
+- [x] Zaap forbidden to an attacked enemy zone
+- [x] Alignment prisons : defeat in front of an enemy prism or aggression lost in an enemy city or conquest village, jailer dialogs (bail of 1000 kamas doubled per grade, sentence of 10 minutes per grade, grades 9-10 kept), exits and teleport items forbidden to the prisoners
+- [x] Prisoners freed by an ally (grades 9-10 can only leave this way) : lever of the prison (skill 179 "Actionner", map trigger action 8) used by a free player of the prisoners alignment, opens the bars for 60s (one way : only the prisoners can cross them) and frees the allies present ; a prisoner which frees its soul goes to the phoenix room of its prison (8316, 8320)
+- [x] Prism level and grade : grade = alignment grade of the placer, level = grade / 2 rounded up (fight grade of the prism monster)
+- [x] Teleport between the prisms, prismatic recall potion
+- [x] Conquest villages : the 7 villages, their owner (default one on the first start), the subareas take the alignment of the owner, 17 capturable subareas by owned village, admin command `prism` into a village
+- [x] Conquest villages attack : gate opened by a victory against its guards, prism room opened for half of the gate duration, heart fight (prism attack rules without the territory conditions), owner changed one minute after the closing of the room, enemies expelled, reserved subareas and zaap closed to the enemies while the gate is closed, admin command `prism attack`
+- [x] Conquest villages advantages : Brigandins transporters reserved to the owner of the village (action `VILLAGE_TP`, message of the client "transporteur lié au prisme"), dialog condition `Pv` (village usable by the alignment of the player), Pandala dojos and harvests reserved by the access to the villages, Dopeul Dark Vlad spawning randomly in the groups of Dopeuls of the territory, Firefoux dungeon (Feudala) : a group with a Zilla in each of the six rooms, Firefact of the room dropped to each winner (condition `Mp` on the map of the player), Dikaprio takes the six Firefacts and the key before the Peki Peki, pyrotechnic workbench (skill 151 "Invoquer une Fée", craft without job, 61 firework recipes, reserved to the owner of the village when it is in a village), village potions (teleport to the heart of an owned village), sold by Brik Enbroc in the Brigandins village, stores of the villages reserved to the owner, guards of the Brigandins gate (robots and Bricoleur of the first platform)
+- [ ] Conquest villages : reliable gate durations, room of Touchparak in the Firefoux dungeon (lever), Chaki Triss (second potion seller, not placed), multicolour and event fireworks recipes, monster group of the heart of the Zoths (164) to remove
+- [x] Conquest balance (players of each alignment present into the territories) and territory bonus displayed (world balance and grade multiplier)
+- [x] Territory bonus applied on the experience and the drops of the PvM fights, and on the harvested quantity (aligned players with the PvP enabled, into a territory of their alignment)
+- [x] Aligned monsters (client alignment of the monsters) : an aligned group only attacks the players of the enemy alignment, and is generated with monsters of a single alignment, the guards of the owner of the territory (Pandala guards aggressive at 3 cells) ; prism grade = alignment grade of the placer, prism level (fights and sprite) = grade / 2 rounded up ; guards replaced when their territory changes of owner ; "World" tab of the conquest panel refreshed while open (CWJ/CWV) ; enemies fighting into a captured village are expelled at the end of their fight
+- [x] Subareas neighbours (client data), used to place a prism next to a territory of its alignment
 - [x] Mercenary alignment (Seriane-Kerm clan) : wings, grades, no honor lost when disabling the wings, "Disciple Mercenaire" appearance with the wings
 - [ ] Mercenary ranks given by the clan leaders with a command
 - [x] Pets: life points, ghosts, meals and soul eaters
-- [ ] Pets: the pet cannot follow its master on a mount
+- [x] Pets: the pet cannot follow its master on a mount (client message ERROR_88, pet hidden from the sprite while riding)
 
 ## World
 
-- [ ] Conquest information on the world map
+- [x] Conquest information : "World" tab of the conquest panel, subarea alignment changes
+- [x] Conquest information : prisms under attack (defense tab), villages (owner, gate and prism room), refreshed while the "World" tab is open
 - [ ] Remaining passages (e.g. Sufokia) and Forgerons dungeon maps (hi emote pedestal)
 - [x] Return to Incarnam with the class statues of Astrub
 - [x] Free reset of the characteristics with the Fée Risette (dialog action `RESET_STATS`)

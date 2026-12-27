@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.data.world.entity.monster;
 
 import fr.arakne.utils.value.Colors;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.game.world.creature.characteristics.Characteristics;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.index.qual.Positive;
@@ -50,12 +51,18 @@ public final class MonsterTemplate {
     private final Grade[] grades;
     private final @NonNegative int aggressionDistance;
     private final int race;
+    private final Alignment alignment;
 
     public MonsterTemplate(int id, String name, int gfxId, Colors colors, String ai, Grade[] grades, @NonNegative int aggressionDistance) {
         this(id, name, gfxId, colors, ai, grades, aggressionDistance, 0);
     }
 
     public MonsterTemplate(int id, String name, int gfxId, Colors colors, String ai, Grade[] grades, @NonNegative int aggressionDistance, int race) {
+        this(id, name, gfxId, colors, ai, grades, aggressionDistance, race, Alignment.NONE);
+    }
+
+    public MonsterTemplate(int id, String name, int gfxId, Colors colors, String ai, Grade[] grades, @NonNegative int aggressionDistance, int race, Alignment alignment) {
+        this.alignment = alignment;
         this.race = race;
         this.id = id;
         this.name = name;
@@ -129,6 +136,15 @@ public final class MonsterTemplate {
      */
     public int race() {
         return race;
+    }
+
+    /**
+     * The alignment of the monster, like the guards of the cities and of the conquest villages
+     * An aligned monster only attacks the players of the enemy alignment
+     * The value corresponds with `monsters_xx.swf` file, into variable M[id].a
+     */
+    public Alignment alignment() {
+        return alignment;
     }
 
     /**

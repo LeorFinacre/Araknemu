@@ -30,13 +30,22 @@ public final class SubArea {
     private final String name;
     private final boolean conquestable;
     private final Alignment alignment;
+    private final int[] neighbours;
 
-    public SubArea(int id, int area, String name, boolean conquestable, Alignment alignment) {
+    public SubArea(int id, int area, String name, boolean conquestable, Alignment alignment, int[] neighbours) {
         this.id = id;
         this.area = area;
         this.name = name;
         this.conquestable = conquestable;
         this.alignment = alignment;
+        this.neighbours = neighbours;
+    }
+
+    /**
+     * Create a subarea without neighbours
+     */
+    public SubArea(int id, int area, String name, boolean conquestable, Alignment alignment) {
+        this(id, area, name, conquestable, alignment, new int[0]);
     }
 
     /**
@@ -78,5 +87,14 @@ public final class SubArea {
      */
     public Alignment alignment() {
         return alignment;
+    }
+
+    /**
+     * The ids of the neighbour subareas
+     * The values are given by the "v" field of MA.sa object of maps_xx_xxx.swf
+     * A prism can only be placed next to a territory of its alignment
+     */
+    public int[] neighbours() {
+        return neighbours;
     }
 }

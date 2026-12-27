@@ -26,6 +26,8 @@ The operators are `=`, `!`, `<` and `>`.
 | `PJ`      | Knows the job                                            | `PJ=36`                          |
 | `SP`      | Knows the spell                                          | `SP=413`, `SP!413`               |
 | `PR`      | Is married                                               | `PR=1`                           |
+| `Fr`      | Number of friends in the contacts list                   | `Fr>0`                           |
+| `Mp`      | Current map (the fight map at the end of a fight)        | `Mp=8338`, `Mp!8338`             |
 | `Th`      | Hour of the server time (0 to 23)                        | `Th=21` from 21:00 to 21:59      |
 
 ### Alignment
@@ -38,6 +40,9 @@ The operators are `=`, `!`, `<` and `>`.
 | `PZ`      | Days since the last alignment change              | `PZ<14`                              |
 | `Pa`      | Alignment level                                   | `Pa>19`                              |
 | `Pg`      | Has the feat                                      | `Pg=1`                               |
+| `Pv`      | Can use the advantages of the conquest village    | `Pv=81`, `Pv!81`                     |
+| `Pi`      | Is a prisoner of an alignment prison              | `Pi=1`, `Pi=0`                       |
+| `Am`      | The alignment is the minority one of the conquest | `Am=1` Bonta, `Am=2` Brâkmar         |
 
 ### Quests
 

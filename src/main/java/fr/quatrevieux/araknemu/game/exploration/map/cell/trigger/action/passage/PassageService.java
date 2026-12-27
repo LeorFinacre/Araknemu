@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.core.event.Listener;
 import fr.quatrevieux.araknemu.game.event.GameStopped;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -93,6 +94,20 @@ public final class PassageService implements EventsSubscriber {
      * @param cell The cell to check
      */
     public boolean walkable(ExplorationMapCell cell) {
+        return walkable(cell, null);
+    }
+
+    /**
+     * Check if the cell is walkable for a player starting its move from the given cell, taking passages into account
+     *
+     * A cell of a closed passage is never walkable, and a cell of an opened passage is walkable
+     * if the passage allows the origin of the move (see {@link Passage#allows(ExplorationMapCell)}).
+     * Other cells keep their walkable state from the map data.
+     *
+     * @param cell The cell to check
+     * @param from The cell where the move starts. If null, the origin is not checked
+     */
+    public boolean walkable(ExplorationMapCell cell, @Nullable ExplorationMapCell from) {
         final Map<Integer, Passage> passages = passagesByMap.get(cell.map().id());
 
         if (passages == null) {
@@ -105,7 +120,7 @@ public final class PassageService implements EventsSubscriber {
             }
 
             if (passage.opens(cell.id())) {
-                return true;
+                return from == null || passage.allows(from);
             }
         }
 

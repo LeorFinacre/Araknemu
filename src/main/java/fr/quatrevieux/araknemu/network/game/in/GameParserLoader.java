@@ -34,6 +34,9 @@ import fr.quatrevieux.araknemu.network.game.in.account.DeleteCharacterRequest;
 import fr.quatrevieux.araknemu.network.game.in.account.LoginToken;
 import fr.quatrevieux.araknemu.network.game.in.alignment.ConquestBalanceRequest;
 import fr.quatrevieux.araknemu.network.game.in.alignment.ConquestBonusRequest;
+import fr.quatrevieux.araknemu.network.game.in.alignment.ConquestWorldRequest;
+import fr.quatrevieux.araknemu.network.game.in.alignment.PrismDefenseRequest;
+import fr.quatrevieux.araknemu.network.game.in.alignment.PrismFightRequest;
 import fr.quatrevieux.araknemu.network.game.in.basic.AskDate;
 import fr.quatrevieux.araknemu.network.game.in.basic.WhoIsRequest;
 import fr.quatrevieux.araknemu.network.game.in.basic.admin.AdminCommand;
@@ -146,8 +149,10 @@ import fr.quatrevieux.araknemu.network.game.in.spell.SpellMove;
 import fr.quatrevieux.araknemu.network.game.in.spell.SpellForget;
 import fr.quatrevieux.araknemu.network.game.in.spell.SpellUpgrade;
 import fr.quatrevieux.araknemu.network.game.in.waypoint.LeaveZaap;
+import fr.quatrevieux.araknemu.network.game.in.waypoint.LeavePrism;
 import fr.quatrevieux.araknemu.network.game.in.waypoint.LeaveZaapi;
 import fr.quatrevieux.araknemu.network.game.in.waypoint.UseZaap;
+import fr.quatrevieux.araknemu.network.game.in.waypoint.UsePrism;
 import fr.quatrevieux.araknemu.network.game.in.waypoint.UseZaapi;
 
 import java.util.Arrays;
@@ -174,6 +179,9 @@ public final class GameParserLoader implements ParserLoader {
             new PvpModeRequest.Parser(),
             new ConquestBonusRequest.Parser(),
             new ConquestBalanceRequest.Parser(),
+            new ConquestWorldRequest.Parser(),
+            new PrismDefenseRequest.Parser(),
+            new PrismFightRequest.Parser(),
             new GameActionRequest.Parser(),
             new GameActionAcknowledge.Parser(),
             new GameActionCancel.Parser(),
@@ -247,6 +255,8 @@ public final class GameParserLoader implements ParserLoader {
             new LeaveZaap.Parser(),
             new UseZaapi.Parser(),
             new LeaveZaapi.Parser(),
+            new UsePrism.Parser(),
+            new LeavePrism.Parser(),
             new BuyHouse.Parser(),
             new SellHouse.Parser(),
             new LeaveHouseSale.Parser(),

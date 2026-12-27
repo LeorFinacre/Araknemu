@@ -35,6 +35,9 @@ import fr.quatrevieux.araknemu.data.living.repository.account.ConnectionLogRepos
 import fr.quatrevieux.araknemu.data.living.repository.account.HouseChestItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.HouseChestStorageRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.HouseOwnerRepository;
+import fr.quatrevieux.araknemu.data.living.repository.conquest.ConquestVillageOwnerRepository;
+import fr.quatrevieux.araknemu.data.living.repository.conquest.PrisonerRepository;
+import fr.quatrevieux.araknemu.data.living.repository.conquest.PrismRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildMemberRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.MountParkOwnerRepository;
@@ -187,6 +190,30 @@ public final class SqlLivingRepositoriesModule implements ContainerModule {
         configurator.persist(
             TaxCollectorRepository.class,
             container -> new SqlTaxCollectorRepository(
+                executor,
+                container.get(InstantTransformer.class)
+            )
+        );
+
+        configurator.persist(
+            PrismRepository.class,
+            container -> new SqlPrismRepository(
+                executor,
+                container.get(InstantTransformer.class)
+            )
+        );
+
+        configurator.persist(
+            PrisonerRepository.class,
+            container -> new SqlPrisonerRepository(
+                executor,
+                container.get(InstantTransformer.class)
+            )
+        );
+
+        configurator.persist(
+            ConquestVillageOwnerRepository.class,
+            container -> new SqlConquestVillageOwnerRepository(
                 executor,
                 container.get(InstantTransformer.class)
             )

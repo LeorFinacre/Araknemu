@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.condition;
 
 import fr.quatrevieux.araknemu.data.constant.Alignment;
+import fr.quatrevieux.araknemu.data.constant.ContactType;
 import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.constant.Job;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
@@ -111,6 +112,20 @@ class PlayerConditionsTest extends GameBaseCase {
         assertTrue(parser.parse("Th>20&Th<22").check(player));
         assertFalse(parser.parse("Th>21").check(player));
         assertTrue(parser.parse("Th!23").check(player));
+    }
+
+    @Test
+    void friends() throws Exception {
+        assertFalse(parser.parse("Fr>0").check(player));
+        assertTrue(parser.parse("Fr=0").check(player));
+
+        player.contacts().add(ContactType.ENEMY, 123, "Enemy");
+        assertFalse(parser.parse("Fr>0").check(player));
+
+        player.contacts().add(ContactType.FRIEND, 456, "Friend");
+        assertTrue(parser.parse("Fr>0").check(player));
+        assertTrue(parser.parse("Fr=1").check(player));
+        assertFalse(parser.parse("Fr>1").check(player));
     }
 
     @Test

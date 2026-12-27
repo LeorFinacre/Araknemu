@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.player.inventory.event.EquipmentChanged;
 import fr.quatrevieux.araknemu.game.world.creature.accessory.AccessoryType;
+import fr.quatrevieux.araknemu.network.game.out.info.Error;
 import fr.quatrevieux.araknemu.network.game.out.object.SpriteAccessories;
 
 /**
@@ -42,10 +43,15 @@ public final class SendAccessories implements Listener<EquipmentChanged> {
             return;
         }
 
+        // The pet cannot follow its master on a mount : it stays hidden
+        if (event.equiped() && event.slot() == AccessoryType.PET.slot() && player.player().riding()) {
+            player.send(Error.petCannotFollowOnMount());
+        }
+
         final ExplorationMap map = player.map();
 
         if (map != null) {
-            map.send(new SpriteAccessories(player.id(), player.inventory().accessories()));
+            map.send(new SpriteAccessories(player.id(), player.player().spriteInfo().accessories()));
         }
     }
 

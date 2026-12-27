@@ -22,6 +22,9 @@ package fr.quatrevieux.araknemu.game.exploration.area;
 import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.Area;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.SubArea;
+import org.checkerframework.checker.nullness.qual.Nullable;
+
+import java.util.function.Predicate;
 
 /**
  * SubArea for exploration map
@@ -29,6 +32,18 @@ import fr.quatrevieux.araknemu.data.world.entity.environment.area.SubArea;
 public final class ExplorationSubArea {
     private final SubArea subArea;
     private final Area area;
+
+    /**
+     * The alignment of the prism placed into the subarea
+     * Null if there is no prism
+     */
+    private volatile @Nullable Alignment conqueror = null;
+
+    /**
+     * Is the prism of the subarea under attack ?
+     */
+    private volatile boolean attacked = false;
+    private volatile @Nullable Predicate<Alignment> access = null;
 
     public ExplorationSubArea(SubArea subArea, Area area) {
         this.subArea = subArea;
@@ -52,10 +67,109 @@ public final class ExplorationSubArea {
     }
 
     /**
+     * Can the subarea be conquered by placing a prism ?
+     *
+     * @see SubArea#conquestable()
+     */
+    public boolean conquestable() {
+        return subArea.conquestable();
+    }
+
+    /**
+     * Get the ids of the neighbour subareas
+     *
+     * @see SubArea#neighbours()
+     */
+    public int[] neighbours() {
+        return subArea.neighbours();
+    }
+
+    /**
+     * Check if the given subarea is a neighbour of this one
+     *
+     * @see SubArea#neighbours()
+     */
+    public boolean isNeighbour(ExplorationSubArea other) {
+        for (int neighbour : subArea.neighbours()) {
+            if (neighbour == other.id()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Get the subarea alignment
-     * The alignment can be overridden by a prism
+     * The alignment of the prism placed into the subarea is returned if present
+     * Otherwise, the default alignment of the subarea is used
+     *
+     * @see ExplorationSubArea#defaultAlignment()
      */
     public Alignment alignment() {
+        final Alignment current = conqueror;
+
+        return current != null ? current : subArea.alignment();
+    }
+
+    /**
+     * Get the alignment of the subarea, without prism
+     *
+     * @see SubArea#alignment()
+     */
+    public Alignment defaultAlignment() {
         return subArea.alignment();
+    }
+
+    /**
+     * Change the alignment given by a prism
+     * This method should only be called by the conquest service, which handles the prisms
+     *
+     * @param conqueror The alignment of the prism, or null to remove the prism
+     *
+     * @see fr.quatrevieux.araknemu.game.conquest.ConquestService
+     */
+    public void setConqueror(@Nullable Alignment conqueror) {
+        this.conqueror = conqueror;
+    }
+
+    /**
+     * Check if the prism of the subarea is under attack
+     * It's not possible to use a zaap to an enemy subarea under attack
+     */
+    public boolean attacked() {
+        return attacked;
+    }
+
+    /**
+     * Define if the prism of the subarea is under attack
+     * This method should only be called by the prism attack service
+     *
+     * @see fr.quatrevieux.araknemu.game.conquest.attack.PrismAttackService
+     */
+    public void setAttacked(boolean attacked) {
+        this.attacked = attacked;
+    }
+
+    /**
+     * Check if a player of the given alignment can go into the subarea
+     * The access is restricted by the conquest villages : only the owner can enter while the gate is closed
+     *
+     * @param side The alignment of the player
+     */
+    public boolean canEnter(Alignment side) {
+        final Predicate<Alignment> access = this.access;
+
+        return access == null || access.test(side);
+    }
+
+    /**
+     * Define the access rule of the subarea
+     * This method should only be called by the conquest service, which handles the villages
+     *
+     * @param access Check the alignment of the player. Null to allow everyone.
+     */
+    public void setAccess(@Nullable Predicate<Alignment> access) {
+        this.access = access;
     }
 }

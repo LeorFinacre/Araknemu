@@ -113,8 +113,10 @@ import fr.quatrevieux.araknemu.game.handler.party.InviteInParty;
 import fr.quatrevieux.araknemu.game.handler.party.JoinParty;
 import fr.quatrevieux.araknemu.game.handler.waypoint.CloseZaap;
 import fr.quatrevieux.araknemu.game.handler.spell.ForgetSpell;
+import fr.quatrevieux.araknemu.game.handler.waypoint.ClosePrism;
 import fr.quatrevieux.araknemu.game.handler.waypoint.CloseZaapi;
 import fr.quatrevieux.araknemu.game.handler.waypoint.TravelByZaap;
+import fr.quatrevieux.araknemu.game.handler.waypoint.TravelByPrism;
 import fr.quatrevieux.araknemu.game.handler.waypoint.TravelByZaapi;
 import fr.quatrevieux.araknemu.game.party.PartyService;
 import fr.quatrevieux.araknemu.game.player.PlayerService;
@@ -201,6 +203,8 @@ public final class ExploringLoader implements Loader {
             new CloseZaap(),
             new TravelByZaapi(),
             new CloseZaapi(),
+            new TravelByPrism(),
+            new ClosePrism(),
             new ForgetSpell(),
             new InviteInGuild(
                 container.get(PlayerService.class),

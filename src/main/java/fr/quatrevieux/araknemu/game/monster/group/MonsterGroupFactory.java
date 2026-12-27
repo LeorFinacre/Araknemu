@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.monster.group;
 
 import fr.arakne.utils.maps.constant.Direction;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupData;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
@@ -122,14 +123,18 @@ public final class MonsterGroupFactory {
 
     /**
      * Create the monster group from data
+     * The aligned monsters (guards) of the group data are generated with the alignment of the territory
      */
     public MonsterGroup create(MonsterGroupData data, LivingMonsterGroupPosition handler) {
+        final ExplorationMapCell cell = handler.cell();
+        final Alignment territory = cell.map().subArea().alignment();
+
         return new MonsterGroup(
             handler,
             lastGroupId.incrementAndGet(),
-            generator.generate(data),
+            generator.generate(data, territory),
             Direction.SOUTH_EAST,
-            handler.cell(),
+            cell,
             data.winFightTeleport(),
             Instant.now(),
             bonusPerHour,

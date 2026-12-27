@@ -19,14 +19,18 @@
 
 package fr.quatrevieux.araknemu.game.marketplace;
 
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.living.repository.marketplace.MarketplaceItemRepository;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.Marketplace;
 import fr.quatrevieux.araknemu.data.world.transformer.ItemEffectsTransformer;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
+import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.game.exploration.area.ExplorationSubArea;
 import fr.quatrevieux.araknemu.game.item.Item;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -80,6 +84,54 @@ class GameMarketplaceTest extends GameBaseCase {
         assertEquals(10, marketplace.tax(500));
         assertEquals(1, marketplace.tax(10));
         assertEquals(0, new GameMarketplace(new Marketplace(1, new int[0], 0, 10, 2, 72), 1, repository, new ItemEffectsTransformer()).tax(500));
+    }
+
+    @Test
+    void taxWithRate() {
+        assertEquals(5, marketplace.tax(500, 1));
+        assertEquals(1, marketplace.tax(10, 1));
+        assertEquals(0, marketplace.tax(500, 0));
+    }
+
+    @Test
+    void taxRateInTheCityOfTheAlignment() {
+        ExplorationSubArea bonta = subArea(Alignment.BONTARIAN, false);
+        ExplorationSubArea brakmar = subArea(Alignment.BRAKMARIAN, false);
+        ExplorationSubArea village = subArea(Alignment.BONTARIAN, true);
+        ExplorationSubArea astrub = subArea(Alignment.NEUTRAL, false);
+
+        assertEquals(1, marketplace.taxRate(bonta, Alignment.BONTARIAN));
+        assertEquals(1, marketplace.taxRate(brakmar, Alignment.BRAKMARIAN));
+
+        assertEquals(2, marketplace.taxRate(bonta, Alignment.BRAKMARIAN));
+        assertEquals(2, marketplace.taxRate(bonta, Alignment.NONE));
+        assertEquals(2, marketplace.taxRate(village, Alignment.BONTARIAN));
+        assertEquals(2, marketplace.taxRate(astrub, Alignment.NEUTRAL));
+
+        // The tax of the marketplace is already lower
+        GameMarketplace lowTax = new GameMarketplace(new Marketplace(1, new int[0], 0.5, 10, 2, 72), 1, repository, new ItemEffectsTransformer());
+        assertEquals(0.5, lowTax.taxRate(bonta, Alignment.BONTARIAN));
+    }
+
+    @Test
+    void taxRateOfTheSeller() throws Exception {
+        ExplorationPlayer player = explorationPlayer();
+
+        assertEquals(2, marketplace.taxRate(player));
+
+        player.player().properties().alignment().change(Alignment.BONTARIAN);
+        ExplorationSubArea subArea = player.map().subArea();
+
+        assertEquals(!subArea.conquestable() && subArea.alignment() == Alignment.BONTARIAN ? 1 : 2, marketplace.taxRate(player));
+    }
+
+    private ExplorationSubArea subArea(Alignment alignment, boolean conquestable) {
+        ExplorationSubArea subArea = Mockito.mock(ExplorationSubArea.class);
+
+        Mockito.when(subArea.alignment()).thenReturn(alignment);
+        Mockito.when(subArea.conquestable()).thenReturn(conquestable);
+
+        return subArea;
     }
 
     @Test

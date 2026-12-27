@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.game.monster.group;
 
 import fr.arakne.utils.maps.constant.Direction;
 import fr.arakne.utils.maps.path.Path;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.creature.ExplorationCreature;
@@ -205,6 +206,25 @@ public final class MonsterGroup implements ExplorationCreature {
         }
 
         return distance;
+    }
+
+    /**
+     * The alignment of the group : the alignment shared by all its monsters, or NONE if they have different alignments
+     *
+     * @see Monster#alignment()
+     */
+    public Alignment alignment() {
+        @Nullable Alignment alignment = null;
+
+        for (Monster monster : monsters) {
+            if (alignment == null) {
+                alignment = monster.alignment();
+            } else if (alignment != monster.alignment()) {
+                return Alignment.NONE;
+            }
+        }
+
+        return alignment != null ? alignment : Alignment.NONE;
     }
 
     public @Nullable LivingMonsterGroupPosition handler() {

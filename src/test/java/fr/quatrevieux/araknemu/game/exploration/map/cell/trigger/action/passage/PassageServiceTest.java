@@ -91,6 +91,23 @@ class PassageServiceTest extends GameBaseCase {
     }
 
     @Test
+    void walkableOneWay() {
+        Passage passage = service.register(10300, 274, new int[] {153}, new int[] {278}, Duration.ofSeconds(120)).oneWay(from -> from.id() == 263);
+
+        assertFalse(service.walkable(map.get(278), map.get(263)));
+
+        passage.open(map);
+
+        assertTrue(service.walkable(map.get(278), map.get(263)));
+        assertFalse(service.walkable(map.get(278), map.get(293)));
+        assertTrue(service.walkable(map.get(278)));
+        assertTrue(passage.allows(map.get(263)));
+        assertFalse(passage.allows(map.get(293)));
+
+        passage.close(map);
+    }
+
+    @Test
     void walkableWithoutPassage() {
         assertFalse(service.walkable(map.get(278)));
         assertTrue(service.walkable(map.get(279)));

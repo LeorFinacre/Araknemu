@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.exploration.interaction.exchange.npc;
 
+import fr.quatrevieux.araknemu.data.world.repository.environment.npc.NpcTemplateRepository;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeType;
@@ -27,6 +28,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.ExchangeInt
 import fr.quatrevieux.araknemu.game.exploration.npc.GameNpc;
 import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
 import fr.quatrevieux.araknemu.game.exploration.npc.store.NpcStore;
+import fr.quatrevieux.araknemu.game.exploration.npc.store.NpcStoreService;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.item.inventory.ItemEntry;
 import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeCreated;
@@ -57,7 +59,8 @@ class StoreDialogTest extends GameBaseCase {
 
         player = explorationPlayer();
         npc = container.get(NpcService.class).get(10001);
-        store = (NpcStore) npc.exchangeFactory(ExchangeType.NPC_STORE);
+        // The store of the npc is decorated by the village restriction (see VillageStore) : use the store itself
+        store = container.get(NpcStoreService.class).load(container.get(NpcTemplateRepository.class).get(npc.templateId())).get();
         dialog = new StoreDialog(new NpcStoreExchange(player, npc, store));
 
         requestStack.clear();

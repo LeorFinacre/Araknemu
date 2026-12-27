@@ -17,20 +17,26 @@
  * Copyright (c) 2017-2026 Leor Finacre
  */
 
-package fr.quatrevieux.araknemu.network.game.out.alignment;
+package fr.quatrevieux.araknemu.data.living.repository.conquest;
 
-import org.junit.jupiter.api.Test;
+import fr.quatrevieux.araknemu.core.dbal.repository.MutableRepository;
+import fr.quatrevieux.araknemu.data.living.entity.conquest.ConquestVillageOwner;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import java.util.Collection;
 
-class ConquestPacketsTest {
-    @Test
-    void bonus() {
-        assertEquals("CB0,0,0;0,0,0;0,0,0", new ConquestBonus().toString());
-    }
+/**
+ * Repository for the owners of the conquest villages
+ */
+public interface ConquestVillageOwnerRepository extends MutableRepository<ConquestVillageOwner> {
+    /**
+     * Get the owners of the villages of a game server
+     *
+     * @param serverId The game server id
+     */
+    public Collection<ConquestVillageOwner> byServer(int serverId);
 
-    @Test
-    void balance() {
-        assertEquals("Cb12;-5", new ConquestBalance(12, -5).toString());
-    }
+    /**
+     * Save the new owner of the village
+     */
+    public void save(ConquestVillageOwner owner);
 }

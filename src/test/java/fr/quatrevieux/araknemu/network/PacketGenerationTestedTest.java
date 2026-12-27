@@ -48,8 +48,6 @@ class PacketGenerationTestedTest {
      */
     private static final Set<String> NOT_TESTED_YET = new HashSet<>(Arrays.asList(
         "game/out/alignment/ChangeSpecialization",
-        "game/out/alignment/ConquestBalance",
-        "game/out/alignment/ConquestBonus",
         "game/out/chat/AbstractChatMessage",
         "game/out/contact/ContactFormat",
         "game/out/exchange/CrafterListEntry",

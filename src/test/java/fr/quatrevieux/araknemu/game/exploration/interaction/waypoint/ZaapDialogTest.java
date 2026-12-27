@@ -108,6 +108,32 @@ class ZaapDialogTest extends GameBaseCase {
     }
 
     @Test
+    void travelToAttackedEnemyZone() throws Exception {
+        final fr.quatrevieux.araknemu.game.exploration.area.ExplorationSubArea subArea = container.get(ExplorationMapService.class).load(10340).subArea();
+
+        service.memorize(player.player(), service.zaap(10340));
+        player.player().properties().alignment().change(fr.quatrevieux.araknemu.data.constant.Alignment.BONTARIAN);
+        subArea.setConqueror(fr.quatrevieux.araknemu.data.constant.Alignment.BRAKMARIAN);
+        subArea.setAttacked(true);
+        player.interactions().start(dialog);
+        requestStack.clear();
+
+        dialog.travel(10340);
+
+        requestStack.assertLast(new ZaapUseError());
+        assertEquals(new Position(10300, 279), player.position());
+
+        // Allowed to an allied zone under attack
+        subArea.setConqueror(fr.quatrevieux.araknemu.data.constant.Alignment.BONTARIAN);
+        dialog.travel(10340);
+
+        assertEquals(10340, player.position().map());
+
+        subArea.setConqueror(null);
+        subArea.setAttacked(false);
+    }
+
+    @Test
     void travelNotFound() {
         player.interactions().start(dialog);
         requestStack.clear();

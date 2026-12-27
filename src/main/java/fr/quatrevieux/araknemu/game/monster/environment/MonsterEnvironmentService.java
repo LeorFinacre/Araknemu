@@ -29,6 +29,7 @@ import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.PreloadableService;
 import fr.quatrevieux.araknemu.game.activity.ActivityService;
 import fr.quatrevieux.araknemu.game.activity.SimpleTask;
+import fr.quatrevieux.araknemu.game.exploration.area.ExplorationSubArea;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.event.MapLoaded;
 import fr.quatrevieux.araknemu.game.fight.FightService;
@@ -168,6 +169,21 @@ public final class MonsterEnvironmentService implements EventsSubscriber, Preloa
         groupsByMap.put(mapId, groups);
 
         return groups;
+    }
+
+    /**
+     * Replace the groups of aligned guards which are enemies of the new alignment of their territory
+     *
+     * @param subAreas The subareas with a new alignment
+     *
+     * @see LivingMonsterGroupPosition#replaceEnemyGuards(Collection)
+     */
+    public void replaceEnemyGuards(Collection<ExplorationSubArea> subAreas) {
+        for (Collection<LivingMonsterGroupPosition> positions : groupsByMap.values()) {
+            for (LivingMonsterGroupPosition position : positions) {
+                position.replaceEnemyGuards(subAreas);
+            }
+        }
     }
 
     /**

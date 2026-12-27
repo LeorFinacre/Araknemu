@@ -26,6 +26,7 @@ import fr.quatrevieux.araknemu.core.dbal.repository.RepositoryUtils;
 import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.SubArea;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.SubAreaRepository;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -52,7 +53,8 @@ final class SqlSubAreaRepository implements SubAreaRepository {
                     "AREA_ID INTEGER," +
                     "SUBAREA_NAME VARCHAR(200)," +
                     "CONQUESTABLE INTEGER(1)," +
-                    "ALIGNMENT INTEGER(1)" +
+                    "ALIGNMENT INTEGER(1)," +
+                    "NEIGHBOURS VARCHAR(255)" +
                 ")"
             );
         } catch (SQLException e) {
@@ -103,8 +105,13 @@ final class SqlSubAreaRepository implements SubAreaRepository {
                 record.getInt("AREA_ID"),
                 record.getString("SUBAREA_NAME"),
                 record.getBoolean("CONQUESTABLE"),
-                Alignment.byId(record.getGTENegativeOneInt("ALIGNMENT"))
+                Alignment.byId(record.getGTENegativeOneInt("ALIGNMENT")),
+                neighbours(record.getNullableIntArray("NEIGHBOURS", ','))
             );
+        }
+
+        private static int[] neighbours(int @Nullable [] neighbours) {
+            return neighbours != null ? neighbours : new int[0];
         }
 
         @Override

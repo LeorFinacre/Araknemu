@@ -233,7 +233,7 @@ id = ${GAME_SERVER_ID:-1}
 ; > Sub areas of the class temples, separated by a comma
 ;player.energy.restSubAreas = 13,14,15,16,17,18,19,20,21,26,41
 ; > Maps of the phoenix statues, which resurrect the ghosts, separated by a comma
-;player.energy.phoenixMaps = 268,270,844,1118,3360,5717,7796,7910,8054,8534,9227,9558,10347,10430,10590,10672
+;player.energy.phoenixMaps = 268,270,844,1118,3360,5717,7796,7910,8054,8316,8320,8534,9227,9558,10347,10430,10590,10672
 ; > Maps of the cemeteries, separated by a comma. A ghost which frees his soul is teleported on a random free cell of the nearest one
 ;player.energy.cemeteries = 844,1118,4761,5717,7910,8054,8204,8534,9227,9558,10340,10430,10590,10672
 ; > Energy points of a ghost resurrected by a phoenix statue
@@ -271,6 +271,17 @@ id = ${GAME_SERVER_ID:-1}
 ;guild.mountPark.minAge = P60D
 ; > Minimal age of a guild to share a house, in ISO-8601 duration format. Use 0 to disable. Default: 2 months (P60D)
 ;guild.house.minAge = P60D
+
+; Conquest
+; > Duration of the preparation of a prism attack. The players of the prism alignment can register as defenders during this delay,
+; > and are teleported into the fight at its end. Default: 1 minute (1m)
+;conquest.prism.attackPreparation = 1m
+; > Placement time of the defenders of a prism, after their teleportation into the fight. Default: 10 seconds (10s)
+;conquest.prism.defendersPlacement = 10s
+; > Maximum number of defenders fighting for a prism. The other registered defenders are reservists. Default: 7
+;conquest.prism.maxDefenders = 7
+; > Delay after the placement of a prism, during which it cannot be attacked. Default: 1 hour (1h)
+;conquest.prism.protection = 1h
 
 ; Party
 ; > Maximum number of members of a party. Default: 8

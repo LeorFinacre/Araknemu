@@ -19,11 +19,16 @@
 
 package fr.quatrevieux.araknemu.game.marketplace;
 
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.living.entity.marketplace.MarketplaceItem;
 import fr.quatrevieux.araknemu.data.living.repository.marketplace.MarketplaceItemRepository;
 import fr.quatrevieux.araknemu.data.transformer.Transformer;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.Marketplace;
+import fr.quatrevieux.araknemu.game.conquest.ConquestService;
+import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.game.exploration.area.ExplorationSubArea;
+import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.item.Item;
 import org.checkerframework.checker.index.qual.NonNegative;
 import org.checkerframework.checker.index.qual.Positive;
@@ -45,6 +50,13 @@ import java.util.stream.Collectors;
  * A marketplace, with its items on sale
  */
 public final class GameMarketplace {
+    /**
+     * The tax rate, in percent, on the marketplaces of the city of the seller alignment
+     *
+     * @see GameMarketplace#taxRate(ExplorationPlayer)
+     */
+    public static final double ALIGNED_CITY_TAX = 1;
+
     /**
      * The lot sizes, indexed from 1 by the client
      */
@@ -131,11 +143,57 @@ public final class GameMarketplace {
      * @param price The price of the lot
      */
     public @NonNegative long tax(@Positive long price) {
-        if (entity.tax() <= 0) {
+        return tax(price, entity.tax());
+    }
+
+    /**
+     * Compute the tax to pay to put an item on sale, with the given tax rate
+     * The tax is at least 1 kama, unless the rate is zero
+     *
+     * @param price The price of the lot
+     * @param rate The tax rate, in percent
+     *
+     * @see GameMarketplace#taxRate(ExplorationPlayer) for the tax rate of a seller
+     */
+    public @NonNegative long tax(@Positive long price, double rate) {
+        if (rate <= 0) {
             return 0;
         }
 
-        return Math.max(1, Math.round(price * entity.tax() / 100));
+        return Math.max(1, Math.round(price * rate / 100));
+    }
+
+    /**
+     * The tax rate, in percent, paid by the seller to put an item on sale
+     *
+     * As an advantage of the alignment, the tax is reduced to 1% on the marketplaces of the city of the seller alignment
+     * (Bonta or Brakmar), i.e. a not conquerable subarea of the alignment of the seller.
+     * Otherwise, the tax of the marketplace is used.
+     *
+     * @param seller The seller, on the map of the marketplace
+     */
+    public double taxRate(ExplorationPlayer seller) {
+        final ExplorationMap map = seller.map();
+
+        return map != null ? taxRate(map.subArea(), seller.player().properties().alignment().side()) : entity.tax();
+    }
+
+    /**
+     * The tax rate, in percent, for a seller of the given alignment, on a marketplace of the given subarea
+     *
+     * @param subArea The subarea of the marketplace
+     * @param side The alignment of the seller
+     *
+     * @see GameMarketplace#taxRate(ExplorationPlayer)
+     */
+    public double taxRate(ExplorationSubArea subArea, Alignment side) {
+        final double tax = entity.tax();
+
+        if (tax > ALIGNED_CITY_TAX && ConquestService.canConquer(side) && !subArea.conquestable() && subArea.alignment() == side) {
+            return ALIGNED_CITY_TAX;
+        }
+
+        return tax;
     }
 
     /**

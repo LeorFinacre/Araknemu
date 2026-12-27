@@ -32,4 +32,51 @@ public final class Pvp extends AbstractInformationMessage {
     public Pvp(int id) {
         this(new Entry(id));
     }
+
+    /**
+     * The village of the given area is attacked : sent to its owner
+     * Message "PVP_86" of the client
+     *
+     * @param areaId The area of the village
+     */
+    public static Pvp villageAttacked(int areaId) {
+        return new Pvp(new Entry(86, areaId));
+    }
+
+    /**
+     * The prism room of the village is open to the enemies : sent to its owner
+     *
+     * @param areaId The area of the village
+     */
+    public static Pvp villageHeartOpenToEnemies(int areaId) {
+        return new Pvp(new Entry(87, areaId));
+    }
+
+    /**
+     * The prism room is closed after the destruction of the heart : sent to the attackers
+     * Message "PVP_88" of the client
+     *
+     * @param areaId The area of the village
+     */
+    public static Pvp villageHeartClosed(int areaId) {
+        return new Pvp(new Entry(88, areaId));
+    }
+
+    /**
+     * The allies attack the village : sent to the attackers
+     *
+     * @param areaId The area of the village
+     */
+    public static Pvp villageAttackedByAllies(int areaId) {
+        return new Pvp(new Entry(89, areaId));
+    }
+
+    /**
+     * The allies have opened the prism room : sent to the attackers
+     *
+     * @param areaId The area of the village
+     */
+    public static Pvp villageHeartOpenedByAllies(int areaId) {
+        return new Pvp(new Entry(90, areaId));
+    }
 }

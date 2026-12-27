@@ -37,6 +37,10 @@ import fr.quatrevieux.araknemu.data.world.entity.mount.MountTemplate;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.item.ItemService;
+import fr.quatrevieux.araknemu.game.item.inventory.ItemEntry;
+import fr.quatrevieux.araknemu.game.player.inventory.slot.PetSlot;
+import fr.quatrevieux.araknemu.game.world.creature.accessory.AccessoryType;
+import fr.quatrevieux.araknemu.network.game.out.info.Error;
 import fr.quatrevieux.araknemu.game.player.experience.PlayerExperienceService;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import org.apache.logging.log4j.Logger;
@@ -280,6 +284,37 @@ class MountServiceTest extends GameBaseCase {
         assertFalse(player.player().riding());
         assertEquals(vitality, player.player().properties().characteristics().get(Characteristic.VITALITY));
         requestStack.assertOne("Rr-");
+    }
+
+    @Test
+    void rideWithAPetShouldUnequipIt() throws Exception {
+        dataSet.pushPets();
+        levelUp(60);
+        equipped(50);
+        InventoryEntry pet = player.player().inventory().add(container.get(ItemService.class).create(7414), 1, PetSlot.SLOT_ID);
+        assertNotEquals(0, player.player().spriteInfo().accessories().get(AccessoryType.PET).appearance());
+        requestStack.clear();
+
+        assertTrue(service.ride(player.player(), true));
+        requestStack.assertOne(Error.petCannotFollowOnMount());
+        assertEquals(ItemEntry.DEFAULT_POSITION, pet.position());
+        assertFalse(player.player().inventory().bySlot(PetSlot.SLOT_ID).isPresent());
+        assertEquals(0, player.player().spriteInfo().accessories().get(AccessoryType.PET).appearance());
+
+        // The pet stays in the inventory after dismounting
+        assertTrue(service.ride(player.player(), false));
+        assertEquals(ItemEntry.DEFAULT_POSITION, pet.position());
+        assertEquals(0, player.player().spriteInfo().accessories().get(AccessoryType.PET).appearance());
+    }
+
+    @Test
+    void rideWithoutPetShouldNotSendTheError() {
+        levelUp(60);
+        equipped(50);
+        requestStack.clear();
+
+        assertTrue(service.ride(player.player(), true));
+        requestStack.assertNotContains(Error.class);
     }
 
     @Test

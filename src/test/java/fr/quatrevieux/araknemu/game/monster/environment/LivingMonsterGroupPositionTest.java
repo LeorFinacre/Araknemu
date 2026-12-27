@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.monster.environment;
 
 import fr.arakne.utils.value.Interval;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupData;
 import fr.quatrevieux.araknemu.data.world.repository.monster.MonsterGroupDataRepository;
@@ -43,6 +44,8 @@ import org.junit.jupiter.api.Test;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -91,6 +94,33 @@ class LivingMonsterGroupPositionTest extends GameBaseCase {
 
         monsterGroupPosition.populate(map);
         assertCount(2, map.creatures());
+    }
+
+    @Test
+    void replaceEnemyGuards() throws Exception {
+        dataSet.setMonsterAlignment(31, 2).setMonsterAlignment(34, 1);
+
+        // Brakmarian territory : only the brakmarian guards are generated
+        map.subArea().setConqueror(Alignment.BRAKMARIAN);
+        monsterGroupPosition.populate(map);
+        assertTrue(monsterGroupPosition.available().stream().allMatch(group -> group.alignment() == Alignment.BRAKMARIAN));
+
+        // Other subarea : nothing is done
+        monsterGroupPosition.replaceEnemyGuards(Collections.emptyList());
+        assertTrue(monsterGroupPosition.available().stream().allMatch(group -> group.alignment() == Alignment.BRAKMARIAN));
+
+        // The territory is captured by Bonta : the brakmarian guards are replaced by bontarian ones
+        map.subArea().setConqueror(Alignment.BONTARIAN);
+        monsterGroupPosition.replaceEnemyGuards(Collections.singleton(map.subArea()));
+
+        assertCount(2, monsterGroupPosition.available());
+        assertTrue(monsterGroupPosition.available().stream().allMatch(group -> group.alignment() == Alignment.BONTARIAN));
+
+        // Back to neutral : the guards are kept
+        List<MonsterGroup> groups = monsterGroupPosition.available();
+        map.subArea().setConqueror(null);
+        monsterGroupPosition.replaceEnemyGuards(Collections.singleton(map.subArea()));
+        assertEquals(groups, monsterGroupPosition.available());
     }
 
     @Test

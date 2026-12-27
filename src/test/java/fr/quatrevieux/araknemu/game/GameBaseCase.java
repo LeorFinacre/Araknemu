@@ -55,6 +55,9 @@ import fr.quatrevieux.araknemu.data.living.entity.account.ConnectionLog;
 import fr.quatrevieux.araknemu.data.living.entity.account.HouseChestItem;
 import fr.quatrevieux.araknemu.data.living.entity.account.HouseChestStorage;
 import fr.quatrevieux.araknemu.data.living.entity.account.HouseOwner;
+import fr.quatrevieux.araknemu.data.living.entity.conquest.ConquestVillageOwner;
+import fr.quatrevieux.araknemu.data.living.entity.conquest.Prisoner;
+import fr.quatrevieux.araknemu.data.living.entity.conquest.Prism;
 import fr.quatrevieux.araknemu.data.living.entity.guild.Guild;
 import fr.quatrevieux.araknemu.data.living.entity.guild.GuildMember;
 import fr.quatrevieux.araknemu.data.living.entity.guild.MountParkOwner;
@@ -78,6 +81,9 @@ import fr.quatrevieux.araknemu.data.living.repository.account.ConnectionLogRepos
 import fr.quatrevieux.araknemu.data.living.repository.account.HouseChestItemRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.HouseChestStorageRepository;
 import fr.quatrevieux.araknemu.data.living.repository.account.HouseOwnerRepository;
+import fr.quatrevieux.araknemu.data.living.repository.conquest.ConquestVillageOwnerRepository;
+import fr.quatrevieux.araknemu.data.living.repository.conquest.PrisonerRepository;
+import fr.quatrevieux.araknemu.data.living.repository.conquest.PrismRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildMemberRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.GuildRepository;
 import fr.quatrevieux.araknemu.data.living.repository.guild.MountParkOwnerRepository;
@@ -118,6 +124,7 @@ import fr.quatrevieux.araknemu.data.living.repository.marketplace.MarketplaceIte
 import fr.quatrevieux.araknemu.data.world.entity.environment.Waypoint;
 import fr.quatrevieux.araknemu.data.world.entity.environment.MapTrigger;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.Area;
+import fr.quatrevieux.araknemu.data.world.entity.conquest.ConquestVillage;
 import fr.quatrevieux.araknemu.data.world.entity.environment.area.SubArea;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.Npc;
 import fr.quatrevieux.araknemu.data.world.entity.environment.npc.NpcExchange;
@@ -150,6 +157,7 @@ import fr.quatrevieux.araknemu.data.world.repository.environment.MountParkReposi
 import fr.quatrevieux.araknemu.data.world.repository.environment.WaypointRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.MapTriggerRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.AreaRepository;
+import fr.quatrevieux.araknemu.data.world.repository.conquest.ConquestVillageRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.area.SubAreaRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.NpcExchangeRepository;
 import fr.quatrevieux.araknemu.data.world.repository.environment.npc.NpcRepository;
@@ -366,6 +374,7 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(MarketplaceBotPrice.class, MarketplaceBotPriceRepository.class)
             .declare(fr.quatrevieux.araknemu.data.world.entity.job.ResourceProtector.class, fr.quatrevieux.araknemu.data.world.repository.job.ResourceProtectorRepository.class)
             .declare(SubArea.class, SubAreaRepository.class)
+            .declare(ConquestVillage.class, ConquestVillageRepository.class)
             .declare(ItemTemplate.class, ItemTemplateRepository.class)
             .declare(PlayerItem.class, PlayerItemRepository.class)
             .declare(ItemSet.class, ItemSetRepository.class)
@@ -412,6 +421,9 @@ public class GameBaseCase extends DatabaseTestCase {
             .declare(GuildMember.class, GuildMemberRepository.class)
             .declare(TaxCollector.class, TaxCollectorRepository.class)
             .declare(TaxCollectorItem.class, TaxCollectorItemRepository.class)
+            .declare(Prism.class, PrismRepository.class)
+            .declare(ConquestVillageOwner.class, ConquestVillageOwnerRepository.class)
+            .declare(Prisoner.class, PrisonerRepository.class)
             .declare(PlayerStoreItem.class, PlayerStoreItemRepository.class)
             .declare(Merchant.class, MerchantRepository.class)
             .declare(MarketplaceItem.class, MarketplaceItemRepository.class)

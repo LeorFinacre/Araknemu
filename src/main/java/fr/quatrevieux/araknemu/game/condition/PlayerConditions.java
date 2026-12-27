@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.condition;
 
+import fr.quatrevieux.araknemu.data.constant.ContactType;
 import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.constant.Job;
 import fr.quatrevieux.araknemu.game.item.effect.SpecialEffect;
@@ -52,6 +53,7 @@ import java.util.OptionalLong;
  * - Pf : the player is a ghost, "Pf=1" for a ghost and "Pf=0" for a living player
  * - Pe : the player has equipped an item of the template, like "Pe=150"
  * - Th : the hour of the server time (0 to 23), like "Th=21" from 21:00 to 21:59, or "Th>21" from 22:00 to 23:59
+ * - Fr : the number of friends of the player contacts list, like "Fr>0" (Incarnam quest 189)
  */
 public final class PlayerConditions {
     private PlayerConditions() {
@@ -164,6 +166,11 @@ public final class PlayerConditions {
                 final int spellId = Integer.parseInt(value);
 
                 return player -> ConditionParser.is(operator, player.properties().spells().has(spellId));
+            })
+            .register("Fr", (operator, value) -> {
+                final int friends = Integer.parseInt(value.trim());
+
+                return player -> ConditionParser.compare(operator, player.contacts().count(ContactType.FRIEND), friends);
             })
         ;
     }

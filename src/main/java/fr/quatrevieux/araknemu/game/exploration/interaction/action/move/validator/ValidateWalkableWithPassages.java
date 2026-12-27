@@ -39,6 +39,8 @@ public final class ValidateWalkableWithPassages implements PathValidator {
 
     @Override
     public Path<ExplorationMapCell> validate(Move move, Path<ExplorationMapCell> path) {
-        return path.keepWhile(step -> service.walkable(step.cell()));
+        final ExplorationMapCell from = move.performer().cell();
+
+        return path.keepWhile(step -> service.walkable(step.cell(), from));
     }
 }

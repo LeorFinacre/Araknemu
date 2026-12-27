@@ -19,9 +19,11 @@
 
 package fr.quatrevieux.araknemu.game.monster.environment;
 
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupData;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupPosition;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.game.exploration.area.ExplorationSubArea;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
 import fr.quatrevieux.araknemu.game.fight.Fight;
@@ -36,6 +38,7 @@ import org.checkerframework.checker.nullness.qual.RequiresNonNull;
 import org.checkerframework.checker.nullness.util.NullnessUtil;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -296,6 +299,35 @@ public final class LivingMonsterGroupPosition {
     }
 
     /**
+     * Replace the groups of aligned guards which are enemies of the new alignment of the territory
+     * Used when a conquest village or a territory changes of owner : the guards defend the new owner
+     * The groups into a fight are not replaced, and the roaming groups are ignored
+     *
+     * @param subAreas The subareas with a new alignment
+     */
+    public void replaceEnemyGuards(Collection<ExplorationSubArea> subAreas) {
+        final ExplorationMap map = this.map;
+
+        if (map == null || roaming != null || !subAreas.contains(map.subArea())) {
+            return;
+        }
+
+        final Alignment territory = map.subArea().alignment();
+
+        if (!aligned(territory)) {
+            return;
+        }
+
+        for (MonsterGroup group : available()) {
+            if (aligned(group.alignment()) && group.alignment() != territory) {
+                map.remove(group);
+                release(group);
+                spawn();
+            }
+        }
+    }
+
+    /**
      * Release the monsters of a group which has left the world without being captured
      * Its archmonsters become available again
      *
@@ -303,6 +335,10 @@ public final class LivingMonsterGroupPosition {
      */
     public void release(MonsterGroup group) {
         factory.release(group);
+    }
+
+    private static boolean aligned(Alignment alignment) {
+        return alignment == Alignment.BONTARIAN || alignment == Alignment.BRAKMARIAN;
     }
 
     @RequiresNonNull("map")

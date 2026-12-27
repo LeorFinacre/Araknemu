@@ -39,6 +39,8 @@ import fr.quatrevieux.araknemu.network.game.out.info.ItemInformation;
 import fr.quatrevieux.araknemu.network.game.out.info.QuantityGained;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
+import java.util.function.ToDoubleFunction;
+
 /**
  * Harvest a resource (tree, ore, cereal, fish...) with a job skill
  *
@@ -52,6 +54,7 @@ public final class Harvest implements Skill {
     private final RandomUtil random;
     private final ResourceProtectorService protectorService;
     private final double rareChance;
+    private final ToDoubleFunction<GamePlayer> quantityRate;
 
     public Harvest(JobSkill skill, JobService jobService, ItemService itemService, RandomUtil random, ResourceProtectorService protectorService) {
         this(skill, jobService, itemService, random, protectorService, 0);
@@ -61,12 +64,21 @@ public final class Harvest implements Skill {
      * @param rareChance Chance, in percent, to obtain the rare variant of the resource in addition to the harvest
      */
     public Harvest(JobSkill skill, JobService jobService, ItemService itemService, RandomUtil random, ResourceProtectorService protectorService, double rareChance) {
+        this(skill, jobService, itemService, random, protectorService, rareChance, player -> 1);
+    }
+
+    /**
+     * @param rareChance Chance, in percent, to obtain the rare variant of the resource in addition to the harvest
+     * @param quantityRate Multiplier of the harvested quantity of the player, like the territory bonus of the conquest
+     */
+    public Harvest(JobSkill skill, JobService jobService, ItemService itemService, RandomUtil random, ResourceProtectorService protectorService, double rareChance, ToDoubleFunction<GamePlayer> quantityRate) {
         this.skill = skill;
         this.jobService = jobService;
         this.itemService = itemService;
         this.random = random;
         this.protectorService = protectorService;
         this.rareChance = rareChance;
+        this.quantityRate = quantityRate;
     }
 
     @Override
@@ -111,7 +123,7 @@ public final class Harvest implements Skill {
             return;
         }
 
-        final int quantity = random.rand(job.minHarvestQuantity(skill), job.maxHarvestQuantity(skill));
+        final int quantity = withBonus(gamePlayer, random.rand(job.minHarvestQuantity(skill), job.maxHarvestQuantity(skill)));
         final Item item = itemService.create(skill.harvestedItemId());
 
         try {
@@ -123,6 +135,18 @@ public final class Harvest implements Skill {
         player.send(new QuantityGained(player.id(), quantity));
         jobService.gainExperience(gamePlayer, job, job.harvestExperience(skill));
         harvestRare(player);
+    }
+
+    /**
+     * Apply the quantity rate of the player on the harvested quantity
+     * The decimal part of the bonus quantity is a chance to obtain one more resource : 3 resources with a bonus of 10% give 3.3, so 4 resources with a chance of 30%
+     */
+    private int withBonus(GamePlayer player, int quantity) {
+        final double total = quantity * quantityRate.applyAsDouble(player);
+        final int base = (int) total;
+        final double extraChance = total - base;
+
+        return extraChance > 0 && random.decimal(100) < extraChance * 100 ? base + 1 : base;
     }
 
     /**

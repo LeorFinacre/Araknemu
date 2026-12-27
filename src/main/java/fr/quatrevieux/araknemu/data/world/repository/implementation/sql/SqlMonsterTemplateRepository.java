@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
 import fr.quatrevieux.araknemu.core.dbal.repository.Record;
 import fr.quatrevieux.araknemu.core.dbal.repository.RepositoryException;
 import fr.quatrevieux.araknemu.core.dbal.repository.RepositoryUtils;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.transformer.Transformer;
 import fr.quatrevieux.araknemu.data.transformer.TransformerException;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterTemplate;
@@ -74,7 +75,8 @@ final class SqlMonsterTemplateRepository implements MonsterTemplateRepository {
                     "  `INITIATIVES` VARCHAR(200)," +
                     "  `SPELLS` TEXT," +
                     "  `AGGRESSION_DISTANCE` INTEGER NOT NULL DEFAULT 0," +
-                    "  `MONSTER_RACE` INTEGER NOT NULL DEFAULT 0" +
+                    "  `MONSTER_RACE` INTEGER NOT NULL DEFAULT 0," +
+                    "  `ALIGNMENT` TINYINT NOT NULL DEFAULT -1" +
                 ")"
             );
         } catch (SQLException e) {
@@ -141,7 +143,8 @@ final class SqlMonsterTemplateRepository implements MonsterTemplateRepository {
                 record.getString("AI"),
                 parseGrades(characteristics, lifePoints, initiatives, spells),
                 record.getNonNegativeInt("AGGRESSION_DISTANCE"),
-                record.getInt("MONSTER_RACE")
+                record.getInt("MONSTER_RACE"),
+                Alignment.byId(record.getGTENegativeOneInt("ALIGNMENT"))
             );
         }
 

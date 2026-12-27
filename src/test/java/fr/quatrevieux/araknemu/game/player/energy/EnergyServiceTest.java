@@ -28,9 +28,12 @@ import fr.quatrevieux.araknemu.data.living.entity.player.PlayerSpell;
 import fr.quatrevieux.araknemu.data.living.entity.account.AccountContact;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
+import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.chat.ChannelType;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationService;
+import fr.quatrevieux.araknemu.game.exploration.house.HouseService;
+import fr.quatrevieux.araknemu.game.exploration.house.chest.ChestService;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.handler.event.Disconnected;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
@@ -223,6 +226,26 @@ class EnergyServiceTest extends GameBaseCase {
         service.freeSoul(player);
 
         assertEquals(10340, player.player().position().map());
+    }
+
+    @Test
+    void freeSoulShouldTeleportToTheForcedCemetery() throws Exception {
+        setConfigValue("player.energy.cemeteries", "10340,10540");
+        ExplorationPlayer player = explorationPlayer();
+        ExplorationMapService mapService = container.get(ExplorationMapService.class);
+
+        EnergyService service = new EnergyService(
+            container.get(GameConfiguration.class).energy(),
+            mapService,
+            container.get(HouseService.class),
+            container.get(ChestService.class),
+            ghost -> ghost == player ? mapService.load(10540) : null
+        );
+
+        service.lose(player.player(), 10000);
+        service.freeSoul(player);
+
+        assertEquals(10540, player.player().position().map());
     }
 
     @Test

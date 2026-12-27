@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.monster.group.generator;
 
 import fr.arakne.utils.value.Interval;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.value.Position;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupData;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
@@ -31,9 +32,12 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -105,6 +109,58 @@ class RandomMonsterListGeneratorTest  extends GameBaseCase {
 
     private MonsterGroupData withArchmonster() {
         return new MonsterGroupData(1, Duration.ZERO, 8, 1, Arrays.asList(new MonsterGroupData.Monster(31, new Interval(1, 100), 1), new MonsterGroupData.Monster(2343, new Interval(1, 100), 1)), "", new Position(0, 0), false);
+    }
+
+    @Test
+    void monstersOfASingleAlignment() throws Exception {
+        dataSet.setMonsterAlignment(31, 1).setMonsterAlignment(34, 2);
+
+        MonsterGroupData data = new MonsterGroupData(1, Duration.ZERO, 8, 1, Arrays.asList(
+            new MonsterGroupData.Monster(31, new Interval(1, 100), 1),
+            new MonsterGroupData.Monster(34, new Interval(1, 100), 1),
+            new MonsterGroupData.Monster(36, new Interval(1, 100), 1)
+        ), "", new Position(0, 0), false);
+
+        Set<Alignment> alignments = new HashSet<>();
+
+        for (int i = 0; i < 200; ++i) {
+            List<Monster> monsters = generator.generate(data);
+            Alignment alignment = monsters.get(0).alignment();
+
+            assertTrue(monsters.stream().allMatch(monster -> monster.alignment() == alignment));
+            alignments.add(alignment);
+        }
+
+        assertEquals(EnumSet.of(Alignment.NONE, Alignment.BONTARIAN, Alignment.BRAKMARIAN), alignments);
+    }
+
+    @Test
+    void guardsOfTheTerritoryOwner() throws Exception {
+        dataSet.setMonsterAlignment(31, 1).setMonsterAlignment(34, 2);
+
+        MonsterGroupData data = new MonsterGroupData(1, Duration.ZERO, 8, 1, Arrays.asList(
+            new MonsterGroupData.Monster(31, new Interval(1, 100), 1),
+            new MonsterGroupData.Monster(34, new Interval(1, 100), 1),
+            new MonsterGroupData.Monster(36, new Interval(1, 100), 1)
+        ), "", new Position(0, 0), false);
+
+        Set<Alignment> bontarian = new HashSet<>();
+        Set<Alignment> brakmarian = new HashSet<>();
+        Set<Alignment> neutral = new HashSet<>();
+
+        for (int i = 0; i < 200; ++i) {
+            generator.generate(data, Alignment.BONTARIAN).forEach(monster -> bontarian.add(monster.alignment()));
+            generator.generate(data, Alignment.BRAKMARIAN).forEach(monster -> brakmarian.add(monster.alignment()));
+            generator.generate(data, Alignment.NEUTRAL).forEach(monster -> neutral.add(monster.alignment()));
+        }
+
+        assertEquals(EnumSet.of(Alignment.NONE, Alignment.BONTARIAN), bontarian);
+        assertEquals(EnumSet.of(Alignment.NONE, Alignment.BRAKMARIAN), brakmarian);
+        assertEquals(EnumSet.of(Alignment.NONE, Alignment.BONTARIAN, Alignment.BRAKMARIAN), neutral);
+
+        // Only enemy guards : kept
+        MonsterGroupData onlyEnemies = new MonsterGroupData(1, Duration.ZERO, 8, 1, Arrays.asList(new MonsterGroupData.Monster(34, new Interval(1, 100), 1)), "", new Position(0, 0), false);
+        assertTrue(generator.generate(onlyEnemies, Alignment.BONTARIAN).stream().allMatch(monster -> monster.alignment() == Alignment.BRAKMARIAN));
     }
 
     @Test

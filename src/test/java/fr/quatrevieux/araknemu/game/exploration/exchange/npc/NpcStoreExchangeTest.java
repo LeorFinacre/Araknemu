@@ -20,6 +20,7 @@
 package fr.quatrevieux.araknemu.game.exploration.exchange.npc;
 
 import java.util.concurrent.atomic.AtomicReference;
+import fr.quatrevieux.araknemu.data.world.repository.environment.npc.NpcTemplateRepository;
 import fr.quatrevieux.araknemu.game.exploration.exchange.event.StoreItemsSold;
 import fr.quatrevieux.araknemu.game.exploration.exchange.event.StoreItemsBought;
 import fr.quatrevieux.araknemu.core.event.SimpleListener;
@@ -30,6 +31,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.npc.StoreDi
 import fr.quatrevieux.araknemu.game.exploration.npc.GameNpc;
 import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
 import fr.quatrevieux.araknemu.game.exploration.npc.store.NpcStore;
+import fr.quatrevieux.araknemu.game.exploration.npc.store.NpcStoreService;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.item.inventory.ItemEntry;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.InventoryException;
@@ -57,7 +59,8 @@ class NpcStoreExchangeTest extends GameBaseCase {
 
         player = explorationPlayer();
         npc = container.get(NpcService.class).get(10001);
-        store = (NpcStore) npc.exchangeFactory(ExchangeType.NPC_STORE);
+        // The store of the npc is decorated by the village restriction (see VillageStore) : use the store itself
+        store = container.get(NpcStoreService.class).load(container.get(NpcTemplateRepository.class).get(npc.templateId())).get();
         exchange = new NpcStoreExchange(player, npc, store);
     }
 

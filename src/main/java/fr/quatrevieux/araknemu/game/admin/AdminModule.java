@@ -71,6 +71,7 @@ import fr.quatrevieux.araknemu.game.admin.player.GiveMount;
 import fr.quatrevieux.araknemu.game.admin.player.LearnEmote;
 import fr.quatrevieux.araknemu.game.mount.MountService;
 import fr.quatrevieux.araknemu.game.admin.player.LearnSpell;
+import fr.quatrevieux.araknemu.game.admin.player.ManagePrism;
 import fr.quatrevieux.araknemu.game.admin.player.OpenGuildCreationDialog;
 import fr.quatrevieux.araknemu.game.admin.player.OpenSpellForgetDialog;
 import fr.quatrevieux.araknemu.game.admin.player.PlayerContext;
@@ -92,6 +93,8 @@ import fr.quatrevieux.araknemu.game.admin.server.Save;
 import fr.quatrevieux.araknemu.game.admin.server.ServerContext;
 import fr.quatrevieux.araknemu.game.admin.server.ServerContextResolver;
 import fr.quatrevieux.araknemu.game.admin.server.Shutdown;
+import fr.quatrevieux.araknemu.game.conquest.ConquestService;
+import fr.quatrevieux.araknemu.game.conquest.VillageAttackService;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.mountpark.MountParkService;
 import fr.quatrevieux.araknemu.game.exploration.map.GeolocationService;
@@ -233,6 +236,7 @@ public final class AdminModule implements ContainerModule {
                         add(new LearnEmote(context.player()));
                         add(new GiveMount(context.player(), container.get(MountService.class)));
                         add(new Aggression(context.player(), container.get(MonsterAggressionService.class)));
+                        add(new ManagePrism(context.player(), container.get(ConquestService.class), container.get(VillageAttackService.class)));
                     }
                 }),
                 ctx -> container.with(ctx.player()),

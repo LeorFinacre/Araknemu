@@ -24,7 +24,10 @@ import fr.quatrevieux.araknemu.data.living.entity.player.PlayerItem;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.game.player.inventory.event.EquipmentChanged;
+import fr.quatrevieux.araknemu.game.mount.GameMount;
+import fr.quatrevieux.araknemu.network.game.out.info.Error;
 import fr.quatrevieux.araknemu.network.game.out.object.SpriteAccessories;
+import org.mockito.Mockito;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -89,5 +92,42 @@ class SendAccessoriesTest extends GameBaseCase {
                 gamePlayer().inventory().accessories()
             )
         );
+    }
+    @Test
+    void onPetEquippedWhileRiding() throws SQLException, ContainerException {
+        GameMount mount = Mockito.mock(GameMount.class);
+        Mockito.when(mount.riding()).thenReturn(true);
+        gamePlayer().setMount(mount);
+
+        listener.on(
+            new EquipmentChanged(
+                new InventoryEntry(null, new PlayerItem(1, 1, 1, null, 1, 8), null),
+                8, true
+            )
+        );
+
+        requestStack.assertOne(Error.petCannotFollowOnMount());
+        requestStack.assertLast(
+            new SpriteAccessories(
+                gamePlayer().id(),
+                gamePlayer().spriteInfo().accessories()
+            )
+        );
+    }
+
+    @Test
+    void onPetUnequippedWhileRiding() throws SQLException, ContainerException {
+        GameMount mount = Mockito.mock(GameMount.class);
+        Mockito.when(mount.riding()).thenReturn(true);
+        gamePlayer().setMount(mount);
+
+        listener.on(
+            new EquipmentChanged(
+                new InventoryEntry(null, new PlayerItem(1, 1, 1, null, 1, -1), null),
+                8, false
+            )
+        );
+
+        requestStack.assertNotContains(Error.class);
     }
 }

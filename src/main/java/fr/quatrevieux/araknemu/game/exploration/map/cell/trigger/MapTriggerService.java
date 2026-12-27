@@ -31,6 +31,7 @@ import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.CellAction;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.CellActionFactory;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.ClickableCellAction;
+import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.InteractiveObjectCellAction;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.trigger.action.ConditionalCellAction;
 import fr.quatrevieux.araknemu.game.exploration.map.event.MapLoaded;
 import fr.quatrevieux.araknemu.game.listener.map.PerformCellActions;
@@ -146,7 +147,7 @@ public final class MapTriggerService implements PreloadableService, EventsSubscr
     private CellAction createAction(MapTrigger trigger) {
         final CellAction action = actionFactory.create(trigger);
 
-        if (conditionParser == null || action instanceof ClickableCellAction) {
+        if (conditionParser == null || action instanceof ClickableCellAction || action instanceof InteractiveObjectCellAction) {
             return action;
         }
 

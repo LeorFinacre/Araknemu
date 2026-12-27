@@ -28,6 +28,10 @@ import fr.quatrevieux.araknemu.network.game.out.info.Information;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
+import java.time.Duration;
+import java.time.Instant;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -186,6 +190,32 @@ class PlayerAlignmentTest extends GameBaseCase {
         assertTrue(alignment.enablePvp());
         assertTrue(alignment.pvpEnabled());
         assertFalse(alignment.enablePvp());
+    }
+
+    @Test
+    void pvpEnabledDuration() throws Exception {
+        assertEquals(Duration.ZERO, alignment.pvpEnabledDuration());
+
+        alignment.change(Alignment.BONTARIAN);
+        assertEquals(Duration.ZERO, alignment.pvpEnabledDuration());
+
+        alignment.enablePvp();
+        assertTrue(alignment.pvpEnabledDuration().compareTo(Duration.ofSeconds(1)) < 0);
+
+        Field field = PlayerAlignment.class.getDeclaredField("pvpEnabledDate");
+        field.setAccessible(true);
+        field.set(alignment, Instant.now().minus(Duration.ofMinutes(6)));
+
+        assertTrue(alignment.pvpEnabledDuration().compareTo(Duration.ofMinutes(5)) > 0);
+
+        alignment.disablePvp();
+        assertEquals(Duration.ZERO, alignment.pvpEnabledDuration());
+
+        // Changing the side disables the PvP mode
+        alignment.enablePvp();
+        field.set(alignment, Instant.now().minus(Duration.ofMinutes(6)));
+        alignment.change(Alignment.BRAKMARIAN);
+        assertEquals(Duration.ZERO, alignment.pvpEnabledDuration());
     }
 
     @Test

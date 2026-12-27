@@ -19,6 +19,7 @@
 
 package fr.quatrevieux.araknemu.game.monster.group.generator;
 
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.data.world.entity.monster.MonsterGroupData;
 import fr.quatrevieux.araknemu.game.monster.Monster;
 
@@ -45,6 +46,14 @@ public final class MonsterListGeneratorSwitch implements MonsterListGenerator {
         return data.maxSize() > 0
             ? randomizedGenerator.generate(data)
             : fixedGenerator.generate(data)
+        ;
+    }
+
+    @Override
+    public List<Monster> generate(MonsterGroupData data, Alignment territory) {
+        return data.maxSize() > 0
+            ? randomizedGenerator.generate(data, territory)
+            : fixedGenerator.generate(data, territory)
         ;
     }
 

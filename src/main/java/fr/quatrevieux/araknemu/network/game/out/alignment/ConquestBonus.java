@@ -19,17 +19,33 @@
 
 package fr.quatrevieux.araknemu.network.game.out.alignment;
 
+import org.checkerframework.checker.index.qual.NonNegative;
+
 /**
  * Alignment bonus, multiplier and malus on experience, loot and harvest, displayed on the conquest window
  * Format: CB[bonus xp],[bonus loot],[bonus harvest];[multiplier xp],[multiplier loot],[multiplier harvest];[malus xp],[malus loot],[malus harvest]
  *
- * The bonus are given by the prisms, which are not yet implemented : all the values are 0
+ * The same values are used for the experience, the loot and the harvest.
  *
  * https://github.com/Emudofus/Dofus/blob/1.29/dofus/aks/Conquest.as#L72
+ *
+ * @param bonus The territory bonus of the alignment, in percent
+ * @param rankMultiplier The multiplier of the bonus given by the alignment grade
+ * @param malus The malus, in percent
  */
-public final class ConquestBonus {
+public record ConquestBonus(@NonNegative int bonus, @NonNegative int rankMultiplier, @NonNegative int malus) {
+    /**
+     * No bonus : used for the players which do not take part into the conquest
+     */
+    public static ConquestBonus none() {
+        return new ConquestBonus(0, 0, 0);
+    }
+
     @Override
     public String toString() {
-        return "CB0,0,0;0,0,0;0,0,0";
+        return "CB" + bonus + "," + bonus + "," + bonus + ";"
+            + rankMultiplier + "," + rankMultiplier + "," + rankMultiplier + ";"
+            + malus + "," + malus + "," + malus
+        ;
     }
 }

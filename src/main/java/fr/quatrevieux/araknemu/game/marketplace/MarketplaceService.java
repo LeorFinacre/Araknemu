@@ -205,7 +205,7 @@ public final class MarketplaceService implements PreloadableService, EventsSubsc
             throw new MarketplaceException(MarketplaceException.Reason.TOO_MANY_ITEMS);
         }
 
-        final long tax = marketplace.tax(price);
+        final long tax = marketplace.tax(price, marketplace.taxRate(seller));
 
         if (tax > seller.inventory().kamas()) {
             throw new MarketplaceException(MarketplaceException.Reason.CANNOT_PAY_TAX);

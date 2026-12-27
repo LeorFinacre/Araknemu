@@ -39,6 +39,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Provider for dropped items on a Pvm fight
@@ -56,6 +57,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class PvmItemDropProvider implements DropRewardProvider {
     private final double rate;
     private final @Nullable ConditionParser conditionParser;
+    private final ToDoubleFunction<Fighter> bonus;
     private final Map<String, PlayerCondition> conditions = new ConcurrentHashMap<>();
     private final RandomUtil random = new RandomUtil();
 
@@ -75,8 +77,18 @@ public final class PvmItemDropProvider implements DropRewardProvider {
      * @param conditionParser Parser of the drop conditions. If null, the items with conditions are never dropped
      */
     public PvmItemDropProvider(double rate, @Nullable ConditionParser conditionParser) {
+        this(rate, conditionParser, fighter -> 1);
+    }
+
+    /**
+     * @param rate Drop chance multiplier. Should be a positive value.
+     * @param conditionParser Parser of the drop conditions. If null, the items with conditions are never dropped
+     * @param bonus Additional drop chance multiplier of each winner, like the territory bonus of the conquest
+     */
+    public PvmItemDropProvider(double rate, @Nullable ConditionParser conditionParser, ToDoubleFunction<Fighter> bonus) {
         this.rate = rate;
         this.conditionParser = conditionParser;
+        this.bonus = bonus;
     }
 
     @Override
@@ -110,6 +122,7 @@ public final class PvmItemDropProvider implements DropRewardProvider {
         @Override
         public void provide(DropReward reward) {
             final ItemDropIterator iterator = new ItemDropIterator(dropsAndQuantity);
+            final double fighterDropRate = dropRate * bonus.applyAsDouble(reward.fighter());
 
             int count = maxPerFighter;
 
@@ -124,7 +137,7 @@ public final class PvmItemDropProvider implements DropRewardProvider {
                 --count;
                 iterator.remove();
 
-                if (random.decimal(100) > drop.rate() * dropRate) {
+                if (random.decimal(100) > drop.rate() * fighterDropRate) {
                     continue;
                 }
 

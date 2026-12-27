@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.game.monster.aggression;
 import fr.arakne.utils.maps.CoordinateCell;
 import fr.quatrevieux.araknemu.core.event.EventsSubscriber;
 import fr.quatrevieux.araknemu.core.event.Listener;
+import fr.quatrevieux.araknemu.data.constant.Alignment;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.creature.ExplorationCreature;
 import fr.quatrevieux.araknemu.game.exploration.map.cell.ExplorationMapCell;
@@ -39,6 +40,10 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * The aggression distance of a group is the highest distance of its monsters (see {@link MonsterGroup#aggressionDistance()})
  * Some players can be ignored by the aggressive monsters (e.g. for testing purpose). This state is not persisted.
+ *
+ * The aligned groups (like the guards of the cities or of the conquest villages) only attack the players of the enemy alignment :
+ * a bontarian group attacks the brakmarians, and a brakmarian group attacks the bontarians.
+ * The neutral and not aligned players are ignored by them.
  */
 public final class MonsterAggressionService implements EventsSubscriber {
     private final Set<Integer> ignoredPlayers = ConcurrentHashMap.newKeySet();
@@ -71,13 +76,32 @@ public final class MonsterAggressionService implements EventsSubscriber {
             final int distance = coordinate.distance(group.cell());
 
             // A group which is not aggressive (distance 0) is ignored, even when the player is on its cell
-            if (group.aggressionDistance() > 0 && distance <= group.aggressionDistance() && distance < aggressorDistance) {
+            if (group.aggressionDistance() > 0 && distance <= group.aggressionDistance() && distance < aggressorDistance && attacks(group, player)) {
                 aggressor = group;
                 aggressorDistance = distance;
             }
         }
 
         return aggressor;
+    }
+
+    /**
+     * Check if the alignment of the group allows it to attack the player
+     */
+    private static boolean attacks(MonsterGroup group, ExplorationPlayer player) {
+        final Alignment groupAlignment = group.alignment();
+
+        if (!isConquering(groupAlignment)) {
+            return true;
+        }
+
+        final Alignment playerAlignment = player.player().properties().alignment().side();
+
+        return isConquering(playerAlignment) && playerAlignment != groupAlignment;
+    }
+
+    private static boolean isConquering(Alignment alignment) {
+        return alignment == Alignment.BONTARIAN || alignment == Alignment.BRAKMARIAN;
     }
 
     /**
