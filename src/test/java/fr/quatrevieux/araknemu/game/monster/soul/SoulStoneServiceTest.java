@@ -67,6 +67,11 @@ class SoulStoneServiceTest extends GameBaseCase {
             .pushItemTemplate(new ItemTemplate(7010, 85, "Pierre d'âme pleine", 1, Collections.emptyList(), 1, "", 0, "", 10))
         ;
 
+        dataSet.pushItemTemplate(new ItemTemplate(10228, 85, "Gemme Spirituelle de Bouftou Royal", 1, Arrays.asList(
+                new ItemTemplateEffectEntry(Effect.SOUL_STONE_MONSTER, 3, 10, 31, ""),
+                new ItemTemplateEffectEntry(Effect.SOUL_STONE_MONSTER, 1, 10, 34, "")
+            ), 1, "", 0, "", 10));
+
         player = explorationPlayer();
         player.changeMap(container.get(ExplorationMapService.class).load(10340), 123);
         service = new SoulStoneService(
@@ -206,5 +211,20 @@ class SoulStoneServiceTest extends GameBaseCase {
         assertNotNull(fight);
         assertSame(group, fight.attachment(MonsterGroup.class));
         assertTrue(map.creatures().stream().noneMatch(MonsterGroup.class::isInstance));
+    }
+
+    @Test
+    void spiritualGem() throws Exception {
+        Item gem = container.get(ItemService.class).create(10228);
+
+        assertTrue(service.isFullStone(gem));
+        assertEquals(2, service.monsters(gem).size());
+        assertEquals(31, service.monsters(gem).get(0).id());
+        assertEquals(3, service.monsters(gem).get(0).gradeNumber());
+        assertEquals(34, service.monsters(gem).get(1).id());
+        assertEquals(1, service.monsters(gem).get(1).gradeNumber());
+
+        assertTrue(service.release(player, gem));
+        assertEquals(2, groups().get(0).monsters().size());
     }
 }

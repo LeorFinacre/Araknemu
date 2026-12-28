@@ -242,6 +242,7 @@ The conditions, actions and database columns used by these features are listed i
     - the monsters target the last known position of an invisible fighter (where it became invisible, updated when it casts a spell): they move to this cell, and attack the fighter if it is still on it.
 - **Soul stones**: the spell "Capture d'âmes" (taught at the end of the Bulbes dungeon) and an equipped soul stone capture the defeated group. The capture chance grows with the stone power and the spell level.
     - The full stone is released in the arenas of Bonta and Brâkmar.
+    - The spiritual gems ("Gemme Spirituelle de Bouftou Royal"...) release their fixed group (a boss and its monsters) in the same arenas.
     - Only its owner can attack the group during 10 minutes, and the group cannot be captured again.
 - **Fight challenges**: one challenge drawn at the start of each PvM fight, two against a dungeon group (45 challenges, configurable).
     - Conditions on the teams (several allies, both genders), on the known spells (Cawotte level 5 for "Jardinier", a heal spell for "Incurable"), or on the monsters levels ("Cruel", "Ordonné").
