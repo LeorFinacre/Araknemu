@@ -270,6 +270,16 @@ public final class Information extends AbstractInformationMessage {
     }
 
     /**
+     * Remaining turns before a disconnected fighter leaves the fight
+     *
+     * @param name The disconnected fighter name
+     * @param turns The remaining turns
+     */
+    public static Information disconnectedFighterRemainingTurns(String name, int turns) {
+        return new Information(162, name, turns);
+    }
+
+    /**
      * The fight team request help
      */
     public static Information helpRequested() {

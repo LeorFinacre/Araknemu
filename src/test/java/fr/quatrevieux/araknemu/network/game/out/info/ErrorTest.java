@@ -80,6 +80,16 @@ class ErrorTest {
     }
 
     @Test
+    void fighterDisconnected() {
+        assertEquals("Im1182;Bob~20", Error.fighterDisconnected("Bob", 20).toString());
+    }
+
+    @Test
+    void fighterReconnected() {
+        assertEquals("Im1184;Bob", Error.fighterReconnected("Bob").toString());
+    }
+
+    @Test
     void cantLearnSpell() {
         assertEquals("Im17;123", Error.cantLearnSpell(123).toString());
     }

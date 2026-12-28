@@ -48,12 +48,13 @@ import java.util.Optional;
  * Fighter for a player
  */
 public final class PlayerFighter extends AbstractPlayableFighter implements PlayerSessionScope {
-    private final GamePlayer player;
+    private volatile GamePlayer player;
     private final PlayerFighterProperties properties;
     private final PlayerFighterSprite sprite;
     private final FighterSpellList spells;
 
     private boolean ready = false;
+    private volatile boolean muted = false;
     private @MonotonicNonNull Castable closeCombat;
     private @MonotonicNonNull FightTeam team;
 
@@ -68,8 +69,11 @@ public final class PlayerFighter extends AbstractPlayableFighter implements Play
     @SuppressWarnings({"assignment", "argument", "method.invocation"})
     public PlayerFighter(GamePlayer player, SpellList spells) {
         this.player = player;
-        this.properties = new PlayerFighterProperties(this, player.properties());
-        this.sprite = new PlayerFighterSprite(this, player.spriteInfo());
+
+        final CurrentPlayerView current = new CurrentPlayerView(this);
+
+        this.properties = new PlayerFighterProperties(this, current.properties());
+        this.sprite = new PlayerFighterSprite(this, current.spriteInfo());
         this.spells = new BaseFighterSpellList(
             spells,
             new DispatcherSpellsBoosts(new SimpleSpellsBoosts(), dispatcher())
@@ -88,6 +92,36 @@ public final class PlayerFighter extends AbstractPlayableFighter implements Play
      */
     public GamePlayer player() {
         return player;
+    }
+
+    /**
+     * Attach the fighter to a newly loaded player
+     *
+     * Used when a disconnected player comes back into its fight : the player is loaded again with its new session,
+     * and replaces the previous one. The fight data (life, buffs, cell...) are kept by the fighter.
+     *
+     * The packets are not sent to the new player until {@link PlayerFighter#rejoin()} is called,
+     * because the client is not ready to display the fight yet.
+     *
+     * @param player The new player. Must be the same character as the current one.
+     */
+    public void reattach(GamePlayer player) {
+        if (player.id() != this.player.id()) {
+            throw new IllegalArgumentException("The fighter can only be attached to the same character");
+        }
+
+        this.muted = true;
+        this.player = player;
+    }
+
+    /**
+     * Start the fight session of the attached player, and send it again the fight packets
+     *
+     * @see PlayerFighter#reattach(GamePlayer)
+     */
+    public void rejoin() {
+        muted = false;
+        player.start(this);
     }
 
     @Override
@@ -174,7 +208,9 @@ public final class PlayerFighter extends AbstractPlayableFighter implements Play
 
     @Override
     public void send(Object packet) {
-        player.send(packet);
+        if (!muted) {
+            player.send(packet);
+        }
     }
 
     @Override

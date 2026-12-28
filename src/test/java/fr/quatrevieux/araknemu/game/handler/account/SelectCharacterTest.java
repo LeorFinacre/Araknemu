@@ -30,6 +30,7 @@ import fr.quatrevieux.araknemu.data.living.entity.player.PlayerItem;
 import fr.quatrevieux.araknemu.data.living.entity.player.PlayerSpell;
 import fr.quatrevieux.araknemu.data.living.repository.account.ConnectionLogRepository;
 import fr.quatrevieux.araknemu.data.value.Position;
+import fr.quatrevieux.araknemu.game.fight.reconnection.FightReconnectionService;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.chat.ChannelType;
@@ -61,7 +62,8 @@ class SelectCharacterTest extends GameBaseCase {
 
         handler = new SelectCharacter(
             container.get(PlayerService.class),
-            container.get(GameConfiguration.class)
+            container.get(GameConfiguration.class),
+            container.get(FightReconnectionService.class)
         );
 
         login();

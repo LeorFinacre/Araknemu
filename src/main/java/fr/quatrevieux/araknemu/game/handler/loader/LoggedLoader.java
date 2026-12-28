@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.game.handler.loader;
 import fr.quatrevieux.araknemu.core.di.Container;
 import fr.quatrevieux.araknemu.core.di.ContainerException;
 import fr.quatrevieux.araknemu.core.network.parser.PacketHandler;
+import fr.quatrevieux.araknemu.game.fight.reconnection.FightReconnectionService;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
 import fr.quatrevieux.araknemu.game.account.CharactersService;
 import fr.quatrevieux.araknemu.game.handler.account.CreateCharacter;
@@ -48,7 +49,8 @@ public final class LoggedLoader implements Loader {
             ),
             new SelectCharacter(
                 container.get(PlayerService.class),
-                container.get(GameConfiguration.class)
+                container.get(GameConfiguration.class),
+                container.get(FightReconnectionService.class)
             ),
             new DeleteCharacter(
                 container.get(CharactersService.class),

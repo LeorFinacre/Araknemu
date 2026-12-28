@@ -1117,6 +1117,16 @@ public final class GameConfiguration {
         }
 
         /**
+         * Number of turns a disconnected player can miss before leaving its fight
+         * The disconnected player stays into the fight, its turns are passed, and it can come back by reconnecting.
+         * Set to 0 to make the disconnected players leave their fight immediately.
+         * Default value : 20
+         */
+        public @NonNegative int reconnectionTurns() {
+            return pool.nonNegativeInteger("fight.reconnection.maxMissedTurns", 20);
+        }
+
+        /**
          * Does scripts are enabled for AI ?
          * Default value : true
          */

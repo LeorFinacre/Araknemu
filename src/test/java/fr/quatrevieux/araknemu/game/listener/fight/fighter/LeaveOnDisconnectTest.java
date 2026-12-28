@@ -22,6 +22,9 @@ package fr.quatrevieux.araknemu.game.listener.fight.fighter;
 import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.FightBaseCase;
 import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
+import fr.quatrevieux.araknemu.game.fight.reconnection.DisconnectedFighter;
+import fr.quatrevieux.araknemu.game.fight.reconnection.FightReconnectionService;
+import fr.quatrevieux.araknemu.game.fight.reconnection.ReconnectionModule;
 import fr.quatrevieux.araknemu.game.fight.state.PlacementState;
 import fr.quatrevieux.araknemu.game.handler.event.Disconnected;
 import fr.quatrevieux.araknemu.network.game.out.game.RemoveSprite;
@@ -29,6 +32,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LeaveOnDisconnectTest extends FightBaseCase {
     private Fight fight;
@@ -55,5 +60,28 @@ class LeaveOnDisconnectTest extends FightBaseCase {
 
         assertFalse(fight.fighters().all().contains(fighter));
         requestStack.assertLast(new RemoveSprite(fighter.sprite()));
+    }
+    @Test
+    void onDisconnectDuringActiveFightShouldBeKeptByTheReconnectionModule() throws Exception {
+        fight.register(new ReconnectionModule(fight, container.get(FightReconnectionService.class)));
+        fight.nextState();
+        requestStack.clear();
+
+        listener.on(new Disconnected());
+        executor.submit(() -> {}).get();
+
+        assertTrue(fight.fighters().all().contains(fighter));
+        assertNotNull(fighter.attachment(DisconnectedFighter.class));
+    }
+
+    @Test
+    void onDisconnectDuringActiveFightWithoutReconnectionShouldLeave() throws Exception {
+        fight.nextState();
+        requestStack.clear();
+
+        listener.on(new Disconnected());
+        executor.submit(() -> {}).get();
+
+        assertFalse(fight.fighters().all().contains(fighter));
     }
 }

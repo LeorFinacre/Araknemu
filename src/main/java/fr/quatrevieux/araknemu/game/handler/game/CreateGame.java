@@ -24,6 +24,7 @@ import fr.quatrevieux.araknemu.core.network.exception.ErrorPacket;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationService;
 import fr.quatrevieux.araknemu.game.exploration.event.StartExploration;
+import fr.quatrevieux.araknemu.game.fight.reconnection.FightReconnectionService;
 import fr.quatrevieux.araknemu.game.handler.AbstractPlayingPacketHandler;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.network.game.GameSession;
@@ -36,9 +37,11 @@ import fr.quatrevieux.araknemu.network.game.out.game.GameCreationError;
  */
 public final class CreateGame extends AbstractPlayingPacketHandler<CreateGameRequest> {
     private final ExplorationService service;
+    private final FightReconnectionService reconnectionService;
 
-    public CreateGame(ExplorationService service) {
+    public CreateGame(ExplorationService service, FightReconnectionService reconnectionService) {
         this.service = service;
+        this.reconnectionService = reconnectionService;
     }
 
     @Override
@@ -51,6 +54,21 @@ public final class CreateGame extends AbstractPlayingPacketHandler<CreateGameReq
             throw new CloseImmediately("The player is already in exploration or fight");
         }
 
+        // The player was disconnected during a fight : come back into the fight instead of the exploration
+        final boolean rejoined = reconnectionService.rejoin(player, () -> {
+            try {
+                startExploration(session, player);
+            } catch (Exception e) {
+                session.exception(e, packet);
+            }
+        });
+
+        if (!rejoined) {
+            startExploration(session, player);
+        }
+    }
+
+    private void startExploration(GameSession session, GamePlayer player) {
         final ExplorationPlayer exploration = service.create(player);
 
         player.start(exploration);

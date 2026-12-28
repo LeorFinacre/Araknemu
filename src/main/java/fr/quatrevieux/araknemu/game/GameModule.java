@@ -370,6 +370,8 @@ import fr.quatrevieux.araknemu.game.fight.fighter.FighterFactory;
 import fr.quatrevieux.araknemu.game.fight.fighter.PlayableFighter;
 import fr.quatrevieux.araknemu.game.fight.module.AiModule;
 import fr.quatrevieux.araknemu.game.fight.challenge.ChallengeModule;
+import fr.quatrevieux.araknemu.game.fight.reconnection.FightReconnectionService;
+import fr.quatrevieux.araknemu.game.fight.reconnection.ReconnectionModule;
 import fr.quatrevieux.araknemu.game.fight.challenge.ChallengeRules;
 import fr.quatrevieux.araknemu.game.fight.challenge.ChallengeService;
 import fr.quatrevieux.araknemu.game.fight.module.CarryingModule;
@@ -1074,6 +1076,15 @@ public final class GameModule implements ContainerModule {
         );
 
         configurator.persist(
+            FightReconnectionService.class,
+            container -> new FightReconnectionService(
+                container.get(GameConfiguration.class).fight(),
+                container.get(ExplorationMapService.class),
+                container.get(Logger.class)
+            )
+        );
+
+        configurator.persist(
             SoulStoneService.class,
             container -> new SoulStoneService(
                 container.get(ItemService.class),
@@ -1482,7 +1493,8 @@ public final class GameModule implements ContainerModule {
                     SpiritualLeashModule::new,
                     fight -> new ChallengeModule(fight, container.get(ChallengeService.class)),
                     CarryingModule::new,
-                    fight -> new FighterInitializationModule(container.get(GameConfiguration.class).fight())
+                    fight -> new FighterInitializationModule(container.get(GameConfiguration.class).fight()),
+                    fight -> new ReconnectionModule(fight, container.get(FightReconnectionService.class))
                 ),
                 container.get(FightService.FightFactory.class),
                 container.get(GameConfiguration.class).fight()

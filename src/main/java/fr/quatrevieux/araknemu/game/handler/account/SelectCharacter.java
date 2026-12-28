@@ -23,6 +23,8 @@ import fr.quatrevieux.araknemu.common.session.SessionLog;
 import fr.quatrevieux.araknemu.core.dbal.repository.EntityNotFoundException;
 import fr.quatrevieux.araknemu.core.network.exception.CloseWithPacket;
 import fr.quatrevieux.araknemu.game.GameConfiguration;
+import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
+import fr.quatrevieux.araknemu.game.fight.reconnection.FightReconnectionService;
 import fr.quatrevieux.araknemu.game.account.GameAccount;
 import fr.quatrevieux.araknemu.game.handler.AbstractLoggedPacketHandler;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
@@ -43,15 +45,20 @@ import java.time.LocalDateTime;
 public final class SelectCharacter extends AbstractLoggedPacketHandler<ChoosePlayingCharacter> {
     private final PlayerService service;
     private final GameConfiguration configuration;
+    private final FightReconnectionService reconnectionService;
 
-    public SelectCharacter(PlayerService service, GameConfiguration configuration) {
+    public SelectCharacter(PlayerService service, GameConfiguration configuration, FightReconnectionService reconnectionService) {
         this.service = service;
         this.configuration = configuration;
+        this.reconnectionService = reconnectionService;
     }
 
     @Override
     public void handle(GameSession session, GameAccount account, ChoosePlayingCharacter packet) {
         final GamePlayer player;
+
+        // Get the fighter before loading the player, to ensure that the loaded data are up to date with the fight
+        final PlayerFighter waitingFighter = reconnectionService.fighter(packet.id());
 
         synchronized (session) {
             if (session.player() != null) {
@@ -64,6 +71,10 @@ public final class SelectCharacter extends AbstractLoggedPacketHandler<ChoosePla
             } catch (EntityNotFoundException e) {
                 throw new CloseWithPacket(new CharacterSelectionError());
             }
+        }
+
+        if (waitingFighter != null) {
+            reconnectionService.reattach(waitingFighter, player, session);
         }
 
         session.send(new CharacterSelected(player));
