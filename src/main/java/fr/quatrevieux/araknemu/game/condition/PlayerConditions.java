@@ -23,9 +23,11 @@ import fr.quatrevieux.araknemu.data.constant.ContactType;
 import fr.quatrevieux.araknemu.data.constant.Effect;
 import fr.quatrevieux.araknemu.data.constant.Job;
 import fr.quatrevieux.araknemu.game.item.effect.SpecialEffect;
+import fr.quatrevieux.araknemu.game.job.GameJob;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.alignment.order.AlignmentFeat;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
+import fr.quatrevieux.araknemu.game.player.inventory.slot.WeaponSlot;
 
 import java.time.Clock;
 import java.time.DateTimeException;
@@ -153,14 +155,14 @@ public final class PlayerConditions {
 
                 return player -> ConditionParser.compare(operator, player.properties().alignment().daysSinceLastChange(), days);
             })
-            .register("PJ", (operator, value) -> {
-                final Job job = Job.byId(Integer.parseInt(value));
+            .register("PJ", PlayerConditions::job)
+            .register("Ph", (operator, value) -> {
+                final boolean hunting = Integer.parseInt(value.trim()) != 0;
 
-                if (job == null) {
-                    throw new IllegalArgumentException("Invalid job " + value);
-                }
+                // Check the operator
+                ConditionParser.is(operator, true);
 
-                return player -> ConditionParser.is(operator, player.jobs().has(job));
+                return player -> ConditionParser.is(operator, huntingWeapon(player) == hunting);
             })
             .register("SP", (operator, value) -> {
                 final int spellId = Integer.parseInt(value);
@@ -242,6 +244,37 @@ public final class PlayerConditions {
 
             return age.isPresent() && ConditionParser.compare(operator, age.getAsLong(), minutes);
         };
+    }
+
+    /**
+     * Condition on a job : "PJ=job" (the job is known) or "PJ=job,level" (the job is known with at least this level),
+     * like the conditions of the client ("Chasseur (niv. 10)")
+     */
+    private static PlayerCondition job(char operator, String value) {
+        final String[] parts = value.split(",", 2);
+        final Job job = Job.byId(Integer.parseInt(parts[0].trim()));
+
+        if (job == null) {
+            throw new IllegalArgumentException("Invalid job " + value);
+        }
+
+        final int level = parts.length > 1 ? Integer.parseInt(parts[1].trim()) : 0;
+
+        return player -> {
+            final GameJob learned = player.jobs().get(job);
+
+            return ConditionParser.is(operator, learned != null && learned.level() >= level);
+        };
+    }
+
+    /**
+     * Check if the equipped weapon is a hunting weapon (effect "Arme de chasse"), required to get the meats of the monsters
+     */
+    public static boolean huntingWeapon(GamePlayer player) {
+        return player.inventory().bySlot(WeaponSlot.SLOT_ID)
+            .map(entry -> entry.item().specials().stream().anyMatch(effect -> effect.effect() == Effect.HUNTER_WEAPON))
+            .orElse(false)
+        ;
     }
 
     /**

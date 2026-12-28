@@ -23,7 +23,8 @@ The operators are `=`, `!`, `<` and `>`.
 | `PT`      | Hours since an item has been received (effect 805)       | `PT>2052,24`                     |
 | `Pe`      | An item of the template is equipped                      | `Pe=150`                         |
 | `Pf`      | The player is a ghost                                    | `Pf=1` ghost, `Pf=0` alive       |
-| `PJ`      | Knows the job                                            | `PJ=36`                          |
+| `PJ`      | Knows the job, optionally with a minimal level           | `PJ=36`, `PJ=41,20`              |
+| `Ph`      | A hunting weapon is equipped (effect 795)                | `Ph=1`                           |
 | `SP`      | Knows the spell                                          | `SP=413`, `SP!413`               |
 | `PR`      | Is married                                               | `PR=1`                           |
 | `Fr`      | Number of friends in the contacts list                   | `Fr>0`                           |
