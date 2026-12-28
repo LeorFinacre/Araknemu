@@ -133,6 +133,9 @@ import fr.quatrevieux.araknemu.network.game.in.info.ScreenInfo;
 import fr.quatrevieux.araknemu.network.game.in.mountpark.BuyMountPark;
 import fr.quatrevieux.araknemu.network.game.in.mountpark.LeaveMountParkSale;
 import fr.quatrevieux.araknemu.network.game.in.mountpark.SellMountPark;
+import fr.quatrevieux.araknemu.network.game.in.object.LivingItemDissociateRequest;
+import fr.quatrevieux.araknemu.network.game.in.object.LivingItemFeedRequest;
+import fr.quatrevieux.araknemu.network.game.in.object.LivingItemSkinRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectDeleteRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectDropRequest;
 import fr.quatrevieux.araknemu.network.game.in.object.ObjectMoveRequest;
@@ -195,6 +198,9 @@ public final class GameParserLoader implements ParserLoader {
             new AskRandomName.Parser(),
             new AdminCommand.Parser(),
             new ObjectMoveRequest.Parser(),
+            new LivingItemDissociateRequest.Parser(),
+            new LivingItemSkinRequest.Parser(),
+            new LivingItemFeedRequest.Parser(),
             new AskBoost.Parser(),
             new ObjectDeleteRequest.Parser(),
             new ObjectDropRequest.Parser(),

@@ -70,6 +70,9 @@ import fr.quatrevieux.araknemu.game.handler.party.FollowMember;
 import fr.quatrevieux.araknemu.game.handler.party.LeaveParty;
 import fr.quatrevieux.araknemu.game.handler.party.LocateMembers;
 import fr.quatrevieux.araknemu.game.party.PartyMemberLocator;
+import fr.quatrevieux.araknemu.game.handler.object.ChangeLivingItemSkin;
+import fr.quatrevieux.araknemu.game.handler.object.DissociateLivingItem;
+import fr.quatrevieux.araknemu.game.handler.object.FeedLivingItem;
 import fr.quatrevieux.araknemu.game.handler.object.MoveObject;
 import fr.quatrevieux.araknemu.game.handler.object.RemoveObject;
 import fr.quatrevieux.araknemu.game.handler.spell.MoveSpell;
@@ -101,6 +104,9 @@ public final class PlayingLoader implements Loader {
             ),
             new SaveSubscription(),
             new EnsureInactiveFight<>(new MoveObject(container.get(PetService.class), container.get(LivingItemService.class))),
+            new EnsureInactiveFight<>(new DissociateLivingItem(container.get(LivingItemService.class))),
+            new EnsureInactiveFight<>(new ChangeLivingItemSkin(container.get(LivingItemService.class))),
+            new EnsureInactiveFight<>(new FeedLivingItem(container.get(LivingItemService.class))),
             new EnsureInactiveFight<>(new RemoveObject()),
             new EnsureInactiveFight<>(new BoostCharacteristic()),
             new EnsureInactiveFight<>(new UpgradeSpell()),
