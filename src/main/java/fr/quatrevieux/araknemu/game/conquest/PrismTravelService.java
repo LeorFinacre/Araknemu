@@ -31,6 +31,7 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.waypoint.PrismDialog
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.waypoint.GameWaypoint;
+import fr.quatrevieux.araknemu.game.player.alignment.DishonorSanction;
 import fr.quatrevieux.araknemu.game.player.alignment.PlayerAlignment;
 import fr.quatrevieux.araknemu.network.game.out.info.Error;
 import fr.quatrevieux.araknemu.network.game.out.waypoint.PrismList;
@@ -102,7 +103,7 @@ public final class PrismTravelService {
             return;
         }
 
-        if (alignment.dishonor() > 0) {
+        if (alignment.sanctioned(DishonorSanction.PRISM)) {
             player.send(Error.prismCantAccess());
             return;
         }
@@ -180,7 +181,7 @@ public final class PrismTravelService {
         final ExplorationMap map = player.map();
         final PlayerAlignment alignment = player.player().properties().alignment();
 
-        if (map == null || !ConquestService.canConquer(alignment.side()) || alignment.dishonor() > 0) {
+        if (map == null || !ConquestService.canConquer(alignment.side()) || alignment.sanctioned(DishonorSanction.PRISM)) {
             player.send(Error.prismCantAccess());
             return false;
         }

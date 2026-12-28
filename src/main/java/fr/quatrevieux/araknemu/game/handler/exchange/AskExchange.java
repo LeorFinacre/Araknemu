@@ -30,10 +30,12 @@ import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.store.Organ
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMap;
 import fr.quatrevieux.araknemu.game.handler.AbstractExploringPacketHandler;
 import fr.quatrevieux.araknemu.game.mount.MountService;
+import fr.quatrevieux.araknemu.game.player.alignment.DishonorSanction;
 import fr.quatrevieux.araknemu.game.player.store.PlayerStoreService;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 import fr.quatrevieux.araknemu.network.game.in.exchange.ExchangeRequest;
 import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeRequestError;
+import fr.quatrevieux.araknemu.network.game.out.info.Error;
 
 /**
  * Handle the exchange request
@@ -59,13 +61,18 @@ public final class AskExchange extends AbstractExploringPacketHandler<ExchangeRe
             throw new ErrorPacket(new ExchangeRequestError(ExchangeRequestError.Error.CANT_EXCHANGE));
         }
 
+        // "Les hôtels de vente et les étables vous sont fermés" : fifth sanction of the dishonor
+        if (isMarketplace(packet.type()) && exploration.player().properties().alignment().sanctioned(DishonorSanction.MARKETPLACE)) {
+            throw new ErrorPacket(Error.dishonored());
+        }
+
         try {
             if (startWithoutTarget(exploration, packet)) {
                 return;
             }
 
             // Switch between the selling and buying windows of a marketplace : the current window must be closed by the client
-            if (exploration.interactions().is(MarketplaceDialog.class) && (packet.type() == ExchangeType.HDV_SELL || packet.type() == ExchangeType.HDV_BUY)) {
+            if (exploration.interactions().is(MarketplaceDialog.class) && isMarketplace(packet.type())) {
                 exploration.interactions().get(MarketplaceDialog.class).leave();
             }
 
@@ -85,6 +92,10 @@ public final class AskExchange extends AbstractExploringPacketHandler<ExchangeRe
         }
 
         // @todo handle cell
+    }
+
+    private static boolean isMarketplace(ExchangeType type) {
+        return type == ExchangeType.HDV_SELL || type == ExchangeType.HDV_BUY;
     }
 
     private static boolean isSecureCraft(ExchangeType type) {

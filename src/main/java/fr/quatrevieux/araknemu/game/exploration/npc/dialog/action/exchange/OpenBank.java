@@ -26,6 +26,8 @@ import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.interaction.dialog.NpcDialog;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.Action;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.ActionFactory;
+import fr.quatrevieux.araknemu.game.player.alignment.DishonorSanction;
+import fr.quatrevieux.araknemu.network.game.out.info.Error;
 import fr.quatrevieux.araknemu.network.game.out.info.Information;
 import fr.quatrevieux.araknemu.network.out.ServerMessage;
 import fr.quatrevieux.araknemu.util.Asserter;
@@ -51,6 +53,12 @@ public final class OpenBank implements Action {
         // The bank replaces the NPC dialog : the LEAVE action of the response is performed after this one
         if (player.interactions().is(NpcDialog.class)) {
             player.interactions().get(NpcDialog.class).stop();
+        }
+
+        // "La banque refuse de vous servir" : first sanction of the dishonor
+        if (player.player().properties().alignment().sanctioned(DishonorSanction.BANK)) {
+            player.send(Error.dishonored());
+            return;
         }
 
         final Bank bank = service.load(player.account());

@@ -59,16 +59,6 @@ public final class WaypointService implements PreloadableService {
      */
     public static final int ZAAPI_ALIGNED_COST = 10;
 
-    /**
-     * Zaapis are forbidden from this number of dishonor points
-     */
-    public static final int ZAAPI_MAX_DISHONOR = 2;
-
-    /**
-     * Error message "Your dishonor does not allow you to do this action"
-     */
-    public static final int DISHONOR_ERROR = 83;
-
     private final WaypointRepository repository;
     private final PlayerWaypointRepository playerWaypointRepository;
     private final MapTemplateRepository mapRepository;

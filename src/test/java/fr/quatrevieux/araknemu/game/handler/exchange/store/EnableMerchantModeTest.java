@@ -102,6 +102,19 @@ class EnableMerchantModeTest extends GameBaseCase {
     }
 
     @Test
+    void dishonored() throws Exception {
+        container.get(PlayerStoreService.class).load(player.id()).add(container.get(ItemService.class).create(40), 3, 1000);
+        player.player().properties().alignment().change(fr.quatrevieux.araknemu.data.constant.Alignment.BRAKMARIAN);
+        player.player().properties().alignment().addDishonor(4);
+        requestStack.clear();
+
+        handlePacket(new StartMerchantMode());
+
+        requestStack.assertLast(Error.dishonored());
+        assertTrue(session.isAlive());
+    }
+
+    @Test
     void busy() throws Exception {
         container.get(PlayerStoreService.class).load(player.id()).add(container.get(ItemService.class).create(40), 3, 1000);
         player.interactions().start(new OrganizeStoreDialog(player, container.get(PlayerStoreService.class).load(player.id())));

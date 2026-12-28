@@ -106,6 +106,7 @@ What is done and what remains, by theme.
 - [x] PvP aggression
 - [x] Zaapis price and access depending on the alignment
 - [x] Alignment uses of the PvP: aligned monsters, dishonor sanctions (alignment channel, zaapis, prism placement and travel, Morrie Gane)
+- [x] Complete dishonor sanctions of the client : bank (1 point), zaaps (3), merchant mode (4), marketplaces and mount sheds (5), messages of the dishonorable fight and of the redeemed dishonor
 - [x] Free change to the minority alignment with Morrie Gane (condition "Am", client responses 4637-4641)
 - [x] Orders, specializations and feats (alignment level)
 - [x] Conquest foundation : prisms of the game server, subarea alignment given by its prism, admin command `prism`

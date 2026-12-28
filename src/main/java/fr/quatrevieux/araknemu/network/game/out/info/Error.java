@@ -320,6 +320,13 @@ public final class Error extends AbstractInformationMessage {
     }
 
     /**
+     * The dishonor points of the player forbid this action
+     */
+    public static Error dishonored() {
+        return forCode(83);
+    }
+
+    /**
      * A prism cannot be placed on this map (no aggression possible)
      */
     public static Error cantPlacePrismOnMap() {

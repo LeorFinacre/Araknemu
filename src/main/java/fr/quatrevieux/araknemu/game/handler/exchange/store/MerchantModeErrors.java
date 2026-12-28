@@ -45,6 +45,9 @@ final class MerchantModeErrors {
             case NOT_ENOUGH_KAMAS:
                 return Error.cantPayMerchantTax();
 
+            case DISHONORED:
+                return Error.dishonored();
+
             default:
                 return Error.cantDoOnCurrentState();
         }

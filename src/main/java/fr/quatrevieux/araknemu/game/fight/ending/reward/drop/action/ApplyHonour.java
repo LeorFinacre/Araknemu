@@ -23,10 +23,12 @@ import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.DropReward;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
 import fr.quatrevieux.araknemu.game.player.alignment.PlayerAlignment;
+import fr.quatrevieux.araknemu.network.game.out.info.Information;
 import fr.quatrevieux.araknemu.util.Asserter;
 
 /**
  * Add or remove the honor and dishonor points of the reward
+ * The player is informed of the dishonor points won or redeemed
  */
 public final class ApplyHonour implements DropRewardAction {
     @Override
@@ -45,10 +47,20 @@ public final class ApplyHonour implements DropRewardAction {
             alignment.removeHonor(Asserter.castNonNegative(-honor));
         }
 
+        final int before = alignment.dishonor();
+
         if (dishonor > 0) {
             alignment.addDishonor(dishonor);
         } else if (dishonor < 0) {
             alignment.removeDishonor(Asserter.castNonNegative(-dishonor));
+        }
+
+        final int change = alignment.dishonor() - before;
+
+        if (change > 0) {
+            playerFighter.player().send(Information.dishonorableFight(change));
+        } else if (change < 0) {
+            playerFighter.player().send(Information.dishonorRedeemed(-change));
         }
     }
 }

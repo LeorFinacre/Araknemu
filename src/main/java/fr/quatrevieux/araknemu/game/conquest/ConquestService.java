@@ -43,6 +43,7 @@ import fr.quatrevieux.araknemu.game.exploration.map.event.MapLoaded;
 import fr.quatrevieux.araknemu.game.fight.type.PvmType;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.PlayerService;
+import fr.quatrevieux.araknemu.game.player.alignment.DishonorSanction;
 import fr.quatrevieux.araknemu.game.player.alignment.PlayerAlignment;
 import fr.quatrevieux.araknemu.network.game.out.area.SubAreaAlignmentChanged;
 import fr.quatrevieux.araknemu.network.game.out.info.Error;
@@ -380,7 +381,7 @@ public final class ConquestService implements PreloadableService, EventsSubscrib
      * @return The error to send, or null if the player can place a prism
      */
     private static @Nullable Error playerPlacementError(PlayerAlignment alignment) {
-        if (!canConquer(alignment.side()) || alignment.dishonor() > 0) {
+        if (!canConquer(alignment.side()) || alignment.sanctioned(DishonorSanction.PRISM)) {
             return Error.cantPlacePrismInSubArea();
         }
 

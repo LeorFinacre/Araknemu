@@ -233,6 +233,27 @@ class MountShedDialogTest extends GameBaseCase {
     }
 
     @Test
+    void skillWithDishonor() throws Exception {
+        executor = Executors.newSingleThreadScheduledExecutor();
+        OpenMountShed skill = new OpenMountShed(container.get(MountParkService.class), service, container.get(ParkMountService.class), container.get(fr.quatrevieux.araknemu.game.mount.MountBreedingService.class));
+        dataSet.use(fr.quatrevieux.araknemu.data.living.entity.guild.MountParkOwner.class).use(fr.quatrevieux.araknemu.data.living.entity.guild.Guild.class);
+        container.get(MountParkService.class).init(container.get(Logger.class));
+        InteractiveObjectTemplate template = new InteractiveObjectTemplate(6763, "Enclos", new int[] {175, 177, 178, 176}, 0, 0, 0);
+
+        player.player().properties().alignment().change(fr.quatrevieux.araknemu.data.constant.Alignment.BONTARIAN);
+        player.player().properties().alignment().addDishonor(5);
+        requestStack.clear();
+
+        assertFalse(skill.start(player, new InteractiveObject(player.map().get(200), template, executor)));
+        assertFalse(player.interactions().interacting());
+        requestStack.assertLast(fr.quatrevieux.araknemu.network.game.out.info.Error.dishonored());
+
+        // Below the sanction, the shed opens
+        player.player().properties().alignment().removeDishonor(1);
+        assertTrue(skill.start(player, new InteractiveObject(player.map().get(200), template, executor)));
+    }
+
+    @Test
     void toParkAndBackToShed() {
         GameMount mount = inShed();
         MountShedDialog dialog = open();

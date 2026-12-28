@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.waypoint.GameWaypoint;
 import fr.quatrevieux.araknemu.game.exploration.waypoint.WaypointService;
+import fr.quatrevieux.araknemu.game.player.alignment.DishonorSanction;
 import fr.quatrevieux.araknemu.game.player.alignment.PlayerAlignment;
 import fr.quatrevieux.araknemu.network.game.out.info.Error;
 import fr.quatrevieux.araknemu.network.game.out.waypoint.ZaapiUseError;
@@ -53,8 +54,8 @@ public final class OpenZaapi implements Skill {
 
         final PlayerAlignment alignment = player.player().properties().alignment();
 
-        if (alignment.dishonor() >= WaypointService.ZAAPI_MAX_DISHONOR) {
-            player.send(new Error(WaypointService.DISHONOR_ERROR));
+        if (alignment.sanctioned(DishonorSanction.ZAAPI)) {
+            player.send(Error.dishonored());
             return false;
         }
 

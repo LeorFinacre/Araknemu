@@ -34,6 +34,7 @@ import fr.quatrevieux.araknemu.game.guild.GameGuild;
 import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
 import fr.quatrevieux.araknemu.game.listener.player.merchant.StopMerchantMode;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
+import fr.quatrevieux.araknemu.game.player.alignment.DishonorSanction;
 import fr.quatrevieux.araknemu.game.player.event.PlayerLoaded;
 import fr.quatrevieux.araknemu.game.player.sprite.SpriteInfo;
 import fr.quatrevieux.araknemu.game.player.store.PlayerStore;
@@ -139,6 +140,10 @@ public final class MerchantService implements EventsSubscriber {
 
         if (map == null || !player.player().restrictions().canBeMerchant() || repository.has(new Merchant(player.id()))) {
             throw new MerchantModeException(MerchantModeException.Reason.NOT_ALLOWED);
+        }
+
+        if (player.player().properties().alignment().sanctioned(DishonorSanction.MERCHANT_MODE)) {
+            throw new MerchantModeException(MerchantModeException.Reason.DISHONORED);
         }
 
         final PlayerStore store = storeService.load(player.id());

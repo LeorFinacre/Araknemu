@@ -182,6 +182,18 @@ class PlayerAlignmentTest extends GameBaseCase {
     }
 
     @Test
+    void sanctioned() {
+        alignment.change(Alignment.BONTARIAN);
+
+        assertFalse(alignment.sanctioned(DishonorSanction.BANK));
+
+        alignment.addDishonor(2);
+        assertTrue(alignment.sanctioned(DishonorSanction.BANK));
+        assertTrue(alignment.sanctioned(DishonorSanction.ZAAPI));
+        assertFalse(alignment.sanctioned(DishonorSanction.ZAAP));
+    }
+
+    @Test
     void enablePvp() {
         assertFalse(alignment.enablePvp());
 

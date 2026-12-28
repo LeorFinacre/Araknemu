@@ -91,6 +91,21 @@ class OpenBankTest extends GameBaseCase {
     }
 
     @Test
+    void applyWithDishonor() {
+        player.player().properties().alignment().change(fr.quatrevieux.araknemu.data.constant.Alignment.BONTARIAN);
+        player.player().properties().alignment().addDishonor(1);
+        player.interactions().start(new NpcDialog(player, container.get(NpcService.class).get(472)));
+        long kamas = player.inventory().kamas();
+        requestStack.clear();
+
+        factory.create(new ResponseAction(1, "BANK", "")).apply(player);
+
+        requestStack.assertAll(new DialogLeaved(), fr.quatrevieux.araknemu.network.game.out.info.Error.dishonored());
+        assertFalse(player.interactions().interacting());
+        assertEquals(kamas, player.inventory().kamas());
+    }
+
+    @Test
     void applyShouldReplaceTheNpcDialog() {
         player.interactions().start(new NpcDialog(player, container.get(NpcService.class).get(472)));
         requestStack.clear();

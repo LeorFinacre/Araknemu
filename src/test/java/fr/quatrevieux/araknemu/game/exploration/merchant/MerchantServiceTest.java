@@ -144,6 +144,19 @@ class MerchantServiceTest extends GameBaseCase {
     }
 
     @Test
+    void prepareWithDishonor() {
+        storeService.load(player.id()).add(itemService.create(40), 1, 10);
+        player.player().properties().alignment().change(fr.quatrevieux.araknemu.data.constant.Alignment.BONTARIAN);
+        player.player().properties().alignment().addDishonor(4);
+
+        assertReason(MerchantModeException.Reason.DISHONORED, () -> service.prepare(player));
+
+        // Below the sanction, the merchant mode is allowed
+        player.player().properties().alignment().removeDishonor(1);
+        assertEquals(1, service.prepare(player).size());
+    }
+
+    @Test
     void prepareSuccess() {
         storeService.load(player.id()).add(itemService.create(40), 2, 10);
 

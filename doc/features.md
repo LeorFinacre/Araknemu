@@ -137,8 +137,16 @@ The conditions, actions and database columns used by these features are listed i
     - Morrie Gane also changes the alignment for free to join the minority alignment of the conquest (the lowest world balance).
 - **PvP aggression**:
     - honor won or lost depending on the grades;
-    - a dishonor point when aggressing a neutral player or a player without PvP mode;
+    - a dishonor point when aggressing a neutral player or a player without PvP mode, "dishonorable fight" message;
+    - a winner with dishonor redeems one point instead, "act of bravery" message;
     - teams restricted to compatible alignments, losers sent back to their save position.
+- **Dishonor sanctions** (texts of the client alignment panel), each one from a number of dishonor points:
+    - 1: the bank, the alignment channel and the prisms are refused;
+    - 2: the zaapis;
+    - 3: the zaaps;
+    - 4: the merchant mode;
+    - 5: the marketplaces and the mount sheds;
+    - 6 to 9: flavour texts of the client, without effect.
 - **Zaapis**: 10 kamas instead of 20 for the players of the city alignment. They are forbidden to the enemy alignment and from 2 dishonor points.
 - **Orders and feats**:
     - alignment level (0 to 100), join an order of the alignment;

@@ -25,6 +25,8 @@ import fr.quatrevieux.araknemu.game.exploration.interactive.InteractiveObject;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.exploration.waypoint.GameWaypoint;
 import fr.quatrevieux.araknemu.game.exploration.waypoint.WaypointService;
+import fr.quatrevieux.araknemu.game.player.alignment.DishonorSanction;
+import fr.quatrevieux.araknemu.network.game.out.info.Error;
 
 /**
  * Use a zaap : open the zaap dialog
@@ -45,6 +47,11 @@ public final class OpenZaap implements Skill {
         final GameWaypoint zaap = service.zaap(object.map().id());
 
         if (zaap == null || player.interactions().busy()) {
+            return false;
+        }
+
+        if (player.player().properties().alignment().sanctioned(DishonorSanction.ZAAP)) {
+            player.send(Error.dishonored());
             return false;
         }
 
