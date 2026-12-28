@@ -18,7 +18,10 @@ What is done and what remains, by theme.
 - [x] Specializations and smithmagic (runes, well, element potions, signature)
 - [x] Resource protectors (fight and bag of 50 resources)
 - [x] Rare harvest resources (farmers and fishermen)
-- [ ] Job scrolls (job experience items)
+- [x] Job scrolls (job experience items)
+- [x] Hunting : meats dropped to the hunters with a hunting weapon
+- [x] Incarnations : the bandit weapons
+- [x] Spiritual gems released into the arenas
 - [ ] Missing job master NPCs, tool shops and inaccessible workshops (data)
 
 ## Quests

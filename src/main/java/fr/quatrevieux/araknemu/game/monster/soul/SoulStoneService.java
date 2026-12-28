@@ -68,6 +68,12 @@ public final class SoulStoneService {
     public static final int FULL_SOUL_STONE = 7010;
 
     /**
+     * The item type "Pierre d'âme pleine" : the full soul stones, and the spiritual gems ("Gemme Spirituelle de Bouftou Royal")
+     * which contain a fixed group of monsters
+     */
+    public static final int FULL_SOUL_STONE_TYPE = 85;
+
+    /**
      * The maps of the arenas of Bonta and Brâkmar, where the full soul stones can be released
      */
     public static final Set<Integer> ARENAS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
@@ -109,10 +115,11 @@ public final class SoulStoneService {
     }
 
     /**
-     * Check if the item is a full soul stone
+     * Check if the item is a full soul stone, or a spiritual gem
+     * Its monsters are released into an arena when the item is used
      */
     public boolean isFullStone(Item item) {
-        return item.template().id() == FULL_SOUL_STONE;
+        return item.template().id() == FULL_SOUL_STONE || item.template().type() == FULL_SOUL_STONE_TYPE;
     }
 
     /**

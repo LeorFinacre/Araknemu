@@ -362,6 +362,7 @@ import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.taxcollector.TaxCol
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmEndFightActionProvider;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmGuildXpProvider;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmItemDropProvider;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmHuntingDropProvider;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmKamasProvider;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmXpProvider;
 import fr.quatrevieux.araknemu.game.fight.fighter.DefaultFighterFactory;
@@ -460,6 +461,7 @@ import fr.quatrevieux.araknemu.game.player.emote.EmoteService;
 import fr.quatrevieux.araknemu.game.player.alignment.AlignmentService;
 import fr.quatrevieux.araknemu.game.player.energy.EnergyService;
 import fr.quatrevieux.araknemu.game.player.experience.PlayerExperienceService;
+import fr.quatrevieux.araknemu.game.player.incarnation.IncarnationService;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryService;
 import fr.quatrevieux.araknemu.game.player.race.PlayerRaceService;
 import fr.quatrevieux.araknemu.game.player.spell.SpellBookService;
@@ -562,6 +564,7 @@ public final class GameModule implements ContainerModule {
                     container.get(ChatService.class),
                     container.get(InventoryService.class),
                     container.get(SpellBookService.class),
+                    container.get(IncarnationService.class),
                     container.get(ContactService.class),
                     container.get(OnlineContacts.class),
                     container.get(EmoteService.class),
@@ -1048,6 +1051,15 @@ public final class GameModule implements ContainerModule {
                 container.get(ItemService.class),
                 container.get(GameConfiguration.class).activity(),
                 new RandomUtil()
+            )
+        );
+
+        configurator.persist(
+            IncarnationService.class,
+            container -> new IncarnationService(
+                container.get(SpellService.class),
+                container.get(ItemService.class),
+                () -> container.get(MountService.class)
             )
         );
 
@@ -1644,7 +1656,8 @@ public final class GameModule implements ContainerModule {
         configurator.persist(
             FighterFactory.class,
             container -> new DefaultFighterFactory(
-                container.get(fr.quatrevieux.araknemu.core.event.Dispatcher.class)
+                container.get(fr.quatrevieux.araknemu.core.event.Dispatcher.class),
+                container.get(IncarnationService.class)::fighterSpells
             )
         );
 
@@ -1730,7 +1743,7 @@ public final class GameModule implements ContainerModule {
                 new PvmRewardsGenerator(
                     // Issue #192 (https://github.com/Arakne/Araknemu/issues/192) : Perform SynchronizeLife before AddExperience
                     // to ensure that level up (which trigger restore life) is performed after life synchronisation
-                    Arrays.asList(new SynchronizeLife(), new AddExperience(), new AddGuildExperience(), new AddMountExperience(() -> container.get(MountService.class)), new CaptureMount(() -> container.get(MountService.class)), new CaptureSoul(() -> container.get(SoulStoneService.class)), new PetEatSouls(() -> container.get(PetService.class)), new AddKamas(), new AddItems(container.get(ItemService.class), container.get(Logger.class)), new OpenVillageDoor(() -> container.get(VillageAttackService.class))),
+                    Arrays.asList(new SynchronizeLife(), new AddExperience(() -> container.get(IncarnationService.class)), new AddGuildExperience(), new AddMountExperience(() -> container.get(MountService.class)), new CaptureMount(() -> container.get(MountService.class)), new CaptureSoul(() -> container.get(SoulStoneService.class)), new PetEatSouls(() -> container.get(PetService.class)), new AddKamas(), new AddItems(container.get(ItemService.class), container.get(Logger.class)), new OpenVillageDoor(() -> container.get(VillageAttackService.class))),
                     Arrays.asList(new SetDead(), new LoseEnergy(() -> container.get(EnergyService.class), LoseEnergy.PVM, container.get(GameConfiguration.class).energy().lossRate()), new PetLoseLife(() -> container.get(PetService.class)), new ReturnToSavePosition()),
                     Arrays.asList(
                         new PvmXpProvider(container.get(GameConfiguration.class).fight().xpRate(), container.get(TerritoryBonus.class)::fighterRate),
@@ -1738,6 +1751,7 @@ public final class GameModule implements ContainerModule {
                         new PvmMountXpProvider(),
                         new PvmKamasProvider(),
                         new PvmItemDropProvider(container.get(GameConfiguration.class).fight().dropRate(), container.get(ConditionParser.class), container.get(TerritoryBonus.class)::fighterRate),
+                        new PvmHuntingDropProvider(container.get(GameConfiguration.class).fight().dropRate(), container.get(ConditionParser.class), container.get(TerritoryBonus.class)::fighterRate),
                         new PvmMountCaptureProvider(PvmMountCaptureProvider.WILD_MOUNTS, container.get(GameConfiguration.class).fight().captureRate()),
                         new PvmSoulCaptureProvider(),
                         new PvmEndFightActionProvider()

@@ -42,6 +42,7 @@ import fr.quatrevieux.araknemu.game.item.effect.SpecialEffect;
 import fr.quatrevieux.araknemu.game.item.effect.mapping.EffectToCharacteristicMapping;
 import fr.quatrevieux.araknemu.game.listener.player.mount.SendEquippedMount;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
+import fr.quatrevieux.araknemu.game.player.incarnation.Incarnation;
 import fr.quatrevieux.araknemu.game.player.event.PlayerLoaded;
 import fr.quatrevieux.araknemu.util.Asserter;
 import org.apache.logging.log4j.Logger;
@@ -111,6 +112,17 @@ public final class MountService implements PreloadableService, EventsSubscriber 
     @Override
     public String name() {
         return "mount";
+    }
+
+    /**
+     * Check if the player can ride its mount
+     * An incarnation cannot ride
+     */
+    private boolean canRide(GamePlayer player, GameMount mount) {
+        return mount.mountable()
+            && player.properties().experience().level() >= MIN_RIDE_LEVEL
+            && !Incarnation.equipped(player.inventory()).isPresent()
+        ;
     }
 
     @Override
@@ -406,7 +418,7 @@ public final class MountService implements PreloadableService, EventsSubscriber 
      * @param player The player
      * @param riding true to ride the mount, false to dismount
      *
-     * @return false if the player cannot ride the mount
+     * @return false if the player cannot ride the mount (ex: too low level, or transformed by an incarnation)
      */
     public boolean ride(GamePlayer player, boolean riding) {
         final GameMount mount = player.mount();
@@ -419,7 +431,7 @@ public final class MountService implements PreloadableService, EventsSubscriber 
             return true;
         }
 
-        if (riding && (!mount.mountable() || player.properties().experience().level() < MIN_RIDE_LEVEL)) {
+        if (riding && !canRide(player, mount)) {
             return false;
         }
 

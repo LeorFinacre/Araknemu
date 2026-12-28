@@ -32,8 +32,10 @@ import fr.quatrevieux.araknemu.game.listener.fight.fighter.SendStats;
 import fr.quatrevieux.araknemu.game.listener.fight.fighter.StopFightSession;
 import fr.quatrevieux.araknemu.game.monster.Monster;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
+import fr.quatrevieux.araknemu.game.spell.SpellList;
 
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 
 /**
  * Default implementation of the fighter factory
@@ -44,19 +46,38 @@ public final class DefaultFighterFactory implements FighterFactory {
     private final Dispatcher dispatcher;
     private final AtomicInteger lastId = new AtomicInteger();
     private final int minId;
+    private final Function<GamePlayer, SpellList> playerSpells;
 
     public DefaultFighterFactory(Dispatcher dispatcher) {
         this(dispatcher, MIN_ID);
     }
 
     public DefaultFighterFactory(Dispatcher dispatcher, int minId) {
+        this(dispatcher, minId, player -> player.properties().spells());
+    }
+
+    /**
+     * @param dispatcher The global dispatcher
+     * @param minId The minimal id of the generated fighters
+     * @param playerSpells The spells usable in fight by a player (ex: the spells of its incarnation)
+     */
+    public DefaultFighterFactory(Dispatcher dispatcher, int minId, Function<GamePlayer, SpellList> playerSpells) {
         this.dispatcher = dispatcher;
         this.minId = minId;
+        this.playerSpells = playerSpells;
+    }
+
+    /**
+     * @param dispatcher The global dispatcher
+     * @param playerSpells The spells usable in fight by a player (ex: the spells of its incarnation)
+     */
+    public DefaultFighterFactory(Dispatcher dispatcher, Function<GamePlayer, SpellList> playerSpells) {
+        this(dispatcher, MIN_ID, playerSpells);
     }
 
     @Override
     public PlayerFighter create(GamePlayer player) {
-        final PlayerFighter fighter = new PlayerFighter(player);
+        final PlayerFighter fighter = new PlayerFighter(player, playerSpells.apply(player));
 
         fighter.dispatcher().add(new SendFightJoined(fighter));
         fighter.dispatcher().register(new StopFightSession(fighter));

@@ -71,4 +71,13 @@ public final class JobError {
     public static Error cantForget(int jobId) {
         return new Error(49, jobId);
     }
+
+    /**
+     * The player does not practice the job : "Tu n'exerces pas le métier %1."
+     *
+     * @param jobId The job
+     */
+    public static Error notPracticed(int jobId) {
+        return new Error(46, jobId);
+    }
 }

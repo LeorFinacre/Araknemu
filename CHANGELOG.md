@@ -2,6 +2,14 @@
 
 The changes of each version of the fork. The features are described in the [features page](doc/features.md).
 
+## 0.8.1
+
+- Hunting: meats dropped to the hunters with a hunting weapon, from the level of the meat, in addition to the other drops (conditions `PJ=41,level` and `Ph=1` on `MONSTER_REWARD_ITEM`)
+- Incarnations: the bandit weapons (10125, 10126, 10127, 10133) transform the character, take the fight experience and raise their spells with their level (effect 669 becomes `SPECIAL`)
+- Job scrolls: 100 experience points in the job of the scroll (effect 614, the job as second parameter)
+- Spiritual gems: released in the arenas like a full soul stone, with their fixed group of monsters (effects 623 of the item template)
+- Fix: the consumed ingredients, like the broken items of the Concasseur, no longer come back into the inventory of the craft window
+
 ## 0.8.0
 
 - Territory conquest: conquerable subareas, prisms (placement, attack and defense fights), conquest villages and their advantages, alignment prisons with bail, levers and phoenix rooms, prism teleport and recall potion, zaap restriction, territory bonus on the PvM experience, drops and harvests

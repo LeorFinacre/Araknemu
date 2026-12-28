@@ -264,6 +264,36 @@ class MountServiceTest extends GameBaseCase {
     }
 
     @Test
+    void equipIncarnationWeaponDismount() throws Exception {
+        dataSet.pushIncarnationSpells();
+        dataSet.pushItemTemplate(new fr.quatrevieux.araknemu.data.world.entity.item.ItemTemplate(10126, 6, "Epée du bandit fine-lame", 30, java.util.Collections.singletonList(
+            new fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry(fr.quatrevieux.araknemu.data.constant.Effect.INFLICT_DAMAGE_FIRE, 1, 5, 0, "1d5+0")
+        ), 10, "", 0, "5;1;1;40;40;5;1", 3000));
+
+        levelUp(60);
+        GameMount mount = equipped(50);
+        assertTrue(service.ride(player.player(), true));
+        requestStack.clear();
+
+        player.player().inventory().add(container.get(fr.quatrevieux.araknemu.game.item.ItemService.class).create(10126), 1, 1);
+
+        assertFalse(player.player().riding());
+        assertFalse(service.find(mount.id()).entity().riding());
+        assertEquals(8035, player.sprite().gfxId());
+        requestStack.assertOne(new fr.quatrevieux.araknemu.network.game.out.game.ReplaceSprite(player.sprite()));
+
+        // Cannot ride while transformed
+        assertFalse(service.ride(player.player(), true));
+        assertFalse(player.player().riding());
+        assertFalse(service.find(mount.id()).entity().riding());
+
+        // Can ride again after unequipping the weapon
+        player.player().inventory().bySlot(1).get().unequip();
+        assertTrue(service.ride(player.player(), true));
+        assertTrue(player.player().riding());
+    }
+
+    @Test
     void rideAndDismount() {
         levelUp(60);
         GameMount mount = equipped(50);

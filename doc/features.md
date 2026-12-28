@@ -172,6 +172,9 @@ The conditions, actions and database columns used by these features are listed i
     - well: the excess of lost weight is stored on the item (hidden effect) and absorbs the next losses;
     - element potions on the weapons (neutral damage changed to fire, water, air or earth), signature rune at level 100;
     - job experience by item level and rune weight.
+- **Hunting**: the monsters drop meats to the hunters fighting with a hunting weapon ("Arme de chasse"), from the level of the meat in the hunter job. Each hunter tries the meats of each defeated monster, in addition to the other drops. The hunter experience is earned by preparing the meats.
+- **Incarnations**: the weapons of the bandits (Arc du bandit archer, Epée du bandit fine-lame, Bâton du bandit baroudeur, Baguette du bandit ensorceleur) transform the character who equips them : appearance and the 20 spells of the bandit. The experience won in fight goes to the weapon (level 1 to 50, effect "Incarnation de niveau"), whose spells are raised on the levels 10, 20, 30, 40 and 50. Equipping the weapon dismounts the character, who cannot ride while transformed.
+- **Job scrolls** ("Parchemin de Bûcheron"...): 100 experience points in the job of the scroll, without the experience rate. Refused with the client message when the job is not practiced.
 - **Breaking items** with "Briser un objet" of the Concasseur Munster, usable by everyone: the equipment put on the table (up to 8 slots, repeatable) is destroyed and gives a "Fragment Magique". Using the fragment gives its runes. Rules of the wiki "Les taux de brisage":
     - light characteristics (Fo, Vi, Sa, Ini...): power = value x 2/3 x random(0.9 to 1.1), converted to the biggest runes first (Ra Fo sure from +34, Pa Fo from +9, Ra Vi from +104), the decimal part is the chance of one more base rune;
     - heavy characteristics without lower tier (Ga Pa, Ga Pme, Po, Cri, Invo, Do, So...): at most one rune per line, chance depending on the item level, limited to 66.66%;
@@ -241,6 +244,7 @@ The conditions, actions and database columns used by these features are listed i
     - the monsters target the last known position of an invisible fighter (where it became invisible, updated when it casts a spell): they move to this cell, and attack the fighter if it is still on it.
 - **Soul stones**: the spell "Capture d'âmes" (taught at the end of the Bulbes dungeon) and an equipped soul stone capture the defeated group. The capture chance grows with the stone power and the spell level.
     - The full stone is released in the arenas of Bonta and Brâkmar.
+    - The spiritual gems ("Gemme Spirituelle de Bouftou Royal"...) release their fixed group (a boss and its monsters) in the same arenas.
     - Only its owner can attack the group during 10 minutes, and the group cannot be captured again.
 - **Fight challenges**: one challenge drawn at the start of each PvM fight, two against a dungeon group (45 challenges, configurable).
     - Conditions on the teams (several allies, both genders), on the known spells (Cawotte level 5 for "Jardinier", a heal spell for "Incurable"), or on the monsters levels ("Cruel", "Ordonné").

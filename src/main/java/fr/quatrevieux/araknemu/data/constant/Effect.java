@@ -195,6 +195,7 @@ public enum Effect {
     INVOKE_CAPTURE(621),
     SOUL_STONE_MONSTER(623), // A monster captured into a full soul stone
     FIREWORK(654),
+    INCARNATION_LEVEL(669), // Experience of an incarnation weapon as first parameter, level as third (displayed)
 
     CHANGE_ATTACK_ELEMENT(700),
     REPAIR_BREAKABLE_ITEM(702),

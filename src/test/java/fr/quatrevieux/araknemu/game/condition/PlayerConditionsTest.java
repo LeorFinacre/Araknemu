@@ -200,6 +200,50 @@ class PlayerConditionsTest extends GameBaseCase {
     }
 
     @Test
+    void jobLevel() {
+        assertFalse(parser.parse("PJ=2,1").check(player));
+        assertTrue(parser.parse("PJ!2,1").check(player));
+
+        container.get(JobService.class).learn(player, Job.LUMBERJACK);
+
+        assertTrue(parser.parse("PJ=2,1").check(player));
+        assertFalse(parser.parse("PJ=2,10").check(player));
+        assertTrue(parser.parse("PJ!2,10").check(player));
+
+        container.get(JobService.class).addExperience(player, player.jobs().get(Job.LUMBERJACK), fr.quatrevieux.araknemu.game.job.JobExperience.min(10));
+
+        assertTrue(parser.parse("PJ=2,10").check(player));
+        assertFalse(parser.parse("PJ=2,11").check(player));
+    }
+
+    @Test
+    void huntingWeapon() throws Exception {
+        dataSet.pushItemTemplate(new ItemTemplate(1934, 6, "Couteau de Chasse", 20, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.INFLICT_DAMAGE_NEUTRAL, 4, 6, 0, "1d3+3"),
+            new ItemTemplateEffectEntry(Effect.HUNTER_WEAPON, 1, 0, 0, "0d0+1")
+        ), 20, "", 0, "4;1;1;50;30;5;0", 200));
+
+        assertFalse(parser.parse("Ph=1").check(player));
+        assertTrue(parser.parse("Ph=0").check(player));
+
+        // Not a hunting weapon
+        player.inventory().add(container.get(ItemService.class).create(40), 1, 1);
+        assertFalse(parser.parse("Ph=1").check(player));
+        assertFalse(PlayerConditions.huntingWeapon(player));
+
+        player.inventory().bySlot(1).get().move(-1, 1);
+
+        // Hunting weapon in the inventory, but not equipped
+        player.inventory().add(container.get(ItemService.class).create(1934));
+        assertFalse(parser.parse("Ph=1").check(player));
+
+        player.inventory().add(container.get(ItemService.class).create(1934), 1, 1);
+        assertTrue(parser.parse("Ph=1").check(player));
+        assertFalse(parser.parse("Ph!1").check(player));
+        assertTrue(PlayerConditions.huntingWeapon(player));
+    }
+
+    @Test
     void spell() throws Exception {
         dataSet.pushSpells();
 

@@ -52,6 +52,8 @@ import java.util.function.ToDoubleFunction;
  * - the items with conditions (like the quest items) are only given to the player fighters checking them,
  *   the other winners leave them to the next winners
  *
+ * - the hunting drops (the meats) are ignored : they are given in addition by {@link PvmHuntingDropProvider}
+ *
  * Note: each winners can only have one occurrence of an item, per monster
  */
 public final class PvmItemDropProvider implements DropRewardProvider {
@@ -211,7 +213,7 @@ public final class PvmItemDropProvider implements DropRewardProvider {
         @Override
         public void onMonster(MonsterFighter fighter) {
             for (MonsterRewardItem item : fighter.reward().items()) {
-                if (discernment >= item.discernment()) {
+                if (discernment >= item.discernment() && !PvmHuntingDropProvider.isHunting(item)) {
                     dropsAndQuantity.add(new MutablePair<>(item, item.quantity()));
                 }
             }

@@ -22,10 +22,14 @@ package fr.quatrevieux.araknemu.game.listener.player.spell;
 import fr.quatrevieux.araknemu.core.event.Listener;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.event.GameJoined;
+import fr.quatrevieux.araknemu.game.player.incarnation.Incarnation;
 import fr.quatrevieux.araknemu.network.game.out.spell.SpellList;
 
 /**
  * Send spell list on join game
+ * The spell book is not sent while the player is transformed by an incarnation : the incarnation spells are sent instead
+ *
+ * @see fr.quatrevieux.araknemu.game.listener.player.incarnation.SendIncarnationSpells
  */
 public final class SendSpellList implements Listener<GameJoined> {
     private final GamePlayer player;
@@ -36,6 +40,10 @@ public final class SendSpellList implements Listener<GameJoined> {
 
     @Override
     public void on(GameJoined event) {
+        if (Incarnation.equipped(player.inventory()).isPresent()) {
+            return;
+        }
+
         player.send(new SpellList(player.scope().properties().spells()));
     }
 
