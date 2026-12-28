@@ -172,6 +172,7 @@ The conditions, actions and database columns used by these features are listed i
     - well: the excess of lost weight is stored on the item (hidden effect) and absorbs the next losses;
     - element potions on the weapons (neutral damage changed to fire, water, air or earth), signature rune at level 100;
     - job experience by item level and rune weight.
+- **Job scrolls** ("Parchemin de Bûcheron"...): 100 experience points in the job of the scroll, without the experience rate. Refused with the client message when the job is not practiced.
 - **Breaking items** with "Briser un objet" of the Concasseur Munster, usable by everyone: the equipment put on the table (up to 8 slots, repeatable) is destroyed and gives a "Fragment Magique". Using the fragment gives its runes. Rules of the wiki "Les taux de brisage":
     - light characteristics (Fo, Vi, Sa, Ini...): power = value x 2/3 x random(0.9 to 1.1), converted to the biggest runes first (Ra Fo sure from +34, Pa Fo from +9, Ra Vi from +104), the decimal part is the chance of one more base rune;
     - heavy characteristics without lower tier (Ga Pa, Ga Pme, Po, Cri, Invo, Do, So...): at most one rune per line, chance depending on the item level, limited to 66.66%;

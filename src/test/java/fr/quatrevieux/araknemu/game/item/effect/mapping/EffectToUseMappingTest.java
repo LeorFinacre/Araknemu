@@ -79,6 +79,11 @@ class EffectToUseMappingTest extends GameBaseCase {
     }
 
     @Test
+    void createAddJobExperience() throws Exception {
+        assertInstanceOf(fr.quatrevieux.araknemu.game.item.effect.use.AddJobExperienceEffect.class, this.<Object>readField(mapping.create(new ItemTemplateEffectEntry(Effect.ADD_JOB_XP, 0, 2, 100, "")), "handler"));
+    }
+
+    @Test
     void createReturnToSavePoint() throws Exception {
         assertInstanceOf(ReturnToSavePointEffect.class, this.<Object>readField(mapping.create(new ItemTemplateEffectEntry(Effect.RETURN_TO_SAVE_POINT, 0, 0, 1, "")), "handler"));
     }

@@ -26,6 +26,7 @@ import fr.quatrevieux.araknemu.game.item.effect.ItemEffectTemplates;
 import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
 import fr.quatrevieux.araknemu.game.item.effect.UseEffect;
+import fr.quatrevieux.araknemu.game.item.effect.use.AddJobExperienceEffect;
 import fr.quatrevieux.araknemu.game.item.effect.use.AddCharacteristicEffect;
 import fr.quatrevieux.araknemu.game.item.effect.use.AddEnergyEffect;
 import fr.quatrevieux.araknemu.game.item.effect.use.AddLifeEffect;
@@ -70,6 +71,7 @@ public final class EffectToUseMapping implements EffectMapper<UseEffect> {
         handlers.put(Effect.LEARN_SPELL, new LearnSpellEffect(spellService));
         handlers.put(Effect.FORGOT_SPELL_LEVEL, new ForgetSpellLevelEffect());
         handlers.put(Effect.FORGOT_JOB, new ForgetJobEffect(jobService));
+        handlers.put(Effect.ADD_JOB_XP, new AddJobExperienceEffect(jobService));
         handlers.put(Effect.RETURN_TO_SAVE_POINT, new ReturnToSavePointEffect(mapService));
     }
 
