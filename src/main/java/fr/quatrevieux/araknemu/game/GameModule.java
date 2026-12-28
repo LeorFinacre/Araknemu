@@ -362,6 +362,7 @@ import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.taxcollector.TaxCol
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmEndFightActionProvider;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmGuildXpProvider;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmItemDropProvider;
+import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmHuntingDropProvider;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmKamasProvider;
 import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.pvm.provider.PvmXpProvider;
 import fr.quatrevieux.araknemu.game.fight.fighter.DefaultFighterFactory;
@@ -1738,6 +1739,7 @@ public final class GameModule implements ContainerModule {
                         new PvmMountXpProvider(),
                         new PvmKamasProvider(),
                         new PvmItemDropProvider(container.get(GameConfiguration.class).fight().dropRate(), container.get(ConditionParser.class), container.get(TerritoryBonus.class)::fighterRate),
+                        new PvmHuntingDropProvider(container.get(GameConfiguration.class).fight().dropRate(), container.get(ConditionParser.class), container.get(TerritoryBonus.class)::fighterRate),
                         new PvmMountCaptureProvider(PvmMountCaptureProvider.WILD_MOUNTS, container.get(GameConfiguration.class).fight().captureRate()),
                         new PvmSoulCaptureProvider(),
                         new PvmEndFightActionProvider()
