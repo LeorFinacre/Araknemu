@@ -31,8 +31,8 @@ class NullEffectHandlerTest extends TestCase {
     @Test
     void create() {
         assertEquals(
-            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}, "a"),
-            new NullEffectHandler().create(new ItemTemplateEffectEntry(Effect.NULL1, 1, 2, 3, "a"), false)
+            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}, "a"),
+            new NullEffectHandler().create(new ItemTemplateEffectEntry(Effect.LIVING_ITEM_TEMPLATE, 1, 2, 3, "a"), false)
         );
     }
 

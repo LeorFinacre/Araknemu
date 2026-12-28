@@ -292,6 +292,27 @@ public final class Error extends AbstractInformationMessage {
     }
 
     /**
+     * A living item cannot be equipped directly : it must be associated to an equipped item of its type
+     */
+    public static Error livingItemNeedsHost() {
+        return forCode(161);
+    }
+
+    /**
+     * A living item cannot be associated to an item which is not exchangeable
+     */
+    public static Error livingItemHostNotExchangeable() {
+        return forCode(162);
+    }
+
+    /**
+     * The living item refuses to eat for the moment (it is fat)
+     */
+    public static Error livingItemNotHungry() {
+        return forCode(163);
+    }
+
+    /**
      * Some conditions are not satisfied
      */
     public static Error conditionsNotSatisfied() {

@@ -116,7 +116,7 @@ class ResourceFactoryTest extends GameBaseCase {
 
     @Test
     void createWithSpecialEffect() {
-        ItemTemplate template = new ItemTemplate(284, 48, "Sel", 1, Arrays.asList(new ItemTemplateEffectEntry(Effect.NULL1, 0, 0, 0, "test")), 1, "", 0, "", 10);
+        ItemTemplate template = new ItemTemplate(284, 48, "Sel", 1, Arrays.asList(new ItemTemplateEffectEntry(Effect.LIVING_ITEM_TEMPLATE, 0, 0, 0, "test")), 1, "", 0, "", 10);
         ItemType type = new ItemType(48, "Poudre", SuperType.RESOURCE, null);
         Item item = factory.create(template, type, null, false);
 
@@ -124,7 +124,7 @@ class ResourceFactoryTest extends GameBaseCase {
         assertSame(template, item.template());
         assertCount(1, item.effects());
 
-        assertEquals(Effect.NULL1, item.effects().get(0).effect());
+        assertEquals(Effect.LIVING_ITEM_TEMPLATE, item.effects().get(0).effect());
         assertEquals("test", item.specials().get(0).text());
     }
 
@@ -132,14 +132,14 @@ class ResourceFactoryTest extends GameBaseCase {
     void retrieveWithSpecialEffect() {
         ItemTemplate template = new ItemTemplate(284, 48, "Sel", 1, new ArrayList<>(), 1, "", 0, "", 10);
         ItemType type = new ItemType(48, "Poudre", SuperType.RESOURCE, null);
-        Item item = factory.retrieve(template, type, null, Arrays.asList(new ItemTemplateEffectEntry(Effect.NULL1, 0, 0, 0, "test")));
+        Item item = factory.retrieve(template, type, null, Arrays.asList(new ItemTemplateEffectEntry(Effect.LIVING_ITEM_TEMPLATE, 0, 0, 0, "test")));
 
         assertInstanceOf(Resource.class, item);
         assertSame(template, item.template());
         assertCount(1, item.effects());
         assertSame(type, item.type());
 
-        assertEquals(Effect.NULL1, item.effects().get(0).effect());
+        assertEquals(Effect.LIVING_ITEM_TEMPLATE, item.effects().get(0).effect());
         assertEquals("test", item.specials().get(0).text());
     }
 }

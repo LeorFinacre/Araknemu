@@ -47,14 +47,14 @@ class ResourceTest extends GameBaseCase {
             template,
             new ItemType(48, "Poudre", SuperType.RESOURCE, null),
             Arrays.asList(
-                new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {0, 0, 0}, "")
+                new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {0, 0, 0}, "")
             )
         );
 
         assertSame(template, resource.template());
         assertIterableEquals(
             Arrays.asList(
-                new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {0, 0, 0}, "")
+                new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {0, 0, 0}, "")
             ),
             resource.specials()
         );
@@ -69,13 +69,13 @@ class ResourceTest extends GameBaseCase {
             template,
             new ItemType(48, "Poudre", SuperType.RESOURCE, null),
             Arrays.asList(
-                new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {0, 0, 0}, "")
+                new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {0, 0, 0}, "")
             )
         );
 
         assertIterableEquals(
             Arrays.asList(
-                new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {0, 0, 0}, "")
+                new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {0, 0, 0}, "")
             ),
             resource.effects()
         );
@@ -86,7 +86,7 @@ class ResourceTest extends GameBaseCase {
         ItemTemplate template = new ItemTemplate(1519, 78, "Rune Fo", 10, new ArrayList<>(), 1, "", 0, "", 10);
         ItemType type = new ItemType(78, "Rune de forgemagie", SuperType.RESOURCE, null);
         DisplayEffect strength = new DisplayEffect(new ItemTemplateEffectEntry(Effect.ADD_STRENGTH, 1, 0, 0, "0d0+1"));
-        SpecialEffect special = new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {0, 0, 0}, "");
+        SpecialEffect special = new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {0, 0, 0}, "");
         Resource resource = new Resource(template, type, Arrays.asList(special), Arrays.asList(strength));
 
         assertIterableEquals(Arrays.asList(strength, special), resource.effects());
@@ -103,7 +103,7 @@ class ResourceTest extends GameBaseCase {
             template,
             new ItemType(48, "Poudre", SuperType.RESOURCE, null),
             Arrays.asList(
-                new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {0, 0, 0}, "")
+                new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {0, 0, 0}, "")
             )
         );
 
@@ -121,7 +121,7 @@ class ResourceTest extends GameBaseCase {
     @Test
     void equalsBadStats() {
         assertNotEquals(
-            new Resource(new ItemTemplate(284, 48, "Sel", 1, new ArrayList<>(), 1, "", 0, "", 10), new ItemType(48, "Poudre", SuperType.RESOURCE, null), Arrays.asList(new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {0, 0, 0}, ""))),
+            new Resource(new ItemTemplate(284, 48, "Sel", 1, new ArrayList<>(), 1, "", 0, "", 10), new ItemType(48, "Poudre", SuperType.RESOURCE, null), Arrays.asList(new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {0, 0, 0}, ""))),
             new Resource(new ItemTemplate(284, 48, "Sel", 1, new ArrayList<>(), 1, "", 0, "", 10), new ItemType(48, "Poudre", SuperType.RESOURCE, null), new ArrayList<>())
         );
     }

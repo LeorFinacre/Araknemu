@@ -20,8 +20,11 @@
 package fr.quatrevieux.araknemu.game.player.inventory.accessory;
 
 import fr.quatrevieux.araknemu.game.item.inventory.ItemEntry;
+import fr.quatrevieux.araknemu.game.item.living.LivingItem;
 import fr.quatrevieux.araknemu.game.world.creature.accessory.Accessory;
 import fr.quatrevieux.araknemu.game.world.creature.accessory.AccessoryType;
+
+import java.util.Optional;
 
 /**
  * Adapt inventory entry to accessory
@@ -43,8 +46,30 @@ public final class InventoryAccessory implements Accessory {
         return entry.templateId();
     }
 
+    /**
+     * The skin of the living item associated to the accessory, from 0
+     * Zero if there is no living item
+     */
+    @Override
+    public int frame() {
+        return living().map(living -> living.skin() - 1).orElse(0);
+    }
+
+    /**
+     * Format the accessory
+     * With an associated living item : the template of the living item, the item type of the host, and the skin, separated by "~"
+     */
     @Override
     public String toString() {
-        return Integer.toHexString(appearance());
+        return living()
+            .map(living -> Integer.toHexString(living.template()) + "~" + living.type() + "~" + living.skin())
+            .orElseGet(() -> Integer.toHexString(appearance()))
+        ;
+    }
+
+    private Optional<LivingItem> living() {
+        return LivingItem.parse(entry.templateId(), -1, entry.effects())
+            .filter(living -> living.template() > 0)
+        ;
     }
 }

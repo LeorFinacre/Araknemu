@@ -129,7 +129,7 @@ class WearableFactoryTest extends GameBaseCase {
         ItemTemplate template = new ItemTemplate(2425, 1, "Amulette du Bouftou", 3, Arrays.asList(
             new ItemTemplateEffectEntry(Effect.ADD_INTELLIGENCE, 1, 10, 0, "1d10+0"),
             new ItemTemplateEffectEntry(Effect.ADD_STRENGTH, 1, 10, 0, "1d10+0"),
-            new ItemTemplateEffectEntry(Effect.NULL1, 0, 0, 0, "")
+            new ItemTemplateEffectEntry(Effect.LIVING_ITEM_TEMPLATE, 0, 0, 0, "")
         ), 10, "", 1, "", 550);
         ItemType type = new ItemType(1, "Amulette", SuperType.AMULET, null);
 
@@ -143,7 +143,7 @@ class WearableFactoryTest extends GameBaseCase {
 
         assertCount(2, wearable.characteristics());
         assertCount(1, wearable.specials());
-        assertEquals(Effect.NULL1, wearable.specials().get(0).effect());
+        assertEquals(Effect.LIVING_ITEM_TEMPLATE, wearable.specials().get(0).effect());
     }
 
     @Test

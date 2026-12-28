@@ -16,27 +16,53 @@
  *
  * Copyright (c) 2017-2019 Vincent Quatrevieux
  */
-
 package fr.quatrevieux.araknemu.game.player.inventory.accessory;
 
-import fr.quatrevieux.araknemu.data.living.entity.player.PlayerItem;
+import fr.quatrevieux.araknemu.data.constant.Effect;
+import fr.quatrevieux.araknemu.data.value.ItemTemplateEffectEntry;
+import fr.quatrevieux.araknemu.game.GameBaseCase;
+import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.game.world.creature.accessory.AccessoryType;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class InventoryAccessoryTest {
+class InventoryAccessoryTest extends GameBaseCase {
+    @Override
+    @BeforeEach
+    public void setUp() throws Exception {
+        super.setUp();
+
+        dataSet.pushItemTemplates().pushItemSets();
+    }
+
     @Test
-    void data() {
-        InventoryAccessory accessory = new InventoryAccessory(
-            new InventoryEntry(null, new PlayerItem(1, 1, 123, null, 0, 6), null)
-        );
+    void data() throws Exception {
+        InventoryEntry entry = gamePlayer().inventory().add(container.get(ItemService.class).create(2411), 1, 6);
+        InventoryAccessory accessory = new InventoryAccessory(entry);
 
         assertEquals(AccessoryType.HELMET, accessory.type());
-        assertEquals(123, accessory.appearance());
+        assertEquals(2411, accessory.appearance());
         assertEquals(-1, accessory.itemType());
         assertEquals(0, accessory.frame());
-        assertEquals("7b", accessory.toString());
+        assertEquals("96b", accessory.toString());
+    }
+
+    @Test
+    void withLivingItem() throws Exception {
+        InventoryEntry entry = gamePlayer().inventory().add(container.get(ItemService.class).retrieve(2411, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.LIVING_ITEM_TEMPLATE, 0, 0, 9234, ""),
+            new ItemTemplateEffectEntry(Effect.LIVING_ITEM_SKIN, 0, 0, 3, ""),
+            new ItemTemplateEffectEntry(Effect.LIVING_ITEM_TYPE, 0, 0, 16, "")
+        )), 1, 6);
+        InventoryAccessory accessory = new InventoryAccessory(entry);
+
+        assertEquals(2411, accessory.appearance());
+        assertEquals(2, accessory.frame());
+        assertEquals("2412~16~3", accessory.toString());
     }
 }

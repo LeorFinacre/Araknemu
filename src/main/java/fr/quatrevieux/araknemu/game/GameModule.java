@@ -423,6 +423,7 @@ import fr.quatrevieux.araknemu.game.handler.loader.FightingLoader;
 import fr.quatrevieux.araknemu.game.handler.loader.LoggedLoader;
 import fr.quatrevieux.araknemu.game.handler.loader.PlayingLoader;
 import fr.quatrevieux.araknemu.game.item.ItemService;
+import fr.quatrevieux.araknemu.game.item.living.LivingItemService;
 import fr.quatrevieux.araknemu.game.item.SuperType;
 import fr.quatrevieux.araknemu.game.item.effect.ItemEffectTemplates;
 import fr.quatrevieux.araknemu.game.item.effect.mapping.EffectToCharacteristicMapping;
@@ -565,6 +566,7 @@ public final class GameModule implements ContainerModule {
                     container.get(InventoryService.class),
                     container.get(SpellBookService.class),
                     container.get(IncarnationService.class),
+                    container.get(LivingItemService.class),
                     container.get(ContactService.class),
                     container.get(OnlineContacts.class),
                     container.get(EmoteService.class),
@@ -1051,6 +1053,14 @@ public final class GameModule implements ContainerModule {
                 container.get(ItemService.class),
                 container.get(GameConfiguration.class).activity(),
                 new RandomUtil()
+            )
+        );
+
+        configurator.persist(
+            LivingItemService.class,
+            container -> new LivingItemService(
+                container.get(ItemService.class),
+                Clock.systemDefaultZone()
             )
         );
 
@@ -1683,6 +1693,7 @@ public final class GameModule implements ContainerModule {
             container -> new DefaultItemFactory(
                 new ResourceFactory(container.get(EffectToSpecialMapping.class)),
                 new ResourceFactory(SuperType.QUEST, container.get(EffectToSpecialMapping.class)),
+                new ResourceFactory(SuperType.LIVING_OBJECT, container.get(EffectToSpecialMapping.class)),
                 new UsableFactory(
                     container.get(EffectToUseMapping.class),
                     container.get(EffectToSpecialMapping.class),

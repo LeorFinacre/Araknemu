@@ -6,7 +6,7 @@ The original project is a modular and tested base, implementing only the core fe
 This fork builds the rest of the game on top of it: jobs, quests, alignments, guilds, mounts, houses, marketplaces...
 Every feature is covered by automated tests, and configurable when it makes sense (see `config.ini.dist`).
 
-Current version: **0.8.1** (git tags `vX.Y.Z`). See the [changelog](CHANGELOG.md).
+Current version: **0.8.2** (git tags `vX.Y.Z`). See the [changelog](CHANGELOG.md).
 
 ## Documentation
 
@@ -25,7 +25,7 @@ Current version: **0.8.1** (git tags `vX.Y.Z`). See the [changelog](CHANGELOG.md
 - **Social**: friends and enemies, marriage, parties, chat channels (party, guild, alignment), emotes
 - **Guilds**: ranks and rights, tax collectors and their attacks, guild houses and mount parks
 - **Economy**: merchant mode, marketplaces of the four cities (with an optional bot for small servers), houses and chests, trash cans
-- **Mounts and pets**: riding, breeding in the parks, capture of the wild dragoturkeys, pets meals and soul eaters
+- **Mounts and pets**: riding, breeding in the parks, capture of the wild dragoturkeys, pets meals and soul eaters, Obvijevans (living items)
 - **Jobs**: harvest, craft, public mode and craftsmen book, smithmagic, breaking items into runes, hunting, job scrolls
 - **Quests**: quest engine and book, Incarnam and Astrub quests, Dofus Ocre, alignment quests
 - **Alignments**: Bonta, Brâkmar and mercenaries, grades and wings, PvP aggression, orders and feats, territory conquest with prisms, villages and prisons
@@ -45,7 +45,7 @@ cd Araknemu
 mvn package -DskipTests=true
 mysql -u <user> -p <database_name> < resources/db/000-init_mysql.sql
 cp config.ini.dist config.ini
-java -jar target/araknemu-0.8.1-jar-with-dependencies.jar
+java -jar target/araknemu-0.8.2-jar-with-dependencies.jar
 ```
 
 Edit `config.ini` before the first start. The game data (maps, items, monsters...) are not provided: only the database structure is.
