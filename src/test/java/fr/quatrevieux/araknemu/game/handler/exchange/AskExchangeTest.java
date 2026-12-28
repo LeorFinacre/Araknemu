@@ -45,6 +45,7 @@ import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -121,6 +122,27 @@ class AskExchangeTest extends GameBaseCase {
 
         handler.handle(session, new ExchangeRequest(ExchangeType.HDV_SELL, npc.id(), null));
         assertTrue(player.interactions().is(MarketplaceSellDialog.class));
+    }
+
+    @Test
+    void marketplaceWithDishonor() throws Exception {
+        dataSet.pushNpcWithStore();
+        dataSet.pushMarketplace(new Marketplace(10001, new int[] {48}, 2, 200, 20, 336));
+
+        GameNpc npc = container.get(NpcService.class).get(10001);
+        player.map().add(npc);
+        player.player().properties().alignment().change(fr.quatrevieux.araknemu.data.constant.Alignment.BONTARIAN);
+        player.player().properties().alignment().addDishonor(5);
+
+        ErrorPacket error = assertThrows(ErrorPacket.class, () -> handler.handle(session, new ExchangeRequest(ExchangeType.HDV_SELL, npc.id(), null)));
+        assertEquals(fr.quatrevieux.araknemu.network.game.out.info.Error.dishonored().toString(), error.packet().toString());
+        assertThrows(ErrorPacket.class, () -> handler.handle(session, new ExchangeRequest(ExchangeType.HDV_BUY, npc.id(), null)));
+        assertFalse(player.interactions().busy());
+
+        // Below the sanction, the marketplace opens
+        player.player().properties().alignment().removeDishonor(1);
+        handler.handle(session, new ExchangeRequest(ExchangeType.HDV_BUY, npc.id(), null));
+        assertTrue(player.interactions().is(MarketplaceBuyDialog.class));
     }
 
     @Test

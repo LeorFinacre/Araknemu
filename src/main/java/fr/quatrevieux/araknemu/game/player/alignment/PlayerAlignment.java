@@ -118,6 +118,17 @@ public final class PlayerAlignment {
     }
 
     /**
+     * Check if the dishonor points of the player forbid the given action
+     *
+     * @param sanction The sanction to check
+     *
+     * @return true if the action is forbidden
+     */
+    public boolean sanctioned(DishonorSanction sanction) {
+        return sanction.appliesTo(entity.dishonor());
+    }
+
+    /**
      * Get the grade of the player, from 1 to 10, given by its honor points
      * A not aligned player has the grade 0
      */

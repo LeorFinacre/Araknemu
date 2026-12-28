@@ -100,7 +100,7 @@ public final class AggressPlayer implements Action {
 
         if (!aggressed.player().properties().alignment().pvpEnabled()) {
             alignment.addDishonor(1);
-            player.send(Information.dishonorWon(1));
+            player.send(Information.dishonorableFight(1));
         }
 
         map.send(new GameActionResponse(this));

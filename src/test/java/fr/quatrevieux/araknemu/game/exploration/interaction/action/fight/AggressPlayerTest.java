@@ -150,7 +150,7 @@ class AggressPlayerTest extends GameBaseCase {
 
         new AggressPlayer(current, other.id(), service).start(new ActionQueue());
 
-        requestStack.assertOne(Information.dishonorWon(1));
+        requestStack.assertOne(Information.dishonorableFight(1));
         assertEquals(1, alignment.dishonor());
     }
 

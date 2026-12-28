@@ -194,6 +194,26 @@ public final class Information extends AbstractInformationMessage {
     }
 
     /**
+     * Dishonor points given for a dishonorable fight (aggression of a neutral player, or of a player without PvP mode)
+     * "Vous êtes sanctionné par %1 point(s) de déshonneur pour ce combat déshonorant"
+     *
+     * @param points The won dishonor points
+     */
+    public static Information dishonorableFight(int points) {
+        return new Information(84, points);
+    }
+
+    /**
+     * Dishonor points redeemed by a won alignment fight
+     * "Vous rachetez votre déshonneur de %1 point(s) avec cet acte de bravoure"
+     *
+     * @param points The removed dishonor points
+     */
+    public static Information dishonorRedeemed(int points) {
+        return new Information(85, points);
+    }
+
+    /**
      * Energy points have been lost (after a lost fight)
      *
      * @param energy The lost energy points

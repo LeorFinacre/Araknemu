@@ -58,5 +58,10 @@ public final class MerchantModeException extends RuntimeException {
          * The player cannot pay the tax
          */
         NOT_ENOUGH_KAMAS,
+
+        /**
+         * The dishonor points of the player forbid the merchant mode ("Vous faites fuir vos clients en mode marchand")
+         */
+        DISHONORED,
     }
 }

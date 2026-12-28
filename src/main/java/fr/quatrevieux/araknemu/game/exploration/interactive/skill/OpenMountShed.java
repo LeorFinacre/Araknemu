@@ -28,6 +28,8 @@ import fr.quatrevieux.araknemu.game.guild.GameGuildMember;
 import fr.quatrevieux.araknemu.game.mount.MountService;
 import fr.quatrevieux.araknemu.game.mount.MountBreedingService;
 import fr.quatrevieux.araknemu.game.mountpark.ParkMountService;
+import fr.quatrevieux.araknemu.game.player.alignment.DishonorSanction;
+import fr.quatrevieux.araknemu.network.game.out.info.Error;
 
 /**
  * Open the shed of a mount park
@@ -58,6 +60,12 @@ public final class OpenMountShed extends AbstractInstantSkill {
         final GameMountPark park = parkService.get(object.map().id());
 
         if (park == null || player.interactions().busy() || !canAccess(park, player)) {
+            return false;
+        }
+
+        // "Les hôtels de vente et les étables vous sont fermés" : fifth sanction of the dishonor
+        if (player.player().properties().alignment().sanctioned(DishonorSanction.MOUNT_SHED)) {
+            player.send(Error.dishonored());
             return false;
         }
 

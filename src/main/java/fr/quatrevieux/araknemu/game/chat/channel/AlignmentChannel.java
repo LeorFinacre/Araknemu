@@ -23,6 +23,7 @@ import fr.quatrevieux.araknemu.game.chat.ChannelType;
 import fr.quatrevieux.araknemu.game.chat.event.BroadcastedMessage;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.PlayerService;
+import fr.quatrevieux.araknemu.game.player.alignment.DishonorSanction;
 import fr.quatrevieux.araknemu.game.player.alignment.PlayerAlignment;
 import fr.quatrevieux.araknemu.network.game.in.chat.Message;
 
@@ -46,7 +47,7 @@ public final class AlignmentChannel implements Channel {
     public boolean authorized(GamePlayer from) {
         final PlayerAlignment alignment = from.properties().alignment();
 
-        return alignment.aligned() && alignment.dishonor() == 0;
+        return alignment.aligned() && !alignment.sanctioned(DishonorSanction.ALIGNMENT_CHANNEL);
     }
 
     @Override

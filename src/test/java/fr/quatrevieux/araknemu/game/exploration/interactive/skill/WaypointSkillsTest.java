@@ -88,6 +88,30 @@ class WaypointSkillsTest extends GameBaseCase {
     }
 
     @Test
+    void openZaapWithDishonor() {
+        player.player().properties().alignment().change(Alignment.BONTARIAN);
+        player.player().properties().alignment().addDishonor(3);
+        requestStack.clear();
+
+        OpenZaap skill = new OpenZaap(service, mapService);
+
+        assertFalse(skill.start(player, object));
+        assertFalse(player.interactions().interacting());
+        requestStack.assertLast(Error.dishonored());
+    }
+
+    @Test
+    void openZaapWithDishonorBelowTheSanction() {
+        player.player().properties().alignment().change(Alignment.BONTARIAN);
+        player.player().properties().alignment().addDishonor(2);
+
+        OpenZaap skill = new OpenZaap(service, mapService);
+
+        assertTrue(skill.start(player, object));
+        assertTrue(player.interactions().is(ZaapDialog.class));
+    }
+
+    @Test
     void openZaapAlreadyBusy() {
         OpenZaap skill = new OpenZaap(service, mapService);
 
@@ -165,6 +189,6 @@ class WaypointSkillsTest extends GameBaseCase {
 
         assertFalse(skill.start(player, zaapi));
         assertFalse(player.interactions().interacting());
-        requestStack.assertLast(new Error(WaypointService.DISHONOR_ERROR));
+        requestStack.assertLast(Error.dishonored());
     }
 }
