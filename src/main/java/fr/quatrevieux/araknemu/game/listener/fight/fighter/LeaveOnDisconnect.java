@@ -22,11 +22,16 @@ package fr.quatrevieux.araknemu.game.listener.fight.fighter;
 import fr.quatrevieux.araknemu.core.event.Listener;
 import fr.quatrevieux.araknemu.game.fight.Fight;
 import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
+import fr.quatrevieux.araknemu.game.fight.reconnection.DisconnectedFighter;
+import fr.quatrevieux.araknemu.game.fight.reconnection.event.FighterDisconnected;
 import fr.quatrevieux.araknemu.game.fight.state.LeavableState;
 import fr.quatrevieux.araknemu.game.handler.event.Disconnected;
 
 /**
  * Leave the fight when disconnect
+ *
+ * The fighter is kept into the fight if a listener of {@link FighterDisconnected} waits for the player to come back
+ * (see {@link fr.quatrevieux.araknemu.game.fight.reconnection.ReconnectionModule})
  */
 public final class LeaveOnDisconnect implements Listener<Disconnected> {
     private final PlayerFighter fighter;
@@ -40,7 +45,13 @@ public final class LeaveOnDisconnect implements Listener<Disconnected> {
         final Fight fight = fighter.fight();
 
         // Issue #189 : all fight actions must be executed by the fight thread
-        fight.execute(() -> fight.ifState(LeavableState.class, state -> state.leave(fighter)));
+        fight.execute(() -> {
+            fight.dispatch(new FighterDisconnected(fighter));
+
+            if (fighter.attachment(DisconnectedFighter.class) == null) {
+                fight.ifState(LeavableState.class, state -> state.leave(fighter));
+            }
+        });
     }
 
     @Override

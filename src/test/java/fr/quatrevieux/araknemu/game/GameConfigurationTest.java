@@ -225,6 +225,9 @@ class GameConfigurationTest extends GameBaseCase {
         assertEquals(1.0, configuration.fight().dropRate());
         assertEquals(1.0, configuration.fight().captureRate());
         assertEquals(10, configuration.fight().initialErosion());
+        assertEquals(20, configuration.fight().reconnectionTurns());
+        setConfigValue("fight.reconnection.maxMissedTurns", "5");
+        assertEquals(5, configuration.fight().reconnectionTurns());
         assertTrue(configuration.fight().scriptsEnabled());
         assertFalse(configuration.fight().scriptsHotReload());
         assertEquals(Paths.get("scripts/ai"), configuration.fight().scriptsPath());

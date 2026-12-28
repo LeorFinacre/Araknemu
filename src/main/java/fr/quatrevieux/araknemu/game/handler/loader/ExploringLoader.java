@@ -98,6 +98,8 @@ import fr.quatrevieux.araknemu.game.handler.fight.ListFights;
 import fr.quatrevieux.araknemu.game.handler.fight.ShowFightDetails;
 import fr.quatrevieux.araknemu.game.handler.game.CancelGameAction;
 import fr.quatrevieux.araknemu.game.handler.game.LoadExtraInfo;
+import fr.quatrevieux.araknemu.game.handler.ExploringOrFightingSwitcher;
+import fr.quatrevieux.araknemu.game.handler.fight.LoadFightExtraInfo;
 import fr.quatrevieux.araknemu.game.handler.game.ChangePvpMode;
 import fr.quatrevieux.araknemu.game.handler.game.ReleaseSoul;
 import fr.quatrevieux.araknemu.game.handler.guild.CancelGuildCreation;
@@ -132,17 +134,20 @@ public final class ExploringLoader implements Loader {
     @SuppressWarnings("unchecked")
     public PacketHandler<GameSession, ?>[] load(Container container) throws ContainerException {
         return new PacketHandler[] {
-            new LoadExtraInfo(
-                container.get(FightService.class),
-                container.get(GroundItemService.class),
-                container.get(InteractiveObjectService.class),
-                container.get(PassageService.class),
-                container.get(HouseService.class),
-                container.get(ChestService.class),
-                container.get(MountParkService.class),
-                container.get(QuestService.class),
-                container.get(CraftPublicModeService.class),
-                container.get(ParkItemService.class)
+            new ExploringOrFightingSwitcher<>(
+                new LoadExtraInfo(
+                    container.get(FightService.class),
+                    container.get(GroundItemService.class),
+                    container.get(InteractiveObjectService.class),
+                    container.get(PassageService.class),
+                    container.get(HouseService.class),
+                    container.get(ChestService.class),
+                    container.get(MountParkService.class),
+                    container.get(QuestService.class),
+                    container.get(CraftPublicModeService.class),
+                    container.get(ParkItemService.class)
+                ),
+                new LoadFightExtraInfo()
             ),
             new CancelGameAction(),
             new ReleaseSoul(container.get(EnergyService.class)),

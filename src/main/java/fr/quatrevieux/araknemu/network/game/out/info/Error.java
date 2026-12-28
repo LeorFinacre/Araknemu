@@ -410,6 +410,25 @@ public final class Error extends AbstractInformationMessage {
         return forCode(221);
     }
 
+    /**
+     * A fighter has been disconnected, and will leave the fight if he does not come back in time
+     *
+     * @param name The fighter name
+     * @param turns Number of turns before leaving the fight
+     */
+    public static Error fighterDisconnected(String name, int turns) {
+        return new Error(182, name, turns);
+    }
+
+    /**
+     * A disconnected fighter has come back into the fight
+     *
+     * @param name The fighter name
+     */
+    public static Error fighterReconnected(String name) {
+        return new Error(184, name);
+    }
+
     private static Error forCode(int code) {
         return simpleErrorsByCode.computeIfAbsent(code, Error::new);
     }

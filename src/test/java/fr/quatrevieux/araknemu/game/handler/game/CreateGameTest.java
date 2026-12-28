@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.game.handler.game;
 
 import fr.quatrevieux.araknemu.core.network.exception.CloseImmediately;
 import fr.quatrevieux.araknemu.core.network.exception.ErrorPacket;
+import fr.quatrevieux.araknemu.game.fight.reconnection.FightReconnectionService;
 import fr.quatrevieux.araknemu.game.GameBaseCase;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationService;
 import fr.quatrevieux.araknemu.game.exploration.map.ExplorationMapService;
@@ -40,9 +41,11 @@ import fr.quatrevieux.araknemu.network.game.out.game.MapData;
 import fr.quatrevieux.araknemu.network.game.out.info.StartLifeTimer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -58,7 +61,7 @@ class CreateGameTest extends FightBaseCase {
 
         dataSet.pushMaps().pushSubAreas().pushAreas();
 
-        handler = new CreateGame(container.get(ExplorationService.class));
+        handler = new CreateGame(container.get(ExplorationService.class), container.get(FightReconnectionService.class));
 
         gamePlayer(true);
         requestStack.clear();
@@ -117,5 +120,33 @@ class CreateGameTest extends FightBaseCase {
             new MapData(explorationPlayer().map()),
             new StartLifeTimer(1000)
         );
+    }
+    @Test
+    void handleWaitedByAFightShouldRejoinIt() throws Exception {
+        final FightReconnectionService reconnectionService = Mockito.mock(FightReconnectionService.class);
+        handler = new CreateGame(container.get(ExplorationService.class), reconnectionService);
+
+        Mockito.when(reconnectionService.rejoin(Mockito.eq(player), Mockito.any())).thenReturn(true);
+
+        handler.handle(session, new CreateGameRequest(CreateGameRequest.Type.EXPLORATION));
+
+        assertNull(session.exploration());
+        requestStack.assertEmpty();
+    }
+
+    @Test
+    void handleWaitedByAFightNoLongerAvailableShouldStartExploration() throws Exception {
+        final FightReconnectionService reconnectionService = Mockito.mock(FightReconnectionService.class);
+        handler = new CreateGame(container.get(ExplorationService.class), reconnectionService);
+
+        Mockito.when(reconnectionService.rejoin(Mockito.eq(player), Mockito.any())).thenAnswer(invocation -> {
+            invocation.<Runnable>getArgument(1).run();
+            return true;
+        });
+
+        handler.handle(session, new CreateGameRequest(CreateGameRequest.Type.EXPLORATION));
+
+        assertNotNull(session.exploration());
+        requestStack.assertOne(new GameCreated(CreateGameRequest.Type.EXPLORATION));
     }
 }

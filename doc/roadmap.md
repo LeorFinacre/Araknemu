@@ -96,6 +96,7 @@ What is done and what remains, by theme.
 - [x] Wanted monsters unique on the server
 - [x] Monster AI : unknown AI types, last known position of the invisible fighters
 - [x] Roaming monster groups (one map at a time among their positions)
+- [x] Fight reconnection : the disconnected fighter stays, its turns are passed, back in the fight at the next login, leaves after 20 missed turns
 - [ ] General review of the monster AI (specific AI of the bosses and of the invocations)
 
 ## Player

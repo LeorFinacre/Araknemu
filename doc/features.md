@@ -252,6 +252,10 @@ The conditions, actions and database columns used by these features are listed i
     - Incompatible challenges are never drawn together. Barbare, Intouchable, Borné and Contamination are never drawn against a dungeon boss or a dopeul. "Partage" and "Chacun son monstre" are only drawn with several players.
     - +30% bonus when the characters are outnumbered by a strong enough group.
     - Target shown on request, success or failure displayed during the fight and at its end. Each succeeded challenge increases the experience and the drops of the fight.
+- **Fight reconnection**: a player disconnected during an active fight stays in it, and the other fighters are told how many turns it has to come back (`fight.reconnection.maxMissedTurns`, 20 by default, 0 to leave immediately).
+    - Its turns are passed, with the number of remaining turns. It leaves the fight (and loses) after missing them all.
+    - Logging in again with the character brings it back into the fight, with its life, buffs, cell, turn order, challenges and visible traps, and the other fighters are told it is back.
+    - A player disconnected during the placement still leaves the fight.
 - Fight details: move duration following the client walk and run speeds, ridden mount displayed, error message on a refused kick, glyphs on the same cell, static invocations counted in the summons limit.
 
 ## Server

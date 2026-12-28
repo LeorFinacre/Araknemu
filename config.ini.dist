@@ -474,6 +474,11 @@ quest.rate.xp = ${RATE_QUEST_XP:-1.0}
 ; > It must be between 0 and 100, where 0 means no erosion and 100 means all damage are permanent
 ; > Default value : 10
 ;fight.initialErosion = 10
+; > Number of turns a disconnected player can miss before leaving its fight
+; > The disconnected player stays into the fight, its turns are passed, and it can come back by reconnecting.
+; > Set to 0 to make the disconnected players leave their fight immediately.
+; > Default value : 20
+;fight.reconnection.maxMissedTurns = 20
 
 ; AI scripts
 ; ----------

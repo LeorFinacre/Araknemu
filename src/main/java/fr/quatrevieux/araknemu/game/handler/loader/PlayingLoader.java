@@ -22,6 +22,7 @@ package fr.quatrevieux.araknemu.game.handler.loader;
 import fr.quatrevieux.araknemu.core.di.Container;
 import fr.quatrevieux.araknemu.core.di.ContainerException;
 import fr.quatrevieux.araknemu.core.network.parser.PacketHandler;
+import fr.quatrevieux.araknemu.game.fight.reconnection.FightReconnectionService;
 import fr.quatrevieux.araknemu.game.account.contact.OnlineContacts;
 import fr.quatrevieux.araknemu.game.chat.ChatService;
 import fr.quatrevieux.araknemu.game.conquest.ConquestService;
@@ -96,7 +97,8 @@ public final class PlayingLoader implements Loader {
         return new PacketHandler[] {
             new SetJobOptions(container.get(JobService.class), container.get(CraftPublicModeService.class)),
             new CreateGame(
-                container.get(ExplorationService.class)
+                container.get(ExplorationService.class),
+                container.get(FightReconnectionService.class)
             ),
             new SendMessage(
                 container.get(ChatService.class),

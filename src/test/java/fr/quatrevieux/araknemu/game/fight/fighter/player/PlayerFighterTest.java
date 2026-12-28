@@ -19,6 +19,8 @@
 
 package fr.quatrevieux.araknemu.game.fight.fighter.player;
 
+import fr.quatrevieux.araknemu.game.player.GamePlayer;
+
 import fr.arakne.utils.maps.constant.Direction;
 import fr.quatrevieux.araknemu.core.di.ContainerException;
 import fr.quatrevieux.araknemu.core.event.Listener;
@@ -438,5 +440,40 @@ class PlayerFighterTest extends FightBaseCase {
         fighter.setHidden(caster, false);
         assertEquals(2, events.size());
         assertFalse(fighter.hidden());
+    }
+    @Test
+    void reattachShouldUseTheDataOfTheNewPlayer() {
+        final GamePlayer newPlayer = Mockito.mock(GamePlayer.class);
+        Mockito.when(newPlayer.id()).thenReturn(fighter.player().id());
+        Mockito.when(newPlayer.properties()).thenReturn(other.properties());
+        Mockito.when(newPlayer.spriteInfo()).thenReturn(other.spriteInfo());
+
+        fighter.reattach(newPlayer);
+
+        assertSame(newPlayer, fighter.player());
+        assertEquals(other.properties().characteristics().get(Characteristic.STRENGTH), fighter.characteristics().get(Characteristic.STRENGTH));
+        assertEquals(other.properties().experience().level(), fighter.level());
+        assertEquals("Other", fighter.sprite().name());
+    }
+
+    @Test
+    void reattachShouldNotSendPacketsUntilRejoin() {
+        final GamePlayer newPlayer = Mockito.mock(GamePlayer.class);
+        Mockito.when(newPlayer.id()).thenReturn(fighter.player().id());
+
+        fighter.reattach(newPlayer);
+        fighter.send("foo");
+        Mockito.verify(newPlayer, Mockito.never()).send(Mockito.any());
+
+        fighter.rejoin();
+        Mockito.verify(newPlayer).start(fighter);
+
+        fighter.send("bar");
+        Mockito.verify(newPlayer).send("bar");
+    }
+
+    @Test
+    void reattachOtherCharacterShouldFail() {
+        assertThrows(IllegalArgumentException.class, () -> fighter.reattach(other));
     }
 }

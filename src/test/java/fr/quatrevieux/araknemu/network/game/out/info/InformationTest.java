@@ -136,6 +136,11 @@ class InformationTest {
     }
 
     @Test
+    void disconnectedFighterRemainingTurns() {
+        assertEquals("Im0162;Bob~5", Information.disconnectedFighterRemainingTurns("Bob", 5).toString());
+    }
+
+    @Test
     void teamOptions() {
         assertEquals("Im0103;", Information.helpRequested().toString());
         assertEquals("Im0104;", Information.helpRequestStopped().toString());
