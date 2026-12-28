@@ -2,7 +2,7 @@
 
 The changes of each version of the fork. The features are described in the [features page](doc/features.md).
 
-## Unreleased
+## 0.8.1
 
 - Hunting: meats dropped to the hunters with a hunting weapon, from the level of the meat, in addition to the other drops (conditions `PJ=41,level` and `Ph=1` on `MONSTER_REWARD_ITEM`)
 - Incarnations: the bandit weapons (10125, 10126, 10127, 10133) transform the character, take the fight experience and raise their spells with their level (effect 669 becomes `SPECIAL`)
