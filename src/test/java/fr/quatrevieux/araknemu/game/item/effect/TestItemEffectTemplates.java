@@ -179,6 +179,7 @@ public final class TestItemEffectTemplates {
             new ItemEffectTemplate(621, EffectType.USE, null, 0, "Invoque : #3 (grade #1)"),
             new ItemEffectTemplate(623, EffectType.SPECIAL, null, 0, "Invoque : #3"),
             new ItemEffectTemplate(654, EffectType.USE, null, 0, "null"),
+            new ItemEffectTemplate(669, EffectType.SPECIAL, null, 0, "Incarnation de niveau #3"),
             new ItemEffectTemplate(700, EffectType.SPECIAL, null, 0, "Change l'élément de frappe"),
             new ItemEffectTemplate(702, EffectType.SPECIAL, null, 0, "+#1{~1~2 à }#2 point de durabilité"),
             new ItemEffectTemplate(705, EffectType.SPECIAL, null, 0, "#1% capture d'âme de puissance #3"),

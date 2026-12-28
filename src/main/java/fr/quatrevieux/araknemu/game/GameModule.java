@@ -461,6 +461,7 @@ import fr.quatrevieux.araknemu.game.player.emote.EmoteService;
 import fr.quatrevieux.araknemu.game.player.alignment.AlignmentService;
 import fr.quatrevieux.araknemu.game.player.energy.EnergyService;
 import fr.quatrevieux.araknemu.game.player.experience.PlayerExperienceService;
+import fr.quatrevieux.araknemu.game.player.incarnation.IncarnationService;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryService;
 import fr.quatrevieux.araknemu.game.player.race.PlayerRaceService;
 import fr.quatrevieux.araknemu.game.player.spell.SpellBookService;
@@ -563,6 +564,7 @@ public final class GameModule implements ContainerModule {
                     container.get(ChatService.class),
                     container.get(InventoryService.class),
                     container.get(SpellBookService.class),
+                    container.get(IncarnationService.class),
                     container.get(ContactService.class),
                     container.get(OnlineContacts.class),
                     container.get(EmoteService.class),
@@ -1049,6 +1051,15 @@ public final class GameModule implements ContainerModule {
                 container.get(ItemService.class),
                 container.get(GameConfiguration.class).activity(),
                 new RandomUtil()
+            )
+        );
+
+        configurator.persist(
+            IncarnationService.class,
+            container -> new IncarnationService(
+                container.get(SpellService.class),
+                container.get(ItemService.class),
+                () -> container.get(MountService.class)
             )
         );
 
@@ -1645,7 +1656,8 @@ public final class GameModule implements ContainerModule {
         configurator.persist(
             FighterFactory.class,
             container -> new DefaultFighterFactory(
-                container.get(fr.quatrevieux.araknemu.core.event.Dispatcher.class)
+                container.get(fr.quatrevieux.araknemu.core.event.Dispatcher.class),
+                container.get(IncarnationService.class)::fighterSpells
             )
         );
 

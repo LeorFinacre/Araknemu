@@ -21,6 +21,7 @@ package fr.quatrevieux.araknemu.game.player.sprite;
 
 import fr.quatrevieux.araknemu.data.living.entity.player.Player;
 import fr.quatrevieux.araknemu.game.player.energy.PlayerEnergy;
+import fr.quatrevieux.araknemu.game.player.incarnation.Incarnation;
 import fr.quatrevieux.araknemu.game.player.inventory.PlayerInventory;
 import fr.quatrevieux.araknemu.game.world.creature.accessory.Accessories;
 
@@ -37,6 +38,7 @@ public final class GamePlayerSpriteInfo extends AbstractPlayerSpriteInfo {
 
     private final PlayerEnergy energy;
     private final Accessories accessories;
+    private final PlayerInventory inventory;
 
     public GamePlayerSpriteInfo(Player player, PlayerInventory inventory, PlayerEnergy energy) {
         this(player, inventory, energy, () -> false);
@@ -52,6 +54,7 @@ public final class GamePlayerSpriteInfo extends AbstractPlayerSpriteInfo {
         super(player);
 
         this.energy = energy;
+        this.inventory = inventory;
         this.accessories = new RidingAccessories(inventory.accessories(), riding);
     }
 
@@ -65,7 +68,7 @@ public final class GamePlayerSpriteInfo extends AbstractPlayerSpriteInfo {
                 return GHOST_GFX;
 
             default:
-                return super.gfxId();
+                return Incarnation.equipped(inventory).map(Incarnation::gfxId).orElseGet(super::gfxId);
         }
     }
 

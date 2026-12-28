@@ -36,6 +36,7 @@ import fr.quatrevieux.araknemu.game.player.PlayerSessionScope;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
 import fr.quatrevieux.araknemu.game.player.inventory.slot.WeaponSlot;
 import fr.quatrevieux.araknemu.game.spell.boost.DispatcherSpellsBoosts;
+import fr.quatrevieux.araknemu.game.spell.SpellList;
 import fr.quatrevieux.araknemu.game.spell.boost.SimpleSpellsBoosts;
 import fr.quatrevieux.araknemu.network.game.GameSession;
 import org.checkerframework.checker.index.qual.Positive;
@@ -56,13 +57,21 @@ public final class PlayerFighter extends AbstractPlayableFighter implements Play
     private @MonotonicNonNull Castable closeCombat;
     private @MonotonicNonNull FightTeam team;
 
-    @SuppressWarnings({"assignment", "argument", "method.invocation"})
     public PlayerFighter(GamePlayer player) {
+        this(player, player.properties().spells());
+    }
+
+    /**
+     * @param player The player
+     * @param spells The spells usable in fight (ex: the spells of an incarnation)
+     */
+    @SuppressWarnings({"assignment", "argument", "method.invocation"})
+    public PlayerFighter(GamePlayer player, SpellList spells) {
         this.player = player;
         this.properties = new PlayerFighterProperties(this, player.properties());
         this.sprite = new PlayerFighterSprite(this, player.spriteInfo());
         this.spells = new BaseFighterSpellList(
-            properties.spells(),
+            spells,
             new DispatcherSpellsBoosts(new SimpleSpellsBoosts(), dispatcher())
         );
     }
