@@ -23,6 +23,7 @@ import fr.quatrevieux.araknemu.data.world.entity.environment.npc.ResponseAction;
 import fr.quatrevieux.araknemu.game.account.bank.Bank;
 import fr.quatrevieux.araknemu.game.account.bank.BankService;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
+import fr.quatrevieux.araknemu.game.exploration.interaction.dialog.NpcDialog;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.Action;
 import fr.quatrevieux.araknemu.game.exploration.npc.dialog.action.ActionFactory;
 import fr.quatrevieux.araknemu.network.game.out.info.Information;
@@ -47,6 +48,11 @@ public final class OpenBank implements Action {
 
     @Override
     public void apply(ExplorationPlayer player) {
+        // The bank replaces the NPC dialog : the LEAVE action of the response is performed after this one
+        if (player.interactions().is(NpcDialog.class)) {
+            player.interactions().get(NpcDialog.class).stop();
+        }
+
         final Bank bank = service.load(player.account());
 
         if (payBankTax(player, bank)) {

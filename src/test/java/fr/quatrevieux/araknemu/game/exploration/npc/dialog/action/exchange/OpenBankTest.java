@@ -28,6 +28,9 @@ import fr.quatrevieux.araknemu.game.account.bank.BankService;
 import fr.quatrevieux.araknemu.game.exploration.ExplorationPlayer;
 import fr.quatrevieux.araknemu.game.exploration.exchange.ExchangeType;
 import fr.quatrevieux.araknemu.game.exploration.interaction.Interaction;
+import fr.quatrevieux.araknemu.game.exploration.interaction.dialog.NpcDialog;
+import fr.quatrevieux.araknemu.game.exploration.npc.NpcService;
+import fr.quatrevieux.araknemu.network.game.out.dialog.DialogLeaved;
 import fr.quatrevieux.araknemu.game.exploration.interaction.exchange.ExchangeDialog;
 import fr.quatrevieux.araknemu.game.item.ItemService;
 import fr.quatrevieux.araknemu.network.game.out.exchange.ExchangeCreated;
@@ -55,6 +58,7 @@ class OpenBankTest extends GameBaseCase {
             .pushItemSets()
             .use(AccountBank.class, BankItem.class)
         ;
+        dataSet.pushNpcs();
 
         factory = new OpenBank.Factory(container.get(BankService.class));
         player = explorationPlayer();
@@ -83,6 +87,22 @@ class OpenBankTest extends GameBaseCase {
         );
 
         assertTrue(player.interactions().busy());
+        assertInstanceOf(ExchangeDialog.class, player.interactions().get(Interaction.class));
+    }
+
+    @Test
+    void applyShouldReplaceTheNpcDialog() {
+        player.interactions().start(new NpcDialog(player, container.get(NpcService.class).get(472)));
+        requestStack.clear();
+
+        factory.create(new ResponseAction(1, "BANK", "")).apply(player);
+
+        requestStack.assertAll(
+            new DialogLeaved(),
+            new ExchangeCreated(ExchangeType.BANK),
+            new StorageList(container.get(BankService.class).load(player.account()))
+        );
+
         assertInstanceOf(ExchangeDialog.class, player.interactions().get(Interaction.class));
     }
 
