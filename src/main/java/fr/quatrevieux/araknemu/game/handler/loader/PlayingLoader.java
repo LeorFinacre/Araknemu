@@ -42,6 +42,7 @@ import fr.quatrevieux.araknemu.game.handler.alignment.SendPrismDefense;
 import fr.quatrevieux.araknemu.game.handler.quest.SendQuestList;
 import fr.quatrevieux.araknemu.game.handler.quest.SendQuestStep;
 import fr.quatrevieux.araknemu.game.party.PartyService;
+import fr.quatrevieux.araknemu.game.item.living.LivingItemService;
 import fr.quatrevieux.araknemu.game.player.PlayerService;
 import fr.quatrevieux.araknemu.game.handler.EnsureFightingOrSpectator;
 import fr.quatrevieux.araknemu.game.handler.EnsureInactiveFight;
@@ -99,7 +100,7 @@ public final class PlayingLoader implements Loader {
                 container.get(SpamCheckAttachment.Key.class)
             ),
             new SaveSubscription(),
-            new EnsureInactiveFight<>(new MoveObject(container.get(PetService.class))),
+            new EnsureInactiveFight<>(new MoveObject(container.get(PetService.class), container.get(LivingItemService.class))),
             new EnsureInactiveFight<>(new RemoveObject()),
             new EnsureInactiveFight<>(new BoostCharacteristic()),
             new EnsureInactiveFight<>(new UpgradeSpell()),

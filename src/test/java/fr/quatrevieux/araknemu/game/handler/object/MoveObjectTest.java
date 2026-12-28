@@ -64,7 +64,7 @@ class MoveObjectTest extends FightBaseCase {
     public void setUp() throws Exception {
         super.setUp();
 
-        handler = new MoveObject(container.get(PetService.class));
+        handler = new MoveObject(container.get(PetService.class), container.get(fr.quatrevieux.araknemu.game.item.living.LivingItemService.class));
         itemService = container.get(ItemService.class);
 
         gamePlayer();
@@ -93,6 +93,39 @@ class MoveObjectTest extends FightBaseCase {
         );
 
         requestStack.clear();
+    }
+
+    @Test
+    void livingItemIsAssociatedToTheEquippedItem() throws Exception {
+        dataSet.pushItemTemplate(new ItemTemplate(9234, 113, "Chapeau Obvijevan", 1, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.LIVING_ITEM_SKIN, 0, 0, 1, ""),
+            new ItemTemplateEffectEntry(Effect.LIVING_ITEM_TYPE, 0, 0, 16, "")
+        ), 1, "", 0, "", 1));
+
+        InventoryEntry hat = gamePlayer().inventory().add(itemService.create(2411), 1, 6);
+        InventoryEntry obvi = gamePlayer().inventory().add(itemService.create(9234));
+
+        handler.handle(session, new ObjectMoveRequest(obvi.id(), 6, 1));
+
+        assertEquals(6, hat.position());
+        assertEquals(9234, fr.quatrevieux.araknemu.game.item.living.LivingItemService.living(hat).get().template());
+        assertThrows(fr.quatrevieux.araknemu.game.item.inventory.exception.ItemNotFoundException.class, () -> gamePlayer().inventory().get(obvi.id()));
+    }
+
+    @Test
+    void livingItemCannotBeEquippedDirectly() throws Exception {
+        dataSet.pushItemTemplate(new ItemTemplate(9234, 113, "Chapeau Obvijevan", 1, Arrays.asList(
+            new ItemTemplateEffectEntry(Effect.LIVING_ITEM_SKIN, 0, 0, 1, ""),
+            new ItemTemplateEffectEntry(Effect.LIVING_ITEM_TYPE, 0, 0, 16, "")
+        ), 1, "", 0, "", 1));
+
+        InventoryEntry obvi = gamePlayer().inventory().add(itemService.create(9234));
+        requestStack.clear();
+
+        handler.handle(session, new ObjectMoveRequest(obvi.id(), 6, 1));
+
+        assertEquals(-1, obvi.position());
+        requestStack.assertLast(Error.livingItemNeedsHost());
     }
 
     @Test

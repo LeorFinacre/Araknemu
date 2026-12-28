@@ -25,6 +25,7 @@ import fr.quatrevieux.araknemu.game.item.inventory.ItemEntry;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.AlreadyEquippedException;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.BadLevelException;
 import fr.quatrevieux.araknemu.game.item.inventory.exception.TwoHandedWeaponException;
+import fr.quatrevieux.araknemu.game.item.living.LivingItemService;
 import fr.quatrevieux.araknemu.game.item.type.Pet;
 import fr.quatrevieux.araknemu.game.player.GamePlayer;
 import fr.quatrevieux.araknemu.game.player.inventory.InventoryEntry;
@@ -46,9 +47,11 @@ import org.checkerframework.common.value.qual.IntRange;
  */
 public final class MoveObject extends AbstractPlayingPacketHandler<ObjectMoveRequest> {
     private final PetService petService;
+    private final LivingItemService livingItemService;
 
-    public MoveObject(PetService petService) {
+    public MoveObject(PetService petService, LivingItemService livingItemService) {
         this.petService = petService;
+        this.livingItemService = livingItemService;
     }
 
     @Override
@@ -57,6 +60,12 @@ public final class MoveObject extends AbstractPlayingPacketHandler<ObjectMoveReq
         final @IntRange(from = -1, to = InventorySlots.SLOT_MAX) int position = packet.position();
 
         if (position == PetSlot.SLOT_ID && feedPet(player, inventory.get(packet.id()))) {
+            return;
+        }
+
+        // A living item is not equipped : it is associated to the equipped item
+        if (position != ItemEntry.DEFAULT_POSITION && inventory.get(packet.id()).item().type().superType() == SuperType.LIVING_OBJECT) {
+            livingItemService.associate(player, inventory.get(packet.id()), position);
             return;
         }
 
