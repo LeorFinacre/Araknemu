@@ -23,11 +23,29 @@ import fr.quatrevieux.araknemu.game.fight.ending.reward.drop.DropReward;
 import fr.quatrevieux.araknemu.game.fight.fighter.Fighter;
 import fr.quatrevieux.araknemu.game.fight.fighter.operation.FighterOperation;
 import fr.quatrevieux.araknemu.game.fight.fighter.player.PlayerFighter;
+import fr.quatrevieux.araknemu.game.player.incarnation.IncarnationService;
+import org.checkerframework.checker.nullness.qual.Nullable;
+
+import java.util.function.Supplier;
 
 /**
  * Add experience to fighter
+ * The experience of a player transformed by an incarnation goes to the incarnation weapon
  */
 public final class AddExperience implements DropRewardAction {
+    private final Supplier<@Nullable IncarnationService> incarnations;
+
+    public AddExperience() {
+        this(() -> null);
+    }
+
+    /**
+     * @param incarnations The incarnation service, for the transformed players
+     */
+    public AddExperience(Supplier<@Nullable IncarnationService> incarnations) {
+        this.incarnations = incarnations;
+    }
+
     @Override
     public void apply(DropReward reward, Fighter fighter) {
         if (reward.xp() == 0) {
@@ -37,7 +55,11 @@ public final class AddExperience implements DropRewardAction {
         fighter.apply(new FighterOperation() {
             @Override
             public void onPlayer(PlayerFighter fighter) {
-                fighter.player().properties().experience().add(reward.xp());
+                final IncarnationService service = incarnations.get();
+
+                if (service == null || !service.addExperience(fighter.player(), reward.xp())) {
+                    fighter.player().properties().experience().add(reward.xp());
+                }
             }
         });
     }
