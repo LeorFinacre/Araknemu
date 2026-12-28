@@ -2,6 +2,10 @@
 
 The changes of each version of the fork. The features are described in the [features page](doc/features.md).
 
+## Unreleased
+
+- Obvijevans: association to an equipped item, dissociation, skin and meals (packets `Ox`, `Os`, `Of`); the effects 970 to 974 are read as third parameter, like the client
+
 ## 0.8.1
 
 - Hunting: meats dropped to the hunters with a hunting weapon, from the level of the meat, in addition to the other drops (conditions `PJ=41,level` and `Ph=1` on `MONSTER_REWARD_ITEM`)

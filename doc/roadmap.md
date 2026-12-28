@@ -21,6 +21,7 @@ What is done and what remains, by theme.
 - [x] Job scrolls (job experience items)
 - [x] Hunting : meats dropped to the hunters with a hunting weapon
 - [x] Incarnations : the bandit weapons
+- [x] Obvijevans (living items)
 - [x] Spiritual gems released into the arenas
 - [ ] Missing job master NPCs, tool shops and inaccessible workshops (data)
 
