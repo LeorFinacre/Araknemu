@@ -2,7 +2,7 @@
 
 The changes of each version of the fork. The features are described in the [features page](doc/features.md).
 
-## Unreleased
+## 0.8.2
 
 - Obvijevans: association to an equipped item, dissociation, skin and meals (packets `Ox`, `Os`, `Of`); the effects 970 to 974 are read as third parameter, like the client
 
