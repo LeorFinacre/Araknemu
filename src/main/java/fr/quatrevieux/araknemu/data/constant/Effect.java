@@ -237,11 +237,12 @@ public enum Effect {
     MOUNT_NAME(997),
     MOUNT_VALIDITY(998),
 
-    NULL1(970),
-    NULL2(971),
-    NULL3(972),
-    NULL4(973),
-    NULL5(974),
+    // Living items (Obvijevans) : the values are stored as third parameter, read by the client
+    LIVING_ITEM_TEMPLATE(970), // Template of the living item, on its host item (the client takes the appearance from it)
+    LIVING_ITEM_MOOD(971), // 0 for lean, 1 for satisfied, 2 for fat
+    LIVING_ITEM_SKIN(972), // Chosen skin, from 1 to the level
+    LIVING_ITEM_TYPE(973), // Item type of the hosts and of the food
+    LIVING_ITEM_EXPERIENCE(974),
     ;
 
     private static final Map<Integer, Effect> effects = new HashMap<>();

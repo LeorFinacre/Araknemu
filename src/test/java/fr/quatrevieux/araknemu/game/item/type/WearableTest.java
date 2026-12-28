@@ -113,13 +113,13 @@ class WearableTest {
             new ItemType(1, "Amulette", SuperType.AMULET, null),
             null,
             Arrays.asList(new CharacteristicEffect(Effect.ADD_INTELLIGENCE, 2, +1, Characteristic.INTELLIGENCE)),
-            Arrays.asList(new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {0, 0, 0}, ""))
+            Arrays.asList(new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {0, 0, 0}, ""))
         );
 
         assertEquals(
             Arrays.asList(
                 new CharacteristicEffect(Effect.ADD_INTELLIGENCE, 2, +1, Characteristic.INTELLIGENCE),
-                new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {0, 0, 0}, "")
+                new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {0, 0, 0}, "")
             ),
             wearable.effects()
         );
@@ -132,7 +132,7 @@ class WearableTest {
             new ItemType(1, "Amulette", SuperType.AMULET, null),
             null,
             Arrays.asList(new CharacteristicEffect(Effect.ADD_INTELLIGENCE, 2, +1, Characteristic.INTELLIGENCE)),
-            Arrays.asList(new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {0, 0, 0}, ""))
+            Arrays.asList(new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {0, 0, 0}, ""))
         );
 
         MutableCharacteristics characteristics = new DefaultCharacteristics();

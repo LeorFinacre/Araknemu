@@ -37,16 +37,16 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 class SpecialEffectTest extends GameBaseCase {
     @Test
     void getters() {
-        SpecialEffect effect = new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}, "a");
+        SpecialEffect effect = new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}, "a");
 
-        assertEquals(Effect.NULL1, effect.effect());
+        assertEquals(Effect.LIVING_ITEM_TEMPLATE, effect.effect());
         assertArrayEquals(new int[] {1, 2, 3}, effect.arguments());
         assertEquals("a", effect.text());
     }
 
     @Test
     void equalsSameInstance() {
-        SpecialEffect effect = new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}, "a");
+        SpecialEffect effect = new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}, "a");
 
         assertEquals(effect, effect);
     }
@@ -54,69 +54,69 @@ class SpecialEffectTest extends GameBaseCase {
     @Test
     void equalsNotSame() {
         assertEquals(
-            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}, "a"),
-            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}, "a")
+            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}, "a"),
+            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}, "a")
         );
     }
 
     @Test
     void equalsBadClass() {
-        assertNotEquals(new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}, "a"), new Object());
+        assertNotEquals(new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}, "a"), new Object());
     }
 
     @Test
     void equalsBadEffect() {
         assertNotEquals(
-            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}, "a"),
-            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL2, new int[] {1, 2, 3}, "a")
+            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}, "a"),
+            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_MOOD, new int[] {1, 2, 3}, "a")
         );
     }
 
     @Test
     void equalsBadArgument() {
         assertNotEquals(
-            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}, "a"),
-            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {0, 2, 3}, "a")
+            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}, "a"),
+            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {0, 2, 3}, "a")
         );
     }
 
     @Test
     void equalsBadText() {
         assertNotEquals(
-            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}, "a"),
-            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}, "b")
+            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}, "a"),
+            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}, "b")
         );
     }
 
     @Test
     void hashCodeEquals() {
         assertEquals(
-            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}, "a").hashCode(),
-            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}, "a").hashCode()
+            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}, "a").hashCode(),
+            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}, "a").hashCode()
         );
     }
 
     @Test
     void hashCodeNotEquals() {
         assertNotEquals(
-            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}, "a").hashCode(),
-            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL2, new int[] {1, 2, 3}, "a").hashCode()
+            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}, "a").hashCode(),
+            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_MOOD, new int[] {1, 2, 3}, "a").hashCode()
         );
     }
 
     @Test
     void debugString() {
         assertEquals(
-            "SpecialEffect{NULL2:[1, 2, 3], 'a'}",
-            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL2, new int[] {1, 2, 3}, "a").toString()
+            "SpecialEffect{LIVING_ITEM_MOOD:[1, 2, 3], 'a'}",
+            new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_MOOD, new int[] {1, 2, 3}, "a").toString()
         );
     }
 
     @Test
     void toTemplate() {
-        ItemTemplateEffectEntry template = new SpecialEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}, "a").toTemplate();
+        ItemTemplateEffectEntry template = new SpecialEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}, "a").toTemplate();
 
-        assertEquals(Effect.NULL1, template.effect());
+        assertEquals(Effect.LIVING_ITEM_TEMPLATE, template.effect());
         assertEquals(1, template.min());
         assertEquals(2, template.max());
         assertEquals(3, template.special());

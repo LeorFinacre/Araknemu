@@ -145,7 +145,7 @@ class WeaponFactoryTest extends GameBaseCase {
             new ItemTemplate(40, 6, "Petite Epée de Boisaille", 1,
                 Arrays.asList(
                     new ItemTemplateEffectEntry(Effect.INFLICT_DAMAGE_NEUTRAL, 1, 7, 0, "1d7+0"),
-                    new ItemTemplateEffectEntry(Effect.NULL1, 0, 0, 0, "")
+                    new ItemTemplateEffectEntry(Effect.LIVING_ITEM_TEMPLATE, 0, 0, 0, "")
                 ),
                 20, "CS>4", 0, "4;1;1;50;30;5;0", 200
             ), type, null, true
@@ -157,7 +157,7 @@ class WeaponFactoryTest extends GameBaseCase {
         Weapon weapon = (Weapon) item;
 
         assertCount(1, weapon.specials());
-        assertEquals(Effect.NULL1, weapon.specials().get(0).effect());
+        assertEquals(Effect.LIVING_ITEM_TEMPLATE, weapon.specials().get(0).effect());
     }
 
     @Test

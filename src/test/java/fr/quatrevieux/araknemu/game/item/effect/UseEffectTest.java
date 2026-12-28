@@ -45,15 +45,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class UseEffectTest extends GameBaseCase {
     @Test
     void getters() {
-        UseEffect effect = new UseEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3});
+        UseEffect effect = new UseEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3});
 
-        assertEquals(Effect.NULL1, effect.effect());
+        assertEquals(Effect.LIVING_ITEM_TEMPLATE, effect.effect());
         assertArrayEquals(new int[] {1, 2, 3}, effect.arguments());
     }
 
     @Test
     void equalsSameInstance() {
-        UseEffect effect = new UseEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3});
+        UseEffect effect = new UseEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3});
 
         assertEquals(effect, effect);
     }
@@ -61,61 +61,61 @@ class UseEffectTest extends GameBaseCase {
     @Test
     void equalsNotSame() {
         assertEquals(
-            new UseEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}),
-            new UseEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3})
+            new UseEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}),
+            new UseEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3})
         );
     }
 
     @Test
     void equalsBadClass() {
-        assertNotEquals(new UseEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}), new Object());
+        assertNotEquals(new UseEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}), new Object());
     }
 
     @Test
     void equalsBadEffect() {
         assertNotEquals(
-            new UseEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}),
-            new UseEffect(NullEffectHandler.INSTANCE, Effect.NULL2, new int[] {1, 2, 3})
+            new UseEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}),
+            new UseEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_MOOD, new int[] {1, 2, 3})
         );
     }
 
     @Test
     void equalsBadArgument() {
         assertNotEquals(
-            new UseEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}),
-            new UseEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {0, 2, 3})
+            new UseEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}),
+            new UseEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {0, 2, 3})
         );
     }
 
     @Test
     void hashCodeEquals() {
         assertEquals(
-            new UseEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}).hashCode(),
-            new UseEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}).hashCode()
+            new UseEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}).hashCode(),
+            new UseEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}).hashCode()
         );
     }
 
     @Test
     void hashCodeNotEquals() {
         assertNotEquals(
-            new UseEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}).hashCode(),
-            new UseEffect(NullEffectHandler.INSTANCE, Effect.NULL2, new int[] {1, 2, 3}).hashCode()
+            new UseEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}).hashCode(),
+            new UseEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_MOOD, new int[] {1, 2, 3}).hashCode()
         );
     }
 
     @Test
     void debugString() {
         assertEquals(
-            "UseEffect{NULL2:[1, 2, 3]}",
-            new UseEffect(NullEffectHandler.INSTANCE, Effect.NULL2, new int[] {1, 2, 3}).toString()
+            "UseEffect{LIVING_ITEM_MOOD:[1, 2, 3]}",
+            new UseEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_MOOD, new int[] {1, 2, 3}).toString()
         );
     }
 
     @Test
     void toTemplate() {
-        ItemTemplateEffectEntry template = new UseEffect(NullEffectHandler.INSTANCE, Effect.NULL1, new int[] {1, 2, 3}).toTemplate();
+        ItemTemplateEffectEntry template = new UseEffect(NullEffectHandler.INSTANCE, Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 2, 3}).toTemplate();
 
-        assertEquals(Effect.NULL1, template.effect());
+        assertEquals(Effect.LIVING_ITEM_TEMPLATE, template.effect());
         assertEquals(1, template.min());
         assertEquals(2, template.max());
         assertEquals(3, template.special());
@@ -124,7 +124,7 @@ class UseEffectTest extends GameBaseCase {
 
     @Test
     void apply() throws SQLException, ContainerException {
-        UseEffect effect = new UseEffect(new AddCharacteristicEffect(Characteristic.AGILITY), Effect.NULL1, new int[] {1, 0, 0});
+        UseEffect effect = new UseEffect(new AddCharacteristicEffect(Characteristic.AGILITY), Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 0, 0});
 
         effect.apply(explorationPlayer());
 
@@ -133,7 +133,7 @@ class UseEffectTest extends GameBaseCase {
 
     @Test
     void applyToTarget() throws SQLException, ContainerException {
-        UseEffect effect = new UseEffect(new FireworkEffect(), Effect.NULL1, new int[] {1, 0, 2900});
+        UseEffect effect = new UseEffect(new FireworkEffect(), Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 0, 2900});
 
         effect.applyToTarget(explorationPlayer(), null, explorationPlayer().map().get(150));
 
@@ -144,7 +144,7 @@ class UseEffectTest extends GameBaseCase {
 
     @Test
     void check() throws SQLException, ContainerException {
-        UseEffect effect = new UseEffect(new FireworkEffect(), Effect.NULL1, new int[] {1, 0, 2900});
+        UseEffect effect = new UseEffect(new FireworkEffect(), Effect.LIVING_ITEM_TEMPLATE, new int[] {1, 0, 2900});
 
         assertTrue(effect.checkTarget(null, null, explorationPlayer().map().get(150)));
         assertFalse(effect.check(explorationPlayer()));
@@ -156,7 +156,7 @@ class UseEffectTest extends GameBaseCase {
         gamePlayer().properties().life().set(10);
         PlayerFighter fighter = container.get(FighterFactory.class).create(gamePlayer());
 
-        UseEffect effect = new UseEffect(new AddLifeEffect(), Effect.NULL1, new int[] {10, 0, 0});
+        UseEffect effect = new UseEffect(new AddLifeEffect(), Effect.LIVING_ITEM_TEMPLATE, new int[] {10, 0, 0});
 
         effect.applyToFighter(fighter);
 
